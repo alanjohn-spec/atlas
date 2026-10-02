@@ -1,0 +1,64 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+"""Every route and the access it requires. Shared by the gate test (every route is listed)
+and the integration permission matrix (every role is tried against every row)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+from atlas_core.accounts.policy import Permission
+
+NIL = "00000000-0000-4000-8000-000000000000"  # a well-formed id that never exists
+
+
+@dataclass(frozen=True)
+class Case:
+    method: str
+    path: str  # FastAPI route template
+    access: Permission | str  # a Permission, or "public" / "signed_in"
+    body: dict[str, Any] | None = None
+
+    def url(self) -> str:
+        return (
+            self.path.replace("{user_id}", NIL)
+            .replace("{invitation_id}", NIL)
+            .replace("{key_id}", NIL)
+        )
+
+
+P = "/api/v1"
+ORG = f"{P}/organizations/current"
+
+CASES: tuple[Case, ...] = (
+    Case("GET", f"{P}/health", "public"),
+    Case("GET", f"{P}/ready", "public"),
+    Case("GET", f"{P}/auth/providers", "public"),
+    Case("GET", f"{P}/auth/google/start", "public"),
+    Case("GET", f"{P}/auth/google/callback", "public"),
+    Case("POST", f"{P}/auth/dev-login", "public"),
+    Case("POST", f"{P}/auth/logout", "signed_in"),
+    Case("GET", f"{P}/me", "signed_in"),
+    Case("POST", f"{P}/me/active-organization", "signed_in"),
+    Case("GET", ORG, Permission.ORG_READ),
+    Case("PATCH", ORG, Permission.ORG_MANAGE, {"name": "Renamed"}),
+    Case("GET", f"{ORG}/members", Permission.MEMBERS_READ),
+    Case("PATCH", f"{ORG}/members/{{user_id}}", Permission.MEMBERS_MANAGE, {"role": "viewer"}),
+    Case("DELETE", f"{ORG}/members/{{user_id}}", Permission.MEMBERS_MANAGE),
+    Case("GET", f"{ORG}/invitations", Permission.INVITATIONS_MANAGE),
+    Case(
+        "POST",
+        f"{ORG}/invitations",
+        Permission.INVITATIONS_MANAGE,
+        {"email": "matrix-invitee@example-atlas.com", "role": "viewer"},
+    ),
+    Case("DELETE", f"{ORG}/invitations/{{invitation_id}}", Permission.INVITATIONS_MANAGE),
+    Case("GET", f"{P}/api-keys", Permission.API_KEYS_MANAGE),
+    Case("POST", f"{P}/api-keys", Permission.API_KEYS_MANAGE, {"name": "matrix"}),
+    Case("DELETE", f"{P}/api-keys/{{key_id}}", Permission.API_KEYS_MANAGE),
+    Case("GET", f"{P}/entitlements", Permission.ORG_READ),
+    Case("GET", f"{P}/usage", Permission.USAGE_READ),
+    Case("GET", f"{P}/audit-log", Permission.AUDIT_READ),
+)

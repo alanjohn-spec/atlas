@@ -20,7 +20,7 @@ The source of truth for what is built. Update it at the end of every increment.
 | Increment | Contents | Status |
 |---|---|---|
 | 0a | Docs, ADRs, tooling, compose (db, minio), CI workflow, Makefile | Done |
-| 0b | Backend accounts: migrations with RLS, policy, Google and dev auth, sessions, CSRF, orgs, invitations, API keys, audit, entitlements, usage, rate limits; unit, permission-matrix and isolation tests | Pending |
+| 0b | Backend accounts: migrations with RLS, policy, Google and dev auth, sessions, CSRF, orgs, invitations, API keys, audit, entitlements, usage, rate limits; unit, permission-matrix and isolation tests | Done (119 tests) |
 | 0c | Web: design brief, tokens, shell, sign-in, request access, designed empty Overview, Team, API access, Usage; verified in a browser, light and dark | Pending |
 
 ## Waiting on the product owner

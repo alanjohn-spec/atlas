@@ -1,0 +1,82 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+"""Twelve-factor settings. Validation here is what makes the app refuse to start unsafely."""
+
+from __future__ import annotations
+
+from functools import cached_property
+from pathlib import Path
+from typing import Literal
+
+from pydantic import SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_REPO_ROOT = Path(__file__).resolve().parents[4]
+_DEV_SECRET = "dev-only-insecure-session-secret-change-me-please"  # noqa: S105 - local default
+
+PUBLIC_EMAIL_DOMAINS = frozenset(
+    {
+        "gmail.com",
+        "googlemail.com",
+        "outlook.com",
+        "hotmail.com",
+        "live.com",
+        "yahoo.com",
+        "icloud.com",
+        "me.com",
+        "proton.me",
+        "protonmail.com",
+        "aol.com",
+        "rediffmail.com",
+    }
+)
+
+
+class Settings(BaseSettings):
+    """All configuration, read from `ATLAS_*` environment variables (see .env.example)."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="ATLAS_", env_file=(_REPO_ROOT / ".env",), extra="forbid", frozen=True
+    )
+
+    env: Literal["local", "staging", "production"] = "local"
+    database_url: str
+    migration_database_url: str | None = None
+    public_origin: str = "http://localhost:3100"
+    session_secret: SecretStr = SecretStr(_DEV_SECRET)
+    session_ttl_days: int = 14
+    allowlist: str = ""
+    operators: str = ""
+    default_plan: str = "free"
+    google_client_id: str = ""
+    google_client_secret: SecretStr = SecretStr("")
+    dev_login: bool = False
+    auth_rate_limit_per_minute: int = 20
+
+    @model_validator(mode="after")
+    def _refuse_unsafe(self) -> Settings:
+        if self.dev_login and self.env != "local":
+            raise ValueError("ATLAS_DEV_LOGIN is only allowed when ATLAS_ENV=local")
+        secret = self.session_secret.get_secret_value()
+        if self.env != "local" and (secret == _DEV_SECRET or len(secret) < 32):
+            raise ValueError("ATLAS_SESSION_SECRET must be a unique value of >= 32 characters")
+        if bool(self.google_client_id) != bool(self.google_client_secret.get_secret_value()):
+            raise ValueError("Set both ATLAS_GOOGLE_CLIENT_ID and ATLAS_GOOGLE_CLIENT_SECRET")
+        return self
+
+    @cached_property
+    def allowlist_entries(self) -> frozenset[str]:
+        return _split(self.allowlist)
+
+    @cached_property
+    def operator_emails(self) -> frozenset[str]:
+        return _split(self.operators)
+
+    @property
+    def google_enabled(self) -> bool:
+        return bool(self.google_client_id)
+
+
+def _split(raw: str) -> frozenset[str]:
+    return frozenset(part.strip().lower() for part in raw.split(",") if part.strip())

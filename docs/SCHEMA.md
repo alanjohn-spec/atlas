@@ -9,8 +9,7 @@ Conventions:
 - Primary keys are `uuid` (`gen_random_uuid()`), except append-only, high-volume
   logs (`bigint` identity).
 - Every timestamp is `timestamptz`.
-- Organization-scoped tables carry `org_id uuid not null`, have RLS enabled and
-  forced, and have a policy on `app.org_id`.
+- Organization-scoped tables carry `org_id uuid not null`, have RLS enabled (not forced, see ADR-0006), and have a policy on `app.org_id`.
 - Enumerations that are product vocabulary (roles, relationship classes, price
   types) are `text` with a `CHECK`. Enumerations that are domain data (entity
   types, metrics, commodities) are rows, never enums (Part 4).

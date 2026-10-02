@@ -20,8 +20,11 @@
 - Org-scoped repositories take a `TenantContext` argument — missing it is a type
   error.
 - Every transaction sets `app.org_id`/`app.user_id` via `set_config(..., true)`.
-- RLS is ENABLED and FORCED on org-scoped tables; the app connects as `atlas_app`
-  (not owner, no BYPASSRLS), so policies apply even if a repository forgets a WHERE.
+- RLS is ENABLED on org-scoped tables; the app connects as `atlas_app` (not owner,
+  no BYPASSRLS), so policies apply even if a repository forgets a WHERE. RLS is
+  deliberately not FORCED: FORCE would also bind the owner role, which would break
+  the narrow SECURITY DEFINER lookups below on hosts where the owner is not a
+  superuser (Cloud SQL). The owner role is never used by the running app.
 - Pre-tenant lookups (API key by hash; invitations by email at sign-in) go through
   `SECURITY DEFINER` SQL functions returning the minimum columns, owned by the
   migration role, with `search_path` pinned.
