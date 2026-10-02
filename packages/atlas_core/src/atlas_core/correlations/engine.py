@@ -36,7 +36,7 @@ from scipy import stats
 Frequency = Literal["daily", "weekly", "monthly"]
 ORDER: dict[str, int] = {"daily": 0, "weekly": 1, "monthly": 2}
 LAG_WINDOW: dict[str, int] = {"daily": 10, "weekly": 8, "monthly": 6}
-METHOD_VERSION = "atlas-correlation-v0.1"
+METHOD_VERSION = "atlas-correlation-v0.2"
 
 
 class Params(BaseModel):
@@ -46,7 +46,7 @@ class Params(BaseModel):
 
     min_overlap: int = 30
     min_effective_n: float = 20.0
-    fdr_q: float = 0.05
+    fdr_q: float = 0.01  # see the Gate B report: at 0.05 one negative control slipped through
     min_abs_r: float = 0.2
     stability_blocks: int = 4
     min_block_size: int = 15
@@ -146,13 +146,26 @@ def changes(
 ) -> tuple[dict[int, float], str]:
     """Period-on-period changes on a regular grid; a change is only taken between adjacent
     grid periods (gaps are never bridged)."""
-    use_log = s.kind != "rate" and all(v > 0 for v in values.values())
+    # Log changes for (essentially) positive series. A change touching a zero or negative value
+    # (WTI on 20 April 2020) is undefined in logs: it is skipped and counted, never silently
+    # turned into a level difference for the whole history.
+    positive = sum(v > 0 for v in values.values()) / max(len(values), 1)
+    use_log = s.kind != "rate" and positive >= 0.99
     ordered = sorted((_index(d, frequency), v) for d, v in values.items())
     out: dict[int, float] = {}
+    skipped = 0
     for (i0, v0), (i1, v1) in pairwise(ordered):
-        if i1 - i0 == 1:
-            out[i1] = math.log(v1) - math.log(v0) if use_log else v1 - v0
-    return out, "log change" if use_log else "first difference"
+        if i1 - i0 != 1:
+            continue
+        if not use_log:
+            out[i1] = v1 - v0
+        elif v0 > 0 and v1 > 0:
+            out[i1] = math.log(v1) - math.log(v0)
+        else:
+            skipped += 1
+    if not use_log:
+        return out, "first difference"
+    return out, "log change" + (f" ({skipped} undefined changes skipped)" if skipped else "")
 
 
 # --------------------------------------------------------------------------- statistics

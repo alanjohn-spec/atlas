@@ -29,7 +29,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-METHOD_VERSION = "atlas-signals-v0.2"  # v0.2: seasonal spread from residuals
+METHOD_VERSION = "atlas-signals-v0.3"  # v0.3: undefined log moves skipped
 Frequency = Literal["daily", "weekly", "monthly"]
 
 # Minimum history before an anomaly may be raised (Part 6, configurable).
@@ -217,11 +217,16 @@ def _move_signal(
     minimum: int,
     p: Params,
 ) -> Signal:
-    use_log = s.kind != "rate" and all(v > 0 for _, v in points)
-    moves = [
-        (math.log(b) - math.log(a)) if use_log else (b - a) for (_, a), (_, b) in pairwise(points)
+    positive = sum(v > 0 for _, v in points) / len(points)
+    use_log = s.kind != "rate" and positive >= 0.99
+    moves: list[float | None] = [
+        (math.log(b) - math.log(a) if a > 0 and b > 0 else None) if use_log else (b - a)
+        for (_, a), (_, b) in pairwise(points)
     ]
-    latest, past = moves[-1], moves[:-1][-ROLLING_WINDOW[s.frequency] :]
+    if moves[-1] is None:  # e.g. a price at or below zero: a percentage move is undefined
+        return _change_only(s, when, current, previous, pct, 0, minimum, p)
+    latest = moves[-1]
+    past = [m for m in moves[:-1] if m is not None][-ROLLING_WINDOW[s.frequency] :]
     window_start = points[-len(past) - 1][0] if past else None
     what = "change" if not use_log else "percentage change"
     if len(past) < minimum:

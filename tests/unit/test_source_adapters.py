@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import io
 from collections.abc import Callable
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import httpx
@@ -16,6 +16,7 @@ import openpyxl
 import pytest
 
 from atlas_core.pipelines.adapters.commodities.world_bank import PinkSheetAdapter
+from atlas_core.pipelines.adapters.energy.eia import EiaSeriesAdapter
 from atlas_core.pipelines.adapters.energy.jodi import JodiPrimaryAdapter
 from atlas_core.pipelines.adapters.macro.fred import FredSeriesAdapter
 from atlas_core.pipelines.adapters.rates.us_treasury import TreasuryYieldCurveAdapter
@@ -213,3 +214,35 @@ async def test_jodi_filters_country_and_skips_confidential_values() -> None:
     assert all(r.original_unit == "kt" for r in rows)  # KBD rows are not mapped
     assert {r.attributes["assessment_code"] for r in rows} <= {"1", "2", "3"}
     assert len({r.period_start for r in rows}) == 2  # UAE rows filtered out by country
+
+
+async def test_eia_weekly_dates_by_week_end_and_never_stores_the_key() -> None:
+    body = (FIXTURES / "eia_wcestus1_page.json").read_bytes()
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, content=body)
+
+    cfg = load_config(CONFIG_DIR / "eia_weekly_petroleum.yaml")
+    only_stocks = cfg.model_copy(update={"series": [cfg.series[0]]})
+    adapter = EiaSeriesAdapter(only_stocks, {"eia_api_key": "SECRET-KEY"}, http(handler))
+    payloads = [
+        p async for p in adapter.extract(Window(start=date(2026, 9, 1), end=date(2026, 10, 2)))
+    ]
+    assert "SECRET-KEY" in str(seen[0].url)  # sent to EIA...
+    assert all("SECRET-KEY" not in p.source_url for p in payloads)  # ...never stored
+    assert all(b"SECRET-KEY" not in p.content for p in payloads)
+    rows = [r for p in payloads for rec in adapter.parse(p) for r in adapter.to_canonical(rec)]
+    first = rows[0]
+    assert first.source_series_key == "PET.WCESTUS1.W"  # EIA's short code does not override it
+    assert first.period_end.weekday() == 4  # EIA dates weeks by their Friday
+    assert first.period_start == first.period_end - timedelta(days=6)
+    assert first.original_unit == "kbbl"
+
+
+async def test_eia_refuses_to_run_without_a_key() -> None:
+    cfg = load_config(CONFIG_DIR / "eia_weekly_petroleum.yaml")
+    adapter = EiaSeriesAdapter(cfg, {}, http(lambda _: httpx.Response(200, json={})))
+    with pytest.raises(RuntimeError, match="ATLAS_EIA_API_KEY"):
+        await rows_from(adapter, Window(start=None, end=date(2026, 10, 2)))

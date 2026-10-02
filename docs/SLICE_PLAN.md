@@ -6,9 +6,9 @@ The source of truth for what is built. Update it at the end of every increment.
 |---|---|---|---|
 | 0 | Foundation and accounts: repo, CI, compose, tokens, shell, Google sign-in, orgs and roles, allowlist, audit log, entitlements stub | An allowlisted user signs in with Google and lands on an empty, designed Overview; tenant isolation tests pass | Built. Isolation tests pass. Live Google sign-in is unverified until the OAuth client exists; the flow is tested offline with a local RSA key, and dev-login proves the rest in a browser. |
 | 1 | Ontology, commodities, demo data, Explore map | Both countries render with commodity layers; radius and containment work; unit tests pass; DEMO badges visible | **Gate passed** (see Slice 1 evidence below) |
-| 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | Built and tested on DEMO data. **Gate waits on the EIA API key** (real EIA load) |
+| 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | **Gate passed** (live EIA, 2026-10-02) |
 | 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | Built: Treasury, FRED, World Bank live; JODI live but gated on terms; PPAC deferred (see the source plan) |
-| 4 | Correlation engine v0 and `docs/validation/feasibility.md` | Gate B go | **GO** (generated report, 2026-10-02). Product-owner review requested; building continues per the standing instruction. |
+| 4 | Correlation engine v0 and `docs/validation/feasibility.md` | Gate B go | **GO** with EIA: 21 series / 6 sources, 7/7 sanity, 0/12 controls (q ≤ 0.01; the looser-threshold result is disclosed). Product-owner review requested. |
 | 5 | Signals and Overview | Planted anomalies found; every signal shows its calculation | **Gate passed** (Gate A waived) |
 | 6 | Signal detail, Moves with, evidence, entity pages, exports | Every number opens its source trail; wording tests pass | Next |
 | 7 | Relationships, `phrase_for`, causal rule set, Impact | No causal edge without evidence | Not started |
@@ -42,8 +42,8 @@ Known gaps:
 
 | Gate item | Evidence |
 |---|---|
-| A refresh from a clean database loads real EIA data | **Pending: needs `ATLAS_EIA_API_KEY`.** The same path is proven with 3 DEMO datasets (9 series, about 9,700 values). |
-| A second run is a no-op | test_pipelines `test_first_load_rerun_and_revision`. Locally, `demo_us_weekly` ran: full load, then incremental with 27 unchanged rows, then no change. |
+| A refresh from a clean database loads real EIA data | Live: 7 EIA series loaded (WTI from 1986, Brent, Henry Hub, NY Harbor gasoline daily; US crude stocks, refinery utilization and imports weekly). The first run exposed an adapter bug (every row quarantined while the run still "succeeded"): fixed, and a new `quarantine_rate` quality check now fails such runs. The stored artifacts were then reprocessed without calling EIA. |
+| A second run is a no-op | Live: both EIA datasets returned `no_change` on refresh. Also `test_first_load_rerun_and_revision`. |
 | A revised value creates a new vintage | Same test: revision 1 is current, revision 0 is kept, and `observations_as_of` returns the old value |
 | A dataset without a licence record cannot reach customers | `test_licence_gate_and_operator_queue`: hidden from `/datasets`, 404 on observations, visible to operators as hidden, and shown once the record is completed |
 | Also proven | A failing quality check publishes nothing; a dry run writes nothing; unmapped and unresolvable rows are quarantined with reasons; schema drift fails validation; one run per dataset (advisory lock); copyrighted series are filtered; operator-only queue with 409 on a duplicate; every admin route refuses org owners |
@@ -93,7 +93,7 @@ Known gaps: the five-minute test (an unaided analyst) has not been run by a huma
 | Item | Needed for | Status |
 |---|---|---|
 | Google OAuth client ID and secret | Slice 0 gate (live Google sign-in) | Instructions in the README; the dev-login path covers local testing |
-| EIA API key | Slice 2 gate | Will be requested at Slice 2 |
+| EIA API key | Slice 2 gate | **Done** (2026-10-02) |
 | Claude API key approval | Slice 8 live answers | Not requested; Ask runs on a fake provider |
 | Confirm licence records (all marked "engineering draft") | Customer display of every real source | Admin → Licences lists them |
 | JODI written confirmation of commercial use | Showing India's real data to customers | Data is loaded but hidden |

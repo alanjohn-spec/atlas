@@ -132,3 +132,16 @@ def test_wording_names_periods_naturally() -> None:
     falling = evaluate(prices(jump=-0.2))
     assert falling is not None
     assert re.search(r" fell \d+\.\d% on \d+ \w+ \d{4}$", falling.headline), falling.headline
+
+
+def test_a_negative_price_does_not_turn_moves_into_level_differences() -> None:
+    series = prices(n=600)
+    points = list(series.points)
+    points[300] = (points[300][0], -3.0)
+    sig = evaluate(series.model_copy(update={"points": points}))
+    assert sig is not None
+    assert sig.basis == "move"
+    assert "percentage change" in sig.calculation
+    at_negative = evaluate(series.model_copy(update={"points": points[:301]}))
+    assert at_negative is not None
+    assert at_negative.signal_type == "PERCENT_CHANGE"  # undefined move: change only, no score

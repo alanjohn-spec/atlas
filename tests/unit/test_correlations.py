@@ -215,3 +215,19 @@ def test_controls_are_tested_against_real_series_only() -> None:
     assert len(pairs) == 3 + 6  # 3 real pairs + 2 controls x 3 real series
     assert ("C0", "C1") not in pairs
     assert ("C1", "C0") not in pairs
+
+
+def test_a_negative_price_skips_one_change_instead_of_switching_the_whole_series() -> None:
+    # Regression: WTI settled at -$37.63 on 20 April 2020. One undefined log change once
+    # switched 40 years of WTI to level differences.
+    n = 300
+    a = price("A", RNG.normal(0, 0.02, n), months(n))
+    points = list(a.points)
+    points[150] = (points[150][0], -5.0)
+    rel_series = a.model_copy(update={"points": points})
+    values, _ = align(rel_series, "monthly")
+    from atlas_core.correlations.engine import changes
+
+    out, how = changes(values, rel_series, "monthly")
+    assert how == "log change (2 undefined changes skipped)"
+    assert len(out) == n - 1 - 2

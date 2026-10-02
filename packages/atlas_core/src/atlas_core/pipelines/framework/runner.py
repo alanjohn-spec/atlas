@@ -631,6 +631,7 @@ class Runner:
             qc.check_duplicates(qrows),
             qc.check_units([*qrows]),
             qc.check_spikes(qrows, history, q),
+            qc.check_quarantine_rate(ctx.counts["read"], len(ctx.quarantine), q),
             qc.check_row_count(
                 ctx.counts["read"], previous if ctx.window.mode is RunMode.INCREMENTAL else None, q
             ),

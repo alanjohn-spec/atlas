@@ -1,0 +1,27 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+id: eia_spot_prices_daily
+name: EIA daily spot prices
+adapter: atlas_core.pipelines.adapters.energy.eia:EiaSeriesAdapter
+source: eia
+licence: eia-public-domain
+country: US
+cadence: daily
+frequency: daily
+schedule: "0 21 * * 1-5"
+freshness: {expected_every_days: 1, late_after_days: 5, stale_after_days: 12}
+series:
+  - {source_key: PET.RWTC.D, metric: crude_spot_price, name: "WTI crude oil spot, Cushing (EIA)",
+     entity: {scheme: atlas_commodity, value: wti}, original_unit: usd_bbl,
+     price: {price_type: spot, venue_or_benchmark: "WTI Cushing, OK FOB", currency: USD}}
+  - {source_key: PET.RBRTE.D, metric: crude_spot_price, name: "Brent crude oil spot (EIA)",
+     entity: {scheme: atlas_commodity, value: brent}, original_unit: usd_bbl,
+     price: {price_type: spot, venue_or_benchmark: "Europe Brent FOB", currency: USD}}
+  - {source_key: NG.RNGWHHD.D, metric: natural_gas_spot_price, name: "Henry Hub natural gas spot (EIA)",
+     entity: {scheme: atlas_commodity, value: natural_gas}, original_unit: usd_mmbtu,
+     price: {price_type: spot, venue_or_benchmark: "Henry Hub", currency: USD}}
+  - {source_key: PET.EER_EPMRU_PF4_Y35NY_DPG.D, metric: gasoline_spot_price, name: "NY Harbor conventional gasoline spot (EIA)",
+     entity: {scheme: atlas_commodity, value: gasoline}, original_unit: usd_gal,
+     price: {price_type: spot, venue_or_benchmark: "New York Harbor conventional regular FOB", currency: USD}}
+quality: {min_value: -50, max_value: 1000, max_null_rate: 0, spike_sigma: 15}

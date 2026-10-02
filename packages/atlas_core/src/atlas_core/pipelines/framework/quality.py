@@ -160,3 +160,14 @@ def check_schema(
         severity="warn",
         detail=f"new fields appeared: {sorted(extra)}" if extra else "matches the expected schema",
     )
+
+
+def check_quarantine_rate(read: int, quarantined: int, q: Quality) -> CheckResult:
+    """A run that cannot use most of what it read is broken, not successful."""
+    rate = quarantined / read if read else 0.0
+    return CheckResult(
+        name="quarantine_rate",
+        passed=rate <= q.max_quarantine_rate,
+        severity="fail",
+        detail=f"{rate:.1%} of records quarantined (limit {q.max_quarantine_rate:.0%})",
+    )

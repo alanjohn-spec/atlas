@@ -232,26 +232,35 @@ def _same(existing: Any, sig: Signal) -> bool:
 
 
 async def _retire(db: AsyncSession, series_id: UUID, since: date, kept: set[date]) -> int:
-    """Signals in the recomputed range that no longer qualify, or come from an older method,
-    step aside with a note; they are kept for the record, never silently deleted."""
-    result = await db.execute(
+    """Signals in the recomputed range step aside with a note saying why - replaced by a newer
+    method, or no longer unusual. They are kept for the record, never silently deleted."""
+    replaced = await db.execute(
         text(
-            """
-            UPDATE signals SET superseded_by = id,
-              revision_note = coalesce(revision_note || ' ', '') || :note
-             WHERE series_id = :s AND superseded_by IS NULL AND period_start >= :since
-               AND (method <> :m OR NOT (period_start = ANY(CAST(:kept AS date[]))))
-            """
+            "UPDATE signals SET superseded_by = id, revision_note = :note "
+            "WHERE series_id = :s AND superseded_by IS NULL AND period_start >= :since "
+            "AND method <> :m"
         ),
         {
             "s": series_id,
             "since": since,
             "m": METHOD_VERSION,
-            "kept": sorted(kept),
-            "note": f"Retired on recomputation with {METHOD_VERSION}: no longer flagged.",
+            "note": f"Replaced by a recomputation with {METHOD_VERSION}.",
         },
     )
-    return int(result.rowcount or 0)  # type: ignore[attr-defined]
+    dropped = await db.execute(
+        text(
+            "UPDATE signals SET superseded_by = id, revision_note = :note "
+            "WHERE series_id = :s AND superseded_by IS NULL AND period_start >= :since "
+            "AND NOT (period_start = ANY(CAST(:kept AS date[])))"
+        ),
+        {
+            "s": series_id,
+            "since": since,
+            "kept": sorted(kept),
+            "note": f"No longer flagged when recomputed with {METHOD_VERSION}.",
+        },
+    )
+    return int((replaced.rowcount or 0) + (dropped.rowcount or 0))  # type: ignore[attr-defined]
 
 
 async def recluster(db: AsyncSession) -> int:

@@ -114,6 +114,7 @@ def make_config(
     licence: str = "atlas-demo",
     is_demo: bool = True,
     extra_series: list[dict[str, Any]] | None = None,
+    quarantine_limit: float = 0.05,
 ) -> DatasetConfig:
     return DatasetConfig.model_validate(
         {
@@ -145,7 +146,12 @@ def make_config(
                 },
                 *(extra_series or []),
             ],
-            "quality": {"min_value": 0, "max_value": 1_000_000, "max_null_rate": 0},
+            "quality": {
+                "min_value": 0,
+                "max_value": 1_000_000,
+                "max_null_rate": 0,
+                "max_quarantine_rate": quarantine_limit,
+            },
         }
     )
 
@@ -313,6 +319,7 @@ async def test_unusable_rows_are_quarantined_with_a_reason(platform: tuple[Datab
     }
     cfg = make_config(
         "t_quarantine",
+        quarantine_limit=0.5,  # this test is about quarantine itself
         extra_series=[
             {
                 "source_key": "GHOST",
@@ -447,12 +454,12 @@ async def test_config_change_is_applied_even_when_source_bytes_are_unchanged(
 ) -> None:
     source = FakeSource()
     source.points = {"STOCKS": weekly(3, 400_000), "IMPORTS": weekly(3, 6.0)}
-    only_stocks = make_config("t_config_change")
+    only_stocks = make_config("t_config_change", quarantine_limit=0.6)
     only_stocks = only_stocks.model_copy(update={"series": [only_stocks.series[0]]})
     first = await runner_for(platform, source).run(only_stocks)
     assert first.counts["new"] == 3  # IMPORTS rows were quarantined as unmapped
 
-    both = make_config("t_config_change")  # same bytes, one more series mapped
+    both = make_config("t_config_change", quarantine_limit=0.6)  # one more series mapped
     second = await runner_for(platform, source).run(both)
     assert second.status is RunStatus.SUCCEEDED, "a config change must not look like 'no change'"
     assert second.counts["new"] == 3
@@ -474,3 +481,12 @@ async def test_reprocess_reads_stored_artifacts_without_calling_the_source(
     assert report.status is RunStatus.SUCCEEDED
     assert report.counts["artifacts"] == 2
     assert report.counts["unchanged"] == 6
+
+
+async def test_a_run_that_cannot_use_its_records_fails(platform: tuple[Database, Path]) -> None:
+    # Regression: an adapter bug once quarantined every record and the run still "succeeded".
+    source = FakeSource()
+    source.points = {"UNMAPPED_A": weekly(5, 1.0), "UNMAPPED_B": weekly(5, 2.0)}
+    report = await runner_for(platform, source).run(make_config("t_all_quarantined"))
+    assert report.status is RunStatus.FAILED
+    assert "quarantine_rate" in (report.error or "")

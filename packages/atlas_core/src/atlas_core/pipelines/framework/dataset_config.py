@@ -78,6 +78,7 @@ class Quality(_Strict):
     spike_sigma: float = Field(default=8.0, gt=0)
     row_count_drop_pct: float = Field(default=50.0, gt=0, le=100)
     revision_tolerance: float = Field(default=1e-9, ge=0)
+    max_quarantine_rate: float = Field(default=0.05, ge=0, le=1)
 
 
 class DatasetConfig(_Strict):

@@ -59,6 +59,20 @@ class Expectation(BaseModel):
 
 EXPECTED: list[Expectation] = [
     Expectation(
+        a="PET.RBRTE.D",
+        b="PET.RWTC.D",
+        sign=1,
+        max_abs_lag=1,
+        why="Daily Brent and WTI (EIA) price the same light sweet crude; closing times differ",
+    ),
+    Expectation(
+        a="PET.RWTC.D",
+        b="PET.EER_EPMRU_PF4_Y35NY_DPG.D",
+        sign=1,
+        max_abs_lag=1,
+        why="Gasoline is refined from crude; its price tracks crude day to day",
+    ),
+    Expectation(
         a="Crude oil, Brent",
         b="Crude oil, WTI",
         sign=1,
@@ -183,7 +197,15 @@ def controls(inputs: Sequence[SeriesInput]) -> tuple[list[SeriesInput], list[Con
     picks = [
         s
         for s in inputs
-        if s.key in {"Crude oil, Brent", "10 Yr", "DTWEXBGS", "Copper", "CRUDEOIL.TOTIMPSB.KTONS"}
+        if s.key
+        in {
+            "Crude oil, Brent",
+            "10 Yr",
+            "DTWEXBGS",
+            "Copper",
+            "CRUDEOIL.TOTIMPSB.KTONS",
+            "PET.RWTC.D",
+        }
     ]
     for s in picks:
         values = np.array([v for _, v in s.points])
@@ -385,22 +407,45 @@ def render(result: Result, *, idempotency: Sequence[tuple[str, str, str]]) -> st
         f"- {len(control_hits)} discoveries involving the {len(result.controls)} negative controls "
         "(must be 0)."
     )
+    loose = [
+        r
+        for r in result.relationships
+        if (r.leader in keys_control or r.follower in keys_control)
+        and r.q_value is not None
+        and r.q_value <= 0.05
+        and abs(r.r_pearson or 0) >= p.min_abs_r
+        and abs(r.r_spearman or 0) >= p.min_abs_r
+        and (r.r_pearson or 0) * (r.r_spearman or 0) > 0
+    ]
+    w(
+        f"- Sensitivity: at the looser q ≤ 0.05, {len(loose)} control "
+        f"pair{'s' if len(loose) != 1 else ''} would pass, which is within what a 5% "
+        f"false-discovery rate allows. ATLAS uses q ≤ {p.fdr_q}; this line is printed so the "
+        "threshold cannot be quietly tuned."
+    )
     w(
         f"- {len(real_hits)} relationships discovered among {result.pairs_tested} pairs tested "
         f"(false-discovery rate held at q ≤ {p.fdr_q})."
     )
     w("")
-    w(
-        "**Assessment — caveats the product owner should weigh:** the EIA series that Part 9 names "
-        "(daily WTI, Brent, Henry Hub, US stocks, refinery utilization and imports) are **not in "
-        "this run**: "
-        "they wait on the EIA API key. Monthly Brent, WTI and Dubai averages from the World Bank "
-        "stand in "
-        "for the crude sanity checks. India's only real series (JODI) are loaded but **hidden "
-        "from customers** "
-        "until JODI confirms commercial-use terms; they are analysed here because feasibility is "
-        "internal."
+    has_eia = any(s.dataset_id.startswith("eia_") for s in result.series)
+    gated = sorted({s.dataset_id for s in result.series if not s.visible})
+    caveats = []
+    if not has_eia:
+        caveats.append(
+            "the EIA series that Part 9 names are not in this run (they need the EIA API key); "
+            "World Bank monthly averages stand in for the crude checks"
+        )
+    if gated:
+        caveats.append(
+            f"{', '.join(gated)} {'is' if len(gated) == 1 else 'are'} loaded but hidden from "
+            "customers until the licence record is complete; analysed here because feasibility "
+            "is internal"
+        )
+    caveats.append(
+        "every licence record is an engineering draft awaiting product-owner confirmation"
     )
+    w("**Assessment — caveats the product owner should weigh:** " + "; ".join(caveats) + ".")
     w("")
     w("## Method")
     w("")
