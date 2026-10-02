@@ -4,7 +4,7 @@ The source of truth for what is built. Update it at the end of every increment.
 
 | Slice | Scope | Gate | Status |
 |---|---|---|---|
-| 0 | Foundation and accounts: repo, CI, compose, tokens, shell, Google sign-in, orgs and roles, allowlist, audit log, entitlements stub | An allowlisted user signs in with Google and lands on an empty, designed Overview; tenant isolation tests pass | Built. Isolation tests pass. Live Google sign-in is unverified until the OAuth client exists; the flow is tested offline with a local RSA key, and dev-login proves the rest in a browser. |
+| 0 | Foundation and accounts: repo, CI, compose, tokens, shell, Google sign-in, orgs and roles, allowlist, audit log, entitlements stub | An allowlisted user signs in with Google and lands on an empty, designed Overview; tenant isolation tests pass | **Gate passed** (2026-10-02): the product owner signed in with Google and landed on the Overview; isolation tests pass. |
 | 1 | Ontology, commodities, demo data, Explore map | Both countries render with commodity layers; radius and containment work; unit tests pass; DEMO badges visible | **Gate passed** (see Slice 1 evidence below) |
 | 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | **Gate passed** (live EIA, 2026-10-02) |
 | 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | Built: Treasury, FRED, World Bank live; JODI live but gated on terms; PPAC deferred (see the source plan) |
@@ -92,7 +92,7 @@ Known gaps: the five-minute test (an unaided analyst) has not been run by a huma
 
 | Item | Needed for | Status |
 |---|---|---|
-| Google OAuth client ID and secret | Slice 0 gate (live Google sign-in) | Client configured (project ATLAS, Testing mode, 2 test users). **Awaiting the first real sign-in by the product owner.** |
+| Google OAuth client ID and secret | Slice 0 gate (live Google sign-in) | **Done**: real Google sign-in verified by the product owner (2026-10-02). |
 | EIA API key | Slice 2 gate | **Done** (2026-10-02) |
 | Claude API key approval | Slice 8 live answers | Not requested; Ask runs on a fake provider |
 | Confirm licence records (all marked "engineering draft") | Customer display of every real source | Admin → Licences lists them |
