@@ -4,7 +4,7 @@ The source of truth for what is built. Update it at the end of every increment.
 
 | Slice | Scope | Gate | Status |
 |---|---|---|---|
-| 0 | Foundation and accounts: repo, CI, compose, tokens, shell, Google sign-in, orgs and roles, allowlist, audit log, entitlements stub | An allowlisted user signs in with Google and lands on an empty, designed Overview; tenant isolation tests pass | In progress |
+| 0 | Foundation and accounts: repo, CI, compose, tokens, shell, Google sign-in, orgs and roles, allowlist, audit log, entitlements stub | An allowlisted user signs in with Google and lands on an empty, designed Overview; tenant isolation tests pass | Built. Isolation tests pass. Live Google sign-in is unverified until the OAuth client exists; the flow is tested offline with a local RSA key, and dev-login proves the rest in a browser. |
 | 1 | Ontology, commodities, demo data, Explore map | Both countries render with commodity layers; radius and containment work; unit tests pass; DEMO badges visible | Not started |
 | 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | Not started |
 | 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | Not started |
@@ -19,9 +19,9 @@ The source of truth for what is built. Update it at the end of every increment.
 
 | Increment | Contents | Status |
 |---|---|---|
-| 0a | Docs, ADRs, tooling, compose (db, minio), CI workflow, Makefile | Done |
-| 0b | Backend accounts: migrations with RLS, policy, Google and dev auth, sessions, CSRF, orgs, invitations, API keys, audit, entitlements, usage, rate limits; unit, permission-matrix and isolation tests | Done (119 tests) |
-| 0c | Web: design brief, tokens, shell, sign-in, request access, designed empty Overview, Team, API access, Usage; verified in a browser, light and dark | Pending |
+| 0a | Docs, ADRs, tooling, compose (PostGIS; object storage joins in Slice 2), CI workflow, Makefile | Done |
+| 0b | Backend accounts: migrations with RLS, policy, Google and dev auth, sessions, CSRF, orgs, invitations, API keys, audit, entitlements, usage, rate limits; unit, permission-matrix and isolation tests | Done |
+| 0c | Web: design brief, tokens, shell, sign-in, request access, designed empty Overview, Team, API access, Usage, Settings, Data health; typed client generated from OpenAPI; verified in system Chrome, light and dark, plus phone width | Done |
 
 ## Waiting on the product owner
 

@@ -20,8 +20,8 @@ FRAMEWORK_MODULES = {"fastapi", "starlette", "uvicorn"}
 
 
 def tracked_files() -> list[Path]:
-    out = subprocess.run(  # noqa: S603 - fixed argv
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],  # noqa: S607
+    out = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],  # noqa: S607 - git from PATH, fixed argv
         cwd=ROOT,
         capture_output=True,
         text=True,
