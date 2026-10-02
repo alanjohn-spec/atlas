@@ -92,7 +92,7 @@ Known gaps: the five-minute test (an unaided analyst) has not been run by a huma
 
 | Item | Needed for | Status |
 |---|---|---|
-| Google OAuth client ID and secret | Slice 0 gate (live Google sign-in) | Instructions in the README; the dev-login path covers local testing |
+| Google OAuth client ID and secret | Slice 0 gate (live Google sign-in) | Client configured (project ATLAS, Testing mode, 2 test users). **Awaiting the first real sign-in by the product owner.** |
 | EIA API key | Slice 2 gate | **Done** (2026-10-02) |
 | Claude API key approval | Slice 8 live answers | Not requested; Ask runs on a fake provider |
 | Confirm licence records (all marked "engineering draft") | Customer display of every real source | Admin → Licences lists them |

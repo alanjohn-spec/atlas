@@ -229,3 +229,21 @@ async def test_health_ready_and_headers(app: FastAPI) -> None:
     missing = await client.get("/api/v1/nope")
     assert missing.status_code == 404
     assert missing.json()["error"]["code"] == "not_found"
+
+
+async def test_local_http_drops_the_secure_flag_but_nothing_else(
+    test_database: ScratchDatabase,
+) -> None:
+    from atlas_api.main import create_app
+    from tests.integration.conftest import settings_for
+
+    app = create_app(settings_for(test_database, public_origin="http://localhost:3100"))
+    client = client_for(app)
+    response = await client.post("/api/v1/auth/dev-login", json={"email": fresh()})
+    session = next(
+        c for c in response.headers.get_list("set-cookie") if c.startswith("atlas_session=")
+    )
+    assert "secure" not in session.lower()  # Safari rejects Secure cookies on http://localhost
+    assert "httponly" in session.lower()
+    assert "samesite=lax" in session.lower()
+    await app.state.database.dispose()

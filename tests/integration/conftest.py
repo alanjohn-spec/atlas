@@ -83,6 +83,7 @@ def owner_sql(db: ScratchDatabase, sql: str, params: dict[str, Any] | None = Non
 def settings_for(db: ScratchDatabase, **overrides: Any) -> Settings:
     values: dict[str, Any] = {
         "env": "local",
+        "public_origin": "https://testserver",
         "database_url": db.app_url,
         "dev_login": True,
         "allowlist": "@acme-atlas.com,@bolt-atlas.com,@core-atlas.com,@roles-atlas.com",

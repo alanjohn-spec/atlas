@@ -89,22 +89,36 @@ async def limit(request: Request) -> None:
 def set_session_cookies(response: Response, settings: Settings, token: str) -> None:
     max_age = settings.session_ttl_days * 86400
     response.set_cookie(
-        SESSION_COOKIE, token, max_age=max_age, httponly=True, secure=True, samesite="lax", path="/"
+        SESSION_COOKIE,
+        token,
+        max_age=max_age,
+        httponly=True,
+        secure=_secure(settings),
+        samesite="lax",
+        path="/",
     )
     response.set_cookie(
         CSRF_COOKIE,
         csrf_token(settings.session_secret.get_secret_value(), token),
         max_age=max_age,
         httponly=False,
-        secure=True,
+        secure=_secure(settings),
         samesite="lax",
         path="/",
     )
 
 
-def clear_session_cookies(response: Response) -> None:
-    response.delete_cookie(SESSION_COOKIE, path="/", secure=True, httponly=True, samesite="lax")
-    response.delete_cookie(CSRF_COOKIE, path="/", secure=True, samesite="lax")
+def _secure(settings: Settings) -> bool:
+    """Secure cookies whenever the app is served over https (always outside local). Plain
+    http://localhost needs them off: Safari drops Secure cookies on http even for localhost."""
+    return settings.env != "local" or settings.public_origin.startswith("https://")
+
+
+def clear_session_cookies(response: Response, settings: Settings) -> None:
+    response.delete_cookie(
+        SESSION_COOKIE, path="/", secure=_secure(settings), httponly=True, samesite="lax"
+    )
+    response.delete_cookie(CSRF_COOKIE, path="/", secure=_secure(settings), samesite="lax")
 
 
 async def _start_session(
@@ -218,5 +232,5 @@ async def logout(request: Request, db: DB, who: SignedIn, meta: Meta) -> Respons
         db, "auth.sign_out", org_id=principal.org_id, actor_user_id=principal.user_id, meta=meta
     )
     response = Response(status_code=204)
-    clear_session_cookies(response)
+    clear_session_cookies(response, settings_of(request))
     return response
