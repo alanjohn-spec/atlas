@@ -1,0 +1,32 @@
+# Slice plan and gate status
+
+The source of truth for what is built. Update it at the end of every increment.
+
+| Slice | Scope | Gate | Status |
+|---|---|---|---|
+| 0 | Foundation and accounts: repo, CI, compose, tokens, shell, Google sign-in, orgs and roles, allowlist, audit log, entitlements stub | An allowlisted user signs in with Google and lands on an empty, designed Overview; tenant isolation tests pass | In progress |
+| 1 | Ontology, commodities, demo data, Explore map | Both countries render with commodity layers; radius and containment work; unit tests pass; DEMO badges visible | Not started |
+| 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | Not started |
+| 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | Not started |
+| 4 | Correlation engine v0 and `docs/validation/feasibility.md` | Gate B go | Not started |
+| 5 | Signals and Overview | Planted anomalies found; every signal shows its calculation | Not started (Gate A waived) |
+| 6 | Signal detail, Moves with, evidence, entity pages, exports | Every number opens its source trail; wording tests pass | Not started |
+| 7 | Relationships, `phrase_for`, causal rule set, Impact | No causal edge without evidence | Not started |
+| 8 | Ask, API keys, REST, MCP, golden evaluation set | 100% numeric grounding and citation coverage on the golden set | Not started |
+| 9 | Watchlists, alerts, hardening | Launch checklist | Not started |
+
+## Slice 0 increments
+
+| Increment | Contents | Status |
+|---|---|---|
+| 0a | Docs, ADRs, tooling, compose (db, minio), CI workflow, Makefile | Done |
+| 0b | Backend accounts: migrations with RLS, policy, Google and dev auth, sessions, CSRF, orgs, invitations, API keys, audit, entitlements, usage, rate limits; unit, permission-matrix and isolation tests | Pending |
+| 0c | Web: design brief, tokens, shell, sign-in, request access, designed empty Overview, Team, API access, Usage; verified in a browser, light and dark | Pending |
+
+## Waiting on the product owner
+
+| Item | Needed for | Status |
+|---|---|---|
+| Google OAuth client ID and secret | Slice 0 gate (live Google sign-in) | Instructions in the README; the dev-login path covers local testing |
+| EIA API key | Slice 2 gate | Will be requested at Slice 2 |
+| Claude API key approval | Slice 8 live answers | Not requested; Ask runs on a fake provider |

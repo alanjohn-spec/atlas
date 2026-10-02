@@ -1,0 +1,38 @@
+# Tooling configuration for the whole Python workspace (packages/atlas_core, apps/api, tests).
+# Installable packages have their own pyproject.toml files.
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["apps/web", "apps/api/migrations/versions"]
+
+[tool.ruff.lint]
+# 13 rule families, as in Foundry; ignores are per line with a reason, never blanket.
+select = ["E", "W", "F", "I", "B", "UP", "N", "S", "C4", "SIM", "RUF", "ASYNC", "PT"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["atlas_core", "atlas_api", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]  # asserts and literal test secrets are the point of tests
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["packages/atlas_core/src", "apps/api/src", "apps/api/migrations", "tests"]
+plugins = ["pydantic.mypy"]
+mypy_path = ["packages/atlas_core/src", "apps/api/src"]
+namespace_packages = true
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["alembic.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+markers = ["integration: needs the PostGIS test database (see ADR-0005)"]
+addopts = "-q"

@@ -1,0 +1,78 @@
+# Schema
+
+PostgreSQL 16 with PostGIS, managed by Alembic (`apps/api/migrations`). This file
+is the reference for every table, grouped as in Part 4. **Status** says which
+slice creates each one. Update this file in the same commit as the migration that
+changes it.
+
+Conventions:
+- Primary keys are `uuid` (`gen_random_uuid()`), except append-only, high-volume
+  logs (`bigint` identity).
+- Every timestamp is `timestamptz`.
+- Organization-scoped tables carry `org_id uuid not null`, have RLS enabled and
+  forced, and have a policy on `app.org_id`.
+- Enumerations that are product vocabulary (roles, relationship classes, price
+  types) are `text` with a `CHECK`. Enumerations that are domain data (entity
+  types, metrics, commodities) are rows, never enums (Part 4).
+
+## Accounts — Slice 0
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `users` | id, auth_provider, auth_subject, email, name, avatar_url, is_operator, created_at, last_login_at, deleted_at | Unique on (auth_provider, auth_subject). Stores only the provider sub, email, name and avatar (Part 3). Global, no RLS: users are reachable only by joining memberships. |
+| `organizations` | id, name, primary_domain, auto_join_domain (default false), created_at | RLS: visible when it is the current org or the current user is a member. |
+| `memberships` | id, org_id, user_id, role, created_at | Role is owner, admin, analyst or viewer. Unique on (org_id, user_id). RLS: current org, or the current user's own rows. |
+| `invitations` | id, org_id, email, role, invited_by, created_at, expires_at, accepted_at, revoked_at | RLS on org. Read before an org is known only through `atlas_invitations_for_email()` (SECURITY DEFINER). |
+| `plans` | id (text: free, team, enterprise), name, entitlements (jsonb), is_public | Global. Plans are data (Part 3). `entitlements` is validated by the Pydantic `PlanEntitlements` model on every read. |
+| `subscriptions` | id, org_id, plan_id, status, provider, provider_ref, started_at, ended_at | RLS. Every org gets `free / active / provider = none` on creation. This is the seam where Stripe will plug in. |
+| `usage_events` | id (bigint), org_id, user_id, api_key_id, kind, quantity, occurred_at, metadata | RLS. Append-only (UPDATE and DELETE revoked). Kinds: `ai_question`, `alert_delivery`, `export`, `api_call`, `mcp_call`. |
+| `api_keys` | id, org_id, name, prefix, key_hash, scopes (text[]), created_by, created_at, last_used_at, revoked_at | RLS. `key_hash` is SHA-256 of a 256-bit random secret. The full key is shown once. Resolved by `atlas_resolve_api_key(hash)` (SECURITY DEFINER). |
+| `audit_log` | id (bigint), org_id (nullable), actor_user_id, actor_api_key_id, action, target_type, target_id, metadata, ip, user_agent, occurred_at | Append-only, enforced by a trigger that raises on UPDATE or DELETE plus revoked privileges. RLS allows reading only the current org's rows. |
+| `sessions` | id, token_hash, user_id, org_id, created_at, expires_at, last_seen_at, revoked_at, ip, user_agent | Keyed by the SHA-256 of a cookie token. No RLS: it is accessed only by token hash. `org_id` is the session's active organization. |
+| `auth_flows` | state_hash, provider, code_verifier, nonce, redirect_after, created_at, expires_at | Server-side PKCE and nonce for an in-flight OIDC login. Single use, with a 10-minute expiry. |
+| `rate_limit_counters` | key, window_start, count | Fixed-window counters in the database (Part 8: in-database first). |
+
+## Ontology — Slice 1
+
+`entity_types`, `entities` (PostGIS `geometry(Geometry, 4326)`, `parent_id`,
+`country_id`, `metadata` jsonb), `entity_aliases`, `entity_external_ids`,
+`entity_hierarchy` (closure table for containment), `commodity_taxonomy`,
+`unit_conversions`.
+
+## Metrics and data — Slice 1 (definitions) and Slice 2 (observations)
+
+`metrics` (kind, unit, frequency, aggregation, good_direction, importance),
+`datasets`, `series` (entity, metric, dataset, frequency, price_type,
+venue_or_benchmark, currency, contract_month, adjustment), `observations`
+(range-partitioned by year on `period_start`; unique on (series_id, period_start,
+revision); BRIN on period_start; btree on (series_id, period_start)),
+`observations_current` (view), `events`.
+
+## Sources and pipelines — Slice 2
+
+`data_sources`, `licence_records`, `pipeline_definitions`, `pipeline_runs`,
+`pipeline_run_steps`, `raw_artifacts` (content hash, object-store key, immutable),
+`quarantined_records`, `quality_check_results`.
+
+## Intelligence — Slices 4 to 7
+
+`signals`, `signal_clusters`, `relationships` (one generalized edge table with
+`relationship_class`), `series_relationships` (reproducibility payload),
+`causal_rule_sets`, `relationship_candidates`.
+
+## Evidence — Slice 6
+
+`evidence`, `evidence_links` (polymorphic subject_type and subject_id).
+
+## Workspace — Slices 8 and 9
+
+`watchlists`, `watchlist_items`, `alert_rules`, `alert_events`, `investigations`,
+`investigation_steps`, `saved_views`. All organization-scoped with RLS; cascade
+behaviour is tested.
+
+## Database roles
+
+| Role | Purpose |
+|---|---|
+| Owner (migration user) | Owns every table and runs Alembic. Never used by the running app. |
+| `atlas_app` | The app and worker login. No ownership and no `BYPASSRLS`. Has DML grants per table; UPDATE and DELETE on append-only tables are not granted. |

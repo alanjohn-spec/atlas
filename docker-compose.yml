@@ -1,0 +1,46 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+
+# Local development stack. `docker compose up` starts the database; `--profile full` adds
+# the API and web app. Object storage and the worker join in Slice 2 (pipelines).
+name: atlas
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: atlas_owner
+      POSTGRES_PASSWORD: atlas_owner_local
+      POSTGRES_DB: atlas
+    ports: ["5434:5432"]
+    volumes:
+      - atlas_db:/var/lib/postgresql/data
+      - ./infra/db/00-roles.sql:/docker-entrypoint-initdb.d/00-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atlas_owner -d atlas"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+
+  api:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    env_file: [.env]
+    environment:
+      ATLAS_DATABASE_URL: postgresql+asyncpg://atlas_app:atlas_app_local@db:5432/atlas
+      ATLAS_MIGRATION_DATABASE_URL: postgresql+psycopg://atlas_owner:atlas_owner_local@db:5432/atlas
+    ports: ["8100:8100"]
+    depends_on: { db: { condition: service_healthy } }
+    profiles: [full]
+
+  web:
+    build: { context: apps/web, dockerfile: ../../infra/docker/web.Dockerfile }
+    environment:
+      ATLAS_API_ORIGIN: http://api:8100
+    ports: ["3100:3100"]
+    depends_on: [api]
+    profiles: [full]
+
+volumes:
+  atlas_db:
