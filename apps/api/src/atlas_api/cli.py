@@ -24,7 +24,7 @@ from sqlalchemy import text
 from atlas_core.config import Settings
 from atlas_core.correlations import feasibility
 from atlas_core.db.engine import Database
-from atlas_core.ontology.demo import load_demo, read_demo
+from atlas_core.ontology.demo import load_demo, load_demo_events, read_demo, read_events
 from atlas_core.ontology.geography import load_geography
 from atlas_core.ontology.reference import load as load_reference
 from atlas_core.ontology.seed_reference import seed_reference
@@ -36,9 +36,11 @@ from atlas_core.pipelines.service import (
     process_next_job,
     sync_all,
 )
+from atlas_core.signals import service as signals
 
 REPO = Path(__file__).resolve().parents[4]
 DEMO_FILE = REPO / "data" / "demo" / "facilities.yaml"
+EVENTS_FILE = REPO / "data" / "demo" / "events.yaml"
 
 
 async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
@@ -56,6 +58,7 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     results[step] = await load_geography(db, settings.cache_dir)
                 else:
                     results[step] = await load_demo(db, read_demo(DEMO_FILE))
+                    results["events"] = await load_demo_events(db, read_events(EVENTS_FILE))
     finally:
         await database.dispose()
     return results
@@ -143,6 +146,17 @@ async def _feasibility(settings: Settings) -> str:
     return feasibility.render(result, idempotency=evidence)
 
 
+async def _signals(settings: Settings) -> signals.ComputeReport:
+    if not settings.worker_database_url:
+        raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
+    database = Database(settings.worker_database_url)
+    try:
+        async with database.sessions() as db, db.begin():
+            return await signals.compute(db)
+    finally:
+        await database.dispose()
+
+
 async def _worker(settings: Settings, poll_seconds: float) -> None:
     if not settings.worker_database_url:
         raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
@@ -177,6 +191,8 @@ def main(argv: list[str] | None = None) -> int:
     pipeline.add_argument("--from", dest="start", type=date.fromisoformat)
     pipeline.add_argument("--to", dest="end", type=date.fromisoformat)
     pipeline.add_argument("--dry-run", action="store_true")
+    sig = commands.add_parser("signals", help="recompute signals and clusters")
+    sig.add_argument("action", choices=["compute"])
     analyze = commands.add_parser("analyze", help="statistical analyses")
     analyze.add_argument("analysis", choices=["feasibility"])
     analyze.add_argument(
@@ -193,6 +209,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.action == "backfill" and args.start is None:
             parser.error("a backfill needs --from")
         return asyncio.run(_pipeline(args, settings))
+    if args.command == "signals":
+        print(asyncio.run(_signals(settings)).model_dump_json(indent=2))
+        return 0
     if args.command == "analyze":
         report = asyncio.run(_feasibility(settings))
         args.out.parent.mkdir(parents=True, exist_ok=True)

@@ -20,7 +20,7 @@ import json
 import logging
 import time
 from collections import defaultdict
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from enum import StrEnum
@@ -142,6 +142,8 @@ class Runner:
     units: UnitRegistry
     adapter_factory: Callable[[DatasetConfig], Adapter]
     now: Callable[[], datetime] = field(default=lambda: datetime.now(UTC))
+    # Derive stage (Part 5, stage 8): called with the series that gained or revised values.
+    derivers: tuple[Callable[[Database, list[UUID]], Awaitable[dict[str, int]]], ...] = ()
 
     async def run(
         self,
@@ -231,14 +233,7 @@ class Runner:
                 await self._skip_rest(ctx, "dry run: nothing written", start_ordinal=7)
                 return await self._finish(ctx, RunStatus.DRY_RUN, quality, samples)
             await self._publish(ctx, normalized, series_ids, classified, warn_keys)
-            await self._step(
-                ctx,
-                "derive",
-                8,
-                time.monotonic(),
-                status="skipped",
-                detail="no derivations registered yet (signals arrive in Slice 5)",
-            )
+            await self._derive(ctx, normalized, series_ids, classified)
             return await self._finish(ctx, RunStatus.SUCCEEDED, quality, samples)
         except StepFailedError as exc:
             log.warning("run failed", extra={"run_id": str(run_id), "step": exc.step})
@@ -815,6 +810,52 @@ class Runner:
             7,
             began,
             counts={k: ctx.counts[k] for k in ("new", "revised", "unchanged", "quarantined")},
+        )
+
+    async def _derive(
+        self,
+        ctx: _Context,
+        rows: list[_Normalized],
+        series_ids: dict[str, UUID],
+        classified: list[Classified],
+    ) -> None:
+        began = time.monotonic()
+        affected = sorted(
+            {
+                series_ids[r.mapping.source_key]
+                for r, c in zip(rows, classified, strict=True)
+                if c.change is not Change.UNCHANGED
+            },
+            key=str,
+        )
+        if not affected or not self.derivers:
+            why = "no new or revised values" if not affected else "no derivations registered"
+            await self._step(ctx, "derive", 8, began, status="skipped", detail=why)
+            return
+        counts: dict[str, int] = {"series": len(affected)}
+        try:
+            for derive in self.derivers:
+                counts.update(
+                    {
+                        k: v
+                        for k, v in (await derive(self.database, affected)).items()
+                        if isinstance(v, int)
+                    }
+                )
+        except Exception as exc:  # data is published; a failed derivation must not undo it
+            await self._step(
+                ctx,
+                "derive",
+                8,
+                began,
+                status="failed",
+                counts=counts,
+                detail=f"derivation failed: {exc!r}",
+            )
+            log.exception("derive failed", extra={"run_id": str(ctx.run_id)})
+            return
+        await self._step(
+            ctx, "derive", 8, began, counts=counts, detail="signals recomputed for affected series"
         )
 
     # ---------------------------------------------------------------------------- record

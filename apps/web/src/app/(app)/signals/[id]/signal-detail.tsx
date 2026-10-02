@@ -1,0 +1,93 @@
+// © 2026 Alan John. All rights reserved.
+// ATLAS — proprietary and confidential.
+// Unauthorized copying or distribution of this file is prohibited.
+"use client";
+
+import { ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { TimeChart, type Band } from "@/components/charts/time-chart";
+import { ResourceView } from "@/components/resource-view";
+import { Badge, DemoBadge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/ui/page-header";
+import { Panel } from "@/components/ui/panel";
+import { api, type Schemas } from "@/lib/api";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { useResource } from "@/lib/use-resource";
+import { CADENCE, formatValue } from "@/lib/values";
+
+/** Signal detail in the spec's fixed order (Part 2). Built so far: (1) headline and number,
+ * (2) chart with the normal range and the flagged period, (3) why it is flagged, with the
+ * calculation one click away. "Moves with", evidence and impact join in Slices 6–7. */
+export function SignalDetail({ id }: { id: string }) {
+  const detail = useResource(() => api.GET("/api/v1/signals/{signal_id}", { params: { path: { signal_id: id } } }));
+  return <ResourceView resource={detail} rows={6}>{(e) => <Body d={e.data} meta={e.meta} />}</ResourceView>;
+}
+
+function Body({ d, meta }: { d: Schemas["SignalDetail"]; meta: Schemas["DataMeta"] }) {
+  const [open, setOpen] = useState(false);
+  const c = d.card;
+  const unit = c.unit_symbol;
+  const format = useMemo(() => (v: number) => formatValue(v, unit), [unit]);
+  const points = useMemo(() => d.history.map((h) => [h.period, h.value] as [string, number]), [d.history]);
+  const band: Band | null = useMemo(() => {
+    if (c.basis !== "level" || d.baseline_value == null || d.score == null || d.score === 0) return null;
+    const sd = Math.abs((c.current_value - d.baseline_value) / d.score);
+    return { low: d.baseline_value - 2 * sd, high: d.baseline_value + 2 * sd, label: "usual range (±2 SD)" };
+  }, [c, d.baseline_value, d.score]);
+  const highlight = useMemo(() => ({ date: String(c.period_start), direction: c.direction, text: format(c.current_value) }), [c, format]);
+  return (
+    <>
+      <PageHeader
+        question={c.headline}
+        subtitle={
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <Badge tone={c.severity === "high" ? "warn" : "neutral"}>{c.severity === "high" ? "High" : "Notable"}</Badge>
+            <Link className="text-accent underline underline-offset-2" href={`/entities/${c.entity_id}`}>{c.entity_name}</Link>
+            <span>· {c.metric_name} · {CADENCE[c.frequency] ?? c.frequency}</span>
+            {c.is_demo ? <DemoBadge /> : null}
+          </span>
+        }
+      />
+      <div className="mb-6 flex flex-wrap items-baseline gap-x-6 gap-y-1">
+        <div className="text-xl font-semibold tabular-nums text-text">{format(c.current_value)}</div>
+        <div className="text-base text-muted">{d.baseline_value != null ? `vs ${format(d.baseline_value)} ${c.basis === "level" ? "usual level" : "the period before"}` : null}</div>
+        <div className="text-sm text-faint">{formatDate(c.period_start)} · confidence {c.confidence}</div>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-6">
+          <Panel title={c.series_name}>
+            <TimeChart points={points} highlight={highlight} band={band} unit={unit} label={c.series_name} format={format} />
+          </Panel>
+          <Panel title="Why this is flagged">
+            <p className="text-md text-text">{c.explanation}</p>
+            {c.revision_note ? <p className={`mt-2 text-sm ${c.data_revised ? "text-warn" : "text-faint"}`}>{c.revision_note}</p> : null}
+            <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-accent">
+              <ChevronDown size={14} className={open ? "rotate-180" : ""} aria-hidden /> {open ? "Hide" : "Show"} the calculation
+            </button>
+            {open ? (
+              <div className="mt-3 space-y-2 rounded-control bg-surface-2 p-3 text-sm text-muted">
+                <p className="text-text">{d.calculation}</p>
+                <p>Baseline: {d.baseline_definition}. Window {d.window_start ?? "—"} to {d.window_end ?? "—"}; {d.sample_size} values compared.</p>
+                <p>Method {d.method} ({d.code_version}); thresholds: notable at a robust score of {String(d.params.notable)}, high at {String(d.params.high)}. Computed {formatDateTime(d.computed_at)}.</p>
+              </div>
+            ) : null}
+          </Panel>
+        </div>
+        <Panel title="Where this comes from">
+          <ul className="space-y-3 text-base">
+            {meta.sources.map((s) => (
+              <li key={s.id}>
+                <div className="flex items-center gap-2 font-medium text-text">{s.name} {s.is_demo ? <DemoBadge /> : null}</div>
+                <div className="text-muted">Attribution: {s.attribution}</div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-faint">
+            {CADENCE[c.frequency] ?? c.frequency} data, last updated {formatDateTime(c.last_updated)}. Each value&apos;s full trail (raw file, run, transformation) opens from the series page in the next release.
+          </p>
+        </Panel>
+      </div>
+    </>
+  );
+}

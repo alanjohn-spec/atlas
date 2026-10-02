@@ -21,6 +21,7 @@ from atlas_core.pipelines.framework.dataset_config import DatasetConfig, all_con
 from atlas_core.pipelines.framework.raw_store import LocalRawStore
 from atlas_core.pipelines.framework.registry import build_adapter, sync_dataset
 from atlas_core.pipelines.framework.runner import AlreadyRunningError, Runner, RunReport
+from atlas_core.signals import service as signals
 
 log = logging.getLogger("atlas.worker")
 
@@ -37,6 +38,7 @@ def make_runner(settings: Settings, database: Database) -> Runner:
         reference=load_reference(),
         units=registry(),
         adapter_factory=lambda config: build_adapter(config, secrets),
+        derivers=(signals.derive,),
     )
 
 

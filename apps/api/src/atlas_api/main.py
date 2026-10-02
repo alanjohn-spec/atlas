@@ -13,7 +13,17 @@ import httpx
 from fastapi import APIRouter, FastAPI
 
 from atlas_api import errors, middleware
-from atlas_api.routers import account, admin, auth, data, health, me, organizations, world
+from atlas_api.routers import (
+    account,
+    admin,
+    auth,
+    data,
+    health,
+    me,
+    organizations,
+    signals,
+    world,
+)
 from atlas_core.accounts.providers.base import AuthProvider
 from atlas_core.accounts.providers.google import GoogleProvider
 from atlas_core.config import Settings
@@ -54,7 +64,7 @@ def create_app(settings: Settings | None = None, *, google: AuthProvider | None 
     middleware.install(app, settings)
 
     api = APIRouter(prefix=API_PREFIX)
-    for module in (health, auth, me, organizations, account, world, data, admin):
+    for module in (health, auth, me, organizations, account, world, data, signals, admin):
         api.include_router(module.router)
     if settings.dev_login and local:  # Settings already refuses dev_login outside local
         api.include_router(auth.dev_router)

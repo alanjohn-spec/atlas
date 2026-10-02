@@ -79,12 +79,19 @@ and only rows from visible sources are returned.
 | `GET /admin/pipelines/{id}/runs`, `GET /admin/runs/{id}` | operator | Runs; stages, quality, artifacts |
 | `GET /admin/quarantine`, `GET /admin/licences` | operator | |
 
+## Slice 5
+
+| Method and path | Permission | Notes |
+|---|---|---|
+| `GET /signals?region=both\|us\|in&commodity=all\|crude\|products\|gas&range=7d\|30d\|90d\|1y&limit=` | `data:read` | Ranked by severity × metric importance × recency × confidence; latest signal per series; related signals grouped into clusters |
+| `GET /signals/{id}` | `data:read` | Calculation, baseline, window, params, history for the chart, earlier versions; provenance of this signal's own dataset only |
+| `GET /events?region=&range=` | `data:read` | |
+
 ## Later slices (groups reserved now so names don't drift)
 
 | Group | Slice | Permission |
 |---|---|---|
 | `/admin/users` | 9 | operator |
-| `/signals`, `/events` | 5 | `data:read` |
 | `/related-series`, `/exports` | 6 | `data:read`; exports need `exports:create` (analyst) plus the entitlement |
 | `/relationships`, `/impact`, `/admin/relationship-candidates` | 7 | `data:read`; operator for curation |
 | `/ask`, `/investigations`, `/mcp` | 8 | `ask:create` (analyst) plus quota; MCP uses an API key with the `mcp` scope |

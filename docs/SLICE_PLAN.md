@@ -9,8 +9,8 @@ The source of truth for what is built. Update it at the end of every increment.
 | 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | Built and tested on DEMO data. **Gate waits on the EIA API key** (real EIA load) |
 | 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | Built: Treasury, FRED, World Bank live; JODI live but gated on terms; PPAC deferred (see the source plan) |
 | 4 | Correlation engine v0 and `docs/validation/feasibility.md` | Gate B go | **GO** (generated report, 2026-10-02). Product-owner review requested; building continues per the standing instruction. |
-| 5 | Signals and Overview | Planted anomalies found; every signal shows its calculation | Not started (Gate A waived) |
-| 6 | Signal detail, Moves with, evidence, entity pages, exports | Every number opens its source trail; wording tests pass | Not started |
+| 5 | Signals and Overview | Planted anomalies found; every signal shows its calculation | **Gate passed** (Gate A waived) |
+| 6 | Signal detail, Moves with, evidence, entity pages, exports | Every number opens its source trail; wording tests pass | Next |
 | 7 | Relationships, `phrase_for`, causal rule set, Impact | No causal edge without evidence | Not started |
 | 8 | Ask, API keys, REST, MCP, golden evaluation set | 100% numeric grounding and citation coverage on the golden set | Not started |
 | 9 | Watchlists, alerts, hardening | Launch checklist | Not started |
@@ -69,6 +69,24 @@ Known gaps:
   2. The effective sample could exceed the real one under negative autocorrelation.
   3. A Pearson coefficient driven by one shared extreme move could pass. Discoveries now need the rank correlation to agree.
 - A flaw in the control design was also fixed: equal shifts kept two controls aligned with each other. Controls now use distinct random shifts and are tested against real series only.
+
+## Slice 5 evidence (2026-10-02)
+
+| Gate item | Evidence |
+|---|---|
+| Planted demo anomalies are found | `tests/integration/test_signals_feed.py` runs the real DEMO configs through the real pipeline (pinned to 2026-10-02); the derive stage computes signals. Found: Henry Hub +25% on 24 Sep (and its reversal), US crude stocks in the week ending 18 Sep, India crude imports low in Aug 2026. |
+| Every signal shows its calculation | Each stored signal carries its method, window, baseline definition, parameters, code version, and a templated explanation and calculation. The detail page shows "Why this is flagged", with the calculation on expand (verified in Chrome, light and dark). |
+| Revisions | A source revision supersedes the signal; the new one says "Recomputed after the source revised the data", and the earlier version is kept. A method or wording change says so instead and is never presented as a data revision. |
+| No signal on stale series | Staleness is judged from when values were last learned (`known_at`), so a dataset's first load is not mistaken for "never loaded" |
+
+Defects found and fixed while building this slice:
+- A 5-value seasonal MAD produced robust scores of 20+ on pure noise. The spread now comes from about 3 years of seasonal residuals, with a regression test.
+- Superseding compared too few fields, so stale wording survived.
+- Signals that stopped qualifying lingered; they are now retired with a note.
+- Wrong provenance on the detail page (it showed the whole feed's sources).
+- Notes claimed data revisions that never happened.
+
+Known gaps: the five-minute test (an unaided analyst) has not been run by a human. Weekly signal headlines use the week ending Friday, so a source with another week convention needs a config option.
 
 ## Waiting on the product owner
 

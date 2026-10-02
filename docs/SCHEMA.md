@@ -74,11 +74,16 @@ midpoint, or a point itself.
 `atlas_app` may SELECT all of these and INSERT only into `pipeline_jobs`; `atlas_worker`
 writes the rest. Events arrive with Slice 5.
 
-## Intelligence — Slices 4 to 7
+## Intelligence — Slices 4 and 5 (built, migrations 0005 and 0006)
 
-`signals`, `signal_clusters`, `relationships` (one generalized edge table with
-`relationship_class`), `series_relationships` (reproducibility payload),
-`causal_rule_sets`, `relationship_candidates`.
+| Table | Notes |
+|---|---|
+| `series_relationships` | One row per scanned pair (statistical only): status, frequency, alignment, transformation, lag and lag profile, Pearson and Spearman, CI, n and effective n, p, lag-adjusted p, q, stability blocks, period, vintage as-of, pairs tested, method, params, code version |
+| `signals` | Reproducible: values (current, previous, baseline, change, scores), severity, direction, confidence, basis (move or level), baseline definition, window, sample size, params, method, code version, headline, explanation, calculation, `data_known_at`. A partial unique index keeps one current row; `superseded_by` and `revision_note` keep the trail. |
+| `signal_clusters` | Headline and rationale ("same place and commodity" or "historically related (statistical)") |
+| `events` | Type, title, summary, dates, linked entity IDs, source (demo events are labelled) |
+
+`relationships`, `causal_rule_sets` and `relationship_candidates` arrive with Slice 7.
 
 ## Evidence — Slice 6
 

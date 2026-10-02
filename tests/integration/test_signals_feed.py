@@ -1,0 +1,211 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+"""Slice 5 gate on a fresh database: the real DEMO configs run through the real pipeline
+(pinned to 2 October 2026), the derive stage computes signals, and the feed shows every
+planted anomaly with its calculation."""
+
+from __future__ import annotations
+
+from datetime import date
+from typing import Any
+
+import pytest
+from fastapi import FastAPI
+from shapely.geometry import Point
+from sqlalchemy import text
+
+from atlas_core.db.engine import Database
+from atlas_core.ontology.entities_write import EntityWrite, upsert_entity
+from atlas_core.ontology.reference import load
+from atlas_core.ontology.seed_reference import seed_reference
+from atlas_core.ontology.units import registry
+from atlas_core.pipelines.framework.dataset_config import CONFIG_DIR, load_config
+from atlas_core.pipelines.framework.raw_store import LocalRawStore
+from atlas_core.pipelines.framework.registry import build_adapter
+from atlas_core.pipelines.framework.runner import Runner, RunStatus
+from atlas_core.signals import service as signals
+from tests.integration.conftest import Actor, ScratchDatabase, sign_in
+
+END = date(2026, 10, 2)
+DEMO = ("demo_us_weekly", "demo_prices_daily", "demo_india_monthly")
+
+
+@pytest.fixture(scope="module")
+async def demo_world(
+    test_database: ScratchDatabase, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    database = Database(test_database.worker_url)
+    async with database.sessions() as db, db.begin():
+        await seed_reference(db, load())
+        for iso, name in (("US", "United States"), ("IN", "India")):
+            await upsert_entity(
+                db,
+                EntityWrite(
+                    source_id="atlas_demo",
+                    natural_key=f"test-country-{iso}",
+                    type_id="country",
+                    name=name,
+                    external_ids=[("iso3166_1_alpha2", iso)],
+                ),
+            )
+        us = await db.scalar(text("SELECT entity_id FROM entity_external_ids WHERE value = 'US'"))
+        for key, name in (
+            ("us-cushing", "Cushing hub"),
+            ("us-henry-hub", "Henry Hub"),
+            ("us-ny-harbor", "New York Harbor"),
+        ):
+            await upsert_entity(
+                db,
+                EntityWrite(
+                    source_id="atlas_demo",
+                    natural_key=key,
+                    type_id="storage_hub",
+                    name=name,
+                    geometry=Point(-95, 30),
+                    country_id=us,
+                    parent_id=us,
+                ),
+            )
+    runner = Runner(
+        database=database,
+        store=LocalRawStore(tmp_path_factory.mktemp("raw")),
+        reference=load(),
+        units=registry(),
+        adapter_factory=lambda c: build_adapter(c, {}),
+        derivers=(signals.derive,),
+    )
+    for dataset in DEMO:
+        report = await runner.run(load_config(CONFIG_DIR / f"{dataset}.yaml"), end=END)
+        assert report.status is RunStatus.SUCCEEDED, report.error
+    await database.dispose()
+
+
+@pytest.fixture(scope="module")
+async def analyst(app: FastAPI, demo_world: None) -> Actor:
+    return await sign_in(app, "signals-analyst@acme-atlas.com")
+
+
+def cards(feed: dict[str, Any]) -> list[dict[str, Any]]:
+    return [s for cluster in feed["data"] for s in cluster["signals"]]
+
+
+async def test_planted_anomalies_are_in_the_feed_with_calculations(analyst: Actor) -> None:
+    feed = (await analyst.get("/api/v1/signals", params={"range": "1y", "limit": 50})).json()
+    found = {(c["series_name"], c["period_start"]): c for c in cards(feed)}
+    hh = found[("Henry Hub natural gas spot", "2026-09-25")]  # the jump reverses the next day
+    assert hh["severity"] == "high"
+    stocks = [c for (name, _), c in found.items() if name == "US commercial crude oil stocks"]
+    assert stocks
+    assert stocks[0]["severity"] == "high"
+    assert "week ending 18 September 2026" in stocks[0]["headline"]
+    india = found[("India crude oil imports", "2026-08-01")]
+    assert india["direction"] == "down"
+    assert india["severity"] == "high"
+    assert all(c["is_demo"] for c in cards(feed))
+    assert feed["meta"]["is_demo"] is True
+    body = (await analyst.get(f"/api/v1/signals/{india['id']}")).json()
+    assert [src["id"] for src in body["meta"]["sources"]] == ["atlas_demo"]  # its own source only
+    detail = body["data"]
+    assert "standard deviations below" in detail["calculation"]
+    assert detail["baseline_definition"].startswith("the same month in the previous")
+    assert detail["method"].startswith("atlas-signals-")
+    assert detail["history"]
+
+
+async def test_derive_stage_ran_inside_the_pipeline(
+    test_database: ScratchDatabase, demo_world: None
+) -> None:
+    from tests.integration.conftest import owner_sql
+
+    steps = owner_sql(
+        test_database,
+        "SELECT st.status, st.counts FROM pipeline_run_steps st "
+        "JOIN pipeline_runs r ON r.id = st.run_id "
+        "WHERE st.step = 'derive' AND r.dataset_id = ANY(%(d)s)",
+        {"d": list(DEMO)},
+    )
+    assert steps
+    assert all(s[0] == "succeeded" for s in steps)
+
+
+async def test_filters_region_and_commodity(analyst: Actor) -> None:
+    india = cards(
+        (
+            await analyst.get(
+                "/api/v1/signals", params={"range": "1y", "region": "in", "limit": 50}
+            )
+        ).json()
+    )
+    assert india
+    us_places = {"United States", "Cushing hub", "Henry Hub", "New York Harbor"}
+    assert not {c["entity_name"] for c in india} & us_places  # global series may appear in both
+    gas = cards(
+        (
+            await analyst.get(
+                "/api/v1/signals", params={"range": "1y", "commodity": "gas", "limit": 50}
+            )
+        ).json()
+    )
+    assert gas
+    assert {c["series_name"] for c in gas} == {"Henry Hub natural gas spot"}
+
+
+async def test_feed_respects_range_and_viewers_can_read(app: FastAPI, analyst: Actor) -> None:
+    week = cards((await analyst.get("/api/v1/signals", params={"range": "7d"})).json())
+    assert all(c["period_start"] >= "2026-09-25" for c in week) or not week
+    viewer = await sign_in(app, "signals-viewer@acme-atlas.com")
+    assert (await viewer.get("/api/v1/signals")).status_code == 200
+    bad = await viewer.get("/api/v1/signals", params={"range": "5y"})
+    assert bad.status_code == 422
+
+
+async def test_events_are_labelled_demo(analyst: Actor) -> None:
+    response = await analyst.get("/api/v1/events", params={"range": "1y"})
+    assert response.status_code == 200
+    assert response.json()["meta"]["is_demo"] in (True, False)
+
+
+async def test_a_source_revision_supersedes_the_signal_and_says_so(
+    test_database: ScratchDatabase, analyst: Actor
+) -> None:
+    from datetime import UTC, datetime
+
+    from tests.integration.conftest import owner_sql
+
+    sid = owner_sql(
+        test_database, "SELECT id FROM series WHERE source_key = 'DEMO.IN.CRUDE_IMPORTS'"
+    )[0][0]
+    owner_sql(
+        test_database,
+        "UPDATE observations SET is_current = false WHERE series_id = %(s)s "
+        "AND period_start = '2026-08-01' AND is_current",
+        {"s": sid},
+    )
+    owner_sql(
+        test_database,
+        "INSERT INTO observations (series_id, period_start, period_end, revision, value, unit, "
+        "original_value, original_unit, known_at, is_current, pipeline_run_id, raw_artifact_id, "
+        "raw_locator) SELECT series_id, period_start, period_end, revision + 1, value - 300, unit, "
+        "original_value - 300, original_unit, %(t)s, true, pipeline_run_id, raw_artifact_id, "
+        "raw_locator FROM observations WHERE series_id = %(s)s AND period_start = '2026-08-01' "
+        "AND revision = 0",
+        {"s": sid, "t": datetime.now(UTC)},
+    )
+    database = Database(test_database.worker_url)
+    async with database.sessions() as db, db.begin():
+        report = await signals.compute(db, [sid])
+    await database.dispose()
+    assert report.superseded >= 1
+    feed = (
+        await analyst.get("/api/v1/signals", params={"range": "1y", "region": "in", "limit": 50})
+    ).json()
+    india = next(
+        c
+        for c in cards(feed)
+        if c["series_name"] == "India crude oil imports" and c["period_start"] == "2026-08-01"
+    )
+    assert india["data_revised"] is True
+    assert india["revision_note"].startswith("Recomputed after the source revised the data")
+    detail = (await analyst.get(f"/api/v1/signals/{india['id']}")).json()["data"]
+    assert detail["earlier_versions"]

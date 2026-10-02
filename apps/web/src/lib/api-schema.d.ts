@@ -336,6 +336,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events */
+        get: operations["events_api_v1_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -611,6 +628,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Signals */
+        get: operations["signals_api_v1_signals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/signals/{signal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Signal */
+        get: operations["signal_api_v1_signals__signal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/convert": {
         parameters: {
             query?: never;
@@ -740,6 +791,17 @@ export interface components {
             type: string;
             /** Type Plural */
             type_plural: string;
+        };
+        /** Cluster */
+        Cluster: {
+            /** Headline */
+            headline: string;
+            /** Id */
+            id: string | null;
+            /** Rationale */
+            rationale: string | null;
+            /** Signals */
+            signals: components["schemas"]["SignalCard"][];
         };
         /** CommodityInfo */
         CommodityInfo: {
@@ -932,10 +994,27 @@ export interface components {
             data: components["schemas"]["SeriesData"];
             meta: components["schemas"]["DataMeta"];
         };
+        /** Envelope[SignalDetail] */
+        Envelope_SignalDetail_: {
+            data: components["schemas"]["SignalDetail"];
+            meta: components["schemas"]["DataMeta"];
+        };
+        /** Envelope[list[Cluster]] */
+        Envelope_list_Cluster__: {
+            /** Data */
+            data: components["schemas"]["Cluster"][];
+            meta: components["schemas"]["DataMeta"];
+        };
         /** Envelope[list[EntityHit]] */
         Envelope_list_EntityHit__: {
             /** Data */
             data: components["schemas"]["EntityHit"][];
+            meta: components["schemas"]["DataMeta"];
+        };
+        /** Envelope[list[EventOut]] */
+        Envelope_list_EventOut__: {
+            /** Data */
+            data: components["schemas"]["EventOut"][];
             meta: components["schemas"]["DataMeta"];
         };
         /** Envelope[list[MapLayer]] */
@@ -956,6 +1035,35 @@ export interface components {
             data: components["schemas"]["SeriesSummary"][];
             meta: components["schemas"]["DataMeta"];
         };
+        /** EventOut */
+        EventOut: {
+            /** Confidence */
+            confidence: string;
+            /** Ends On */
+            ends_on: string | null;
+            /** Entity Ids */
+            entity_ids: string[];
+            /** Entity Names */
+            entity_names: string[];
+            /** Event Type */
+            event_type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -967,6 +1075,16 @@ export interface components {
             migration?: string | null;
             /** Status */
             status: string;
+        };
+        /** HistoryPoint */
+        HistoryPoint: {
+            /**
+             * Period
+             * Format: date
+             */
+            period: string;
+            /** Value */
+            value: number;
         };
         /** InvitationCreate */
         InvitationCreate: {
@@ -1525,6 +1643,115 @@ export interface components {
             unit: string;
             /** Venue Or Benchmark */
             venue_or_benchmark: string | null;
+        };
+        /** SignalCard */
+        SignalCard: {
+            /** Basis */
+            basis: string;
+            /** Cluster Id */
+            cluster_id: string | null;
+            /** Confidence */
+            confidence: string;
+            /** Current Value */
+            current_value: number;
+            /** Data Revised */
+            data_revised: boolean;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Direction */
+            direction: string;
+            /**
+             * Entity Id
+             * Format: uuid
+             */
+            entity_id: string;
+            /** Entity Name */
+            entity_name: string;
+            /** Explanation */
+            explanation: string;
+            /** Frequency */
+            frequency: string;
+            /** Headline */
+            headline: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /**
+             * Last Updated
+             * Format: date-time
+             */
+            last_updated: string;
+            /** Metric Name */
+            metric_name: string;
+            /** Pct Change */
+            pct_change: number | null;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Rank Score */
+            rank_score: number;
+            /** Revision Note */
+            revision_note: string | null;
+            /**
+             * Series Id
+             * Format: uuid
+             */
+            series_id: string;
+            /** Series Name */
+            series_name: string;
+            /** Severity */
+            severity: string;
+            /** Sparkline */
+            sparkline: number[];
+            /** Unit Symbol */
+            unit_symbol: string;
+        };
+        /** SignalDetail */
+        SignalDetail: {
+            /** Baseline Definition */
+            baseline_definition: string;
+            /** Baseline Value */
+            baseline_value: number | null;
+            /** Calculation */
+            calculation: string;
+            card: components["schemas"]["SignalCard"];
+            /** Code Version */
+            code_version: string;
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /** Earlier Versions */
+            earlier_versions: {
+                [key: string]: unknown;
+            }[];
+            /** History */
+            history: components["schemas"]["HistoryPoint"][];
+            /** Method */
+            method: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Previous Value */
+            previous_value: number | null;
+            /** Robust Score */
+            robust_score: number | null;
+            /** Sample Size */
+            sample_size: number;
+            /** Score */
+            score: number | null;
+            /** Window End */
+            window_end: string | null;
+            /** Window Start */
+            window_start: string | null;
         };
         /** SignedInOut */
         SignedInOut: {
@@ -2196,6 +2423,38 @@ export interface operations {
             };
         };
     };
+    events_api_v1_events_get: {
+        parameters: {
+            query?: {
+                region?: "both" | "us" | "in";
+                range?: "7d" | "30d" | "90d" | "1y";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_EventOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_v1_health_get: {
         parameters: {
             query?: never;
@@ -2703,6 +2962,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_Lineage_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    signals_api_v1_signals_get: {
+        parameters: {
+            query?: {
+                region?: "both" | "us" | "in";
+                commodity?: "all" | "crude" | "products" | "gas";
+                range?: "7d" | "30d" | "90d" | "1y";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_Cluster__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    signal_api_v1_signals__signal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                signal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_SignalDetail_"];
                 };
             };
             /** @description Validation Error */

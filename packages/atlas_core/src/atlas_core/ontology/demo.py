@@ -9,6 +9,7 @@ that (a coastal terminal drawn just offshore) the nearest state within 60 km.
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 from uuid import UUID
 
@@ -119,3 +120,64 @@ async def load_demo(db: AsyncSession, demo: DemoFile) -> dict[str, int]:
     if unplaced:
         raise RuntimeError(f"No state within {NEAREST_STATE_KM} km for: {unplaced}")
     return {"points": len(demo.points), "lines": len(demo.lines)}
+
+
+class _Event(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    key: str
+    type: str
+    title: str
+    summary: str
+    starts_on: date
+    ends_on: date | None = None
+    entities: list[str] = Field(default_factory=list)
+    confidence: str = "low"
+
+
+class EventsFile(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    events: list[_Event]
+
+
+def read_events(path: Path) -> EventsFile:
+    return EventsFile.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
+async def load_demo_events(db: AsyncSession, events: EventsFile) -> dict[str, int]:
+    for e in events.events:
+        ids = [
+            await db.scalar(
+                text("SELECT id FROM entities WHERE source_id = :s AND natural_key = :k"),
+                {"s": DEMO_SOURCE, "k": key},
+            )
+            for key in e.entities
+        ]
+        if None in ids:
+            raise RuntimeError(f"event {e.key} names an unknown demo entity")
+        await db.execute(
+            text(
+                """
+                INSERT INTO events (event_type, title, summary, starts_on, ends_on, entity_ids,
+                  source_id, confidence, natural_key)
+                VALUES (:t, :title, :summary, :a, :b, CAST(:ids AS uuid[]), :src, :c, :k)
+                ON CONFLICT (source_id, natural_key) DO UPDATE SET
+                  event_type = EXCLUDED.event_type,
+                  title = EXCLUDED.title, summary = EXCLUDED.summary,
+                  starts_on = EXCLUDED.starts_on,
+                  ends_on = EXCLUDED.ends_on, entity_ids = EXCLUDED.entity_ids,
+                  confidence = EXCLUDED.confidence
+                """
+            ),
+            {
+                "t": e.type,
+                "title": e.title,
+                "summary": e.summary,
+                "a": e.starts_on,
+                "b": e.ends_on,
+                "ids": ids,
+                "src": DEMO_SOURCE,
+                "c": e.confidence,
+                "k": e.key,
+            },
+        )
+    return {"events": len(events.events)}
