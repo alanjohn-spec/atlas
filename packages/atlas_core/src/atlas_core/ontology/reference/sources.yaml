@@ -1,0 +1,63 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Licence records and data sources (Part 5). A real source is shown to customers only when
+# its licence record is complete and allows display (view licence_publishable).
+# Reviewer "engineering draft" = drafted by the build, awaiting product-owner confirmation.
+
+licences:
+  - id: atlas-curated
+    name: ATLAS curated reference data
+    url: https://atlas.invalid/licences/curated
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: false
+    attribution: "ATLAS reference data"
+    reviewed_on: 2026-10-02
+    reviewer: engineering draft
+    notes: Types, units, conversion factors and commodity taxonomy compiled by ATLAS; each conversion cites its own source.
+  - id: natural-earth-public-domain
+    name: Natural Earth terms of use (public domain)
+    url: https://www.naturalearthdata.com/about/terms-of-use/
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: true
+    attribution: "Made with Natural Earth"
+    reviewed_on: 2026-10-02
+    reviewer: engineering draft
+    notes: Country outlines use the India point-of-view file (ne_10m_admin_0_countries_ind).
+  - id: atlas-demo
+    name: ATLAS demonstration data
+    url: https://atlas.invalid/licences/demo
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: false
+    attribution: "DEMO data — illustrative, not for analysis"
+    reviewed_on: 2026-10-02
+    reviewer: engineering draft
+    notes: Fixtures only. Every row from this source is flagged is_demo and shown with a DEMO badge.
+
+sources:
+  - id: atlas_reference
+    name: ATLAS reference data
+    publisher: ATLAS
+    licence: atlas-curated
+    description: Entity types, units, conversion factors, commodities and metric definitions.
+  - id: natural_earth
+    name: Natural Earth 1:10m boundaries
+    publisher: Natural Earth
+    homepage_url: https://www.naturalearthdata.com/
+    licence: natural-earth-public-domain
+    description: Country and first-level administrative boundaries.
+  - id: atlas_demo
+    name: ATLAS demo dataset
+    publisher: ATLAS
+    licence: atlas-demo
+    is_demo: true
+    description: Illustrative facilities at approximate locations, for trying the product offline.

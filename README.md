@@ -16,10 +16,12 @@ You need Docker, Python 3.11 and Node 20.9 or newer.
 1. `make setup` creates `.venv`, installs the API and web dependencies, and
    copies `.env.example` to `.env`.
 2. `make migrate` starts PostGIS on `localhost:5434` and applies the migrations.
-3. `make api` serves the API on `http://localhost:8100`.
-4. `make web`, in a second terminal, serves the app on
+3. `make seed-demo` loads reference data, Natural Earth boundaries (downloaded once to
+   `.cache/atlas`) and the labelled DEMO facilities. It runs as the `atlas_worker` role.
+4. `make api` serves the API on `http://localhost:8100`.
+5. `make web`, in a second terminal, serves the app on
    `http://localhost:3100`. The app proxies `/api/*` to the API.
-5. Open `http://localhost:3100`. With `ATLAS_DEV_LOGIN=true` (local only),
+6. Open `http://localhost:3100`. With `ATLAS_DEV_LOGIN=true` (local only),
    sign in with any allowlisted email. Until Google sign-in is configured,
    that is how you get in.
 

@@ -1,0 +1,29 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Commodities are entities with a taxonomy (Part 4). `parent` makes a grade or variant.
+
+- {key: crude_oil, name: Crude oil, class: crude_oil, unit: bbl, aliases: [crude, oil, petroleum]}
+- {key: wti, name: WTI crude oil, class: crude_oil, unit: bbl, parent: crude_oil,
+   aliases: [West Texas Intermediate, WTI]}
+- {key: brent, name: Brent crude oil, class: crude_oil, unit: bbl, parent: crude_oil, aliases: [Brent]}
+- {key: indian_basket, name: Indian basket crude oil, class: crude_oil, unit: bbl, parent: crude_oil,
+   aliases: [Indian crude basket, Indian basket]}
+- {key: refined_products, name: Refined products, class: refined_product, unit: bbl, aliases: [products, oil products]}
+- {key: gasoline, name: Gasoline, class: refined_product, unit: bbl, parent: refined_products,
+   aliases: [petrol, motor spirit, mogas]}
+- {key: diesel, name: Diesel, class: refined_product, unit: bbl, parent: refined_products,
+   aliases: [gasoil, gas oil, high speed diesel, HSD, ULSD, distillate]}
+- {key: jet_fuel, name: Jet fuel, class: refined_product, unit: bbl, parent: refined_products,
+   aliases: [jet, kerosene-type jet fuel, ATF, aviation turbine fuel]}
+- {key: lpg, name: LPG, class: refined_product, unit: t, parent: refined_products,
+   aliases: [liquefied petroleum gas, propane]}
+- {key: fuel_oil, name: Fuel oil, class: refined_product, unit: t, parent: refined_products,
+   aliases: [residual fuel oil, furnace oil, bunker fuel]}
+- {key: natural_gas, name: Natural gas, class: natural_gas, unit: MMBtu, aliases: [gas, NG]}
+- {key: lng, name: LNG, class: natural_gas, unit: MMBtu, parent: natural_gas,
+   aliases: [liquefied natural gas]}
+- {key: coal, name: Coal, class: coal, unit: t, aliases: [thermal coal]}
+- {key: copper, name: Copper, class: metal, unit: t, aliases: [Cu]}
+- {key: gold, name: Gold, class: metal, unit: oz_t, aliases: [Au]}
+- {key: wheat, name: Wheat, class: agriculture, unit: t, aliases: []}

@@ -1,0 +1,12 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Geography is data, not code (Part 1). Adding Germany means adding DEU below.
+source: natural_earth
+countries:
+  url: https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_countries_ind.zip
+  # India's official point of view: required for maps shown in India.
+  point_of_view: IND
+admin1:
+  url: https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_1_states_provinces.zip
+  countries: [USA, IND]

@@ -94,6 +94,10 @@ key resolution, and pending invitations for an email at sign-in. These go
 through narrow `SECURITY DEFINER` functions that return the minimum needed, not
 through a role that bypasses RLS.
 
+Global data has its own guard: the API's database role can only read it. Writes come
+from the `atlas_worker` role used by pipelines and seeders
+([ADR-0008](adr/0008-worker-role-for-global-data.md)).
+
 ## 4. Identity and roles
 
 - **Organization roles:** `owner`, `admin`, `analyst`, `viewer`. All checks live

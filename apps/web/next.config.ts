@@ -16,6 +16,9 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://lh3.googleusercontent.com",
   "font-src 'self'",
+  // MapLibre renders tiles in web workers.
+  "worker-src 'self' blob:",
+  "child-src 'self' blob:",
   `connect-src 'self'${dev ? " ws:" : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",

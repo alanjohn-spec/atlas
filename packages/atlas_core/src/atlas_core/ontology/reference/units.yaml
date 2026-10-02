@@ -1,0 +1,76 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Units and directed conversion factors: to = from * factor (inverse is derived).
+# Exact factors cite their definition; commodity-specific factors are marked approximate and
+# apply only when the caller names the commodity (a barrel of crude is not a barrel of LPG).
+
+units:
+  - {id: bbl, name: barrels, dimension: volume, symbol: bbl}
+  - {id: kbbl, name: thousand barrels, dimension: volume, symbol: kb}
+  - {id: Mbbl, name: million barrels, dimension: volume, symbol: mb}
+  - {id: gal, name: US gallons, dimension: volume, symbol: gal}
+  - {id: m3, name: cubic metres, dimension: volume, symbol: m³}
+  - {id: kl, name: kilolitres, dimension: volume, symbol: kl}
+  - {id: t, name: tonnes, dimension: mass, symbol: t}
+  - {id: kt, name: thousand tonnes, dimension: mass, symbol: kt}
+  - {id: Mt, name: million tonnes, dimension: mass, symbol: Mt}
+  - {id: oz_t, name: troy ounces, dimension: mass, symbol: ozt}
+  - {id: MMBtu, name: million British thermal units, dimension: energy, symbol: MMBtu}
+  - {id: GJ, name: gigajoules, dimension: energy, symbol: GJ}
+  - {id: cf, name: cubic feet, dimension: gas_volume, symbol: cf}
+  - {id: Mcf, name: thousand cubic feet, dimension: gas_volume, symbol: Mcf}
+  - {id: MMcf, name: million cubic feet, dimension: gas_volume, symbol: MMcf}
+  - {id: Bcf, name: billion cubic feet, dimension: gas_volume, symbol: Bcf}
+  - {id: m3_gas, name: cubic metres of gas, dimension: gas_volume, symbol: m³}
+  - {id: bcm, name: billion cubic metres of gas, dimension: gas_volume, symbol: bcm}
+  - {id: bbl_d, name: barrels per day, dimension: volume_rate, symbol: b/d}
+  - {id: kbbl_d, name: thousand barrels per day, dimension: volume_rate, symbol: kb/d}
+  - {id: Mbbl_d, name: million barrels per day, dimension: volume_rate, symbol: mb/d}
+  - {id: MMcf_d, name: million cubic feet per day, dimension: gas_volume_rate, symbol: MMcf/d}
+  - {id: Bcf_d, name: billion cubic feet per day, dimension: gas_volume_rate, symbol: Bcf/d}
+  - {id: usd_bbl, name: US dollars per barrel, dimension: price_volume, symbol: $/bbl}
+  - {id: usd_gal, name: US dollars per gallon, dimension: price_volume, symbol: $/gal}
+  - {id: usd_mmbtu, name: US dollars per MMBtu, dimension: price_energy, symbol: $/MMBtu}
+  - {id: usd_t, name: US dollars per tonne, dimension: price_mass, symbol: $/t}
+  - {id: usd_oz_t, name: US dollars per troy ounce, dimension: price_mass, symbol: $/ozt}
+  - {id: inr_bbl, name: Indian rupees per barrel, dimension: price_volume_inr, symbol: ₹/bbl}
+  - {id: percent, name: percent, dimension: ratio, symbol: "%"}
+  - {id: index, name: index points, dimension: index, symbol: pts}
+
+conversions:
+  - {from: kbbl, to: bbl, factor: 1000, citation: "SI prefix (definition)"}
+  - {from: Mbbl, to: bbl, factor: 1000000, citation: "SI prefix (definition)"}
+  - {from: bbl, to: gal, factor: 42, citation: "US oil barrel = 42 US gallons (definition)"}
+  - {from: gal, to: m3, factor: 0.003785411784, citation: "US gallon = 3.785411784 L (NIST, exact)"}
+  - {from: kl, to: m3, factor: 1, citation: "1 kilolitre = 1 cubic metre (definition)"}
+  - {from: kt, to: t, factor: 1000, citation: "SI prefix (definition)"}
+  - {from: Mt, to: t, factor: 1000000, citation: "SI prefix (definition)"}
+  - {from: oz_t, to: t, factor: 0.0000311034768, citation: "troy ounce = 31.1034768 g (NIST, exact)"}
+  - {from: MMBtu, to: GJ, factor: 1.05505585262, citation: "IT Btu = 1055.05585262 J (ISO 31-4)"}
+  - {from: Mcf, to: cf, factor: 1000, citation: "SI prefix (definition)"}
+  - {from: MMcf, to: cf, factor: 1000000, citation: "SI prefix (definition)"}
+  - {from: Bcf, to: cf, factor: 1000000000, citation: "SI prefix (definition)"}
+  - {from: cf, to: m3_gas, factor: 0.028316846592, citation: "cubic foot = 0.028316846592 m³ (NIST, exact)"}
+  - {from: bcm, to: m3_gas, factor: 1000000000, citation: "SI prefix (definition)"}
+  - {from: kbbl_d, to: bbl_d, factor: 1000, citation: "SI prefix (definition)"}
+  - {from: Mbbl_d, to: bbl_d, factor: 1000000, citation: "SI prefix (definition)"}
+  - {from: Bcf_d, to: MMcf_d, factor: 1000, citation: "SI prefix (definition)"}
+  - {from: usd_gal, to: usd_bbl, factor: 42, citation: "42 US gallons per barrel (definition)"}
+  - {from: usd_oz_t, to: usd_t, factor: 32150.7465686280, citation: "1 t = 1/0.0000311034768 troy ounces (NIST, exact)"}
+
+  # Commodity-specific and approximate. Grades differ; these are the published averages.
+  - {from: t, to: bbl, factor: 7.33, commodity: crude_oil, approximate: true,
+     citation: "Energy Institute Statistical Review of World Energy, approximate conversion factors (crude oil)"}
+  - {from: t, to: bbl, factor: 8.53, commodity: gasoline, approximate: true,
+     citation: "Energy Institute Statistical Review of World Energy, approximate conversion factors (gasoline)"}
+  - {from: t, to: bbl, factor: 7.88, commodity: jet_fuel, approximate: true,
+     citation: "Energy Institute Statistical Review of World Energy, approximate conversion factors (kerosene)"}
+  - {from: t, to: bbl, factor: 7.46, commodity: diesel, approximate: true,
+     citation: "Energy Institute Statistical Review of World Energy, approximate conversion factors (gas oil/diesel)"}
+  - {from: t, to: bbl, factor: 11.6, commodity: lpg, approximate: true,
+     citation: "Energy Institute Statistical Review of World Energy, approximate conversion factors (LPG)"}
+  - {from: t, to: bbl, factor: 6.66, commodity: fuel_oil, approximate: true,
+     citation: "Energy Institute Statistical Review of World Energy, approximate conversion factors (fuel oil)"}
+  - {from: cf, to: MMBtu, factor: 0.001038, commodity: natural_gas, approximate: true,
+     citation: "EIA: 2023 average heat content of US natural gas, about 1,038 Btu per cubic foot"}

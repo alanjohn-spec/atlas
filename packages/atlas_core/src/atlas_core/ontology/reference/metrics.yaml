@@ -1,0 +1,159 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Metric definitions (Part 4). A series binds a metric to an entity and a dataset (Slice 2);
+# which benchmark a price is (WTI vs Brent) lives on the series, not the metric.
+
+- id: crude_spot_price
+  name: Crude oil spot price
+  description: Price of a physical crude oil benchmark for prompt delivery.
+  domain: energy
+  kind: price
+  unit: usd_bbl
+  frequency: daily
+  aggregation: mean
+  geography_level: pricing_point
+  methodology: Spot assessment published by the source for the named benchmark; business days only.
+  good_direction: neutral
+  importance: 5
+  commodity: crude_oil
+- id: gasoline_spot_price
+  name: Gasoline spot price
+  description: Spot price of conventional gasoline at a named delivery point.
+  domain: energy
+  kind: price
+  unit: usd_gal
+  frequency: daily
+  aggregation: mean
+  geography_level: pricing_point
+  methodology: Spot assessment published by the source; business days only.
+  good_direction: neutral
+  importance: 4
+  commodity: gasoline
+- id: natural_gas_spot_price
+  name: Natural gas spot price
+  description: Spot price of natural gas at a named hub.
+  domain: energy
+  kind: price
+  unit: usd_mmbtu
+  frequency: daily
+  aggregation: mean
+  geography_level: pricing_point
+  methodology: Spot assessment published by the source; business days only.
+  good_direction: neutral
+  importance: 5
+  commodity: natural_gas
+- id: crude_stocks_commercial
+  name: Commercial crude oil stocks
+  description: Crude oil held in commercial storage, excluding strategic reserves.
+  domain: energy
+  kind: stock
+  unit: kbbl
+  frequency: weekly
+  aggregation: last
+  geography_level: country
+  methodology: End-of-period stock level as reported.
+  good_direction: neutral
+  importance: 5
+  commodity: crude_oil
+- id: refinery_utilization
+  name: Refinery utilization
+  description: Gross crude input to refineries as a share of operable capacity.
+  domain: energy
+  kind: rate
+  unit: percent
+  frequency: weekly
+  aggregation: mean
+  geography_level: country
+  methodology: Gross inputs divided by operable capacity, as reported.
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
+- id: crude_imports_rate
+  name: Crude oil imports (daily rate)
+  description: Crude oil imported, as an average daily rate over the period.
+  domain: energy
+  kind: physical_flow
+  unit: kbbl_d
+  frequency: weekly
+  aggregation: mean
+  geography_level: country
+  methodology: Period average of daily imports as reported.
+  good_direction: neutral
+  importance: 5
+  commodity: crude_oil
+- id: crude_imports_volume
+  name: Crude oil imports (volume)
+  description: Total crude oil imported in the period.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported, in thousand tonnes; convert to barrels only with the crude factor.
+  good_direction: neutral
+  importance: 5
+  commodity: crude_oil
+- id: refinery_intake_volume
+  name: Refinery crude intake
+  description: Crude oil processed by refineries in the period.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported.
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
+- id: crude_production_volume
+  name: Crude oil production
+  description: Crude oil produced in the period.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported.
+  good_direction: neutral
+  importance: 3
+  commodity: crude_oil
+- id: government_bond_yield
+  name: Government bond yield
+  description: Yield on a government security of a stated maturity.
+  domain: rates
+  kind: rate
+  unit: percent
+  frequency: daily
+  aggregation: mean
+  geography_level: country
+  methodology: Par or market yield as published by the issuer or central bank; maturity is on the series.
+  good_direction: neutral
+  importance: 3
+- id: dollar_index
+  name: US dollar index
+  description: Trade-weighted value of the US dollar against a basket of currencies.
+  domain: fx
+  kind: index
+  unit: index
+  frequency: daily
+  aggregation: mean
+  geography_level: country
+  methodology: Index level as published; base period on the series.
+  good_direction: neutral
+  importance: 3
+- id: commodity_benchmark_price
+  name: Commodity benchmark price
+  description: Monthly average benchmark price for a non-energy commodity.
+  domain: commodities
+  kind: price
+  unit: usd_t
+  frequency: monthly
+  aggregation: mean
+  geography_level: global
+  methodology: Monthly average as published by the source; the benchmark is on the series.
+  good_direction: neutral
+  importance: 2

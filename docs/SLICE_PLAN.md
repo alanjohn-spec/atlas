@@ -5,8 +5,8 @@ The source of truth for what is built. Update it at the end of every increment.
 | Slice | Scope | Gate | Status |
 |---|---|---|---|
 | 0 | Foundation and accounts: repo, CI, compose, tokens, shell, Google sign-in, orgs and roles, allowlist, audit log, entitlements stub | An allowlisted user signs in with Google and lands on an empty, designed Overview; tenant isolation tests pass | Built. Isolation tests pass. Live Google sign-in is unverified until the OAuth client exists; the flow is tested offline with a local RSA key, and dev-login proves the rest in a browser. |
-| 1 | Ontology, commodities, demo data, Explore map | Both countries render with commodity layers; radius and containment work; unit tests pass; DEMO badges visible | Not started |
-| 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | Not started |
+| 1 | Ontology, commodities, demo data, Explore map | Both countries render with commodity layers; radius and containment work; unit tests pass; DEMO badges visible | **Gate passed** (see Slice 1 evidence below) |
+| 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | In progress (offline core: contracts, config schema, quality checks, diff, freshness) |
 | 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | Not started |
 | 4 | Correlation engine v0 and `docs/validation/feasibility.md` | Gate B go | Not started |
 | 5 | Signals and Overview | Planted anomalies found; every signal shows its calculation | Not started (Gate A waived) |
@@ -22,6 +22,21 @@ The source of truth for what is built. Update it at the end of every increment.
 | 0a | Docs, ADRs, tooling, compose (PostGIS; object storage joins in Slice 2), CI workflow, Makefile | Done |
 | 0b | Backend accounts: migrations with RLS, policy, Google and dev auth, sessions, CSRF, orgs, invitations, API keys, audit, entitlements, usage, rate limits; unit, permission-matrix and isolation tests | Done |
 | 0c | Web: design brief, tokens, shell, sign-in, request access, designed empty Overview, Team, API access, Usage, Settings, Data health; typed client generated from OpenAPI; verified in system Chrome, light and dark, plus phone width | Done |
+
+## Slice 1 evidence (2026-10-02)
+
+| Gate item | Evidence |
+|---|---|
+| Both countries render with commodity layers | Explore in system Chrome, light and dark. Self-hosted basemap (Natural Earth, India point of view) with ports, refineries, storage hubs and pipelines for the US and India. No console errors, no failed API calls. |
+| Radius and containment queries work | `tests/integration/test_world.py`: radius on the spheroid (0.5° at 2°N = 55.6 km), lines measured to their real shape, containment by hierarchy plus spatial, closure-table reparenting and cycle refusal |
+| Unit conversion tests pass | `tests/unit/test_units.py`: 15 known values (exact NIST and definition factors; EI/EIA approximate factors flagged and cited) |
+| DEMO badges visible | Layers panel, side panel, palette and entity page. Every demo row carries `is_demo` through the API envelope. |
+| Licence gate (pulled forward from Slice 2) | Rows from a source without a complete licence never appear in search, detail (404), counts or tiles (test_world) |
+
+Known gaps:
+- No text labels on the map (glyph hosting, ADR-0004).
+- The time slider waits for data (Slice 5).
+- The 10,000-feature performance budget is not yet measured; the demo has 45 features. Slice 9 will measure it with a generated set.
 
 ## Waiting on the product owner
 

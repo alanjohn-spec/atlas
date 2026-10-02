@@ -41,10 +41,12 @@ class Permission(StrEnum):
     API_KEYS_MANAGE = "api_keys:manage"
     USAGE_READ = "usage:read"
     AUDIT_READ = "audit:read"
+    DATA_READ = "data:read"
 
 
 MIN_ROLE: dict[Permission, Role] = {
     Permission.ORG_READ: Role.VIEWER,
+    Permission.DATA_READ: Role.VIEWER,
     Permission.MEMBERS_READ: Role.VIEWER,
     Permission.MEMBERS_MANAGE: Role.ADMIN,
     Permission.INVITATIONS_MANAGE: Role.ADMIN,
@@ -55,7 +57,7 @@ MIN_ROLE: dict[Permission, Role] = {
 }
 
 # Machine credentials reach data, never account administration.
-API_KEY_PERMISSIONS: frozenset[Permission] = frozenset({Permission.ORG_READ})
+API_KEY_PERMISSIONS: frozenset[Permission] = frozenset({Permission.ORG_READ, Permission.DATA_READ})
 
 
 @dataclass(frozen=True, slots=True)

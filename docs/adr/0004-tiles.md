@@ -26,3 +26,17 @@ pipelines and events.
 - Zero per-load fees; basemap updates are a file swap.
 - Tile endpoint needs the same licence/is_demo discipline as JSON endpoints:
   feature properties include `is_demo`.
+
+## Update, 2026-10-02 (Slice 1, as built)
+
+- **Basemap, step one:** land and borders are vector tiles from our own PostGIS
+  (`countries` and `states` layers, Natural Earth 1:10m with India's point of
+  view). The generated column `geom_low` gives simplified polygons for zoom 4
+  and below. Water is the style's background colour. This is self-hosted, costs
+  nothing per load, and works offline. A Protomaps PMTiles basemap (roads,
+  water bodies, places) remains the next step when context detail is needed.
+- **No text labels on the map yet.** MapLibre needs glyph files to draw text,
+  and we will self-host them, not use a third-party font server. Until then
+  names appear on hover, in the side panel and in search. This is a known gap.
+- **MapLibre v6's worker** is served from `/maplibre/` (copied on
+  `npm install`), because bundlers cannot follow its dynamic worker URL.

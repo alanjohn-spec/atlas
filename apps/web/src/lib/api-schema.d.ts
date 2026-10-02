@@ -144,6 +144,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/commodities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Commodities */
+        get: operations["commodities_api_v1_commodities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/entities/{entity_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Entity */
+        get: operations["get_entity_api_v1_entities__entity_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/entities/{entity_id}/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nearby */
+        get: operations["nearby_api_v1_entities__entity_id__nearby_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/entities/{entity_id}/within": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Within */
+        get: operations["within_api_v1_entities__entity_id__within_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/entitlements": {
         parameters: {
             query?: never;
@@ -170,6 +238,40 @@ export interface paths {
         };
         /** Health */
         get: operations["health_api_v1_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/map/layers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Map Layers */
+        get: operations["map_layers_api_v1_map_layers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/map/tiles/{layer}/{z}/{x}/{y}.mvt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Map Tile */
+        get: operations["map_tile_api_v1_map_tiles__layer___z___x___y__mvt_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -206,6 +308,23 @@ export interface paths {
         put?: never;
         /** Switch Organization */
         post: operations["switch_organization_api_v1_me_active_organization_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Metrics */
+        get: operations["metrics_api_v1_metrics_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -309,6 +428,40 @@ export interface paths {
         };
         /** Ready */
         get: operations["ready_api_v1_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search */
+        get: operations["search_api_v1_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Convert */
+        get: operations["convert_api_v1_units_convert_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -421,6 +574,58 @@ export interface components {
             /** Target Type */
             target_type: string | null;
         };
+        /** ChildSummary */
+        ChildSummary: {
+            /** Count */
+            count: number;
+            /** Type */
+            type: string;
+            /** Type Plural */
+            type_plural: string;
+        };
+        /** CommodityInfo */
+        CommodityInfo: {
+            /** Canonical Unit */
+            canonical_unit: string;
+            /** Commodity Class */
+            commodity_class: string;
+            parent: components["schemas"]["EntityRef"] | null;
+            /** Variants */
+            variants: components["schemas"]["EntityRef"][];
+        };
+        /** CommodityOut */
+        CommodityOut: {
+            /** Canonical Unit */
+            canonical_unit: string;
+            /** Commodity Class */
+            commodity_class: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Parent Key */
+            parent_key: string | null;
+        };
+        /** ConversionOut */
+        ConversionOut: {
+            /** Approximate */
+            approximate: boolean;
+            /** Citations */
+            citations: string[];
+            /** Factor */
+            factor: number;
+            /** From Unit */
+            from_unit: string;
+            /** To Unit */
+            to_unit: string;
+            /** Value */
+            value: number;
+        };
         /** CurrentPlan */
         CurrentPlan: {
             entitlements: components["schemas"]["PlanEntitlements"];
@@ -430,6 +635,15 @@ export interface components {
             plan_name: string;
             /** Status */
             status: string;
+        };
+        /** DataMeta */
+        DataMeta: {
+            /** As Of */
+            as_of: string | null;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
         };
         /** DevLogin */
         DevLogin: {
@@ -443,6 +657,101 @@ export interface components {
              * @default
              */
             name: string;
+        };
+        /** EntityDetail */
+        EntityDetail: {
+            /** Aliases */
+            aliases: string[];
+            /** Ancestors */
+            ancestors: components["schemas"]["EntityRef"][];
+            /** Bbox */
+            bbox: number[] | null;
+            /** Children */
+            children: components["schemas"]["ChildSummary"][];
+            commodity: components["schemas"]["CommodityInfo"] | null;
+            /** External Ids */
+            external_ids: {
+                [key: string]: string;
+            };
+            /**
+             * Geometry Kind
+             * @enum {string}
+             */
+            geometry_kind: "point" | "line" | "polygon" | "none";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Location */
+            location: number[] | null;
+            /** Metadata */
+            metadata: {
+                [key: string]: unknown;
+            };
+            /** Name */
+            name: string;
+            /** Type */
+            type: string;
+            /** Type Name */
+            type_name: string;
+        };
+        /** EntityHit */
+        EntityHit: {
+            /** Context */
+            context: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Matched Alias */
+            matched_alias: string | null;
+            /** Name */
+            name: string;
+            /** Type */
+            type: string;
+            /** Type Name */
+            type_name: string;
+        };
+        /** EntityRef */
+        EntityRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Type */
+            type: string;
+        };
+        /** Envelope[EntityDetail] */
+        Envelope_EntityDetail_: {
+            data: components["schemas"]["EntityDetail"];
+            meta: components["schemas"]["DataMeta"];
+        };
+        /** Envelope[list[EntityHit]] */
+        Envelope_list_EntityHit__: {
+            /** Data */
+            data: components["schemas"]["EntityHit"][];
+            meta: components["schemas"]["DataMeta"];
+        };
+        /** Envelope[list[MapLayer]] */
+        Envelope_list_MapLayer__: {
+            /** Data */
+            data: components["schemas"]["MapLayer"][];
+            meta: components["schemas"]["DataMeta"];
+        };
+        /** Envelope[list[NearbyHit]] */
+        Envelope_list_NearbyHit__: {
+            /** Data */
+            data: components["schemas"]["NearbyHit"][];
+            meta: components["schemas"]["DataMeta"];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -491,6 +800,19 @@ export interface components {
             id: string;
             role: components["schemas"]["Role"];
         };
+        /** MapLayer */
+        MapLayer: {
+            /** Count */
+            count: number;
+            /** Geometry Kind */
+            geometry_kind: string;
+            /** Id */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Name */
+            name: string;
+        };
         /** MeOut */
         MeOut: {
             /** Memberships */
@@ -532,6 +854,53 @@ export interface components {
             org_name: string;
             role: components["schemas"]["Role"];
         };
+        /** MetricOut */
+        MetricOut: {
+            /** Aggregation */
+            aggregation: string;
+            /** Commodity Key */
+            commodity_key: string | null;
+            /** Description */
+            description: string;
+            /** Domain */
+            domain: string;
+            /** Frequency */
+            frequency: string;
+            /** Id */
+            id: string;
+            /** Importance */
+            importance: number;
+            /** Kind */
+            kind: string;
+            /** Methodology */
+            methodology: string;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
+        };
+        /** NearbyHit */
+        NearbyHit: {
+            /** Context */
+            context: string | null;
+            /** Distance Km */
+            distance_km: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Matched Alias */
+            matched_alias: string | null;
+            /** Name */
+            name: string;
+            /** Type */
+            type: string;
+            /** Type Name */
+            type_name: string;
+        };
         /** OrganizationOut */
         OrganizationOut: {
             /** Auto Join Domain */
@@ -557,7 +926,7 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "org:read" | "org:manage" | "members:read" | "members:manage" | "invitations:manage" | "api_keys:manage" | "usage:read" | "audit:read";
+        Permission: "org:read" | "org:manage" | "members:read" | "members:manage" | "invitations:manage" | "api_keys:manage" | "usage:read" | "audit:read" | "data:read";
         /**
          * PlanEntitlements
          * @description Validated shape of `plans.entitlements`. `None` means unlimited.
@@ -602,6 +971,23 @@ export interface components {
         SignedInOut: {
             /** Redirect */
             redirect: string;
+        };
+        /** SourceRef */
+        SourceRef: {
+            /** Attribution */
+            attribution: string;
+            /** Id */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Licence Url */
+            licence_url: string | null;
+            /** Name */
+            name: string;
+            /** Publisher */
+            publisher: string;
+            /** Tier */
+            tier: string | null;
         };
         /**
          * UsageKind
@@ -913,6 +1299,128 @@ export interface operations {
             };
         };
     };
+    commodities_api_v1_commodities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommodityOut"][];
+                };
+            };
+        };
+    };
+    get_entity_api_v1_entities__entity_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_EntityDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nearby_api_v1_entities__entity_id__nearby_get: {
+        parameters: {
+            query?: {
+                radius_km?: number;
+                /** @description Filter by entity type */
+                type?: string[] | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                entity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_NearbyHit__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    within_api_v1_entities__entity_id__within_get: {
+        parameters: {
+            query?: {
+                /** @description Filter by entity type */
+                type?: string[] | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                entity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_EntityHit__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_entitlements_api_v1_entitlements_get: {
         parameters: {
             query?: never;
@@ -949,6 +1457,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    map_layers_api_v1_map_layers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_MapLayer__"];
+                };
+            };
+        };
+    };
+    map_tile_api_v1_map_tiles__layer___z___x___y__mvt_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                layer: string;
+                z: number;
+                x: number;
+                y: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.mapbox-vector-tile": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1002,6 +1564,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    metrics_api_v1_metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricOut"][];
                 };
             };
         };
@@ -1241,6 +1823,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    search_api_v1_search_get: {
+        parameters: {
+            query: {
+                q: string;
+                /** @description Filter by entity type */
+                type?: string[] | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_EntityHit__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    convert_api_v1_units_convert_get: {
+        parameters: {
+            query: {
+                value: number;
+                from: string;
+                to: string;
+                commodity?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

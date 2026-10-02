@@ -7,10 +7,11 @@ import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Bell, Check, ChevronDown, Compass, Gauge, LogOut, MessageSquareText, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import type { Me } from "@/lib/server";
+import { CommandPalette } from "./command-palette";
 import { MeProvider } from "./me-context";
 import { setTheme, useTheme, type ThemeChoice } from "./theme";
 import { Wordmark } from "./wordmark";
@@ -37,6 +38,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const theme = useTheme();
+  const [searchOpen, setSearchOpen] = useState(false);
   const can = (p?: string) => !p || me.permissions.includes(p as Me["permissions"][number]);
 
   async function signOut() {
@@ -78,11 +80,12 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
-              disabled
-              title="Search arrives with the map in the next release"
-              className="hidden h-8 items-center gap-2 rounded-control border border-border px-2.5 text-sm text-faint md:flex"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search (Ctrl or Command K)"
+              className="flex h-8 items-center gap-2 rounded-control border border-border-control px-2.5 text-sm text-muted hover:bg-surface-2 hover:text-text"
             >
-              <Search size={14} aria-hidden /> Search <kbd className="rounded bg-surface-2 px-1 text-xs">⌘K</kbd>
+              <Search size={14} aria-hidden /> <span className="hidden md:inline">Search</span>
+              <kbd className="hidden rounded bg-surface-2 px-1 text-xs md:inline">⌘K</kbd>
             </button>
             <Menu.Root>
               <Menu.Trigger
@@ -150,7 +153,9 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
         </div>
       </header>
 
-      <main id="main" className="mx-auto max-w-[1200px] px-4 py-8">
+      <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
+      {/* Explore is full-bleed (Part 2); every other screen sits in the reading column. */}
+      <main id="main" className={pathname.startsWith("/explore") ? "" : "mx-auto max-w-[1200px] px-4 py-8"}>
         {children}
       </main>
 

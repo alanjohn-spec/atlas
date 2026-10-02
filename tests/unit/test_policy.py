@@ -37,10 +37,9 @@ def test_viewer_cannot_manage_and_admin_cannot_rename_org() -> None:
 
 def test_api_keys_never_reach_account_administration() -> None:
     key = Principal(org_id=uuid4(), role=Role.OWNER, api_key_id=uuid4())
-    assert allows(key, Permission.ORG_READ)
+    machine_ok = {Permission.ORG_READ, Permission.DATA_READ}
     for p in Permission:
-        if p is not Permission.ORG_READ:
-            assert not allows(key, p), p
+        assert allows(key, p) is (p in machine_ok), p
 
 
 @pytest.mark.parametrize(

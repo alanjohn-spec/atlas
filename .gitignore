@@ -13,3 +13,4 @@ apps/web/out/
 coverage/
 playwright-report/
 test-results/
+.cache/

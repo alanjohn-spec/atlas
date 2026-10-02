@@ -1,0 +1,34 @@
+// © 2026 Alan John. All rights reserved.
+// ATLAS — proprietary and confidential.
+// Unauthorized copying or distribution of this file is prohibited.
+/** Map colours, read from CSS tokens so light and dark themes stay in step.
+ * Facility types are categorical here; when the time slider arrives (Slice 5) colour moves
+ * to the change (blue/orange) and the type moves to the symbol shape. */
+export type MapPalette = {
+  water: string;
+  land: string;
+  border: string;
+  stateBorder: string;
+  text: string;
+  halo: string;
+  types: Record<string, string>;
+};
+
+function token(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+export function readPalette(): MapPalette {
+  const dark = getComputedStyle(document.documentElement).colorScheme === "dark";
+  return {
+    water: dark ? "#0a0f15" : "#e8eef2",
+    land: dark ? "#25211f" : token("--surface") || "#ffffff",
+    border: token("--border-control") || "#8a837d",
+    stateBorder: token("--border-strong") || "#d6d3d1",
+    text: token("--text") || "#1c1917",
+    halo: token("--surface") || "#ffffff",
+    types: dark
+      ? { refinery: "#e879f9", port: "#22d3ee", storage_hub: "#a3e635", pipeline: "#a8a29e" }
+      : { refinery: "#a21caf", port: "#0e7490", storage_hub: "#4d7c0f", pipeline: "#78716c" },
+  };
+}

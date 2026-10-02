@@ -49,11 +49,28 @@ Roles are cumulative: viewer < analyst < admin < owner.
 | `GET /audit-log` | `audit:read` (admin) | Paginated by cursor |
 | `GET /entitlements` | `org:read` (viewer) | The current plan and its limits |
 
+## Slice 1
+
+Every response carries the data envelope `{data, meta: {as_of, sources[], is_demo}}`,
+and only rows from visible sources are returned.
+
+| Method and path | Permission | Notes |
+|---|---|---|
+| `GET /search?q=&type=` | `data:read` (viewer, API key) | Trigram over names and aliases, ranked; returns context ("Gujarat, India") and the alias that matched |
+| `GET /entities/{id}` | `data:read` | Type, aliases, external IDs, ancestors, location, bbox, children by type, commodity taxonomy |
+| `GET /entities/{id}/nearby?radius_km=&type=` | `data:read` | Radius on the spheroid, measured to each item's real shape; at most 1,000 km |
+| `GET /entities/{id}/within?type=` | `data:read` | Areas only: hierarchy members, plus points inside and lines crossing |
+| `GET /map/layers` | `data:read` | Map-layer types with counts and a DEMO flag |
+| `GET /map/tiles/{layer}/{z}/{x}/{y}.mvt` | `data:read` | `countries` and `states` (basemap) or any map-layer type; ETag plus 304 |
+| `GET /commodities` | `data:read` | Taxonomy with parent keys |
+| `GET /metrics` | `data:read` | Metric definitions |
+| `GET /units/convert?value=&from=&to=&commodity=` | `data:read` | Flags approximate factors and cites every factor used |
+
 ## Later slices (groups reserved now so names don't drift)
 
 | Group | Slice | Permission |
 |---|---|---|
-| `/entities`, `/commodities`, `/metrics`, `/series`, `/observations`, `/search`, `/map/tiles/{layer}/{z}/{x}/{y}.mvt` | 1–2 | `data:read` (viewer) |
+| `/series`, `/observations` | 2 | `data:read` (viewer) |
 | `/sources`, `/datasets` (Data health) | 2 | `data:read` |
 | `/admin/pipelines`, `/admin/runs`, `/admin/quarantine`, `/admin/licences`, `/admin/users` | 2 | operator |
 | `/signals`, `/events` | 5 | `data:read` |

@@ -62,7 +62,7 @@ def test_every_route_is_in_the_permission_matrix_with_the_same_access() -> None:
         for method in methods
     }
     matrix = {
-        (c.method, c.path): (c.access.value if isinstance(c.access, Permission) else c.access)
+        (c.method, c.route): (c.access.value if isinstance(c.access, Permission) else c.access)
         for c in CASES
     }
     assert declared == matrix

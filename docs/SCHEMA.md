@@ -31,16 +31,32 @@ Conventions:
 | `auth_flows` | state_hash, provider, code_verifier, nonce, redirect_after, created_at, expires_at | Server-side PKCE and nonce for an in-flight OIDC login. Single use, with a 10-minute expiry. |
 | `rate_limit_counters` | key, window_start, count | Fixed-window counters in the database (Part 8: in-database first). |
 
-## Ontology — Slice 1
+## Licences, sources and ontology — Slice 1 (built, migration 0002)
 
-`entity_types`, `entities` (PostGIS `geometry(Geometry, 4326)`, `parent_id`,
-`country_id`, `metadata` jsonb), `entity_aliases`, `entity_external_ids`,
-`entity_hierarchy` (closure table for containment), `commodity_taxonomy`,
-`unit_conversions`.
+All of these are global, with no `org_id`. `atlas_app` may only SELECT them;
+`atlas_worker` writes them ([ADR-0008](adr/0008-worker-role-for-global-data.md)).
 
-## Metrics and data — Slice 1 (definitions) and Slice 2 (observations)
+| Table or view | Key columns | Notes |
+|---|---|---|
+| `licence_records` | id, name, url, tier, commercial_use, display, derived_use, redistribution, attribution, reviewed_on, reviewer, notes | Loaded from `ontology/reference/sources.yaml`. Reviewer "engineering draft" means the product owner still has to confirm it. |
+| `licence_publishable` (view) | id | A record is complete when every field is answered and display is allowed |
+| `data_sources` | id, name, publisher, homepage_url, licence_id, is_demo | |
+| `sources_visible` (view) | all of `data_sources` | Demo sources, or sources with a publishable licence. Every read path joins this view. |
+| `entity_types` | id, name, plural, geometry_kind, allowed_attributes, is_geography, map_layer, sort_order | These are rows, not an enum |
+| `entities` | id, type_id, name, country_id, parent_id, geom (4326), geom_low (generated, simplified polygons), label_point, metadata, source_id, natural_key | Unique on (source_id, natural_key), so loaders are idempotent. GiST indexes on geom and geom_low, geography indexes on label_point (and on geom for points and lines), trigram index on name. |
+| `entity_aliases` | entity_id, alias (citext), kind | Trigram-indexed; drives search |
+| `entity_external_ids` | scheme, value, entity_id | ISO 3166-1/2, HASC, Wikidata, Natural Earth codes, commodity keys |
+| `entity_hierarchy` | ancestor_id, descendant_id, depth | Closure table kept by a SECURITY DEFINER trigger, which also refuses cycles |
+| `units` | id, name, dimension, symbol | |
+| `unit_conversions` | from_unit, to_unit, factor, commodity_id, citation, approximate | Directed; inverses are derived in code. Commodity rows apply only when the caller names the commodity (or a grade of it). |
+| `commodity_taxonomy` | entity_id, class, parent_commodity_id, canonical_unit | Commodities are entities |
+| `metrics` | id, name, description, domain, kind, unit_id, frequency, aggregation, geography_level, methodology, good_direction, importance, commodity_id | |
 
-`metrics` (kind, unit, frequency, aggregation, good_direction, importance),
+`atlas_label_point(geometry)` gives a polygon's point-on-surface, a line's
+midpoint, or a point itself.
+
+## Series and observations — Slice 2
+
 `datasets`, `series` (entity, metric, dataset, frequency, price_type,
 venue_or_benchmark, currency, contract_month, adjustment), `observations`
 (range-partitioned by year on `period_start`; unique on (series_id, period_start,
@@ -74,4 +90,5 @@ behaviour is tested.
 | Role | Purpose |
 |---|---|
 | Owner (migration user) | Owns every table and runs Alembic. Never used by the running app. |
-| `atlas_app` | The app and worker login. No ownership and no `BYPASSRLS`. Has DML grants per table; UPDATE and DELETE on append-only tables are not granted. |
+| `atlas_app` | The API login. No ownership and no `BYPASSRLS`. Has DML on tenant tables (UPDATE and DELETE on append-only tables are not granted) and SELECT only on global data. |
+| `atlas_worker` | Pipelines and seeders. Writes global data; has no grants on tenant tables. |

@@ -1,0 +1,96 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# DEMO dataset (non-negotiable 1): real, well-known facilities at APPROXIMATE locations,
+# for trying the product offline. Every row loads under the atlas_demo source (is_demo) and
+# renders with a DEMO badge. Do not use these coordinates for analysis; real facility data
+# arrives through licensed pipelines.
+# Parent state is resolved spatially (the state polygon containing the point, else the
+# nearest within 60 km for coastal sites), never typed by hand.
+
+points:
+  # ---------------------------------------------------------------- United States
+  - {key: us-cushing, type: storage_hub, name: Cushing hub, country: US, lon: -96.77, lat: 35.98,
+     aliases: [Cushing, Cushing Oklahoma], metadata: {role: "WTI delivery and pricing point"}}
+  - {key: us-henry-hub, type: storage_hub, name: Henry Hub, country: US, lon: -92.07, lat: 30.00,
+     aliases: [Henry Hub Louisiana], metadata: {role: "US natural gas pricing point"}}
+  - {key: us-ny-harbor, type: storage_hub, name: New York Harbor, country: US, lon: -74.05, lat: 40.67,
+     aliases: [NY Harbor, NYH], metadata: {role: "Gasoline and ULSD pricing point"}}
+  - {key: us-spr-bryan-mound, type: storage_hub, name: Bryan Mound SPR site, country: US, lon: -95.38, lat: 28.93,
+     aliases: [Strategic Petroleum Reserve Bryan Mound]}
+  - {key: us-port-houston, type: port, name: Port of Houston, country: US, lon: -95.27, lat: 29.73,
+     aliases: [Houston Ship Channel, Houston]}
+  - {key: us-port-corpus-christi, type: port, name: Port of Corpus Christi, country: US, lon: -97.40, lat: 27.81,
+     aliases: [Corpus Christi]}
+  - {key: us-loop, type: port, name: Louisiana Offshore Oil Port, country: US, lon: -90.02, lat: 28.89,
+     aliases: [LOOP]}
+  - {key: us-sabine-pass, type: port, name: Sabine Pass LNG, country: US, lon: -93.87, lat: 29.74,
+     aliases: [Sabine Pass], metadata: {handles: [LNG]}}
+  - {key: us-port-arthur-ref, type: refinery, name: Port Arthur refinery, country: US, lon: -93.95, lat: 29.89,
+     aliases: [Motiva Port Arthur], metadata: {operator: Motiva}}
+  - {key: us-baytown-ref, type: refinery, name: Baytown refinery, country: US, lon: -95.01, lat: 29.75,
+     metadata: {operator: ExxonMobil}}
+  - {key: us-galveston-bay-ref, type: refinery, name: Galveston Bay refinery, country: US, lon: -94.92, lat: 29.38,
+     aliases: [Texas City refinery], metadata: {operator: Marathon Petroleum}}
+  - {key: us-garyville-ref, type: refinery, name: Garyville refinery, country: US, lon: -90.62, lat: 30.06,
+     metadata: {operator: Marathon Petroleum}}
+  - {key: us-baton-rouge-ref, type: refinery, name: Baton Rouge refinery, country: US, lon: -91.18, lat: 30.49,
+     metadata: {operator: ExxonMobil}}
+  - {key: us-whiting-ref, type: refinery, name: Whiting refinery, country: US, lon: -87.48, lat: 41.67,
+     metadata: {operator: BP}}
+  - {key: us-el-segundo-ref, type: refinery, name: El Segundo refinery, country: US, lon: -118.42, lat: 33.91,
+     metadata: {operator: Chevron}}
+  - {key: us-bayway-ref, type: refinery, name: Bayway refinery, country: US, lon: -74.22, lat: 40.63,
+     aliases: [Linden refinery], metadata: {operator: Phillips 66}}
+
+  # ----------------------------------------------------------------------- India
+  - {key: in-jamnagar-ref, type: refinery, name: Jamnagar refinery, country: IN, lon: 69.85, lat: 22.35,
+     aliases: [Reliance Jamnagar], metadata: {operator: Reliance Industries}}
+  - {key: in-vadinar-ref, type: refinery, name: Vadinar refinery, country: IN, lon: 69.72, lat: 22.40,
+     metadata: {operator: Nayara Energy}}
+  - {key: in-kochi-ref, type: refinery, name: Kochi refinery, country: IN, lon: 76.37, lat: 9.98,
+     aliases: [Cochin refinery], metadata: {operator: BPCL}}
+  - {key: in-mangalore-ref, type: refinery, name: Mangalore refinery, country: IN, lon: 74.83, lat: 12.99,
+     aliases: [MRPL], metadata: {operator: MRPL}}
+  - {key: in-paradip-ref, type: refinery, name: Paradip refinery, country: IN, lon: 86.60, lat: 20.26,
+     metadata: {operator: Indian Oil}}
+  - {key: in-panipat-ref, type: refinery, name: Panipat refinery, country: IN, lon: 76.88, lat: 29.47,
+     metadata: {operator: Indian Oil}}
+  - {key: in-mathura-ref, type: refinery, name: Mathura refinery, country: IN, lon: 77.65, lat: 27.44,
+     metadata: {operator: Indian Oil}}
+  - {key: in-visakh-ref, type: refinery, name: Visakh refinery, country: IN, lon: 83.25, lat: 17.68,
+     aliases: [Visakhapatnam refinery], metadata: {operator: HPCL}}
+  - {key: in-mumbai-ref, type: refinery, name: Mumbai refineries, country: IN, lon: 72.89, lat: 19.00,
+     aliases: [Mahul refineries], metadata: {operator: "BPCL, HPCL"}}
+  - {key: in-chennai-ref, type: refinery, name: Chennai refinery, country: IN, lon: 80.26, lat: 13.17,
+     aliases: [Manali refinery], metadata: {operator: CPCL}}
+  - {key: in-sikka-port, type: port, name: Sikka port, country: IN, lon: 69.83, lat: 22.43, aliases: [Sikka]}
+  - {key: in-vadinar-port, type: port, name: Vadinar port, country: IN, lon: 69.69, lat: 22.47, aliases: [Vadinar]}
+  - {key: in-mundra-port, type: port, name: Mundra port, country: IN, lon: 69.70, lat: 22.74, aliases: [Mundra]}
+  - {key: in-paradip-port, type: port, name: Paradip port, country: IN, lon: 86.67, lat: 20.27, aliases: [Paradeep]}
+  - {key: in-kochi-port, type: port, name: Kochi port, country: IN, lon: 76.26, lat: 9.97, aliases: [Cochin port]}
+  - {key: in-new-mangalore-port, type: port, name: New Mangalore port, country: IN, lon: 74.80, lat: 12.93}
+  - {key: in-haldia-port, type: port, name: Haldia port, country: IN, lon: 88.06, lat: 22.03, aliases: [Haldia]}
+  - {key: in-vizag-port, type: port, name: Visakhapatnam port, country: IN, lon: 83.29, lat: 17.69, aliases: [Vizag port]}
+  - {key: in-chennai-port, type: port, name: Chennai port, country: IN, lon: 80.30, lat: 13.10}
+  - {key: in-jnpa-port, type: port, name: Jawaharlal Nehru port, country: IN, lon: 72.95, lat: 18.95, aliases: [JNPT, Nhava Sheva]}
+  - {key: in-spr-vizag, type: storage_hub, name: Visakhapatnam strategic reserve, country: IN, lon: 83.25, lat: 17.70,
+     aliases: [ISPRL Visakhapatnam]}
+  - {key: in-spr-mangalore, type: storage_hub, name: Mangalore strategic reserve, country: IN, lon: 74.86, lat: 12.93,
+     aliases: [ISPRL Mangalore]}
+  - {key: in-spr-padur, type: storage_hub, name: Padur strategic reserve, country: IN, lon: 74.77, lat: 13.10,
+     aliases: [ISPRL Padur]}
+
+lines:
+  - {key: us-seaway, type: pipeline, name: Seaway pipeline, country: US, carries: crude oil,
+     coordinates: [[-96.77, 35.98], [-95.80, 32.00], [-95.01, 29.75]]}
+  - {key: us-keystone, type: pipeline, name: Keystone pipeline (US section), country: US, carries: crude oil,
+     coordinates: [[-104.05, 49.00], [-97.50, 42.00], [-96.77, 35.98]]}
+  - {key: us-colonial, type: pipeline, name: Colonial pipeline, country: US, carries: refined products,
+     coordinates: [[-95.01, 29.75], [-90.20, 30.50], [-84.40, 33.70], [-78.00, 36.50], [-74.22, 40.63]]}
+  - {key: in-mundra-panipat, type: pipeline, name: Mundra–Panipat pipeline, country: IN, carries: crude oil,
+     coordinates: [[69.70, 22.74], [72.60, 23.00], [74.60, 26.40], [76.88, 29.47]]}
+  - {key: in-salaya-mathura, type: pipeline, name: Salaya–Mathura pipeline, country: IN, carries: crude oil,
+     coordinates: [[69.62, 22.32], [73.00, 24.60], [77.65, 27.44]]}
+  - {key: in-paradip-haldia, type: pipeline, name: Paradip–Haldia–Barauni pipeline, country: IN, carries: crude oil,
+     coordinates: [[86.60, 20.26], [88.06, 22.03], [86.00, 25.40]]}

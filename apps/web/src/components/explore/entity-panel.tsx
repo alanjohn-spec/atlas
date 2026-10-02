@@ -1,0 +1,196 @@
+// © 2026 Alan John. All rights reserved.
+// ATLAS — proprietary and confidential.
+// Unauthorized copying or distribution of this file is prohibited.
+"use client";
+
+import { ExternalLink, X } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { ResourceView } from "@/components/resource-view";
+import { DemoBadge } from "@/components/ui/badge";
+import { buttonStyles } from "@/components/ui/button";
+import { api, type Schemas } from "@/lib/api";
+import { cn } from "@/lib/cn";
+import { useResource } from "@/lib/use-resource";
+
+type Detail = Schemas["EntityDetail"];
+type Meta = Schemas["DataMeta"];
+type Tab = "overview" | "connections" | "sources";
+
+/** Side panel for one entity (Part 2). Tabs with nothing in them are hidden; Activity and
+ * Impact appear once the entity has series (Slice 5) and causal links (Slice 7). */
+export function EntityPanel({ id, onClose, onPick }: { id: string; onClose: () => void; onPick: (id: string) => void }) {
+  const detail = useResource(() => api.GET("/api/v1/entities/{entity_id}", { params: { path: { entity_id: id } } }));
+  return (
+    <aside
+      aria-label="Selected item"
+      className="absolute inset-x-0 bottom-0 z-10 max-h-[60%] overflow-y-auto rounded-t-panel border border-border bg-surface shadow-[var(--shadow-2)] sm:inset-y-4 sm:left-auto sm:right-4 sm:max-h-none sm:w-[380px] sm:rounded-panel"
+    >
+      <ResourceView resource={detail} rows={5}>
+        {(envelope) => <Body detail={envelope.data} meta={envelope.meta} onClose={onClose} onPick={onPick} />}
+      </ResourceView>
+    </aside>
+  );
+}
+
+function Body({ detail, meta, onClose, onPick }: { detail: Detail; meta: Meta; onClose: () => void; onPick: (id: string) => void }) {
+  const [tab, setTab] = useState<Tab>("overview");
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "overview", label: "Overview" },
+    { id: "connections", label: "Connections" },
+    { id: "sources", label: "Sources" },
+  ];
+  const place = detail.ancestors.filter((a) => a.type === "state" || a.type === "country").map((a) => a.name).join(", ");
+
+  return (
+    <div className="p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 text-sm text-muted">
+            {detail.type_name}
+            {detail.is_demo ? <DemoBadge /> : null}
+          </div>
+          <h2 className="mt-0.5 text-lg font-semibold leading-tight text-text">{detail.name}</h2>
+          {place ? <p className="text-base text-muted">{place}</p> : null}
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close panel" className="rounded-control p-1 text-muted hover:bg-surface-2 hover:text-text">
+          <X size={18} aria-hidden />
+        </button>
+      </div>
+
+      <div role="tablist" aria-label="Details" className="mt-4 flex gap-1 border-b border-border">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            type="button"
+            aria-selected={tab === t.id}
+            onClick={() => setTab(t.id)}
+            className={cn("-mb-px border-b-2 px-2.5 py-2 text-sm", tab === t.id ? "border-accent font-medium text-text" : "border-transparent text-muted hover:text-text")}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" className="pt-4">
+        {tab === "overview" ? <Overview detail={detail} /> : null}
+        {tab === "connections" ? <Connections detail={detail} onPick={onPick} /> : null}
+        {tab === "sources" ? <Sources meta={meta} detail={detail} /> : null}
+      </div>
+
+      <Link href={`/entities/${detail.id}`} className={buttonStyles({ variant: "secondary", size: "sm", className: "mt-5 w-full" })}>
+        Open full page <ExternalLink size={14} aria-hidden />
+      </Link>
+    </div>
+  );
+}
+
+export function Overview({ detail }: { detail: Detail }) {
+  const facts: [string, string][] = [];
+  const md = detail.metadata as Record<string, unknown>;
+  if (typeof md.operator === "string" && md.operator) facts.push(["Operator", md.operator]);
+  if (typeof md.role === "string" && md.role) facts.push(["Role", md.role]);
+  if (typeof md.carries === "string" && md.carries) facts.push(["Carries", md.carries]);
+  if (typeof md.division_type === "string" && md.division_type) facts.push(["Division", md.division_type]);
+  if (detail.location) facts.push(["Location", `${detail.location[1].toFixed(2)}°, ${detail.location[0].toFixed(2)}°`]);
+  if (detail.aliases.length) facts.push(["Also known as", detail.aliases.slice(0, 4).join(", ")]);
+  for (const [scheme, value] of Object.entries(detail.external_ids)) facts.push([SCHEMES[scheme] ?? scheme, value]);
+  const precision = md.location_precision;
+  return (
+    <div className="space-y-3">
+      <dl className="grid grid-cols-[120px_1fr] gap-x-3 gap-y-2 text-base">
+        {facts.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-muted">{k}</dt>
+            <dd className="min-w-0 break-words text-text">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {precision === "approximate" || precision === "schematic" ? (
+        <p className="text-sm text-faint">
+          {precision === "approximate" ? "Location is approximate" : "Route is schematic"} in the demo dataset. Do not use it for analysis.
+        </p>
+      ) : null}
+      {detail.children.length ? (
+        <div>
+          <h3 className="mb-1 text-sm font-medium text-faint">Contains</h3>
+          <p className="text-base text-text">{detail.children.map((c) => `${c.count} ${c.type_plural.toLowerCase()}`).join(" · ")}</p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const SCHEMES: Record<string, string> = {
+  iso3166_1_alpha2: "ISO code",
+  iso3166_1_alpha3: "ISO-3 code",
+  iso3166_2: "ISO 3166-2",
+  ne_adm0_a3: "Natural Earth",
+  ne_adm1_code: "Natural Earth",
+  hasc: "HASC",
+  wikidata: "Wikidata",
+  atlas_commodity: "Commodity key",
+};
+
+function Connections({ detail, onPick }: { detail: Detail; onPick: (id: string) => void }) {
+  const isArea = detail.geometry_kind === "polygon";
+  const list = useResource(() =>
+    isArea
+      ? api.GET("/api/v1/entities/{entity_id}/within", { params: { path: { entity_id: detail.id } } })
+      : api.GET("/api/v1/entities/{entity_id}/nearby", { params: { path: { entity_id: detail.id }, query: { radius_km: 150 } } }),
+  );
+  return (
+    <ResourceView resource={list} rows={3}>
+      {(envelope) => {
+        const items = envelope.data as (Schemas["EntityHit"] & { distance_km?: number })[];
+        if (!items.length) return <p className="text-base text-muted">{isArea ? "No facilities recorded in this area yet." : "Nothing else within 150 km."}</p>;
+        return (
+          <div>
+            <h3 className="mb-2 text-sm font-medium text-faint">{isArea ? "In this area" : "Within 150 km"}</h3>
+            <ul className="divide-y divide-border">
+              {items.map((h) => (
+                <li key={h.id}>
+                  <button type="button" onClick={() => onPick(h.id)} className="flex w-full items-center justify-between gap-3 py-2 text-left hover:text-accent">
+                    <span className="min-w-0">
+                      <span className="block truncate text-base text-text">{h.name}</span>
+                      <span className="text-sm text-muted">{h.type_name}{h.is_demo ? " · demo" : ""}</span>
+                    </span>
+                    {h.distance_km !== undefined ? <span className="shrink-0 text-sm text-muted">{h.distance_km.toFixed(1)} km</span> : null}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      }}
+    </ResourceView>
+  );
+}
+
+export function Sources({ meta, detail }: { meta: Meta; detail: Detail }) {
+  return (
+    <ul className="space-y-3">
+      {meta.sources.map((s) => (
+        <li key={s.id} className="text-base">
+          <div className="flex items-center gap-2 font-medium text-text">
+            {s.name} {s.is_demo ? <DemoBadge /> : null}
+          </div>
+          <div className="text-muted">Published by {s.publisher}</div>
+          <div className="text-muted">Attribution: {s.attribution}</div>
+          {s.licence_url && !s.is_demo ? (
+            <a className="text-accent underline underline-offset-2" href={s.licence_url} target="_blank" rel="noreferrer">
+              Licence terms
+            </a>
+          ) : null}
+          {meta.as_of ? <div className="text-sm text-faint">Last refreshed {new Date(meta.as_of).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</div> : null}
+          {typeof (detail.metadata as Record<string, unknown>).source_file_sha256 === "string" ? (
+            <div className="truncate text-xs text-faint" title="SHA-256 of the source file this row was loaded from">
+              Source file {String((detail.metadata as Record<string, unknown>).source_file_sha256).slice(0, 16)}…
+            </div>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}

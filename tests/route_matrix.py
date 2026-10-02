@@ -26,7 +26,14 @@ class Case:
             self.path.replace("{user_id}", NIL)
             .replace("{invitation_id}", NIL)
             .replace("{key_id}", NIL)
+            .replace("{entity_id}", NIL)
+            .replace("{layer}/{z}/{x}/{y}", "countries/0/0/0")
         )
+
+    @property
+    def route(self) -> str:
+        """The FastAPI route template (without any query string)."""
+        return self.path.split("?", 1)[0]
 
 
 P = "/api/v1"
@@ -61,4 +68,13 @@ CASES: tuple[Case, ...] = (
     Case("GET", f"{P}/entitlements", Permission.ORG_READ),
     Case("GET", f"{P}/usage", Permission.USAGE_READ),
     Case("GET", f"{P}/audit-log", Permission.AUDIT_READ),
+    Case("GET", f"{P}/search?q=jam", Permission.DATA_READ),
+    Case("GET", f"{P}/entities/{{entity_id}}", Permission.DATA_READ),
+    Case("GET", f"{P}/entities/{{entity_id}}/nearby", Permission.DATA_READ),
+    Case("GET", f"{P}/entities/{{entity_id}}/within", Permission.DATA_READ),
+    Case("GET", f"{P}/map/layers", Permission.DATA_READ),
+    Case("GET", f"{P}/map/tiles/{{layer}}/{{z}}/{{x}}/{{y}}.mvt", Permission.DATA_READ),
+    Case("GET", f"{P}/commodities", Permission.DATA_READ),
+    Case("GET", f"{P}/metrics", Permission.DATA_READ),
+    Case("GET", f"{P}/units/convert?value=1&from=bbl&to=m3", Permission.DATA_READ),
 )

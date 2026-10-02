@@ -1,0 +1,27 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Entity types are data (Part 4). geometry_kind drives how a type is drawn; map_layer puts it
+# in the Explore layers panel (at most six customer-facing toggles, Part 2).
+
+- {id: country, name: Country, plural: Countries, geometry_kind: polygon, is_geography: true, sort_order: 10}
+- {id: state, name: State, plural: States, geometry_kind: polygon, is_geography: true, sort_order: 20,
+   description: "First-level administrative division (US state, Indian state or union territory)."}
+- {id: district, name: District, plural: Districts, geometry_kind: polygon, is_geography: true, sort_order: 30}
+- {id: county, name: County, plural: Counties, geometry_kind: polygon, is_geography: true, sort_order: 30}
+- {id: city, name: City, plural: Cities, geometry_kind: point, is_geography: true, sort_order: 40}
+- {id: port, name: Port, plural: Ports, geometry_kind: point, map_layer: true, sort_order: 50,
+   allowed_attributes: {handles: "list[str]"}}
+- {id: terminal, name: Terminal, plural: Terminals, geometry_kind: point, sort_order: 55}
+- {id: refinery, name: Refinery, plural: Refineries, geometry_kind: point, map_layer: true, sort_order: 60,
+   allowed_attributes: {operator: str}}
+- {id: storage_hub, name: Storage hub, plural: Storage hubs, geometry_kind: point, map_layer: true, sort_order: 70,
+   description: "Oil or gas storage and trading hub, including pricing points such as Cushing and Henry Hub."}
+- {id: pipeline, name: Pipeline, plural: Pipelines, geometry_kind: line, map_layer: true, sort_order: 80,
+   allowed_attributes: {carries: str}}
+- {id: power_plant, name: Power plant, plural: Power plants, geometry_kind: point, sort_order: 90}
+- {id: company, name: Company, plural: Companies, geometry_kind: none, sort_order: 100}
+- {id: commodity, name: Commodity, plural: Commodities, geometry_kind: none, sort_order: 110}
+- {id: instrument, name: Instrument, plural: Instruments, geometry_kind: none, sort_order: 120,
+   description: "A priced benchmark or contract, e.g. Brent or the US 10-year Treasury."}
+- {id: industry, name: Industry, plural: Industries, geometry_kind: none, sort_order: 130}

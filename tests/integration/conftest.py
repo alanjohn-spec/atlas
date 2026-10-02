@@ -29,6 +29,7 @@ ADMIN_URL = os.environ.get(
     "ATLAS_TEST_ADMIN_URL", "postgresql://atlas_owner:atlas_owner_local@localhost:5434/postgres"
 )
 APP_PASSWORD = "atlas_app_local"
+WORKER_PASSWORD = "atlas_worker_local"
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
@@ -41,6 +42,7 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 class ScratchDatabase:
     owner_url: str  # psycopg URL, superuser/owner — bypasses RLS; test setup only
     app_url: str  # asyncpg URL as atlas_app
+    worker_url: str  # asyncpg URL as atlas_worker (writes global data)
 
 
 @pytest.fixture(scope="session")
@@ -63,7 +65,9 @@ def test_database() -> Iterator[ScratchDatabase]:
     command.upgrade(cfg, "head")
     host = base.split("@", 1)[1]
     yield ScratchDatabase(
-        owner_url=owner_url, app_url=f"postgresql+asyncpg://atlas_app:{APP_PASSWORD}@{host}/{name}"
+        owner_url=owner_url,
+        app_url=f"postgresql+asyncpg://atlas_app:{APP_PASSWORD}@{host}/{name}",
+        worker_url=f"postgresql+asyncpg://atlas_worker:{WORKER_PASSWORD}@{host}/{name}",
     )
     with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
         admin.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')

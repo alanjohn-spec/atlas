@@ -6,7 +6,7 @@ PY      := .venv/bin
 OWNER   := postgresql+psycopg://atlas_owner:atlas_owner_local@localhost:5434/atlas
 export ATLAS_MIGRATION_DATABASE_URL ?= $(OWNER)
 
-.PHONY: setup db migrate api web dev test test-unit lint typecheck check api-client
+.PHONY: setup db migrate seed seed-demo api web dev test test-unit lint typecheck check api-client
 
 setup:            ## Create the Python venv and install web dependencies
 	python3.11 -m venv .venv
@@ -21,6 +21,13 @@ db:               ## Start PostGIS and wait until it is ready
 
 migrate: db       ## Apply database migrations (as the owner role)
 	cd apps/api && ../../$(PY)/alembic upgrade head
+
+seed: migrate     ## Reference data and Natural Earth geography (downloads once into .cache/)
+	$(PY)/atlas seed reference
+	$(PY)/atlas seed geography
+
+seed-demo: seed   ## Plus the labelled DEMO facilities (runs fully offline after the first seed)
+	$(PY)/atlas seed demo
 
 api: migrate      ## Run the API on :8100
 	$(PY)/uvicorn --factory atlas_api.main:app --port 8100

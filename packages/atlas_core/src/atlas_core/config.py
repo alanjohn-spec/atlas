@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     env: Literal["local", "staging", "production"] = "local"
     database_url: str
     migration_database_url: str | None = None
+    # Pipelines and seeders write global data as atlas_worker (the API role cannot).
+    worker_database_url: str | None = None
+    cache_dir: Path = _REPO_ROOT / ".cache" / "atlas"
     public_origin: str = "http://localhost:3100"
     session_secret: SecretStr = SecretStr(_DEV_SECRET)
     session_ttl_days: int = 14
