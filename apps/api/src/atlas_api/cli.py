@@ -109,6 +109,7 @@ async def _worker(settings: Settings, poll_seconds: float) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per request is noise
     parser = argparse.ArgumentParser(prog="atlas")
     commands = parser.add_subparsers(dest="command", required=True)
     seed = commands.add_parser("seed", help="load reference, geography or demo data")

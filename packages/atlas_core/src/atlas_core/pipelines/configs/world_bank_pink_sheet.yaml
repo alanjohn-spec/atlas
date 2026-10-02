@@ -1,0 +1,27 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+id: world_bank_pink_sheet
+name: World Bank commodity prices (monthly)
+adapter: atlas_core.pipelines.adapters.commodities.world_bank:PinkSheetAdapter
+source: world_bank
+licence: world-bank-cc-by-4
+country: null
+cadence: monthly
+frequency: monthly
+schedule: "0 6 5 * *"
+freshness: {expected_every_days: 31, late_after_days: 45, stale_after_days: 75}
+series:
+  - {source_key: Copper, metric: commodity_benchmark_price, name: "Copper, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: copper}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Copper", currency: USD}}
+  - {source_key: "Coal, Australian", metric: commodity_benchmark_price, name: "Coal, Australian, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: coal}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Coal, Australian", currency: USD}}
+  - {source_key: Gold, metric: commodity_benchmark_price, name: "Gold, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: gold}, original_unit: usd_oz_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Gold", currency: USD}}
+  - {source_key: "Wheat, US HRW", metric: commodity_benchmark_price, name: "Wheat, US HRW, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: wheat}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Wheat, US HRW", currency: USD}}
+quality: {min_value: 0, max_null_rate: 0, spike_sigma: 15}

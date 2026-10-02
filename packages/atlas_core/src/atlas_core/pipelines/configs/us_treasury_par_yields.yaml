@@ -1,0 +1,20 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+id: us_treasury_par_yields
+name: US Treasury par yield curve
+adapter: atlas_core.pipelines.adapters.rates.us_treasury:TreasuryYieldCurveAdapter
+source: us_treasury
+licence: us-treasury-public-domain
+country: US
+cadence: daily
+frequency: daily
+schedule: "0 23 * * 1-5"
+freshness: {expected_every_days: 1, late_after_days: 4, stale_after_days: 10}
+options: {first_year: 2006}
+series:
+  - {source_key: "10 Yr", metric: government_bond_yield, name: "US Treasury 10-year par yield",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: percent}
+  - {source_key: "2 Yr", metric: government_bond_yield, name: "US Treasury 2-year par yield",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: percent}
+quality: {min_value: -2, max_value: 25, max_null_rate: 0, spike_sigma: 12}

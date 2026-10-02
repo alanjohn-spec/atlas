@@ -112,8 +112,13 @@ _HEALTH_SQL = """
            l.id AS lic_id, l.name AS lic_name, l.url AS lic_url, l.tier AS lic_tier,
            l.attribution AS lic_attr,
            (l.id IN (SELECT id FROM licence_publishable)) AS lic_complete,
+           -- "Last updated" = when data last changed, not when we last looked: a source that
+           -- stops publishing must turn Late, even if our runs keep succeeding.
            (SELECT max(finished_at) FROM pipeline_runs r
-             WHERE r.dataset_id = d.id AND r.status IN ('succeeded', 'no_change')) AS last_success,
+             WHERE r.dataset_id = d.id AND r.status = 'succeeded' AND NOT r.dry_run
+               AND coalesce((r.counts->>'new')::int, 0)
+                   + coalesce((r.counts->>'revised')::int, 0) > 0
+           ) AS last_success,
            (SELECT r.status = 'failed' FROM pipeline_runs r WHERE r.dataset_id = d.id
              AND NOT r.dry_run ORDER BY r.started_at DESC LIMIT 1) AS last_failed,
            (SELECT min(o.period_start) FROM observations_current o JOIN series x ON x.id =

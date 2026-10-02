@@ -43,6 +43,43 @@ licences:
     reviewer: engineering draft
     notes: Fixtures only. Every row from this source is flagged is_demo and shown with a DEMO badge.
 
+  - id: us-treasury-public-domain
+    name: U.S. Treasury website policies (public domain)
+    url: https://home.treasury.gov/subfooter/site-policy
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: true
+    attribution: "Source: U.S. Department of the Treasury"
+    reviewed_on: 2026-10-02
+    reviewer: engineering draft
+    notes: Works of the U.S. federal government are in the public domain. Daily par yield curve rates.
+  - id: federal-reserve-via-fred
+    name: Federal Reserve Board data via FRED
+    url: https://fred.stlouisfed.org/legal/
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: true
+    attribution: "Source: Board of Governors of the Federal Reserve System (US), via FRED"
+    reviewed_on: 2026-10-02
+    reviewer: engineering draft
+    notes: Only Fed-published series (e.g. DTWEXBGS, H.10). FRED flags third-party copyrighted series; those must be marked copyright_restricted and are filtered by the pipeline.
+  - id: world-bank-cc-by-4
+    name: World Bank terms of use for datasets (CC BY 4.0)
+    url: https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: true
+    attribution: "Source: World Bank Commodity Price Data (The Pink Sheet), CC BY 4.0"
+    reviewed_on: 2026-10-02
+    reviewer: engineering draft
+    notes: The adapter reads the current file link from the official commodity-markets page; confirm that link discovery is acceptable under the site terms.
+
 sources:
   - id: atlas_reference
     name: ATLAS reference data
@@ -61,3 +98,21 @@ sources:
     licence: atlas-demo
     is_demo: true
     description: Illustrative facilities at approximate locations, for trying the product offline.
+  - id: us_treasury
+    name: U.S. Treasury daily par yield curve
+    publisher: U.S. Department of the Treasury
+    homepage_url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates
+    licence: us-treasury-public-domain
+    description: Daily Treasury par yield curve rates by maturity.
+  - id: fred
+    name: FRED (Federal Reserve Economic Data)
+    publisher: Federal Reserve Bank of St. Louis
+    homepage_url: https://fred.stlouisfed.org/
+    licence: federal-reserve-via-fred
+    description: Distribution channel for Federal Reserve Board series such as the H.10 dollar index.
+  - id: world_bank
+    name: World Bank Commodity Price Data (The Pink Sheet)
+    publisher: World Bank
+    homepage_url: https://www.worldbank.org/en/research/commodity-markets
+    licence: world-bank-cc-by-4
+    description: Monthly commodity prices since 1960.

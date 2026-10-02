@@ -7,7 +7,7 @@ The source of truth for what is built. Update it at the end of every increment.
 | 0 | Foundation and accounts: repo, CI, compose, tokens, shell, Google sign-in, orgs and roles, allowlist, audit log, entitlements stub | An allowlisted user signs in with Google and lands on an empty, designed Overview; tenant isolation tests pass | Built. Isolation tests pass. Live Google sign-in is unverified until the OAuth client exists; the flow is tested offline with a local RSA key, and dev-login proves the rest in a browser. |
 | 1 | Ontology, commodities, demo data, Explore map | Both countries render with commodity layers; radius and containment work; unit tests pass; DEMO badges visible | **Gate passed** (see Slice 1 evidence below) |
 | 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | Built and tested on DEMO data. **Gate waits on the EIA API key** (real EIA load) |
-| 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | Not started |
+| 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | In progress: Treasury, FRED and World Bank are live; JODI and PPAC next |
 | 4 | Correlation engine v0 and `docs/validation/feasibility.md` | Gate B go | Not started |
 | 5 | Signals and Overview | Planted anomalies found; every signal shows its calculation | Not started (Gate A waived) |
 | 6 | Signal detail, Moves with, evidence, entity pages, exports | Every number opens its source trail; wording tests pass | Not started |
