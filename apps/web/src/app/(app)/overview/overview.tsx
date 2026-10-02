@@ -7,14 +7,14 @@ import { Activity, CalendarClock, Eye } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ResourceView } from "@/components/resource-view";
-import { SignalCard } from "@/components/signal-card";
+import { SignalTable } from "@/components/signal-table";
 import { DemoBadge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
 import { Segmented } from "@/components/ui/segmented";
-import { api } from "@/lib/api";
+import { api, type Schemas } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { useResource } from "@/lib/use-resource";
 
@@ -84,8 +84,8 @@ function Feed({ query, onChange }: {
           </>
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section aria-label="Signals" className="space-y-4">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <section aria-label="Signals" className="space-y-3">
           <ResourceView resource={feed} rows={4}>
             {(envelope) =>
               envelope.data.length === 0 ? (
@@ -97,19 +97,14 @@ function Feed({ query, onChange }: {
                   No Notable or High signals for these filters. Try a longer time range, or check Data health for what is loaded and how fresh it is.
                 </EmptyState>
               ) : (
-                envelope.data.map((cluster) =>
-                  cluster.signals.length > 1 ? (
-                    <div key={cluster.id ?? cluster.headline} className="rounded-panel border border-border bg-surface-2/60 p-3">
-                      <div className="mb-2 px-1">
-                        <h2 className="text-md font-semibold text-text">{cluster.headline}</h2>
-                        {cluster.rationale ? <p className="text-sm text-muted">Grouped because: {cluster.rationale}</p> : null}
-                      </div>
-                      <div className="space-y-2">{cluster.signals.map((s) => <SignalCard key={s.id} s={s} compact />)}</div>
-                    </div>
-                  ) : (
-                    <SignalCard key={cluster.signals[0].id} s={cluster.signals[0]} />
-                  ),
-                )
+                <>
+                  <Summary clusters={envelope.data} range={query.range} />
+                  <SignalTable clusters={envelope.data} />
+                  <p className="text-xs text-faint">
+                    <kbd>j</kbd> <kbd>k</kbd> to move, <kbd>Enter</kbd> to open, <kbd>?</kbd> for all shortcuts.
+                    Changes are robust scores (σ) where history allows, otherwise percent.
+                  </p>
+                </>
               )
             }
           </ResourceView>
@@ -139,6 +134,28 @@ function Feed({ query, onChange }: {
         </aside>
       </div>
     </>
+  );
+}
+
+function Summary({ clusters, range }: { clusters: Schemas["Cluster"][]; range: string }) {
+  const signals = clusters.flatMap((c) => c.signals);
+  const high = signals.filter((s) => s.severity === "high").length;
+  const stories = clusters.filter((c) => c.signals.length > 1).length;
+  const stats: [string, string][] = [
+    ["High", String(high)],
+    ["Notable", String(signals.length - high)],
+    ["Stories", String(stories)],
+    ["Window", range],
+  ];
+  return (
+    <dl className="grid grid-cols-4 overflow-hidden rounded-panel border border-border bg-surface">
+      {stats.map(([k, v]) => (
+        <div key={k} className="border-r border-border px-3 py-2 last:border-r-0">
+          <dt className="text-xs font-medium uppercase tracking-wider text-faint">{k}</dt>
+          <dd className="num text-lg text-text">{v}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

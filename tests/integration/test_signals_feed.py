@@ -209,3 +209,9 @@ async def test_a_source_revision_supersedes_the_signal_and_says_so(
     assert india["revision_note"].startswith("Recomputed after the source revised the data")
     detail = (await analyst.get(f"/api/v1/signals/{india['id']}")).json()["data"]
     assert detail["earlier_versions"]
+
+
+async def test_stories_never_mix_demo_and_live_signals(analyst: Actor) -> None:
+    feed = (await analyst.get("/api/v1/signals", params={"range": "1y", "limit": 50})).json()
+    for cluster in feed["data"]:
+        assert len({s["is_demo"] for s in cluster["signals"]}) == 1, cluster["headline"]

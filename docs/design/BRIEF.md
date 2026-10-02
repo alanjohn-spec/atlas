@@ -1,13 +1,27 @@
-# ATLAS design brief
+# ATLAS design brief (v2: "Analyst instrument")
 
 One page, written before any screen and binding on all of them (Part 2).
 
 ## What it should feel like
 
-A calm research tool, not a trading terminal and not an admin template. An analyst
-with five minutes should find the answer before they notice the interface. The
-reference points are a well-set report and a good map: generous white space, one
-clear hierarchy, numbers that line up.
+**v2, chosen by the product owner on 2026-10-02 after v1 looked generic.**
+
+A calm instrument: dark-first, dense and precise, built for an analyst who checks it
+every day. Not a Bloomberg wall of numbers, and not an admin template. The reference
+points are a good trading-desk monitor with the noise taken out, and a well-typeset
+data table.
+
+- **Figures are the interface.** Every number is set in a tabular monospace (IBM Plex
+  Mono), right-aligned in its column, with its unit. Words are in Inter.
+- **Scan, then dive.** The Overview is a table you can read in seconds: severity bar,
+  market, last value, change (in σ or %), a trend sparkline, period, cadence. Each row
+  opens its evidence.
+- **Keyboard-first.** `j`/`k` move, `Enter` opens, `⌘K` searches, `g o` / `g e` /
+  `g d` jump between Overview, Explore and Data health, and `?` shows every shortcut.
+- **Density with air.** 13 px body text and 36 px rows in tables, but generous gutters
+  between regions. One accent. Thin rules instead of boxes inside boxes.
+- **Trust in the chrome.** The top bar shows how fresh each source is at a glance.
+  DEMO, cadence and source sit on every row.
 
 ## Principles, applied
 
@@ -26,10 +40,9 @@ clear hierarchy, numbers that line up.
 All colour, type, spacing, radius and elevation values are CSS variables defined
 once for light and dark. Components read tokens only, never raw hex values.
 
-- **Neutrals:** a warm grey ramp: `--bg`, `--surface`, `--surface-2`, `--border`,
-  `--text`, `--text-muted`, `--text-faint`.
-- **Accent (one):** indigo, `--accent`, for interactive elements only (primary
-  buttons, links, focus rings, the selected nav item).
+- **Neutrals:** a cool blue-grey ramp, dark by default (`#0a0d12` background,
+  `#10141b` surface), with a light theme defined in full.
+- **Accent (one):** periwinkle indigo, `--accent`, for interactive elements only.
 - **Meaning colours** (never decoration, never the only signal):
   - `--up` (blue) and `--down` (orange) form the diverging pair for increase and
     decrease. Every use is paired with ▲ or ▼ and a signed number. There is no
@@ -40,9 +53,8 @@ once for light and dark. Components read tokens only, never raw hex values.
   - `--demo` is a violet DEMO badge, distinct from every data colour.
   - Status chips use `--ok`, `--warn`, `--bad` and `--idle`, always with the
     words Fresh, Late, Stale or Failed.
-- **Type:** Inter, one family. Six sizes: 12, 13, 14, 16, 20 and 28 px. All
-  figures use tabular numerals (`font-variant-numeric: tabular-nums`, set on
-  `body`).
+- **Type:** Inter for words and IBM Plex Mono for figures (`.num`), both tabular.
+  Six sizes: 11, 12, 13, 15, 18 and 24 px.
 - **Spacing:** a 4 px base (4, 8, 12, 16, 24, 32, 48). Overview and Ask use the
   larger steps; Explore and tables use the smaller ones.
 - **Radius:** 6 px for controls, 10 px for panels. No pill shapes except badges.
@@ -90,4 +102,5 @@ beside the dataset with its last update).
 - Landmarks: header, nav, main.
 - Every icon-only button has a label.
 - `prefers-reduced-motion` disables transitions.
-- Theme follows the system, with a manual override stored per viewer.
+- Theme: Dark (default), Light or System, stored per viewer. Both themes meet AA, and
+  chart marks are validated per theme.

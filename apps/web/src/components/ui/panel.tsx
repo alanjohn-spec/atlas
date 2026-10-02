@@ -8,12 +8,12 @@ export function Panel({ title, aside, children, className }: { title?: string; a
   return (
     <section className={cn("rounded-panel border border-border bg-surface", className)} aria-label={title}>
       {title ? (
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <h2 className="text-sm font-semibold text-text">{title}</h2>
+        <div className="flex items-center justify-between border-b border-border px-3 py-2">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-faint">{title}</h2>
           {aside}
         </div>
       ) : null}
-      <div className="p-4">{children}</div>
+      <div className="p-3">{children}</div>
     </section>
   );
 }

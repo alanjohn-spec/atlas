@@ -12,7 +12,7 @@ import { Badge, DemoBadge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
 import { api, type Schemas } from "@/lib/api";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { useResource } from "@/lib/use-resource";
 import { CADENCE, formatValue } from "@/lib/values";
 
@@ -43,18 +43,30 @@ function Body({ d, meta }: { d: Schemas["SignalDetail"]; meta: Schemas["DataMeta
         subtitle={
           <span className="inline-flex flex-wrap items-center gap-2">
             <Badge tone={c.severity === "high" ? "warn" : "neutral"}>{c.severity === "high" ? "High" : "Notable"}</Badge>
+            <span>confidence {c.confidence}</span>
+            <span aria-hidden>·</span>
             <Link className="text-accent underline underline-offset-2" href={`/entities/${c.entity_id}`}>{c.entity_name}</Link>
             <span>· {c.metric_name} · {CADENCE[c.frequency] ?? c.frequency}</span>
             {c.is_demo ? <DemoBadge /> : null}
           </span>
         }
       />
-      <div className="mb-6 flex flex-wrap items-baseline gap-x-6 gap-y-1">
-        <div className="text-xl font-semibold tabular-nums text-text">{format(c.current_value)}</div>
-        <div className="text-base text-muted">{d.baseline_value != null ? `vs ${format(d.baseline_value)} ${c.basis === "level" ? "usual level" : "the period before"}` : null}</div>
-        <div className="text-sm text-faint">{formatDate(c.period_start)} · confidence {c.confidence}</div>
-      </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <dl className="mb-5 grid grid-cols-2 overflow-hidden rounded-panel border border-border bg-surface sm:grid-cols-3 lg:grid-cols-6">
+        {[
+          ["Last", format(c.current_value), c.direction],
+          [c.basis === "level" ? "Usual level" : "Previous", d.baseline_value != null ? format(d.baseline_value) : "—", null],
+          ["Robust score", d.robust_score != null ? `${d.robust_score > 0 ? "+" : ""}${d.robust_score.toFixed(1)}σ` : "—", c.direction],
+          ["Classic score", d.score != null ? `${d.score > 0 ? "+" : ""}${d.score.toFixed(1)}σ` : "—", null],
+          ["Compared with", `${d.sample_size} values`, null],
+          ["Period", String(c.period_start), null],
+        ].map(([k, v, dir]) => (
+          <div key={String(k)} className="border-b border-r border-border px-3 py-2">
+            <dt className="text-xs font-medium uppercase tracking-wider text-faint">{k}</dt>
+            <dd className={`num text-lg ${dir === "up" ? "text-up" : dir === "down" ? "text-down" : "text-text"}`}>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <Panel title={c.series_name}>
             <TimeChart points={points} highlight={highlight} band={band} unit={unit} label={c.series_name} format={format} />

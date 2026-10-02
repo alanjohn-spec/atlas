@@ -21,8 +21,8 @@ function token(name: string): string {
 export function readPalette(): MapPalette {
   const dark = getComputedStyle(document.documentElement).colorScheme === "dark";
   return {
-    water: dark ? "#0a0f15" : "#e8eef2",
-    land: dark ? "#25211f" : token("--surface") || "#ffffff",
+    water: dark ? "#070a0e" : "#e6ebf2",
+    land: dark ? "#161b24" : token("--surface") || "#ffffff",
     border: token("--border-control") || "#8a837d",
     stateBorder: token("--border-strong") || "#d6d3d1",
     text: token("--text") || "#1c1917",

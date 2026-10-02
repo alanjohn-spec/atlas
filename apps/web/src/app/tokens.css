@@ -2,129 +2,90 @@
  * ATLAS — proprietary and confidential.
  * Unauthorized copying or distribution of this file is prohibited. */
 
-/* Design tokens (docs/design/BRIEF.md). Components read these, never raw values.
- * Contrast (WCAG AA) checked for text pairs on --bg and --surface in both themes. */
+/* Design tokens v2, "Analyst instrument" (docs/design/BRIEF.md). Dark is the default theme.
+ * Text pairs meet WCAG AA (4.5:1) on --bg, --surface and --surface-2 in both themes;
+ * --border-control meets 3:1. Chart marks (--mark-*) are validated per theme with the
+ * dataviz palette validator. */
 
 :root {
-  color-scheme: light;
-  --bg: #fafaf9;
-  --surface: #ffffff;
-  --surface-2: #f5f5f4;
-  --border: #e7e5e4;
-  --border-strong: #d6d3d1;
-  --border-control: #8a837d; /* 3:1 for input boundaries */
-  --text: #1c1917;
-  --text-muted: #57534e;
-  --text-faint: #6f6862;
-
-  --accent: #4338ca;
-  --accent-hover: #3730a3;
-  --accent-fg: #ffffff;
-  --accent-soft: #eef2ff;
-
-  --up: #1d4ed8;
-  --down: #c2410c;
-
-  --sev-bg: #fef3c7;
-  --sev-1: #a16207;
-  --sev-2: #b45309;
-  --sev-3: #92400e;
-
-  --demo-bg: #f3e8ff;
-  --demo-fg: #6b21a8;
-
-  --ok: #0f766e;
-  --warn: #b45309;
-  --bad: #b91c1c;
-  --idle: #57534e;
-
-  --focus: #4338ca;
-  /* Chart marks: validated with the dataviz palette validator (lightness band, chroma,
-   * CVD and normal-vision separation, contrast) separately per theme. */
-  --mark-line: #4338ca;
-  --mark-up: #1d4ed8;
-  --mark-down: #c2410c;
-  --mark-band: rgb(120 113 108 / 0.16);
-  --mark-grid: #e7e5e4;
-  --shadow-1: 0 1px 2px rgb(28 25 23 / 0.06), 0 4px 12px rgb(28 25 23 / 0.08);
-  --shadow-2: 0 8px 32px rgb(28 25 23 / 0.16);
-
-  --radius-control: 6px;
-  --radius-panel: 10px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #0c0a09;
-    --surface: #161413;
-    --surface-2: #211e1c;
-    --border: #2f2b28;
-    --border-strong: #44403c;
-    --border-control: #78716c;
-    --text: #f5f5f4;
-    --text-muted: #b6afa9;
-    --text-faint: #958d87;
-    --accent: #a5b4fc;
-    --accent-hover: #c7d2fe;
-    --accent-fg: #1e1b4b;
-    --accent-soft: #1e1b4b;
-    --up: #93c5fd;
-    --down: #fdba74;
-    --sev-bg: #3a2a0a;
-    --sev-1: #fcd34d;
-    --sev-2: #fbbf24;
-    --sev-3: #f59e0b;
-    --demo-bg: #2e1065;
-    --demo-fg: #e9d5ff;
-    --ok: #5eead4;
-    --warn: #fbbf24;
-    --bad: #fca5a5;
-    --idle: #b6afa9;
-    --focus: #a5b4fc;
-    --mark-line: #6366f1;
-    --mark-up: #3b82f6;
-    --mark-down: #ea580c;
-    --mark-band: rgb(168 162 158 / 0.18);
-    --mark-grid: #2f2b28;
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.4);
-    --shadow-2: 0 8px 32px rgb(0 0 0 / 0.6);
-  }
-}
-
-:root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0c0a09;
-  --surface: #161413;
-  --surface-2: #211e1c;
-  --border: #2f2b28;
-  --border-strong: #44403c;
-  --border-control: #78716c;
-  --text: #f5f5f4;
-  --text-muted: #b6afa9;
-  --text-faint: #958d87;
-  --accent: #a5b4fc;
-  --accent-hover: #c7d2fe;
-  --accent-fg: #1e1b4b;
-  --accent-soft: #1e1b4b;
-  --up: #93c5fd;
-  --down: #fdba74;
-  --sev-bg: #3a2a0a;
-  --sev-1: #fcd34d;
-  --sev-2: #fbbf24;
-  --sev-3: #f59e0b;
-  --demo-bg: #2e1065;
-  --demo-fg: #e9d5ff;
-  --ok: #5eead4;
-  --warn: #fbbf24;
-  --bad: #fca5a5;
-  --idle: #b6afa9;
-  --focus: #a5b4fc;
+  --bg: #0a0d12;
+  --surface: #10141b;
+  --surface-2: #171c25;
+  --border: #222834;
+  --border-strong: #2e3542;
+  --border-control: #646d80;
+  --text: #e6e9ef;
+  --text-muted: #a0a8b8;
+  --text-faint: #7d8696;
+
+  --accent: #8b9cff;
+  --accent-hover: #aab6ff;
+  --accent-fg: #0a0d12;
+  --accent-soft: #1b2142;
+
+  --up: #6ea8ff;
+  --down: #ff9a5c;
+
+  --sev-bg: #2a2010;
+  --sev-1: #f5b84a;
+  --sev-2: #f5b84a;
+  --sev-3: #ffcf73;
+
+  --demo-bg: #2b1d4f;
+  --demo-fg: #d9c8ff;
+
+  --ok: #4fd1b5;
+  --warn: #f5b84a;
+  --bad: #ff7a7a;
+  --idle: #a0a8b8;
+
+  --focus: #8b9cff;
   --mark-line: #6366f1;
   --mark-up: #3b82f6;
   --mark-down: #ea580c;
-  --mark-band: rgb(168 162 158 / 0.18);
-  --mark-grid: #2f2b28;
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.4);
-  --shadow-2: 0 8px 32px rgb(0 0 0 / 0.6);
+  --mark-band: rgb(160 168 184 / 0.14);
+  --mark-grid: #1e2430;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 6px 16px rgb(0 0 0 / 0.45);
+  --shadow-2: 0 12px 40px rgb(0 0 0 / 0.6);
+
+  --radius-control: 5px;
+  --radius-panel: 8px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef0f4;
+  --border: #e1e4ea;
+  --border-strong: #cdd2db;
+  --border-control: #8a93a3;
+  --text: #121722;
+  --text-muted: #4a5466;
+  --text-faint: #646e80;
+  --accent: #3b4bd8;
+  --accent-hover: #2f3db8;
+  --accent-fg: #ffffff;
+  --accent-soft: #eceefe;
+  --up: #1d4ed8;
+  --down: #c2410c;
+  --sev-bg: #fdf3dc;
+  --sev-1: #a15c07;
+  --sev-2: #a15c07;
+  --sev-3: #8a4b04;
+  --demo-bg: #f1e9ff;
+  --demo-fg: #5b21b6;
+  --ok: #0f766e;
+  --warn: #a15c07;
+  --bad: #b42318;
+  --idle: #4a5466;
+  --focus: #3b4bd8;
+  --mark-line: #4338ca;
+  --mark-up: #1d4ed8;
+  --mark-down: #c2410c;
+  --mark-band: rgb(74 84 102 / 0.12);
+  --mark-grid: #e7e9ee;
+  --shadow-1: 0 1px 2px rgb(18 23 34 / 0.06), 0 6px 16px rgb(18 23 34 / 0.08);
+  --shadow-2: 0 12px 40px rgb(18 23 34 / 0.16);
 }

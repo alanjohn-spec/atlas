@@ -81,7 +81,7 @@ export function Explore() {
   const palette = typeof window === "undefined" ? null : readPalette();
 
   return (
-    <div className="relative h-[calc(100dvh-3.5rem-4rem)] overflow-hidden sm:h-[calc(100dvh-3.5rem)]">
+    <div className="relative h-[calc(100dvh-2.75rem-3.5rem)] overflow-hidden sm:h-[calc(100dvh-2.75rem)]">
       <AtlasMap visible={visible} selection={selection} frame={frame} onSelect={(f) => select(f?.id ?? null)} onHover={setHover} />
 
       <div className="pointer-events-none absolute left-4 top-4 flex max-w-[calc(100%-2rem)] flex-col items-start gap-2">

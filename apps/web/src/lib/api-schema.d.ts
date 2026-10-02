@@ -1698,6 +1698,10 @@ export interface components {
             rank_score: number;
             /** Revision Note */
             revision_note: string | null;
+            /** Robust Score */
+            robust_score: number | null;
+            /** Score */
+            score: number | null;
             /**
              * Series Id
              * Format: uuid

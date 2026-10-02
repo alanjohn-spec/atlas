@@ -272,8 +272,10 @@ async def recluster(db: AsyncSession) -> int:
                 """
                 SELECT s.id, s.series_id, date_trunc('month', s.period_start)::date AS month,
                        x.entity_id, e.name AS entity_name, coalesce(c.key, m.domain) AS commodity,
-                       coalesce(cn.name, '') AS commodity_name
+                       coalesce(cn.name, '') AS commodity_name,
+                       d.is_demo
                   FROM signals s JOIN series x ON x.id = s.series_id
+                  JOIN datasets d ON d.id = x.dataset_id
                   JOIN entities e ON e.id = x.entity_id JOIN metrics m ON m.id = x.metric_id
                   LEFT JOIN LATERAL (
                     SELECT coalesce(root.metadata->>'key', ce.metadata->>'key') AS key
@@ -312,7 +314,8 @@ async def recluster(db: AsyncSession) -> int:
     for members in by_month.values():
         for i, a in enumerate(members):
             for b in members[i + 1 :]:
-                if a.series_id == b.series_id:
+                # Demo and live data are never mixed (non-negotiable 1), not even in a story.
+                if a.series_id == b.series_id or a.is_demo != b.is_demo:
                     continue
                 why = None
                 if a.entity_id == b.entity_id and a.commodity == b.commodity:
@@ -383,6 +386,8 @@ class SignalCard(BaseModel):
     period_start: date
     current_value: float
     pct_change: float | None
+    score: float | None
+    robust_score: float | None
     unit_symbol: str
     series_id: UUID
     series_name: str
@@ -496,6 +501,8 @@ async def feed(
                 period_start=r.period_start,
                 current_value=r.current_value,
                 pct_change=r.pct_change,
+                score=r.score,
+                robust_score=r.robust_score,
                 unit_symbol=r.unit_symbol,
                 series_id=r.series_id,
                 series_name=r.series_name,
