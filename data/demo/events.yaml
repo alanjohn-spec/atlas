@@ -9,7 +9,7 @@ events:
      starts_on: 2026-09-14, ends_on: 2026-10-20, entities: [us-port-arthur-ref, us-baytown-ref, us-galveston-bay-ref], confidence: low}
   - {key: demo-gulf-storm, type: weather, title: "Tropical storm watch, Gulf of Mexico (illustrative)",
      summary: "Illustrative example of a weather event that can pause offshore production and port loadings.",
-     starts_on: 2026-09-22, ends_on: 2026-09-26, entities: [us-loop, us-port-houston, us-henry-hub], confidence: low}
+     starts_on: 2026-09-22, ends_on: 2026-09-26, entities: [us-loop, us-port-houston, us-hub-henry], confidence: low}
   - {key: demo-west-india-ports, type: logistics, title: "Monsoon port delays, west coast India (illustrative)",
      summary: "Illustrative example of seasonal port congestion affecting crude discharge schedules.",
      starts_on: 2026-08-01, ends_on: 2026-08-31, entities: [in-sikka-port, in-vadinar-port, in-mundra-port], confidence: low}

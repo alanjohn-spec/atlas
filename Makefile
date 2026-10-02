@@ -25,6 +25,7 @@ migrate: db       ## Apply database migrations (as the owner role)
 seed: migrate     ## Reference data and Natural Earth geography (downloads once into .cache/)
 	$(PY)/atlas seed reference
 	$(PY)/atlas seed geography
+	$(PY)/atlas seed facilities
 
 seed-demo: seed   ## Plus the labelled DEMO facilities (runs fully offline after the first seed)
 	$(PY)/atlas seed demo

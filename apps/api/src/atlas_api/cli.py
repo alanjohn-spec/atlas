@@ -5,8 +5,9 @@
 
 atlas seed reference     licences, sources, types, units, commodities, metrics
 atlas seed geography     Natural Earth countries and first-level divisions
+atlas seed facilities    real facilities with Wikidata locations (data/facilities/facilities.yaml)
 atlas seed demo          the labelled DEMO facilities (data/demo/facilities.yaml)
-atlas seed all           all three, in order
+atlas seed all           all four, in order
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from atlas_core.config import Settings
 from atlas_core.correlations import feasibility
 from atlas_core.db.engine import Database
 from atlas_core.ontology.demo import load_demo, load_demo_events, read_demo, read_events
+from atlas_core.ontology.facilities import load_facilities, read_facilities
 from atlas_core.ontology.geography import load_geography
 from atlas_core.ontology.reference import load as load_reference
 from atlas_core.ontology.seed_reference import seed_reference
@@ -41,13 +43,14 @@ from atlas_core.signals import service as signals
 REPO = Path(__file__).resolve().parents[4]
 DEMO_FILE = REPO / "data" / "demo" / "facilities.yaml"
 EVENTS_FILE = REPO / "data" / "demo" / "events.yaml"
+FACILITIES_FILE = REPO / "data" / "facilities" / "facilities.yaml"
 
 
 async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
     if not settings.worker_database_url:
         raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
     database = Database(settings.worker_database_url)
-    steps = ["reference", "geography", "demo"] if target == "all" else [target]
+    steps = ["reference", "geography", "facilities", "demo"] if target == "all" else [target]
     results: dict[str, dict[str, int]] = {}
     try:
         for step in steps:
@@ -56,6 +59,8 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     results[step] = await seed_reference(db, load_reference())
                 elif step == "geography":
                     results[step] = await load_geography(db, settings.cache_dir)
+                elif step == "facilities":
+                    results[step] = await load_facilities(db, read_facilities(FACILITIES_FILE))
                 else:
                     results[step] = await load_demo(db, read_demo(DEMO_FILE))
                     results["events"] = await load_demo_events(db, read_events(EVENTS_FILE))
@@ -184,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="atlas")
     commands = parser.add_subparsers(dest="command", required=True)
     seed = commands.add_parser("seed", help="load reference, geography or demo data")
-    seed.add_argument("target", choices=["reference", "geography", "demo", "all"])
+    seed.add_argument("target", choices=["reference", "geography", "facilities", "demo", "all"])
     pipeline = commands.add_parser("pipeline", help="run or inspect dataset pipelines")
     pipeline.add_argument("action", choices=["list", "run", "backfill", "reprocess"])
     pipeline.add_argument("dataset", nargs="?")

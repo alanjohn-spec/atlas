@@ -29,15 +29,15 @@ options:
                      anomalies: [{period: 2026-09-24, pct: 0.25}]}
 series:
   - {source_key: DEMO.WTI, metric: crude_spot_price, name: "WTI crude oil spot (Cushing)",
-     entity: {source: atlas_demo, natural_key: us-cushing}, original_unit: usd_bbl,
+     entity: {source: wikidata, natural_key: us-hub-cushing}, original_unit: usd_bbl,
      price: {price_type: spot, venue_or_benchmark: WTI Cushing, currency: USD}}
   - {source_key: DEMO.BRENT, metric: crude_spot_price, name: "Brent crude oil spot",
      entity: {scheme: atlas_commodity, value: brent}, original_unit: usd_bbl,
      price: {price_type: spot, venue_or_benchmark: Brent, currency: USD}}
   - {source_key: DEMO.NYH_GASOLINE, metric: gasoline_spot_price, name: "NY Harbor conventional gasoline spot",
-     entity: {source: atlas_demo, natural_key: us-ny-harbor}, original_unit: usd_gal,
+     entity: {source: wikidata, natural_key: us-hub-nyh}, original_unit: usd_gal,
      price: {price_type: spot, venue_or_benchmark: NY Harbor conventional gasoline, currency: USD}}
   - {source_key: DEMO.HENRY_HUB, metric: natural_gas_spot_price, name: "Henry Hub natural gas spot",
-     entity: {source: atlas_demo, natural_key: us-henry-hub}, original_unit: usd_mmbtu,
+     entity: {source: wikidata, natural_key: us-hub-henry}, original_unit: usd_mmbtu,
      price: {price_type: spot, venue_or_benchmark: Henry Hub, currency: USD}}
 quality: {min_value: 0, max_null_rate: 0, spike_sigma: 10}

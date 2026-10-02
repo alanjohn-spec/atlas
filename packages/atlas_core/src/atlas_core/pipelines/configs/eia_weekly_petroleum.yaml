@@ -38,4 +38,6 @@ series:
      entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl_d}
   - {source_key: PET.WDIUPUS2.W, metric: distillate_supplied_rate, name: "US distillate fuel oil supplied (EIA)",
      entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl_d}
+  - {source_key: PET.W_EPC0_SAX_YCUOK_MBBL.W, metric: crude_stocks_commercial, name: "Cushing, Oklahoma crude oil stocks (EIA)",
+     entity: {source: wikidata, natural_key: us-hub-cushing}, original_unit: kbbl}
 quality: {min_value: 0, max_null_rate: 0, spike_sigma: 12}

@@ -599,3 +599,16 @@
   good_direction: neutral
   importance: 3
   commodity: gold
+- id: facility_crude_processed_volume
+  name: Crude oil processed by a refinery
+  description: Crude oil processed by one refinery in the period.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: facility
+  methodology: Monthly total reported by the operating company to PPAC; recent months are provisional.
+  good_direction: neutral
+  importance: 3
+  commodity: crude_oil

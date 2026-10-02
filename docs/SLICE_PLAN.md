@@ -106,7 +106,9 @@ Defects found and fixed while loading:
 - Rows after a story looked like part of it; stories now carry a left rail.
 - The feasibility report counted datasets as sources and printed a hard-coded licence caveat; both now come from the data.
 
-Next for data: per-refinery crude processing (PPAC has 23 Indian refineries by name) with real refinery entities on the map; Cushing stocks with a real Cushing hub entity; JODI assessment codes in the UI; exports must honour `redistribution: false` (JODI, PPAC).
+Real facilities (2026-10-03): `data/facilities/facilities.yaml` holds India's 23 refineries and four US pricing hubs (Cushing, Henry Hub, New York Harbor, Mont Belvieu), located from Wikidata (CC0) with a recorded precision (`site`, or `town` when the facility item has no coordinates; 9 refineries). PPAC crude processed now loads per refinery (22 reporting, April 2020 onward; the parts reconcile with PPAC's grand total within 0.2%), and EIA Cushing stocks bind to the real Cushing hub. DEMO points that duplicated a real facility were removed; DEMO series and events now point at the real hubs (gate: `tests/gates/test_facilities.py`).
+
+Still open for data: US refinery locations (the canonical EIA layer needs a token; public copies are third-party re-hosts); JODI assessment codes in the UI; exports must honour `redistribution: false` (JODI, PPAC).
 
 ## Waiting on the product owner
 

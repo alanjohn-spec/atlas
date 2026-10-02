@@ -2,7 +2,7 @@
 # ATLAS — proprietary and confidential.
 # Unauthorized copying or distribution of this file is prohibited.
 # India's crude oil processed and products produced, all refineries, thousand tonnes.
-# Per-refinery rows come with the refinery entities (see SLICE_PLAN).
+# One series per refinery, bound to the real refinery entities (data/facilities).
 id: ppac_india_refining
 name: PPAC India refining
 adapter: atlas_core.pipelines.adapters.energy.ppac:PpacTableAdapter
@@ -13,7 +13,54 @@ cadence: monthly
 frequency: monthly
 schedule: "0 6 * * 1"
 freshness: {expected_every_days: 31, late_after_days: 60, stale_after_days: 100}
-options: {endpoint: getCrudeProcessingData, page_id: 41, report_by: 1, first_fy: 2020}
+options: {endpoint: getCrudeProcessingData, page_id: 41, report_by: 1, first_fy: 2020,
+          aliases: {"borl-bina": "bpcl-bina"}}
 series:
   - {source_key: grand total, metric: refinery_crude_processed_volume, name: "India crude oil processed, all refineries (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: "iocl-barauni,bihar", metric: facility_crude_processed_volume, name: "Barauni refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-barauni}, original_unit: kt}
+  - {source_key: "iocl-koyali, gujarat", metric: facility_crude_processed_volume, name: "Gujarat refinery (Koyali), crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-koyali}, original_unit: kt}
+  - {source_key: "iocl-haldia, west bengal", metric: facility_crude_processed_volume, name: "Haldia refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-haldia}, original_unit: kt}
+  - {source_key: "iocl-mathura, uttar pradesh", metric: facility_crude_processed_volume, name: "Mathura refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-mathura}, original_unit: kt}
+  - {source_key: "iocl-panipat, haryana", metric: facility_crude_processed_volume, name: "Panipat refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-panipat}, original_unit: kt}
+  - {source_key: "iocl-guwahati,assam", metric: facility_crude_processed_volume, name: "Guwahati refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-guwahati}, original_unit: kt}
+  - {source_key: "iocl-digboi,assam", metric: facility_crude_processed_volume, name: "Digboi refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-digboi}, original_unit: kt}
+  - {source_key: "iocl-bongaigaon,assam", metric: facility_crude_processed_volume, name: "Bongaigaon refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-bongaigaon}, original_unit: kt}
+  - {source_key: "iocl-paradip,odisha", metric: facility_crude_processed_volume, name: "Paradip refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-paradip}, original_unit: kt}
+  - {source_key: "cpcl-manali, tamilnadu", metric: facility_crude_processed_volume, name: "Manali refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-manali}, original_unit: kt}
+  - {source_key: "cpcl-narimanam,tamilnadu", metric: facility_crude_processed_volume, name: "Cauvery Basin refinery (Narimanam), crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-narimanam}, original_unit: kt}
+  - {source_key: "bpcl-mumbai, maharashtra", metric: facility_crude_processed_volume, name: "BPCL Mumbai refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-bpcl-mumbai}, original_unit: kt}
+  - {source_key: "bpcl-kochi, kerala", metric: facility_crude_processed_volume, name: "Kochi refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-kochi}, original_unit: kt}
+  - {source_key: "bpcl-bina", metric: facility_crude_processed_volume, name: "Bina refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-bina}, original_unit: kt}
+  - {source_key: "nrl-numaligarh, assam", metric: facility_crude_processed_volume, name: "Numaligarh refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-numaligarh}, original_unit: kt}
+  - {source_key: "ongc-tatipaka,andhra pradesh", metric: facility_crude_processed_volume, name: "Tatipaka refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-tatipaka}, original_unit: kt}
+  - {source_key: "mrpl-mangalore,karnataka", metric: facility_crude_processed_volume, name: "Mangalore refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-mangalore}, original_unit: kt}
+  - {source_key: "hpcl-mumbai,maharashtra", metric: facility_crude_processed_volume, name: "HPCL Mumbai refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-hpcl-mumbai}, original_unit: kt}
+  - {source_key: "hpcl-visakh,andhra pradesh", metric: facility_crude_processed_volume, name: "Visakh refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-visakh}, original_unit: kt}
+  - {source_key: "hmel-ggsr, bathinda, punjab", metric: facility_crude_processed_volume, name: "Guru Gobind Singh refinery (Bathinda), crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-bathinda}, original_unit: kt}
+  - {source_key: "ril,jamnagar,gujarat", metric: facility_crude_processed_volume, name: "Jamnagar refinery (domestic tariff area), crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-jamnagar-dta}, original_unit: kt}
+  - {source_key: "ril-(sez), jamnagar,gujarat", metric: facility_crude_processed_volume, name: "Jamnagar refinery (special economic zone), crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-jamnagar-sez}, original_unit: kt}
+  - {source_key: "nel-vadinar,gujarat", metric: facility_crude_processed_volume, name: "Vadinar refinery, crude processed (PPAC)",
+     entity: {source: wikidata, natural_key: in-ref-vadinar}, original_unit: kt}
 quality: {min_value: 0, max_null_rate: 0, spike_sigma: 10}

@@ -128,6 +128,20 @@ licences:
       Oman/Dubai assessments; the product owner accepted its display on 2026-10-02. Data is
       read from the public table endpoints; historical downloads that need a PPAC login are
       not used.
+  - id: wikidata-cc0
+    name: Wikidata (CC0 1.0 public domain dedication)
+    url: https://www.wikidata.org/wiki/Wikidata:Licensing
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: true
+    attribution: "Locations: Wikidata"
+    reviewed_on: 2026-10-03
+    reviewer: engineering draft
+    notes: >-
+      Wikidata's structured data is CC0: no conditions on commercial use or redistribution.
+      Used only for facility coordinates; each facility records the item it came from.
 
 sources:
   - id: atlas_reference
@@ -183,3 +197,10 @@ sources:
     homepage_url: https://ppac.gov.in/
     licence: ppac-reproduction-with-acknowledgement
     description: India's official monthly petroleum and natural gas statistics, and the Indian crude basket price.
+
+  - id: wikidata
+    name: Wikidata
+    publisher: Wikimedia Foundation (community-maintained)
+    homepage_url: https://www.wikidata.org/
+    licence: wikidata-cc0
+    description: Coordinates of real facilities (refineries, hubs), each linked to its Wikidata item.

@@ -4,18 +4,14 @@
 # DEMO dataset (non-negotiable 1): real, well-known facilities at APPROXIMATE locations,
 # for trying the product offline. Every row loads under the atlas_demo source (is_demo) and
 # renders with a DEMO badge. Do not use these coordinates for analysis; real facility data
-# arrives through licensed pipelines.
+# arrives through licensed pipelines. Facilities that now exist as real entities
+# (data/facilities: India's refineries, Cushing, Henry Hub, New York Harbor) were removed
+# from this set; DEMO series and events about them point at the real entities.
 # Parent state is resolved spatially (the state polygon containing the point, else the
 # nearest within 60 km for coastal sites), never typed by hand.
 
 points:
   # ---------------------------------------------------------------- United States
-  - {key: us-cushing, type: storage_hub, name: Cushing hub, country: US, lon: -96.77, lat: 35.98,
-     aliases: [Cushing, Cushing Oklahoma], metadata: {role: "WTI delivery and pricing point"}}
-  - {key: us-henry-hub, type: storage_hub, name: Henry Hub, country: US, lon: -92.07, lat: 30.00,
-     aliases: [Henry Hub Louisiana], metadata: {role: "US natural gas pricing point"}}
-  - {key: us-ny-harbor, type: storage_hub, name: New York Harbor, country: US, lon: -74.05, lat: 40.67,
-     aliases: [NY Harbor, NYH], metadata: {role: "Gasoline and ULSD pricing point"}}
   - {key: us-spr-bryan-mound, type: storage_hub, name: Bryan Mound SPR site, country: US, lon: -95.38, lat: 28.93,
      aliases: [Strategic Petroleum Reserve Bryan Mound]}
   - {key: us-port-houston, type: port, name: Port of Houston, country: US, lon: -95.27, lat: 29.73,
@@ -44,26 +40,6 @@ points:
      aliases: [Linden refinery], metadata: {operator: Phillips 66}}
 
   # ----------------------------------------------------------------------- India
-  - {key: in-jamnagar-ref, type: refinery, name: Jamnagar refinery, country: IN, lon: 69.85, lat: 22.35,
-     aliases: [Reliance Jamnagar], metadata: {operator: Reliance Industries}}
-  - {key: in-vadinar-ref, type: refinery, name: Vadinar refinery, country: IN, lon: 69.72, lat: 22.40,
-     metadata: {operator: Nayara Energy}}
-  - {key: in-kochi-ref, type: refinery, name: Kochi refinery, country: IN, lon: 76.37, lat: 9.98,
-     aliases: [Cochin refinery], metadata: {operator: BPCL}}
-  - {key: in-mangalore-ref, type: refinery, name: Mangalore refinery, country: IN, lon: 74.83, lat: 12.99,
-     aliases: [MRPL], metadata: {operator: MRPL}}
-  - {key: in-paradip-ref, type: refinery, name: Paradip refinery, country: IN, lon: 86.60, lat: 20.26,
-     metadata: {operator: Indian Oil}}
-  - {key: in-panipat-ref, type: refinery, name: Panipat refinery, country: IN, lon: 76.88, lat: 29.47,
-     metadata: {operator: Indian Oil}}
-  - {key: in-mathura-ref, type: refinery, name: Mathura refinery, country: IN, lon: 77.65, lat: 27.44,
-     metadata: {operator: Indian Oil}}
-  - {key: in-visakh-ref, type: refinery, name: Visakh refinery, country: IN, lon: 83.25, lat: 17.68,
-     aliases: [Visakhapatnam refinery], metadata: {operator: HPCL}}
-  - {key: in-mumbai-ref, type: refinery, name: Mumbai refineries, country: IN, lon: 72.89, lat: 19.00,
-     aliases: [Mahul refineries], metadata: {operator: "BPCL, HPCL"}}
-  - {key: in-chennai-ref, type: refinery, name: Chennai refinery, country: IN, lon: 80.26, lat: 13.17,
-     aliases: [Manali refinery], metadata: {operator: CPCL}}
   - {key: in-sikka-port, type: port, name: Sikka port, country: IN, lon: 69.83, lat: 22.43, aliases: [Sikka]}
   - {key: in-vadinar-port, type: port, name: Vadinar port, country: IN, lon: 69.69, lat: 22.47, aliases: [Vadinar]}
   - {key: in-mundra-port, type: port, name: Mundra port, country: IN, lon: 69.70, lat: 22.74, aliases: [Mundra]}

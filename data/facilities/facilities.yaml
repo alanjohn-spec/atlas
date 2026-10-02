@@ -1,0 +1,81 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Real facilities (not DEMO). Locations come from Wikidata (CC0), looked up on 2026-10-03;
+# `wikidata` is the item the coordinates were read from. `precision: site` means the item
+# is the facility itself; `precision: town` means the facility item has no coordinates and
+# the town or city it sits in was used instead (shown as "approximate" in the product).
+# `ppac` is the facility's row in PPAC's crude-processing table, used to bind its series.
+# Parent state is resolved spatially, as for the DEMO set.
+
+points:
+  # ------------------------------------------------------------------ India: refineries
+  - {key: in-ref-barauni, type: refinery, name: Barauni refinery, country: IN, lat: 25.466, lon: 85.987,
+     precision: site, wikidata: Q4858511, operator: Indian Oil Corporation, ppac: "iocl-barauni,bihar"}
+  - {key: in-ref-koyali, type: refinery, name: "Gujarat refinery (Koyali)", country: IN, lat: 22.3705, lon: 73.1255,
+     precision: site, wikidata: Q5617005, operator: Indian Oil Corporation, ppac: "iocl-koyali, gujarat",
+     aliases: [Koyali refinery, Vadodara refinery]}
+  - {key: in-ref-haldia, type: refinery, name: Haldia refinery, country: IN, lat: 22.0333, lon: 88.1333,
+     precision: site, wikidata: Q5641276, operator: Indian Oil Corporation, ppac: "iocl-haldia, west bengal"}
+  - {key: in-ref-mathura, type: refinery, name: Mathura refinery, country: IN, lat: 27.3783, lon: 77.6864,
+     precision: site, wikidata: Q15982506, operator: Indian Oil Corporation, ppac: "iocl-mathura, uttar pradesh"}
+  - {key: in-ref-panipat, type: refinery, name: Panipat refinery, country: IN, lat: 29.4709, lon: 76.8722,
+     precision: site, wikidata: Q7131186, operator: Indian Oil Corporation, ppac: "iocl-panipat, haryana"}
+  - {key: in-ref-guwahati, type: refinery, name: Guwahati refinery, country: IN, lat: 26.18, lon: 91.8,
+     precision: town, wikidata: Q15262450, operator: Indian Oil Corporation, ppac: "iocl-guwahati,assam",
+     aliases: [Noonmati refinery]}
+  - {key: in-ref-digboi, type: refinery, name: Digboi refinery, country: IN, lat: 27.3908, lon: 95.6186,
+     precision: site, wikidata: Q5275564, operator: Indian Oil Corporation, ppac: "iocl-digboi,assam"}
+  - {key: in-ref-bongaigaon, type: refinery, name: Bongaigaon refinery, country: IN, lat: 26.5158, lon: 90.5317,
+     precision: site, wikidata: Q4941822, operator: Indian Oil Corporation, ppac: "iocl-bongaigaon,assam"}
+  - {key: in-ref-paradip, type: refinery, name: Paradip refinery, country: IN, lat: 20.2476, lon: 86.5982,
+     precision: site, wikidata: Q7134170, operator: Indian Oil Corporation, ppac: "iocl-paradip,odisha"}
+  - {key: in-ref-manali, type: refinery, name: Manali refinery, country: IN, lat: 13.0825, lon: 80.275,
+     precision: town, wikidata: Q1352, operator: Chennai Petroleum Corporation, ppac: "cpcl-manali, tamilnadu",
+     aliases: [CPCL Manali, Chennai refinery]}
+  - {key: in-ref-narimanam, type: refinery, name: "Cauvery Basin refinery (Narimanam)", country: IN, lat: 10.7667, lon: 79.8333,
+     precision: town, wikidata: Q695585, operator: Chennai Petroleum Corporation, ppac: "cpcl-narimanam,tamilnadu",
+     aliases: [Narimanam refinery]}
+  - {key: in-ref-bpcl-mumbai, type: refinery, name: BPCL Mumbai refinery, country: IN, lat: 19.0587, lon: 72.8997,
+     precision: town, wikidata: Q251170, operator: Bharat Petroleum, ppac: "bpcl-mumbai, maharashtra",
+     aliases: [Mahul refinery BPCL]}
+  - {key: in-ref-kochi, type: refinery, name: Kochi refinery, country: IN, lat: 9.9667, lon: 76.2833,
+     precision: town, wikidata: Q1800, operator: Bharat Petroleum, ppac: "bpcl-kochi, kerala",
+     aliases: [Ambalamugal refinery]}
+  - {key: in-ref-bina, type: refinery, name: Bina refinery, country: IN, lat: 24.2515, lon: 78.1587,
+     precision: site, wikidata: Q17018647, operator: Bharat Petroleum, ppac: "bpcl-bina",
+     aliases: [BORL Bina]}
+  - {key: in-ref-numaligarh, type: refinery, name: Numaligarh refinery, country: IN, lat: 26.5789, lon: 93.7842,
+     precision: town, wikidata: Q1929561, operator: Numaligarh Refinery Limited, ppac: "nrl-numaligarh, assam"}
+  - {key: in-ref-tatipaka, type: refinery, name: Tatipaka refinery, country: IN, lat: 16.5048, lon: 81.879,
+     precision: town, wikidata: Q16901286, operator: Oil and Natural Gas Corporation, ppac: "ongc-tatipaka,andhra pradesh"}
+  - {key: in-ref-mangalore, type: refinery, name: Mangalore refinery, country: IN, lat: 12.9837, lon: 74.8262,
+     precision: site, wikidata: Q6748719, operator: Mangalore Refinery and Petrochemicals, ppac: "mrpl-mangalore,karnataka",
+     aliases: [MRPL]}
+  - {key: in-ref-hpcl-mumbai, type: refinery, name: HPCL Mumbai refinery, country: IN, lat: 19.0587, lon: 72.8997,
+     precision: town, wikidata: Q251170, operator: Hindustan Petroleum, ppac: "hpcl-mumbai,maharashtra"}
+  - {key: in-ref-visakh, type: refinery, name: Visakh refinery, country: IN, lat: 17.6939, lon: 83.2922,
+     precision: town, wikidata: Q200016, operator: Hindustan Petroleum, ppac: "hpcl-visakh,andhra pradesh",
+     aliases: [Visakhapatnam refinery]}
+  - {key: in-ref-bathinda, type: refinery, name: "Guru Gobind Singh refinery (Bathinda)", country: IN, lat: 30.23, lon: 74.9519,
+     precision: site, wikidata: Q5620369, operator: HPCL-Mittal Energy, ppac: "hmel-ggsr, bathinda, punjab",
+     aliases: [Bathinda refinery, HMEL]}
+  - {key: in-ref-jamnagar-dta, type: refinery, name: "Jamnagar refinery (domestic tariff area)", country: IN, lat: 22.3481, lon: 69.8689,
+     precision: site, wikidata: Q3417395, operator: Reliance Industries, ppac: "ril,jamnagar,gujarat",
+     aliases: [Jamnagar refinery, Reliance Jamnagar]}
+  - {key: in-ref-jamnagar-sez, type: refinery, name: "Jamnagar refinery (special economic zone)", country: IN, lat: 22.3481, lon: 69.8689,
+     precision: site, wikidata: Q3417395, operator: Reliance Industries, ppac: "ril-(sez), jamnagar,gujarat",
+     aliases: [Jamnagar SEZ refinery]}
+  - {key: in-ref-vadinar, type: refinery, name: Vadinar refinery, country: IN, lat: 22.3317, lon: 69.7472,
+     precision: site, wikidata: Q12417189, operator: Nayara Energy, ppac: "nel-vadinar,gujarat",
+     aliases: [Nayara Vadinar, Essar refinery]}
+  # ---------------------------------------------------------------- United States: pricing hubs
+  - {key: us-hub-cushing, type: storage_hub, name: "Cushing, Oklahoma", country: US, lat: 35.9825, lon: -96.7642,
+     precision: town, wikidata: Q1007904, role: "WTI delivery point and largest US crude storage hub",
+     aliases: [Cushing hub]}
+  - {key: us-hub-henry, type: storage_hub, name: "Henry Hub (Erath, Louisiana)", country: US, lat: 29.9583, lon: -92.036,
+     precision: town, wikidata: Q2948360, role: "US natural gas pricing point"}
+  - {key: us-hub-nyh, type: storage_hub, name: New York Harbor, country: US, lat: 40.6683, lon: -74.0456,
+     precision: site, wikidata: Q1995529, role: "Gasoline and ULSD pricing point"}
+  - {key: us-hub-mont-belvieu, type: storage_hub, name: "Mont Belvieu, Texas", country: US, lat: 29.8603, lon: -94.8744,
+     precision: town, wikidata: Q981185, role: "US natural gas liquids (propane) hub"}

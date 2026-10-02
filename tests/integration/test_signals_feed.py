@@ -51,15 +51,16 @@ async def demo_world(
                 ),
             )
         us = await db.scalar(text("SELECT entity_id FROM entity_external_ids WHERE value = 'US'"))
+        # The real hubs the DEMO price series are about (data/facilities).
         for key, name in (
-            ("us-cushing", "Cushing hub"),
-            ("us-henry-hub", "Henry Hub"),
-            ("us-ny-harbor", "New York Harbor"),
+            ("us-hub-cushing", "Cushing hub"),
+            ("us-hub-henry", "Henry Hub"),
+            ("us-hub-nyh", "New York Harbor"),
         ):
             await upsert_entity(
                 db,
                 EntityWrite(
-                    source_id="atlas_demo",
+                    source_id="wikidata",
                     natural_key=key,
                     type_id="storage_hub",
                     name=name,

@@ -119,7 +119,26 @@ async def load_demo(db: AsyncSession, demo: DemoFile) -> dict[str, int]:
         )
     if unplaced:
         raise RuntimeError(f"No state within {NEAREST_STATE_KM} km for: {unplaced}")
-    return {"points": len(demo.points), "lines": len(demo.lines)}
+    # DEMO entities dropped from the file (replaced by real facilities) are removed once no
+    # series or event points at them; the next seed after the DEMO pipelines re-run finishes.
+    kept = [p.key for p in demo.points] + [line.key for line in demo.lines]
+    removed = await db.execute(
+        text(
+            """
+            DELETE FROM entities e
+             WHERE e.source_id = :s AND NOT (e.natural_key = ANY(:kept))
+               AND e.type_id NOT IN ('country', 'state')
+               AND NOT EXISTS (SELECT 1 FROM series x WHERE x.entity_id = e.id)
+               AND NOT EXISTS (SELECT 1 FROM events v WHERE e.id = ANY(v.entity_ids))
+            """
+        ),
+        {"s": DEMO_SOURCE, "kept": kept},
+    )
+    return {
+        "points": len(demo.points),
+        "lines": len(demo.lines),
+        "removed": removed.rowcount,  # type: ignore[attr-defined]
+    }
 
 
 class _Event(BaseModel):
@@ -147,8 +166,12 @@ async def load_demo_events(db: AsyncSession, events: EventsFile) -> dict[str, in
     for e in events.events:
         ids = [
             await db.scalar(
-                text("SELECT id FROM entities WHERE source_id = :s AND natural_key = :k"),
-                {"s": DEMO_SOURCE, "k": key},
+                # DEMO events may be about real facilities (Henry Hub) as well as DEMO ones.
+                text(
+                    "SELECT id FROM entities WHERE source_id = ANY(:s) AND natural_key = :k "
+                    "ORDER BY source_id = 'wikidata' DESC LIMIT 1"
+                ),
+                {"s": [DEMO_SOURCE, "wikidata"], "k": key},
             )
             for key in e.entities
         ]
