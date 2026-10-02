@@ -19,7 +19,10 @@ import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from sqlalchemy import text
+
 from atlas_core.config import Settings
+from atlas_core.correlations import feasibility
 from atlas_core.db.engine import Database
 from atlas_core.ontology.demo import load_demo, read_demo
 from atlas_core.ontology.geography import load_geography
@@ -89,6 +92,57 @@ async def _pipeline(args: argparse.Namespace, settings: Settings) -> int:
     return 0 if report.status != "failed" else 1
 
 
+async def _feasibility(settings: Settings) -> str:
+    if not settings.worker_database_url:
+        raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
+    database = Database(settings.worker_database_url)
+    try:
+        async with database.sessions() as db, db.begin():
+            result = await feasibility.run(db)
+            runs = (
+                await db.execute(
+                    text(
+                        "SELECT dataset_id, status, counts, started_at FROM pipeline_runs r "
+                        "WHERE NOT dry_run AND dataset_id IN (SELECT id FROM datasets WHERE NOT "
+                        "is_demo) "
+                        "ORDER BY dataset_id, started_at"
+                    )
+                )
+            ).all()
+    finally:
+        await database.dispose()
+    evidence: list[tuple[str, str, str]] = [
+        (
+            "Second run is a no-op",
+            "tests/integration/test_pipelines.py::test_first_load_rerun_and_revision",
+            "",
+        ),
+        (
+            "A revised value creates a new vintage; point-in-time reads return the old value",
+            "same test",
+            "revision 1 current, revision 0 kept",
+        ),
+        (
+            "A config change is applied even if the source bytes are unchanged",
+            "test_config_change_is_applied_even_when_source_bytes_are_unchanged",
+            "",
+        ),
+    ]
+    for r in runs:
+        counts = r.counts or {}
+        evidence.append(
+            (
+                f"`{r.dataset_id}` run {r.started_at:%Y-%m-%d %H:%M}",
+                "pipeline_runs (live)",
+                f"{r.status}: new {counts.get('new', 0)}, revised {counts.get('revised', 0)}, "
+                f"unchanged {counts.get('unchanged', 0)}",
+            )
+        )
+    discovered = sum(r.status == "discovered" for r in result.relationships)
+    print(f"{len(result.series)} series, {result.pairs_tested} pairs, {discovered} discovered")
+    return feasibility.render(result, idempotency=evidence)
+
+
 async def _worker(settings: Settings, poll_seconds: float) -> None:
     if not settings.worker_database_url:
         raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
@@ -123,6 +177,11 @@ def main(argv: list[str] | None = None) -> int:
     pipeline.add_argument("--from", dest="start", type=date.fromisoformat)
     pipeline.add_argument("--to", dest="end", type=date.fromisoformat)
     pipeline.add_argument("--dry-run", action="store_true")
+    analyze = commands.add_parser("analyze", help="statistical analyses")
+    analyze.add_argument("analysis", choices=["feasibility"])
+    analyze.add_argument(
+        "--out", type=Path, default=REPO / "docs" / "validation" / "feasibility.md"
+    )
     worker = commands.add_parser("worker", help="process queued and scheduled pipeline runs")
     worker.add_argument("--poll-seconds", type=float, default=5.0)
     args = parser.parse_args(argv)
@@ -134,6 +193,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.action == "backfill" and args.start is None:
             parser.error("a backfill needs --from")
         return asyncio.run(_pipeline(args, settings))
+    if args.command == "analyze":
+        report = asyncio.run(_feasibility(settings))
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(report, encoding="utf-8")
+        print(f"report written to {args.out}")
+        return 0
     if args.command == "worker":
         asyncio.run(_worker(settings, args.poll_seconds))
         return 0

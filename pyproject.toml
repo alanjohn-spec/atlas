@@ -15,6 +15,8 @@ known-first-party = ["atlas_core", "atlas_api", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]  # asserts and literal test secrets are the point of tests
+# The Gate B report is user-facing prose: typographic dashes and the Greek rho are intended.
+"packages/atlas_core/src/atlas_core/correlations/feasibility.py" = ["RUF001"]
 
 [tool.mypy]
 strict = true
@@ -26,7 +28,7 @@ namespace_packages = true
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["alembic.*", "shapefile", "openpyxl", "openpyxl.*"]
+module = ["alembic.*", "shapefile", "openpyxl", "openpyxl.*", "scipy", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
