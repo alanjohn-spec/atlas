@@ -23,3 +23,18 @@ Prefect, a Postgres-backed queue.
 - One fewer moving part (no broker); jobs are transactional with our data.
 - Throughput ceiling is far above our needs (tens of datasets, not millions of jobs).
 - If Procrastinate ever blocks us, the seam is one module.
+
+## Amendment, 2026-10-02 (Slice 2, as built)
+
+Procrastinate was replaced by a minimal queue of our own, because the need is smaller than
+the dependency:
+- `pipeline_jobs` is the queue. The API (`atlas_app`) may only INSERT into it. The worker
+  claims the oldest unclaimed job with `FOR UPDATE SKIP LOCKED`. A partial unique index
+  allows one pending job per dataset, so a second "refresh now" returns 409.
+- The worker loop (`atlas worker`) also enqueues datasets whose cron matches the current
+  UTC minute. Cron matching is a tested module of about 60 lines (`framework/cron.py`).
+- Run state is still owned by `pipeline_runs` and `pipeline_run_steps`. The runner's
+  advisory lock is still the guarantee of one run per dataset, whoever starts it.
+
+Procrastinate, Dagster or Prefect can still wrap `Runner.run` later. Nothing outside
+`pipelines/service.py` knows how jobs are delivered.

@@ -66,13 +66,24 @@ and only rows from visible sources are returned.
 | `GET /metrics` | `data:read` | Metric definitions |
 | `GET /units/convert?value=&from=&to=&commodity=` | `data:read` | Flags approximate factors and cites every factor used |
 
+## Slice 2
+
+| Method and path | Permission | Notes |
+|---|---|---|
+| `GET /datasets` | `data:read` | Data health: status (Fresh, Late, Stale, Failed, Not loaded yet), coverage, cadence, last update, licence, methodology. Visible datasets only. |
+| `GET /series?entity_id=&metric=` | `data:read` | Visible series with their latest value |
+| `GET /series/{id}/observations?from=&to=&as_of=` | `data:read` | `as_of` gives values as they were known then. A hidden dataset returns 404 with a licence message. |
+| `GET /series/{id}/observations/{period}/lineage` | `data:read` | The full source trail for one value |
+| `GET /admin/pipelines` | operator | Every dataset, including hidden ones, with `visible_to_customers` |
+| `POST /admin/pipelines/{id}/runs` | operator | Queues a job (202); 409 if one is already pending; audited |
+| `GET /admin/pipelines/{id}/runs`, `GET /admin/runs/{id}` | operator | Runs; stages, quality, artifacts |
+| `GET /admin/quarantine`, `GET /admin/licences` | operator | |
+
 ## Later slices (groups reserved now so names don't drift)
 
 | Group | Slice | Permission |
 |---|---|---|
-| `/series`, `/observations` | 2 | `data:read` (viewer) |
-| `/sources`, `/datasets` (Data health) | 2 | `data:read` |
-| `/admin/pipelines`, `/admin/runs`, `/admin/quarantine`, `/admin/licences`, `/admin/users` | 2 | operator |
+| `/admin/users` | 9 | operator |
 | `/signals`, `/events` | 5 | `data:read` |
 | `/related-series`, `/exports` | 6 | `data:read`; exports need `exports:create` (analyst) plus the entitlement |
 | `/relationships`, `/impact`, `/admin/relationship-candidates` | 7 | `data:read`; operator for curation |

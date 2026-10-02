@@ -25,6 +25,16 @@ You need Docker, Python 3.11 and Node 20.9 or newer.
    sign in with any allowlisted email. Until Google sign-in is configured,
    that is how you get in.
 
+Data pipelines (run as `atlas_worker`):
+
+```
+.venv/bin/atlas pipeline list
+.venv/bin/atlas pipeline run demo_us_weekly            # one incremental run now
+.venv/bin/atlas pipeline run demo_us_weekly --dry-run  # what would change, writes nothing
+.venv/bin/atlas pipeline backfill <id> --from 2015-01-01
+.venv/bin/atlas worker                                 # queued "refresh now" jobs + schedules
+```
+
 `make check` runs the definition-of-done gate: lint, type checks, all three
 test tiers, and the web build. `make test-unit` runs only the offline tier.
 

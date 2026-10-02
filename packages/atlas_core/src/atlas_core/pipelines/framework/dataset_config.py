@@ -13,6 +13,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from atlas_core.ontology.reference import Reference
+from atlas_core.pipelines.framework import cron
 
 CONFIG_DIR = Path(__file__).resolve().parent.parent / "configs"
 
@@ -98,9 +99,10 @@ class DatasetConfig(_Strict):
     @field_validator("schedule")
     @classmethod
     def _cron(cls, value: str) -> str:
-        parts = value.split()
-        if len(parts) != 5:
-            raise ValueError("schedule must be a 5-field cron expression")
+        try:
+            cron.parse(value)
+        except ValueError as exc:
+            raise ValueError(f"schedule must be a valid 5-field cron expression: {exc}") from exc
         return value
 
     @field_validator("adapter")

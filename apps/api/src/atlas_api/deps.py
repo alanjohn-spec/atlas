@@ -3,7 +3,7 @@
 # Unauthorized copying or distribution of this file is prohibited.
 """Request dependencies: DB transaction, principal, and access markers.
 
-Every route declares exactly one access marker — `public`, `signed_in`, or
+Every route declares exactly one access marker — `public`, `signed_in`, `operator`, or
 `requires(Permission.X)` — and `tests/gates/test_route_access.py` fails the build if
 one is missing.
 """
@@ -118,6 +118,14 @@ def requires(permission: Permission) -> AccessDep:
     return dependency
 
 
+async def operator(request: Request, db: DB) -> Principal:
+    """ATLAS staff who run the shared data platform (ADR-0007). Org roles never grant this."""
+    principal, active = await _resolve(request, db)
+    if active is None or not principal.is_operator:
+        raise PermissionDeniedError("This area is for the ATLAS data operations team.")
+    return principal
+
+
 async def signed_in(request: Request, db: DB) -> tuple[Principal, ActiveSession]:
     """A person in a browser session (not an API key)."""
     principal, active = await _resolve(request, db)
@@ -131,6 +139,8 @@ async def public() -> None:
 
 
 signed_in.atlas_access = "signed_in"  # type: ignore[attr-defined]
+operator.atlas_access = "operator"  # type: ignore[attr-defined]
 public.atlas_access = "public"  # type: ignore[attr-defined]
 
 SignedIn = Annotated[tuple[Principal, ActiveSession], Depends(signed_in)]
+Operator = Annotated[Principal, Depends(operator)]

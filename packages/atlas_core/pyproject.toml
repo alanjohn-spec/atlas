@@ -25,4 +25,4 @@ dependencies = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-atlas_core = ["py.typed", "ontology/reference/*.yaml"]
+atlas_core = ["py.typed", "ontology/reference/*.yaml", "pipelines/configs/*.yaml"]

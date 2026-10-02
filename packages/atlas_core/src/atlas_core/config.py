@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     # Pipelines and seeders write global data as atlas_worker (the API role cannot).
     worker_database_url: str | None = None
     cache_dir: Path = _REPO_ROOT / ".cache" / "atlas"
+    # Content-addressed raw artifacts (local store; a cloud bucket in deployed environments).
+    raw_dir: Path = _REPO_ROOT / ".data" / "raw"
+    # Source credentials, passed to adapters by name. Empty = that source cannot run.
+    eia_api_key: SecretStr = SecretStr("")
     public_origin: str = "http://localhost:3100"
     session_secret: SecretStr = SecretStr(_DEV_SECRET)
     session_ttl_days: int = 14

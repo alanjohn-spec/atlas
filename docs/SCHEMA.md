@@ -55,19 +55,24 @@ All of these are global, with no `org_id`. `atlas_app` may only SELECT them;
 `atlas_label_point(geometry)` gives a polygon's point-on-surface, a line's
 midpoint, or a point itself.
 
-## Series and observations — Slice 2
+## Datasets, series, observations and pipelines — Slice 2 (built, migration 0003)
 
-`datasets`, `series` (entity, metric, dataset, frequency, price_type,
-venue_or_benchmark, currency, contract_month, adjustment), `observations`
-(range-partitioned by year on `period_start`; unique on (series_id, period_start,
-revision); BRIN on period_start; btree on (series_id, period_start)),
-`observations_current` (view), `events`.
+| Table or view | Notes |
+|---|---|
+| `datasets` | One row per YAML config (id, source, licence, cadence, frequency, schedule, freshness, config SHA-256, enabled) |
+| `datasets_visible` (view) | Enabled, and either demo or with a publishable licence. Every customer read of series and observations joins it. |
+| `series` | One metric for one entity from one dataset (unique on dataset, source_key). Price series carry price_type, venue_or_benchmark, currency, contract_month and adjustment. |
+| `observations` | Range-partitioned by year (1950–2040 plus a default partition). PK (series_id, period_start, revision). Keeps value and unit plus the original value and unit, `approximate`, `known_at`, `is_current`, `quality_status`, run, artifact and locator. BRIN on period_start; partial btree on current rows. |
+| `observations_current` (view) | The latest vintage |
+| `observations_as_of(series, ts)` | Point-in-time read |
+| `pipeline_runs`, `pipeline_run_steps` | Run log: status, window, counts, code version; one row per stage |
+| `raw_artifacts`, `pipeline_run_artifacts` | Content-addressed (dataset, sha256) and immutable; which run saw which artifact |
+| `quarantined_records` | Rows a run could not use, with the reason and the raw record |
+| `quality_check_results` | Every check of every run |
+| `pipeline_jobs` | Queue (ADR-0002 amendment) |
 
-## Sources and pipelines — Slice 2
-
-`data_sources`, `licence_records`, `pipeline_definitions`, `pipeline_runs`,
-`pipeline_run_steps`, `raw_artifacts` (content hash, object-store key, immutable),
-`quarantined_records`, `quality_check_results`.
+`atlas_app` may SELECT all of these and INSERT only into `pipeline_jobs`; `atlas_worker`
+writes the rest. Events arrive with Slice 5.
 
 ## Intelligence — Slices 4 to 7
 

@@ -3,7 +3,7 @@
 # Unauthorized copying or distribution of this file is prohibited.
 
 # Local development stack. `docker compose up` starts the database; `--profile full` adds
-# the API and web app. Object storage and the worker join in Slice 2 (pipelines).
+# the API and web app. The worker runs pipelines; raw artifacts live in the atlas_raw volume.
 name: atlas
 
 services:
@@ -34,6 +34,18 @@ services:
     depends_on: { db: { condition: service_healthy } }
     profiles: [full]
 
+  worker:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    command: ["atlas", "worker"]
+    env_file: [.env]
+    environment:
+      ATLAS_DATABASE_URL: postgresql+asyncpg://atlas_app:atlas_app_local@db:5432/atlas
+      ATLAS_WORKER_DATABASE_URL: postgresql+asyncpg://atlas_worker:atlas_worker_local@db:5432/atlas
+      ATLAS_RAW_DIR: /data/raw
+    volumes: [atlas_raw:/data/raw]
+    depends_on: { db: { condition: service_healthy } }
+    profiles: [full]
+
   web:
     build: { context: apps/web, dockerfile: ../../infra/docker/web.Dockerfile }
     environment:
@@ -44,3 +56,4 @@ services:
 
 volumes:
   atlas_db:
+  atlas_raw:

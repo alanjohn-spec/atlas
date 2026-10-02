@@ -27,6 +27,10 @@ class Case:
             .replace("{invitation_id}", NIL)
             .replace("{key_id}", NIL)
             .replace("{entity_id}", NIL)
+            .replace("{series_id}", NIL)
+            .replace("{run_id}", NIL)
+            .replace("{dataset_id}", "no_such_dataset")
+            .replace("{period}", "2026-01-01")
             .replace("{layer}/{z}/{x}/{y}", "countries/0/0/0")
         )
 
@@ -77,4 +81,14 @@ CASES: tuple[Case, ...] = (
     Case("GET", f"{P}/commodities", Permission.DATA_READ),
     Case("GET", f"{P}/metrics", Permission.DATA_READ),
     Case("GET", f"{P}/units/convert?value=1&from=bbl&to=m3", Permission.DATA_READ),
+    Case("GET", f"{P}/datasets", Permission.DATA_READ),
+    Case("GET", f"{P}/series", Permission.DATA_READ),
+    Case("GET", f"{P}/series/{{series_id}}/observations", Permission.DATA_READ),
+    Case("GET", f"{P}/series/{{series_id}}/observations/{{period}}/lineage", Permission.DATA_READ),
+    Case("GET", f"{P}/admin/pipelines", "operator"),
+    Case("POST", f"{P}/admin/pipelines/{{dataset_id}}/runs", "operator", {"dry_run": True}),
+    Case("GET", f"{P}/admin/pipelines/{{dataset_id}}/runs", "operator"),
+    Case("GET", f"{P}/admin/runs/{{run_id}}", "operator"),
+    Case("GET", f"{P}/admin/quarantine", "operator"),
+    Case("GET", f"{P}/admin/licences", "operator"),
 )

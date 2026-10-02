@@ -128,6 +128,11 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
                       <Link href={l.href}>{l.label}</Link>
                     </Menu.Item>
                   ))}
+                  {me.user.is_operator ? (
+                    <Menu.Item asChild className={item}>
+                      <Link href="/admin/pipelines">Admin</Link>
+                    </Menu.Item>
+                  ) : null}
                   <Menu.Separator className="my-1 h-px bg-border" />
                   <Menu.Label className="px-2 pt-1 text-xs font-medium text-faint">Theme</Menu.Label>
                   <Menu.RadioGroup value={theme} onValueChange={(v) => setTheme(v as ThemeChoice)}>

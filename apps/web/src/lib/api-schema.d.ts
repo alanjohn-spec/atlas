@@ -4,6 +4,96 @@
  */
 
 export interface paths {
+    "/api/v1/admin/licences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Licences */
+        get: operations["licences_api_v1_admin_licences_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pipelines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pipelines */
+        get: operations["pipelines_api_v1_admin_pipelines_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pipelines/{dataset_id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Runs */
+        get: operations["runs_api_v1_admin_pipelines__dataset_id__runs_get"];
+        put?: never;
+        /**
+         * Request Run
+         * @description "Refresh now": queue a job for the worker. The API never runs pipelines itself
+         *     (ADR-0008); one pending job per dataset.
+         */
+        post: operations["request_run_api_v1_admin_pipelines__dataset_id__runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/quarantine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quarantine */
+        get: operations["quarantine_api_v1_admin_quarantine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Run Detail */
+        get: operations["run_detail_api_v1_admin_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/api-keys": {
         parameters: {
             query?: never;
@@ -153,6 +243,23 @@ export interface paths {
         };
         /** Commodities */
         get: operations["commodities_api_v1_commodities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Datasets */
+        get: operations["datasets_api_v1_datasets_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -453,6 +560,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Series */
+        get: operations["list_series_api_v1_series_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series/{series_id}/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Observations */
+        get: operations["observations_api_v1_series__series_id__observations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series/{series_id}/observations/{period}/lineage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lineage */
+        get: operations["lineage_api_v1_series__series_id__observations__period__lineage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/convert": {
         parameters: {
             query?: never;
@@ -645,6 +803,35 @@ export interface components {
             /** Sources */
             sources: components["schemas"]["SourceRef"][];
         };
+        /** DatasetHealth */
+        DatasetHealth: {
+            /** Cadence */
+            cadence: string;
+            /** Coverage End */
+            coverage_end: string | null;
+            /** Coverage Start */
+            coverage_start: string | null;
+            /** Id */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Last Updated */
+            last_updated: string | null;
+            licence: components["schemas"]["LicenceSummary"];
+            /** Methodology */
+            methodology: string[];
+            /** Name */
+            name: string;
+            /** Observation Count */
+            observation_count: number;
+            /** Publisher */
+            publisher: string;
+            /** Series Count */
+            series_count: number;
+            /** Source */
+            source: string;
+            status: components["schemas"]["Status"];
+        };
         /** DevLogin */
         DevLogin: {
             /**
@@ -735,6 +922,16 @@ export interface components {
             data: components["schemas"]["EntityDetail"];
             meta: components["schemas"]["DataMeta"];
         };
+        /** Envelope[Lineage] */
+        Envelope_Lineage_: {
+            data: components["schemas"]["Lineage"];
+            meta: components["schemas"]["DataMeta"];
+        };
+        /** Envelope[SeriesData] */
+        Envelope_SeriesData_: {
+            data: components["schemas"]["SeriesData"];
+            meta: components["schemas"]["DataMeta"];
+        };
         /** Envelope[list[EntityHit]] */
         Envelope_list_EntityHit__: {
             /** Data */
@@ -751,6 +948,12 @@ export interface components {
         Envelope_list_NearbyHit__: {
             /** Data */
             data: components["schemas"]["NearbyHit"][];
+            meta: components["schemas"]["DataMeta"];
+        };
+        /** Envelope[list[SeriesSummary]] */
+        Envelope_list_SeriesSummary__: {
+            /** Data */
+            data: components["schemas"]["SeriesSummary"][];
             meta: components["schemas"]["DataMeta"];
         };
         /** HTTPValidationError */
@@ -799,6 +1002,109 @@ export interface components {
              */
             id: string;
             role: components["schemas"]["Role"];
+        };
+        /** LicenceRow */
+        LicenceRow: {
+            /** Attribution */
+            attribution: string | null;
+            /** Commercial Use */
+            commercial_use: boolean | null;
+            /** Complete */
+            complete: boolean;
+            /** Datasets */
+            datasets: string[];
+            /** Derived Use */
+            derived_use: boolean | null;
+            /** Display */
+            display: boolean | null;
+            /** Id */
+            id: string;
+            /** Missing */
+            missing: string[];
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: string;
+            /** Redistribution */
+            redistribution: boolean | null;
+            /** Reviewed On */
+            reviewed_on: string | null;
+            /** Reviewer */
+            reviewer: string | null;
+            /** Tier */
+            tier: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /** LicenceSummary */
+        LicenceSummary: {
+            /** Attribution */
+            attribution: string | null;
+            /** Complete */
+            complete: boolean;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Tier */
+            tier: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /** Lineage */
+        Lineage: {
+            /** Approximate */
+            approximate: boolean;
+            /**
+             * Artifact Retrieved At
+             * Format: date-time
+             */
+            artifact_retrieved_at: string;
+            /** Artifact Sha256 */
+            artifact_sha256: string;
+            /** Artifact Source Url */
+            artifact_source_url: string;
+            /**
+             * Known At
+             * Format: date-time
+             */
+            known_at: string;
+            /** Original Unit */
+            original_unit: string;
+            /** Original Value */
+            original_value: number | null;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Raw Locator */
+            raw_locator: string;
+            /** Revision */
+            revision: number;
+            /** Revisions */
+            revisions: components["schemas"]["Point"][];
+            /** Run Code Version */
+            run_code_version: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /**
+             * Run Started At
+             * Format: date-time
+             */
+            run_started_at: string;
+            /**
+             * Series Id
+             * Format: uuid
+             */
+            series_id: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | null;
         };
         /** MapLayer */
         MapLayer: {
@@ -927,6 +1233,28 @@ export interface components {
          * @enum {string}
          */
         Permission: "org:read" | "org:manage" | "members:read" | "members:manage" | "invitations:manage" | "api_keys:manage" | "usage:read" | "audit:read" | "data:read";
+        /** PipelineAdminRow */
+        PipelineAdminRow: {
+            health: components["schemas"]["DatasetHealth"];
+            /** Last Run Counts */
+            last_run_counts: {
+                [key: string]: number;
+            };
+            /** Last Run Id */
+            last_run_id: string | null;
+            /** Last Run Started */
+            last_run_started: string | null;
+            /** Last Run Status */
+            last_run_status: string | null;
+            /** Next Run */
+            next_run: string | null;
+            /** Pending Job */
+            pending_job: boolean;
+            /** Schedule */
+            schedule: string;
+            /** Visible To Customers */
+            visible_to_customers: boolean;
+        };
         /**
          * PlanEntitlements
          * @description Validated shape of `plans.entitlements`. `None` means unlimited.
@@ -951,12 +1279,78 @@ export interface components {
             /** Watchlists */
             watchlists: number | null;
         };
+        /** Point */
+        Point: {
+            /** Approximate */
+            approximate: boolean;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Quality Status */
+            quality_status: string;
+            /** Revision */
+            revision: number;
+            /** Value */
+            value: number | null;
+        };
         /** Providers */
         Providers: {
             /** Dev */
             dev: boolean;
             /** Google */
             google: boolean;
+        };
+        /** QualityOut */
+        QualityOut: {
+            /** Detail */
+            detail: string;
+            /** Failing Keys */
+            failing_keys: string[];
+            /** Name */
+            name: string;
+            /** Passed */
+            passed: boolean;
+            /** Severity */
+            severity: string;
+        };
+        /** QuarantineRow */
+        QuarantineRow: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Id */
+            id: number;
+            /** Raw Locator */
+            raw_locator: string | null;
+            /** Reason */
+            reason: string;
+            /** Record */
+            record: {
+                [key: string]: unknown;
+            };
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+        };
+        /** Queued */
+        Queued: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Job Id */
+            job_id: number;
         };
         /**
          * Role
@@ -966,6 +1360,171 @@ export interface components {
         /** RoleChange */
         RoleChange: {
             role: components["schemas"]["Role"];
+        };
+        /** RunDetail */
+        RunDetail: {
+            /** Artifacts */
+            artifacts: {
+                [key: string]: unknown;
+            }[];
+            /** Code Version */
+            code_version: string;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Dataset Id */
+            dataset_id: string;
+            /** Dry Run */
+            dry_run: boolean;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mode */
+            mode: string;
+            /** Quality */
+            quality: components["schemas"]["QualityOut"][];
+            /** Quarantined */
+            quarantined: number;
+            /** Requested By */
+            requested_by: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
+            /** Steps */
+            steps: components["schemas"]["RunStep"][];
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /** Window Start */
+            window_start: string | null;
+        };
+        /** RunRequest */
+        RunRequest: {
+            /**
+             * Dry Run
+             * @default false
+             */
+            dry_run: boolean;
+            /** End */
+            end?: string | null;
+            /**
+             * Mode
+             * @default incremental
+             * @enum {string}
+             */
+            mode: "incremental" | "backfill";
+            /** Start */
+            start?: string | null;
+        };
+        /** RunRow */
+        RunRow: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Dry Run */
+            dry_run: boolean;
+            /** Error */
+            error: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mode */
+            mode: string;
+            /** Requested By */
+            requested_by: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
+        };
+        /** RunStep */
+        RunStep: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Detail */
+            detail: string;
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
+            /** Step */
+            step: string;
+        };
+        /** SeriesData */
+        SeriesData: {
+            /** As Of */
+            as_of: string | null;
+            /** Points */
+            points: components["schemas"]["Point"][];
+            series: components["schemas"]["SeriesSummary"];
+        };
+        /** SeriesSummary */
+        SeriesSummary: {
+            /** Dataset Id */
+            dataset_id: string;
+            /**
+             * Entity Id
+             * Format: uuid
+             */
+            entity_id: string;
+            /** Entity Name */
+            entity_name: string;
+            /** Frequency */
+            frequency: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Latest Period */
+            latest_period: string | null;
+            /** Latest Value */
+            latest_value: number | null;
+            /** Metric Id */
+            metric_id: string;
+            /** Metric Name */
+            metric_name: string;
+            /** Name */
+            name: string;
+            /** Price Type */
+            price_type: string | null;
+            /** Unit */
+            unit: string;
+            /** Venue Or Benchmark */
+            venue_or_benchmark: string | null;
         };
         /** SignedInOut */
         SignedInOut: {
@@ -989,6 +1548,11 @@ export interface components {
             /** Tier */
             tier: string | null;
         };
+        /**
+         * Status
+         * @enum {string}
+         */
+        Status: "fresh" | "late" | "stale" | "failed" | "never_loaded";
         /**
          * UsageKind
          * @enum {string}
@@ -1050,6 +1614,177 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    licences_api_v1_admin_licences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenceRow"][];
+                };
+            };
+        };
+    };
+    pipelines_api_v1_admin_pipelines_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineAdminRow"][];
+                };
+            };
+        };
+    };
+    runs_api_v1_admin_pipelines__dataset_id__runs_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_run_api_v1_admin_pipelines__dataset_id__runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Queued"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quarantine_api_v1_admin_quarantine_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuarantineRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_detail_api_v1_admin_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_api_keys_api_v1_api_keys_get: {
         parameters: {
             query?: never;
@@ -1315,6 +2050,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommodityOut"][];
+                };
+            };
+        };
+    };
+    datasets_api_v1_datasets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetHealth"][];
                 };
             };
         };
@@ -1848,6 +2603,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_list_EntityHit__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_series_api_v1_series_get: {
+        parameters: {
+            query?: {
+                entity_id?: string | null;
+                metric?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_SeriesSummary__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    observations_api_v1_series__series_id__observations_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                /** @description Return the values as they were known at this time */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                series_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_SeriesData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lineage_api_v1_series__series_id__observations__period__lineage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                series_id: string;
+                period: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_Lineage_"];
                 };
             };
             /** @description Validation Error */

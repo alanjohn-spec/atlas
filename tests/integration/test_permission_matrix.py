@@ -68,3 +68,19 @@ async def test_signed_out_requests_are_rejected(app: FastAPI) -> None:
             continue
         response = await anonymous.request(case.method, case.url(), json=case.body)
         assert response.status_code == 401, f"{case.method} {case.path}: {response.status_code}"
+
+
+OPERATOR_CASES = [c for c in CASES if c.access == "operator"]
+
+
+@pytest.mark.parametrize("case", OPERATOR_CASES, ids=lambda c: f"{c.method} {c.path}")
+async def test_operator_routes_refuse_every_org_role(
+    app: FastAPI, test_database: ScratchDatabase, case: Case
+) -> None:
+    """Platform administration is never granted by an organization role (ADR-0007)."""
+    owner = await actor_for(app, test_database, Role.OWNER)
+    refused = await owner.send(case.method, case.url(), case.body)
+    assert refused.status_code == 403, refused.text
+    ops = await sign_in(app, "ops@acme-atlas.com")
+    allowed = await ops.send(case.method, case.url(), case.body)
+    assert allowed.status_code not in (401, 403), allowed.text

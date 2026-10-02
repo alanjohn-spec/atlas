@@ -103,3 +103,22 @@ quality:
 PPAC, JODI, World Bank and Treasury must land with **zero diff** under
 `atlas_core/pipelines/framework/` and in the canonical schema migrations. The
 Slice 3 report includes `git diff --stat` for those paths as proof.
+
+## As built (Slice 2, 2026-10-02)
+
+| Piece | Where |
+|---|---|
+| Adapter contract | `atlas_core/pipelines/framework/contracts.py`. Adds `parse(payload) -> RawRecord` between extract and canonical, so each record keeps a locator into its artifact. |
+| Dataset config | `atlas_core/pipelines/configs/*.yaml`, validated by `dataset_config.py`, and cross-checked against reference data by a gate test |
+| Runner | `framework/runner.py`: 9 stages, advisory lock, a step row per stage, quarantine with reasons, atomic publish of vintages |
+| "No change" | Every payload's SHA-256 was already part of a **succeeded** run. A failed run's bytes are always retried. |
+| Incremental window | From the latest stored period minus a lookback (14 days daily, 8 weeks weekly, 6 months monthly) to catch revisions |
+| Raw store | `LocalRawStore` (content-addressed, files made read-only) behind the `RawStore` interface. A GCS store plugs in at deployment. |
+| Queue and schedule | `pipeline_jobs` and `atlas worker` (ADR-0002 amendment) |
+| Licence gate | `datasets_visible` view: a dataset's own licence record must be complete and allow display, or the dataset is labelled demo |
+| Point in time | `observations_as_of(series, timestamp)` |
+| Lineage | `GET /series/{id}/observations/{period}/lineage`: value and original value and unit, run, code version, artifact SHA-256, source URL, locator, all revisions |
+| Derive | Recorded as "skipped" until signals exist (Slice 5) |
+
+CLI: `atlas pipeline list | run <id> [--dry-run] | backfill <id> --from D [--to D]`, and
+`atlas worker`.

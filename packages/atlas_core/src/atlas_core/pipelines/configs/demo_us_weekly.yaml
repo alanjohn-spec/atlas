@@ -1,0 +1,36 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# DEMO: US weekly petroleum indicators. Planted truth for later slices:
+# - anomaly: commercial crude stocks +35,000 kb in the week ending 2026-09-18
+# - co-movement: refinery utilization follows crude imports with a 1-week lag (beta 0.8)
+id: demo_us_weekly
+name: DEMO US weekly petroleum
+adapter: atlas_core.pipelines.adapters.demo.synthetic:SyntheticAdapter
+source: atlas_demo
+licence: atlas-demo
+country: US
+cadence: weekly
+frequency: weekly
+schedule: "0 18 * * 3"
+freshness: {expected_every_days: 7, late_after_days: 9, stale_after_days: 21}
+is_demo: true
+options:
+  start: 2018-01-05
+  series:
+    DEMO.US.CRUDE_STOCKS:
+      {model: level, base: 440000, noise: 4500, seasonal_amplitude: 12000, trend_per_year: -1500,
+       floor: 300000, decimals: 0, anomalies: [{period: 2026-09-18, add: 35000}]}
+    DEMO.US.CRUDE_IMPORTS:
+      {model: level, base: 6400, noise: 380, seasonal_amplitude: 250, floor: 3000, decimals: 0}
+    DEMO.US.REFINERY_UTIL:
+      {model: level, base: 89.5, noise: 1.6, seasonal_amplitude: 3.5, floor: 60, ceiling: 98,
+       decimals: 1, follows: {series: DEMO.US.CRUDE_IMPORTS, lag_periods: 1, beta: 0.8}}
+series:
+  - {source_key: DEMO.US.CRUDE_STOCKS, metric: crude_stocks_commercial, name: "US commercial crude oil stocks",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl}
+  - {source_key: DEMO.US.CRUDE_IMPORTS, metric: crude_imports_rate, name: "US crude oil imports",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl_d}
+  - {source_key: DEMO.US.REFINERY_UTIL, metric: refinery_utilization, name: "US refinery utilization",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: percent}
+quality: {min_value: 0, max_null_rate: 0, spike_sigma: 8}

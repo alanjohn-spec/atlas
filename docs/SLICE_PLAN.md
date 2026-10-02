@@ -6,7 +6,7 @@ The source of truth for what is built. Update it at the end of every increment.
 |---|---|---|---|
 | 0 | Foundation and accounts: repo, CI, compose, tokens, shell, Google sign-in, orgs and roles, allowlist, audit log, entitlements stub | An allowlisted user signs in with Google and lands on an empty, designed Overview; tenant isolation tests pass | Built. Isolation tests pass. Live Google sign-in is unverified until the OAuth client exists; the flow is tested offline with a local RSA key, and dev-login proves the rest in a browser. |
 | 1 | Ontology, commodities, demo data, Explore map | Both countries render with commodity layers; radius and containment work; unit tests pass; DEMO badges visible | **Gate passed** (see Slice 1 evidence below) |
-| 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | In progress (offline core: contracts, config schema, quality checks, diff, freshness) |
+| 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | Built and tested on DEMO data. **Gate waits on the EIA API key** (real EIA load) |
 | 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | Not started |
 | 4 | Correlation engine v0 and `docs/validation/feasibility.md` | Gate B go | Not started |
 | 5 | Signals and Overview | Planted anomalies found; every signal shows its calculation | Not started (Gate A waived) |
@@ -37,6 +37,16 @@ Known gaps:
 - No text labels on the map (glyph hosting, ADR-0004).
 - The time slider waits for data (Slice 5).
 - The 10,000-feature performance budget is not yet measured; the demo has 45 features. Slice 9 will measure it with a generated set.
+
+## Slice 2 evidence so far (2026-10-02)
+
+| Gate item | Evidence |
+|---|---|
+| A refresh from a clean database loads real EIA data | **Pending: needs `ATLAS_EIA_API_KEY`.** The same path is proven with 3 DEMO datasets (9 series, about 9,700 values). |
+| A second run is a no-op | test_pipelines `test_first_load_rerun_and_revision`. Locally, `demo_us_weekly` ran: full load, then incremental with 27 unchanged rows, then no change. |
+| A revised value creates a new vintage | Same test: revision 1 is current, revision 0 is kept, and `observations_as_of` returns the old value |
+| A dataset without a licence record cannot reach customers | `test_licence_gate_and_operator_queue`: hidden from `/datasets`, 404 on observations, visible to operators as hidden, and shown once the record is completed |
+| Also proven | A failing quality check publishes nothing; a dry run writes nothing; unmapped and unresolvable rows are quarantined with reasons; schema drift fails validation; one run per dataset (advisory lock); copyrighted series are filtered; operator-only queue with 409 on a duplicate; every admin route refuses org owners |
 
 ## Waiting on the product owner
 

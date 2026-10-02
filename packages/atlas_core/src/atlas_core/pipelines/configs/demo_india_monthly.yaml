@@ -1,0 +1,32 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# DEMO: India monthly oil indicators (thousand tonnes). Planted truth:
+# - refinery intake follows crude imports with a 1-month lag (beta 0.6)
+# - anomaly: crude imports -2,400 kt in August 2026
+id: demo_india_monthly
+name: DEMO India monthly oil
+adapter: atlas_core.pipelines.adapters.demo.synthetic:SyntheticAdapter
+source: atlas_demo
+licence: atlas-demo
+country: IN
+cadence: monthly
+frequency: monthly
+schedule: "0 6 15 * *"
+freshness: {expected_every_days: 31, late_after_days: 45, stale_after_days: 75}
+is_demo: true
+options:
+  start: 2015-01-01
+  series:
+    DEMO.IN.CRUDE_IMPORTS:
+      {model: level, base: 18800, noise: 650, seasonal_amplitude: 500, trend_per_year: 320,
+       decimals: 0, anomalies: [{period: 2026-08-15, add: -2400}]}
+    DEMO.IN.REFINERY_INTAKE:
+      {model: level, base: 20200, noise: 450, seasonal_amplitude: 350, trend_per_year: 300,
+       decimals: 0, follows: {series: DEMO.IN.CRUDE_IMPORTS, lag_periods: 1, beta: 0.6}}
+series:
+  - {source_key: DEMO.IN.CRUDE_IMPORTS, metric: crude_imports_volume, name: "India crude oil imports",
+     entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: DEMO.IN.REFINERY_INTAKE, metric: refinery_intake_volume, name: "India refinery crude intake",
+     entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+quality: {min_value: 0, max_null_rate: 0, spike_sigma: 8}
