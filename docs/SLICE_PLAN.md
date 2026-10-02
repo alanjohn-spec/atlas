@@ -7,7 +7,7 @@ The source of truth for what is built. Update it at the end of every increment.
 | 0 | Foundation and accounts: repo, CI, compose, tokens, shell, Google sign-in, orgs and roles, allowlist, audit log, entitlements stub | An allowlisted user signs in with Google and lands on an empty, designed Overview; tenant isolation tests pass | Built. Isolation tests pass. Live Google sign-in is unverified until the OAuth client exists; the flow is tested offline with a local RSA key, and dev-login proves the rest in a browser. |
 | 1 | Ontology, commodities, demo data, Explore map | Both countries render with commodity layers; radius and containment work; unit tests pass; DEMO badges visible | **Gate passed** (see Slice 1 evidence below) |
 | 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | Built and tested on DEMO data. **Gate waits on the EIA API key** (real EIA load) |
-| 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | In progress: Treasury, FRED and World Bank are live; JODI and PPAC next |
+| 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | Built: Treasury, FRED, World Bank live; JODI live but gated on terms; PPAC deferred (see the source plan) |
 | 4 | Correlation engine v0 and `docs/validation/feasibility.md` | Gate B go | Not started |
 | 5 | Signals and Overview | Planted anomalies found; every signal shows its calculation | Not started (Gate A waived) |
 | 6 | Signal detail, Moves with, evidence, entity pages, exports | Every number opens its source trail; wording tests pass | Not started |
@@ -48,6 +48,18 @@ Known gaps:
 | A dataset without a licence record cannot reach customers | `test_licence_gate_and_operator_queue`: hidden from `/datasets`, 404 on observations, visible to operators as hidden, and shown once the record is completed |
 | Also proven | A failing quality check publishes nothing; a dry run writes nothing; unmapped and unresolvable rows are quarantined with reasons; schema drift fails validation; one run per dataset (advisory lock); copyrighted series are filtered; operator-only queue with 409 on a duplicate; every admin route refuses org owners |
 
+## Slice 3 evidence (2026-10-02)
+
+| Gate item | Evidence |
+|---|---|
+| All of it flows end to end through the same framework | US Treasury (10,384 values), FRED dollar index (5,198), World Bank (3,080) and JODI India (405) were all loaded live by the unchanged runner |
+| Zero core code changes | `git diff 92a9808 -- pipelines/framework apps/api/migrations`: only `framework/http.py` was **added**, a shared HTTP utility the EIA adapter also uses. No changes to the runner, contracts, config schema, or migrations. |
+| "If PPAC proves awkward, ship India with fewer metrics" | Done: PPAC deferred with reasons; India comes from JODI |
+
+Known gaps:
+- JODI is hidden from customers until its terms are confirmed. Until then, India has **no customer-visible real series** (only the DEMO India dataset). This is the most important open item for the India half of the product.
+- JODI's assessment codes (2 "use with caution", 3 "not assessed") are not yet shown in the UI.
+
 ## Waiting on the product owner
 
 | Item | Needed for | Status |
@@ -55,3 +67,7 @@ Known gaps:
 | Google OAuth client ID and secret | Slice 0 gate (live Google sign-in) | Instructions in the README; the dev-login path covers local testing |
 | EIA API key | Slice 2 gate | Will be requested at Slice 2 |
 | Claude API key approval | Slice 8 live answers | Not requested; Ask runs on a fake provider |
+| Confirm licence records (all marked "engineering draft") | Customer display of every real source | Admin → Licences lists them |
+| JODI written confirmation of commercial use | Showing India's real data to customers | Data is loaded but hidden |
+| PPAC commercial-use confirmation, and agreement on parsing the Flash Report PDF | India official statistics | Deferred |
+| World Bank: link discovery on the commodity-markets page | Monthly refresh without manual URL edits | Working; confirm it is acceptable |

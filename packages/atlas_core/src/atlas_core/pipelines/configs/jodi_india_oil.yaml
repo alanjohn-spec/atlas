@@ -1,0 +1,24 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# India in the JODI Oil World Database. Gated: the licence record is incomplete until JODI
+# confirms commercial-use terms, so operators can see this data and customers cannot.
+id: jodi_india_oil
+name: JODI India crude oil
+adapter: atlas_core.pipelines.adapters.energy.jodi:JodiPrimaryAdapter
+source: jodi
+licence: jodi-terms-unconfirmed
+country: IN
+cadence: monthly
+frequency: monthly
+schedule: "0 5 20 * *"
+freshness: {expected_every_days: 31, late_after_days: 50, stale_after_days: 90}
+options: {country: IN, first_year: 2015}
+series:
+  - {source_key: CRUDEOIL.TOTIMPSB.KTONS, metric: crude_imports_volume, name: "India crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: CRUDEOIL.REFINOBS.KTONS, metric: refinery_intake_volume, name: "India refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: CRUDEOIL.INDPROD.KTONS, metric: crude_production_volume, name: "India crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+quality: {min_value: 0, max_null_rate: 0, spike_sigma: 10}

@@ -79,6 +79,22 @@ licences:
     reviewed_on: 2026-10-02
     reviewer: engineering draft
     notes: The adapter reads the current file link from the official commodity-markets page; confirm that link discovery is acceptable under the site terms.
+  - id: jodi-terms-unconfirmed
+    name: JODI Oil World Database (terms to confirm)
+    url: https://www.jodidata.org/oil/database/data-downloads.aspx
+    tier: A
+    commercial_use: null
+    display: null
+    derived_use: null
+    redistribution: null
+    attribution: "Source: JODI Oil World Database"
+    reviewed_on: 2026-10-02
+    reviewer: engineering draft
+    notes: >-
+      The site says the data "can be downloaded, for free" and is "© Copyright JODI"; no
+      explicit commercial-use, display or redistribution terms were found on 2026-10-02.
+      Kept incomplete on purpose, so customers cannot see JODI data until JODI confirms the
+      terms in writing.
 
 sources:
   - id: atlas_reference
@@ -116,3 +132,9 @@ sources:
     homepage_url: https://www.worldbank.org/en/research/commodity-markets
     licence: world-bank-cc-by-4
     description: Monthly commodity prices since 1960.
+  - id: jodi
+    name: JODI Oil World Database
+    publisher: Joint Organisations Data Initiative
+    homepage_url: https://www.jodidata.org/oil/
+    licence: jodi-terms-unconfirmed
+    description: Monthly oil production, trade, refinery intake and stocks for 90+ countries.
