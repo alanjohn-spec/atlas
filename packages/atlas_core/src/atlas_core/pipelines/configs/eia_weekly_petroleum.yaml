@@ -18,4 +18,24 @@ series:
      entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: percent}
   - {source_key: PET.WCRIMUS2.W, metric: crude_imports_rate, name: "US crude oil imports (EIA)",
      entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl_d}
+  - {source_key: PET.WCSSTUS1.W, metric: crude_stocks_spr, name: "US Strategic Petroleum Reserve crude stocks (EIA)",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl}
+  - {source_key: PET.WGTSTUS1.W, metric: gasoline_stocks, name: "US total gasoline stocks (EIA)",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl}
+  - {source_key: PET.WDISTUS1.W, metric: distillate_stocks, name: "US distillate fuel oil stocks (EIA)",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl}
+  - {source_key: PET.WKJSTUS1.W, metric: jet_fuel_stocks, name: "US kerosene-type jet fuel stocks (EIA)",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl}
+  - {source_key: PET.WCRFPUS2.W, metric: crude_production_rate, name: "US crude oil field production (EIA)",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl_d}
+  - {source_key: PET.WCREXUS2.W, metric: crude_exports_rate, name: "US crude oil exports (EIA)",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl_d}
+  - {source_key: PET.WCRRIUS2.W, metric: refinery_crude_input_rate, name: "US refiner net crude input (EIA)",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl_d}
+  - {source_key: PET.WRPUPUS2.W, metric: products_supplied_rate, name: "US total petroleum products supplied (EIA)",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl_d}
+  - {source_key: PET.WGFUPUS2.W, metric: gasoline_supplied_rate, name: "US finished motor gasoline supplied (EIA)",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl_d}
+  - {source_key: PET.WDIUPUS2.W, metric: distillate_supplied_rate, name: "US distillate fuel oil supplied (EIA)",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: kbbl_d}
 quality: {min_value: 0, max_null_rate: 0, spike_sigma: 12}

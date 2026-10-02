@@ -33,7 +33,8 @@ export function SignalTable({ clusters }: { clusters: Cluster[] }) {
       </div>
       {clusters.map((c) =>
         c.signals.length > 1 ? (
-          <div key={c.id ?? c.headline} role="rowgroup" className="border-b border-border last:border-b-0">
+          // The rail marks which rows belong to the story; a row after it stands alone.
+          <div key={c.id ?? c.headline} role="rowgroup" aria-label={c.headline} className="border-b border-l-2 border-b-border border-l-accent/60 last:border-b-0">
             <div className="flex min-w-[760px] items-baseline gap-3 bg-surface-2/60 px-3 py-1.5">
               <span className="text-sm font-semibold text-text">{c.headline}</span>
               {c.rationale ? <span className="text-xs text-faint">grouped: {c.rationale}</span> : null}

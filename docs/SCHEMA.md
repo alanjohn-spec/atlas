@@ -38,7 +38,7 @@ All of these are global, with no `org_id`. `atlas_app` may only SELECT them;
 
 | Table or view | Key columns | Notes |
 |---|---|---|
-| `licence_records` | id, name, url, tier, commercial_use, display, derived_use, redistribution, attribution, reviewed_on, reviewer, notes | Loaded from `ontology/reference/sources.yaml`. Reviewer "engineering draft" means the product owner still has to confirm it. |
+| `licence_records` | id, name, url, tier, commercial_use, display, derived_use, redistribution, attribution, reviewed_on, reviewer, notes | Loaded from `ontology/reference/sources.yaml`. Reviewer "engineering draft" means the product owner still has to confirm it; seeding removes records no longer in the YAML once nothing references them. |
 | `licence_publishable` (view) | id | A record is complete when every field is answered and display is allowed |
 | `data_sources` | id, name, publisher, homepage_url, licence_id, is_demo | |
 | `sources_visible` (view) | all of `data_sources` | Demo sources, or sources with a publishable licence. Every read path joins this view. |

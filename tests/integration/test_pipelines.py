@@ -490,3 +490,25 @@ async def test_a_run_that_cannot_use_its_records_fails(platform: tuple[Database,
     report = await runner_for(platform, source).run(make_config("t_all_quarantined"))
     assert report.status is RunStatus.FAILED
     assert "quarantine_rate" in (report.error or "")
+
+
+async def test_reseeding_drops_licences_no_longer_in_the_reference_unless_still_used(
+    platform: tuple[Database, Path], test_database: ScratchDatabase
+) -> None:
+    owner_sql(
+        test_database,
+        "INSERT INTO licence_records (id, name) VALUES ('renamed-away', 'old'), "
+        "('still-used', 'old') ON CONFLICT DO NOTHING",
+    )
+    owner_sql(
+        test_database,
+        "INSERT INTO data_sources (id, name, publisher, licence_id) "
+        "VALUES ('legacy_src', 'Legacy', 'Legacy', 'still-used') ON CONFLICT DO NOTHING",
+    )
+    database, _ = platform
+    async with database.sessions() as db, db.begin():
+        await seed_reference(db, load())
+    ids = {r[0] for r in owner_sql(test_database, "SELECT id FROM licence_records")}
+    assert "renamed-away" not in ids  # would otherwise linger in Admin as a stale record
+    assert "still-used" in ids  # a source still points at it
+    assert "jodi-owner-accepted" in ids

@@ -52,6 +52,19 @@ async def seed_reference(db: AsyncSession, ref: Reference) -> dict[str, int]:
             ),
             src.model_dump(),
         )
+    # A licence renamed or removed in the YAML must not linger in Admin as a stale record.
+    # One still referenced (a dataset not yet re-synced) stays until the next seed.
+    await db.execute(
+        text(
+            """
+            DELETE FROM licence_records l
+             WHERE NOT (l.id = ANY(:ids))
+               AND NOT EXISTS (SELECT 1 FROM data_sources s WHERE s.licence_id = l.id)
+               AND NOT EXISTS (SELECT 1 FROM datasets d WHERE d.licence_id = l.id)
+            """
+        ),
+        {"ids": [lic.id for lic in ref.sources.licences]},
+    )
     for t in ref.entity_types:
         await db.execute(
             text(
@@ -89,7 +102,7 @@ async def seed_reference(db: AsyncSession, ref: Reference) -> dict[str, int]:
                 type_id="commodity",
                 name=c.name,
                 parent_id=commodity_ids.get(c.parent) if c.parent else None,
-                metadata={"key": c.key},
+                metadata={"key": c.key, **({"market": c.market} if c.market else {})},
                 aliases=[(a, "name") for a in c.aliases],
                 external_ids=[("atlas_commodity", c.key)],
             ),

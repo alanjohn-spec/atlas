@@ -14,7 +14,7 @@ export default function LicencesPage() {
   const rows = useResource(() => api.GET("/api/v1/admin/licences"));
   return (
     <>
-      <PageHeader question="Which licences are complete?" subtitle="Reviewer “engineering draft” means the product owner still has to confirm the record." />
+      <PageHeader question="Which licences are complete?" subtitle="A record reviewed by “engineering draft” still needs the product owner to confirm it." />
       <ResourceView resource={rows} rows={3}>
         {(data) => (
           <div className="space-y-3">

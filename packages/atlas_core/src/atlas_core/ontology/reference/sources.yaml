@@ -3,7 +3,7 @@
 # Unauthorized copying or distribution of this file is prohibited.
 # Licence records and data sources (Part 5). A real source is shown to customers only when
 # its licence record is complete and allows display (view licence_publishable).
-# Reviewer "engineering draft" = drafted by the build, awaiting product-owner confirmation.
+# Every record below was confirmed by the product owner on 2026-10-02 (PRODUCT.md decision log).
 
 licences:
   - id: atlas-curated
@@ -16,7 +16,7 @@ licences:
     redistribution: false
     attribution: "ATLAS reference data"
     reviewed_on: 2026-10-02
-    reviewer: engineering draft
+    reviewer: Alan John (product owner)
     notes: Types, units, conversion factors and commodity taxonomy compiled by ATLAS; each conversion cites its own source.
   - id: natural-earth-public-domain
     name: Natural Earth terms of use (public domain)
@@ -28,7 +28,7 @@ licences:
     redistribution: true
     attribution: "Made with Natural Earth"
     reviewed_on: 2026-10-02
-    reviewer: engineering draft
+    reviewer: Alan John (product owner)
     notes: Country outlines use the India point-of-view file (ne_10m_admin_0_countries_ind).
   - id: atlas-demo
     name: ATLAS demonstration data
@@ -40,7 +40,7 @@ licences:
     redistribution: false
     attribution: "DEMO data — illustrative, not for analysis"
     reviewed_on: 2026-10-02
-    reviewer: engineering draft
+    reviewer: Alan John (product owner)
     notes: Fixtures only. Every row from this source is flagged is_demo and shown with a DEMO badge.
 
   - id: us-treasury-public-domain
@@ -53,7 +53,7 @@ licences:
     redistribution: true
     attribution: "Source: U.S. Department of the Treasury"
     reviewed_on: 2026-10-02
-    reviewer: engineering draft
+    reviewer: Alan John (product owner)
     notes: Works of the U.S. federal government are in the public domain. Daily par yield curve rates.
   - id: federal-reserve-via-fred
     name: Federal Reserve Board data via FRED
@@ -65,7 +65,7 @@ licences:
     redistribution: true
     attribution: "Source: Board of Governors of the Federal Reserve System (US), via FRED"
     reviewed_on: 2026-10-02
-    reviewer: engineering draft
+    reviewer: Alan John (product owner)
     notes: Only Fed-published series (e.g. DTWEXBGS, H.10). FRED flags third-party copyrighted series; those must be marked copyright_restricted and are filtered by the pipeline.
   - id: world-bank-cc-by-4
     name: World Bank terms of use for datasets (CC BY 4.0)
@@ -77,24 +77,24 @@ licences:
     redistribution: true
     attribution: "Source: World Bank Commodity Price Data (The Pink Sheet), CC BY 4.0"
     reviewed_on: 2026-10-02
-    reviewer: engineering draft
-    notes: The adapter reads the current file link from the official commodity-markets page; confirm that link discovery is acceptable under the site terms.
-  - id: jodi-terms-unconfirmed
-    name: JODI Oil World Database (terms to confirm)
+    reviewer: Alan John (product owner)
+    notes: The adapter reads the current file link from the official commodity-markets page; the product owner accepted this link discovery on 2026-10-02.
+  - id: jodi-owner-accepted
+    name: JODI Oil World Database (terms accepted by the product owner)
     url: https://www.jodidata.org/oil/database/data-downloads.aspx
     tier: A
-    commercial_use: null
-    display: null
-    derived_use: null
-    redistribution: null
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: false
     attribution: "Source: JODI Oil World Database"
     reviewed_on: 2026-10-02
-    reviewer: engineering draft
+    reviewer: Alan John (product owner)
     notes: >-
       The site says the data "can be downloaded, for free" and is "© Copyright JODI"; no
-      explicit commercial-use, display or redistribution terms were found on 2026-10-02.
-      Kept incomplete on purpose, so customers cannot see JODI data until JODI confirms the
-      terms in writing.
+      explicit commercial-use terms were found. The product owner accepted display and derived
+      use on 2026-10-02 without written confirmation from JODI. Bulk redistribution (exports of
+      raw JODI values) stays off.
   - id: eia-public-domain
     name: EIA copyrights and reuse (public domain)
     url: https://www.eia.gov/about/copyrights_reuse.php
@@ -105,11 +105,29 @@ licences:
     redistribution: true
     attribution: "Source: U.S. Energy Information Administration"
     reviewed_on: 2026-10-02
-    reviewer: engineering draft
+    reviewer: Alan John (product owner)
     notes: >-
       EIA publications are public domain except material licensed from third parties. No
-      third-party source note was found on EIA's spot-price pages on 2026-10-02; product owner to
-      confirm the daily spot prices are not vendor-licensed before relying on raw-value display.
+      third-party source note was found on EIA's spot-price pages on 2026-10-02; the product
+      owner confirmed raw-value display of the daily spot prices on the same day.
+  - id: ppac-reproduction-with-acknowledgement
+    name: PPAC website terms (free reproduction with acknowledgement)
+    url: https://ppac.gov.in/terms-conditions
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: false
+    attribution: "Source: Petroleum Planning & Analysis Cell (PPAC), Government of India"
+    reviewed_on: 2026-10-02
+    reviewer: Alan John (product owner)
+    notes: >-
+      The terms say material "may be reproduced free of charge", accurately and not in a
+      misleading context, with the source "prominently acknowledged"; third-party copyright
+      material is excluded. The Indian basket is PPAC's derived average of Brent Dated and
+      Oman/Dubai assessments; the product owner accepted its display on 2026-10-02. Data is
+      read from the public table endpoints; historical downloads that need a PPAC login are
+      not used.
 
 sources:
   - id: atlas_reference
@@ -151,7 +169,7 @@ sources:
     name: JODI Oil World Database
     publisher: Joint Organisations Data Initiative
     homepage_url: https://www.jodidata.org/oil/
-    licence: jodi-terms-unconfirmed
+    licence: jodi-owner-accepted
     description: Monthly oil production, trade, refinery intake and stocks for 90+ countries.
   - id: eia
     name: U.S. Energy Information Administration
@@ -159,3 +177,9 @@ sources:
     homepage_url: https://www.eia.gov/opendata/
     licence: eia-public-domain
     description: Petroleum, natural gas and electricity statistics via API v2.
+  - id: ppac
+    name: Petroleum Planning & Analysis Cell (PPAC)
+    publisher: Ministry of Petroleum and Natural Gas, Government of India
+    homepage_url: https://ppac.gov.in/
+    licence: ppac-reproduction-with-acknowledgement
+    description: India's official monthly petroleum and natural gas statistics, and the Indian crude basket price.

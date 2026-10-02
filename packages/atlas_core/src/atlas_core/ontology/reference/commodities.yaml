@@ -9,7 +9,7 @@
 - {key: brent, name: Brent crude oil, class: crude_oil, unit: bbl, parent: crude_oil, aliases: [Brent]}
 - {key: dubai, name: Dubai crude oil, class: crude_oil, unit: bbl, parent: crude_oil, aliases: [Dubai, Oman/Dubai]}
 - {key: indian_basket, name: Indian basket crude oil, class: crude_oil, unit: bbl, parent: crude_oil,
-   aliases: [Indian crude basket, Indian basket]}
+   aliases: [Indian crude basket, Indian basket], market: IN}
 - {key: refined_products, name: Refined products, class: refined_product, unit: bbl, aliases: [products, oil products]}
 - {key: gasoline, name: Gasoline, class: refined_product, unit: bbl, parent: refined_products,
    aliases: [petrol, motor spirit, mogas]}

@@ -1,0 +1,21 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# India's monthly natural gas balance, million standard cubic metres. FY2021-22 is skipped:
+# PPAC's endpoint returns the petroleum consumption table for that year.
+id: ppac_india_gas
+name: PPAC India natural gas
+adapter: atlas_core.pipelines.adapters.energy.ppac:PpacTableAdapter
+source: ppac
+licence: ppac-reproduction-with-acknowledgement
+country: IN
+cadence: monthly
+frequency: monthly
+schedule: "0 6 * * 1"
+freshness: {expected_every_days: 31, late_after_days: 60, stale_after_days: 100}
+options: {endpoint: getGasConsumption, page_id: 138, report_by: 4, first_fy: 2022}
+series:
+  - {source_key: net production, metric: natural_gas_production_volume, name: "India natural gas net production (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: mmscm}
+  - {source_key: lng import, metric: lng_imports_volume, name: "India LNG imports (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: mmscm}
+  - {source_key: total consumption (net production + lng import), metric: natural_gas_consumption_volume, name: "India natural gas consumption (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: mmscm}
+quality: {min_value: 0, max_null_rate: 0, spike_sigma: 10}

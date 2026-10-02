@@ -111,6 +111,9 @@ class CommoditySpec(_Strict):
     unit: str
     parent: str | None = None
     aliases: list[str] = Field(default_factory=list)
+    # A regional benchmark's home market (ISO 3166-1 alpha-2), e.g. the Indian basket. Global
+    # benchmarks (Brent, WTI) leave it empty.
+    market: str | None = None
 
     model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
 

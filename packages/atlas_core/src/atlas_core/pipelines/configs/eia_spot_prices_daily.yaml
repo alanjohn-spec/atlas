@@ -24,4 +24,19 @@ series:
   - {source_key: PET.EER_EPMRU_PF4_Y35NY_DPG.D, metric: gasoline_spot_price, name: "NY Harbor conventional gasoline spot (EIA)",
      entity: {scheme: atlas_commodity, value: gasoline}, original_unit: usd_gal,
      price: {price_type: spot, venue_or_benchmark: "New York Harbor conventional regular FOB", currency: USD}}
+  - {source_key: PET.EER_EPMRU_PF4_RGC_DPG.D, metric: gasoline_spot_price, name: "US Gulf Coast conventional gasoline spot (EIA)",
+     entity: {scheme: atlas_commodity, value: gasoline}, original_unit: usd_gal,
+     price: {price_type: spot, venue_or_benchmark: "US Gulf Coast conventional regular FOB", currency: USD}}
+  - {source_key: PET.EER_EPD2DXL0_PF4_Y35NY_DPG.D, metric: diesel_spot_price, name: "NY Harbor ultra-low sulfur diesel spot (EIA)",
+     entity: {scheme: atlas_commodity, value: diesel}, original_unit: usd_gal,
+     price: {price_type: spot, venue_or_benchmark: "New York Harbor ULSD No 2", currency: USD}}
+  - {source_key: PET.EER_EPD2DXL0_PF4_RGC_DPG.D, metric: diesel_spot_price, name: "US Gulf Coast ultra-low sulfur diesel spot (EIA)",
+     entity: {scheme: atlas_commodity, value: diesel}, original_unit: usd_gal,
+     price: {price_type: spot, venue_or_benchmark: "US Gulf Coast ULSD No 2", currency: USD}}
+  - {source_key: PET.EER_EPJK_PF4_RGC_DPG.D, metric: jet_fuel_spot_price, name: "US Gulf Coast jet fuel spot (EIA)",
+     entity: {scheme: atlas_commodity, value: jet_fuel}, original_unit: usd_gal,
+     price: {price_type: spot, venue_or_benchmark: "US Gulf Coast kerosene-type jet FOB", currency: USD}}
+  - {source_key: PET.EER_EPLLPA_PF4_Y44MB_DPG.D, metric: propane_spot_price, name: "Mont Belvieu propane spot (EIA)",
+     entity: {scheme: atlas_commodity, value: lpg}, original_unit: usd_gal,
+     price: {price_type: spot, venue_or_benchmark: "Mont Belvieu, TX propane FOB", currency: USD}}
 quality: {min_value: -50, max_value: 1000, max_null_rate: 0, spike_sigma: 15}

@@ -1,0 +1,19 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# India's crude oil processed and products produced, all refineries, thousand tonnes.
+# Per-refinery rows come with the refinery entities (see SLICE_PLAN).
+id: ppac_india_refining
+name: PPAC India refining
+adapter: atlas_core.pipelines.adapters.energy.ppac:PpacTableAdapter
+source: ppac
+licence: ppac-reproduction-with-acknowledgement
+country: IN
+cadence: monthly
+frequency: monthly
+schedule: "0 6 * * 1"
+freshness: {expected_every_days: 31, late_after_days: 60, stale_after_days: 100}
+options: {endpoint: getCrudeProcessingData, page_id: 41, report_by: 1, first_fy: 2020}
+series:
+  - {source_key: grand total, metric: refinery_crude_processed_volume, name: "India crude oil processed, all refineries (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+quality: {min_value: 0, max_null_rate: 0, spike_sigma: 10}

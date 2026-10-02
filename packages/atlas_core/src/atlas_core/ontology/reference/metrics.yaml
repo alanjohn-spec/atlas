@@ -183,3 +183,419 @@
   good_direction: neutral
   importance: 3
   commodity: natural_gas
+- id: diesel_spot_price
+  name: Diesel spot price
+  description: Spot price of ultra-low sulfur diesel at a named delivery point.
+  domain: energy
+  kind: price
+  unit: usd_gal
+  frequency: daily
+  aggregation: mean
+  geography_level: pricing_point
+  methodology: Spot assessment published by the source; business days only.
+  good_direction: neutral
+  importance: 4
+  commodity: diesel
+- id: jet_fuel_spot_price
+  name: Jet fuel spot price
+  description: Spot price of kerosene-type jet fuel at a named delivery point.
+  domain: energy
+  kind: price
+  unit: usd_gal
+  frequency: daily
+  aggregation: mean
+  geography_level: pricing_point
+  methodology: Spot assessment published by the source; business days only.
+  good_direction: neutral
+  importance: 4
+  commodity: jet_fuel
+- id: propane_spot_price
+  name: Propane spot price
+  description: Spot price of propane at a named delivery point.
+  domain: energy
+  kind: price
+  unit: usd_gal
+  frequency: daily
+  aggregation: mean
+  geography_level: pricing_point
+  methodology: Spot assessment published by the source; business days only.
+  good_direction: neutral
+  importance: 3
+  commodity: lpg
+- id: crude_stocks_spr
+  name: Strategic crude oil reserve
+  description: Crude oil held in the government's strategic petroleum reserve.
+  domain: energy
+  kind: stock
+  unit: kbbl
+  frequency: weekly
+  aggregation: last
+  geography_level: country
+  methodology: End-of-period stock level as reported.
+  good_direction: neutral
+  importance: 3
+  commodity: crude_oil
+- id: gasoline_stocks
+  name: Gasoline stocks
+  description: Total motor gasoline held in storage, including blending components.
+  domain: energy
+  kind: stock
+  unit: kbbl
+  frequency: weekly
+  aggregation: last
+  geography_level: country
+  methodology: End-of-period stock level as reported.
+  good_direction: neutral
+  importance: 4
+  commodity: gasoline
+- id: distillate_stocks
+  name: Distillate stocks
+  description: Distillate fuel oil (diesel and heating oil) held in storage.
+  domain: energy
+  kind: stock
+  unit: kbbl
+  frequency: weekly
+  aggregation: last
+  geography_level: country
+  methodology: End-of-period stock level as reported.
+  good_direction: neutral
+  importance: 4
+  commodity: diesel
+- id: jet_fuel_stocks
+  name: Jet fuel stocks
+  description: Kerosene-type jet fuel held in storage.
+  domain: energy
+  kind: stock
+  unit: kbbl
+  frequency: weekly
+  aggregation: last
+  geography_level: country
+  methodology: End-of-period stock level as reported.
+  good_direction: neutral
+  importance: 3
+  commodity: jet_fuel
+- id: crude_production_rate
+  name: Crude oil production (daily rate)
+  description: Crude oil produced, as an average daily rate over the period.
+  domain: energy
+  kind: physical_flow
+  unit: kbbl_d
+  frequency: weekly
+  aggregation: mean
+  geography_level: country
+  methodology: Period average of daily rates as reported. Weekly production is an estimate the source revises.
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
+- id: crude_exports_rate
+  name: Crude oil exports (daily rate)
+  description: Crude oil exported, as an average daily rate over the period.
+  domain: energy
+  kind: physical_flow
+  unit: kbbl_d
+  frequency: weekly
+  aggregation: mean
+  geography_level: country
+  methodology: Period average of daily rates as reported.
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
+- id: refinery_crude_input_rate
+  name: Refinery crude input (daily rate)
+  description: Crude oil processed by refineries, as an average daily rate over the period.
+  domain: energy
+  kind: physical_flow
+  unit: kbbl_d
+  frequency: weekly
+  aggregation: mean
+  geography_level: country
+  methodology: Period average of daily rates as reported.
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
+- id: products_supplied_rate
+  name: Petroleum products supplied (daily rate)
+  description: Total petroleum products supplied to the market, a proxy for demand.
+  domain: energy
+  kind: physical_flow
+  unit: kbbl_d
+  frequency: weekly
+  aggregation: mean
+  geography_level: country
+  methodology: Period average of daily rates as reported. Product supplied approximates consumption; it is not measured sales.
+  good_direction: neutral
+  importance: 5
+  commodity: refined_products
+- id: gasoline_supplied_rate
+  name: Gasoline supplied (daily rate)
+  description: Finished motor gasoline supplied to the market, a proxy for demand.
+  domain: energy
+  kind: physical_flow
+  unit: kbbl_d
+  frequency: weekly
+  aggregation: mean
+  geography_level: country
+  methodology: Period average of daily rates as reported. Product supplied approximates consumption; it is not measured sales.
+  good_direction: neutral
+  importance: 4
+  commodity: gasoline
+- id: distillate_supplied_rate
+  name: Distillate supplied (daily rate)
+  description: Distillate fuel oil supplied to the market, a proxy for demand.
+  domain: energy
+  kind: physical_flow
+  unit: kbbl_d
+  frequency: weekly
+  aggregation: mean
+  geography_level: country
+  methodology: Period average of daily rates as reported. Product supplied approximates consumption; it is not measured sales.
+  good_direction: neutral
+  importance: 4
+  commodity: diesel
+- id: natural_gas_storage
+  name: Natural gas in storage
+  description: Working gas held in underground storage.
+  domain: energy
+  kind: stock
+  unit: Bcf
+  frequency: weekly
+  aggregation: last
+  geography_level: country
+  methodology: End-of-week working gas as reported.
+  good_direction: neutral
+  importance: 5
+  commodity: natural_gas
+- id: products_consumption_volume
+  name: Petroleum products consumption
+  description: All petroleum products consumed in the domestic market.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: "Monthly total as reported. Consumption is market demand: oil company sales plus private direct imports and SEZ sales into the domestic tariff area; recent months are provisional."
+  good_direction: neutral
+  importance: 5
+  commodity: refined_products
+- id: gasoline_consumption_volume
+  name: Gasoline (petrol) consumption
+  description: Motor spirit consumed in the domestic market, including blended ethanol.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: "Monthly total as reported. Consumption is market demand: oil company sales plus private direct imports and SEZ sales into the domestic tariff area; recent months are provisional."
+  good_direction: neutral
+  importance: 4
+  commodity: gasoline
+- id: diesel_consumption_volume
+  name: Diesel consumption
+  description: High speed diesel consumed in the domestic market.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: "Monthly total as reported. Consumption is market demand: oil company sales plus private direct imports and SEZ sales into the domestic tariff area; recent months are provisional."
+  good_direction: neutral
+  importance: 5
+  commodity: diesel
+- id: jet_fuel_consumption_volume
+  name: Jet fuel consumption
+  description: Aviation turbine fuel consumed in the domestic market.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: "Monthly total as reported. Consumption is market demand: oil company sales plus private direct imports and SEZ sales into the domestic tariff area; recent months are provisional."
+  good_direction: neutral
+  importance: 3
+  commodity: jet_fuel
+- id: lpg_consumption_volume
+  name: LPG consumption
+  description: Liquefied petroleum gas consumed in the domestic market.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: "Monthly total as reported. Consumption is market demand: oil company sales plus private direct imports and SEZ sales into the domestic tariff area; recent months are provisional."
+  good_direction: neutral
+  importance: 4
+  commodity: lpg
+- id: products_imports_volume
+  name: Petroleum products imports
+  description: All petroleum products imported in the period, excluding LNG.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported; recent months are provisional.
+  good_direction: neutral
+  importance: 4
+  commodity: refined_products
+- id: products_exports_volume
+  name: Petroleum products exports
+  description: All petroleum products exported in the period.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported; recent months are provisional.
+  good_direction: neutral
+  importance: 4
+  commodity: refined_products
+- id: diesel_exports_volume
+  name: Diesel exports
+  description: High speed diesel exported in the period.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported; recent months are provisional.
+  good_direction: neutral
+  importance: 4
+  commodity: diesel
+- id: gasoline_exports_volume
+  name: Gasoline exports
+  description: Motor spirit exported in the period.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported; recent months are provisional.
+  good_direction: neutral
+  importance: 3
+  commodity: gasoline
+- id: jet_fuel_exports_volume
+  name: Jet fuel exports
+  description: Aviation turbine fuel exported in the period.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported; recent months are provisional.
+  good_direction: neutral
+  importance: 3
+  commodity: jet_fuel
+- id: lpg_imports_volume
+  name: LPG imports
+  description: Liquefied petroleum gas imported in the period.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported; recent months are provisional.
+  good_direction: neutral
+  importance: 4
+  commodity: lpg
+- id: net_oil_imports_volume
+  name: Net oil imports
+  description: Crude oil and product imports minus product exports, excluding LNG.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Total imports minus product exports, as reported; recent months are provisional.
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
+- id: refinery_crude_processed_volume
+  name: Crude oil processed
+  description: Crude oil processed by refineries in the period.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported; recent months are provisional.
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
+- id: products_production_volume
+  name: Petroleum products production
+  description: Petroleum products produced by refineries and fractionators.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported; recent months are provisional.
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
+- id: natural_gas_production_volume
+  name: Natural gas production (net)
+  description: Natural gas produced and available for consumption, after flaring and internal use.
+  domain: energy
+  kind: physical_flow
+  unit: mmscm
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: "Net production as reported: gross production less flared gas and internal use; recent months are provisional."
+  good_direction: neutral
+  importance: 4
+  commodity: natural_gas
+- id: lng_imports_volume
+  name: LNG imports
+  description: Liquefied natural gas imported in the period, as regasified volume.
+  domain: energy
+  kind: physical_flow
+  unit: mmscm
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported; recent months are provisional.
+  good_direction: neutral
+  importance: 4
+  commodity: lng
+- id: natural_gas_consumption_volume
+  name: Natural gas consumption
+  description: "Natural gas consumed: net production plus LNG imports."
+  domain: energy
+  kind: physical_flow
+  unit: mmscm
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Net production plus LNG imports, as reported; recent months are provisional.
+  good_direction: neutral
+  importance: 5
+  commodity: natural_gas
+- id: precious_metal_price
+  name: Precious metal price, monthly average
+  description: Monthly average price of a precious metal, quoted per troy ounce as the market does.
+  domain: commodities
+  kind: price
+  unit: usd_oz_t
+  frequency: monthly
+  aggregation: mean
+  geography_level: pricing_point
+  methodology: Monthly average as published by the source.
+  good_direction: neutral
+  importance: 3
+  commodity: gold

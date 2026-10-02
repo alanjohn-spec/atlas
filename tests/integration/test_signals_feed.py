@@ -7,7 +7,7 @@ planted anomaly with its calculation."""
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 import pytest
@@ -25,6 +25,7 @@ from atlas_core.pipelines.framework.raw_store import LocalRawStore
 from atlas_core.pipelines.framework.registry import build_adapter
 from atlas_core.pipelines.framework.runner import Runner, RunStatus
 from atlas_core.signals import service as signals
+from atlas_core.signals.service import in_window
 from tests.integration.conftest import Actor, ScratchDatabase, sign_in
 
 END = date(2026, 10, 2)
@@ -107,8 +108,11 @@ async def test_planted_anomalies_are_in_the_feed_with_calculations(analyst: Acto
     body = (await analyst.get(f"/api/v1/signals/{india['id']}")).json()
     assert [src["id"] for src in body["meta"]["sources"]] == ["atlas_demo"]  # its own source only
     detail = body["data"]
-    assert "standard deviations below" in detail["calculation"]
-    assert detail["baseline_definition"].startswith("the same month in the previous")
+    # Imports are a flow: judged on the change against the same month a year earlier.
+    assert india["basis"] == "year_on_year"
+    assert "on a year earlier" in india["headline"]
+    assert "Robust score -" in detail["calculation"]
+    assert detail["baseline_definition"].startswith("the same month a year earlier")
     assert detail["method"].startswith("atlas-signals-")
     assert detail["history"]
 
@@ -140,6 +144,15 @@ async def test_filters_region_and_commodity(analyst: Actor) -> None:
     assert india
     us_places = {"United States", "Cushing hub", "Henry Hub", "New York Harbor"}
     assert not {c["entity_name"] for c in india} & us_places  # global series may appear in both
+    # Series tied to a US place (Henry Hub, Cushing) stay out of India. A crude benchmark tied
+    # only to its commodity (Brent) is global context and shows in both.
+    names = {c["series_name"] for c in india}
+    assert "Henry Hub natural gas spot" not in names
+    world = cards(
+        (await analyst.get("/api/v1/signals", params={"range": "1y", "limit": 50})).json()
+    )
+    if "Brent crude oil spot" in {c["series_name"] for c in world}:
+        assert "Brent crude oil spot" in names
     gas = cards(
         (
             await analyst.get(
@@ -153,7 +166,12 @@ async def test_filters_region_and_commodity(analyst: Actor) -> None:
 
 async def test_feed_respects_range_and_viewers_can_read(app: FastAPI, analyst: Actor) -> None:
     week = cards((await analyst.get("/api/v1/signals", params={"range": "7d"})).json())
-    assert all(c["period_start"] >= "2026-09-25" for c in week) or not week
+    since = date.today() - timedelta(days=7)
+    assert all(
+        in_window(date.fromisoformat(c["period_start"]), c["frequency"], since) for c in week
+    )
+    year = cards((await analyst.get("/api/v1/signals", params={"range": "1y"})).json())
+    assert len(week) <= len(year)
     viewer = await sign_in(app, "signals-viewer@acme-atlas.com")
     assert (await viewer.get("/api/v1/signals")).status_code == 200
     bad = await viewer.get("/api/v1/signals", params={"range": "5y"})

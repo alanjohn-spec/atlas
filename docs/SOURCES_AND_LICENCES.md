@@ -13,15 +13,16 @@ Status key: **Planned** (not yet checked), **Verified** (record complete),
 
 | Dataset | Source | Series (Gate B candidates in bold) | Cadence | Licence notes to verify | Status |
 |---|---|---|---|---|---|
-| EIA petroleum spot prices | EIA API v2 `seriesid` route | **WTI Cushing**, **Brent**, NY Harbor conventional gasoline | Daily (business days) | EIA's reuse policy: public domain except third-party-licensed material. No third-party source note was found on EIA's spot-price pages (2026-10-02). **Product owner to confirm** these are not vendor-licensed. | **Live**: 30,000+ values from 1986 |
+| EIA petroleum spot prices | EIA API v2 `seriesid` route | **WTI Cushing**, **Brent**, NY Harbor and Gulf Coast conventional gasoline, NY Harbor and Gulf Coast ULSD diesel, Gulf Coast jet fuel, Mont Belvieu propane | Daily (business days) | EIA's reuse policy: public domain except third-party-licensed material. No third-party source note was found on the spot-price pages; **confirmed by the product owner (2026-10-02)**. | **Verified, live**: WTI and Brent from 1986; the products added 2026-10-02 carry their last 5,000 trading days |
 | EIA natural gas spot | EIA API v2 `seriesid` NG.RNGWHHD.D | **Henry Hub spot** | Daily | Same as above | **Live**: from 1997 |
-| EIA weekly petroleum status | EIA API v2 `seriesid` (WCESTUS1, WPULEUS3, WCRIMUS2) | **US commercial crude stocks (excl. SPR)**, **refinery utilization**, **crude imports** | Weekly (Wednesday; weeks end Friday) | Public domain | **Live**: from 1982–1990 |
+| EIA weekly petroleum status | EIA API v2 `seriesid` | **US commercial crude stocks (excl. SPR)**, **refinery utilization**, **crude imports**, SPR, gasoline / distillate / jet stocks, crude production, exports and refinery input, product supplied (total, gasoline, distillate) | Weekly (Wednesday; weeks end Friday) | Public domain | **Verified, live**: from 1982–2004 by series |
+| EIA weekly natural gas storage | EIA API v2 `seriesid` NG.NW2_EPG0_SWO_R48_BCF.W | Lower 48 working gas in storage | Weekly (Thursday) | Public domain | **Verified, live**: from 2010 |
 | EIA company-level imports | EIA files | Imports by company | Monthly | Public domain; used for validation | Planned |
-| US Treasury par yield curve | home.treasury.gov per-year CSV | **10-year** and 2-year par yields | Daily (business days) | US government, public domain | **Live** (2026-10-02): 10,384 values, 2006–2026. Licence record drafted, awaiting product-owner confirmation. |
+| US Treasury par yield curve | home.treasury.gov per-year CSV | **10-year** and 2-year par yields | Daily (business days) | US government, public domain | **Verified, live**: 10,384 values, 2006–2026 |
 | Fed broad dollar index | FRED `DTWEXBGS` (source: Federal Reserve H.10) | **Nominal broad USD index** | Daily (published weekly) | Fed data is public. FRED's terms flag third-party-copyrighted series; this one is Fed-sourced. Configs can mark a series `copyright_restricted` and the pipeline filters it. **Used instead of ICE DXY, which is proprietary.** | **Live**: 5,198 values from 2006. FRED sometimes stalls connections, which the HTTP retries handle. |
-| JODI Oil World Database | jodidata.org per-year CSV (world, primary products) | **India crude imports**, refinery intake, crude production (kt) | Monthly, data through March to July 2026 by flow | The site says the data "can be downloaded, for free" and is "© Copyright JODI". **No explicit commercial-use, display or redistribution terms were found.** | **Live but gated**: 405 India values (2015–2026) loaded; hidden from customers by the licence gate until JODI confirms the terms in writing |
-| World Bank commodity prices (Pink Sheet) | World Bank monthly XLSX | **Copper**, **coal (Australian)**, gold, wheat (US HRW) | Monthly | World Bank terms of use for datasets (CC BY 4.0). The file URL changes every release, so the adapter reads the one XLSX link from the official commodity-markets page. **Please confirm that this link discovery is acceptable.** | **Live**: 3,080 values from 1960 (September 2026 release, data through August 2026) |
-| PPAC (India) | ppac.gov.in | **India crude oil imports**, product imports and exports, refinery throughput, Indian basket price | Monthly (basket: daily) | ppac.gov.in terms: "Material featured on this website may be reproduced free of charge", accurately, not misleadingly, with the source prominently acknowledged. Commercial use is not addressed explicitly, so **product-owner confirmation is needed**. | **Deferred** (2026-10-02). There is no stable machine-readable file: the import/export table is filled in by JavaScript from an undocumented request, and the only XLSX is a 2022 upload with a broken header (`#REF!`) and no year label. Reverse-engineering the portal would be scraping. Per Part 9 ("ship India with fewer metrics"), India comes from JODI for now. Next path: parse the official monthly **Flash Report PDF** (an official published file; needs a PDF-table parser). |
+| JODI Oil World Database | jodidata.org per-year CSV (world, primary products) | **India crude imports**, refinery intake, crude production (kt) | Monthly, data through March to July 2026 by flow | The site says the data "can be downloaded, for free" and is "© Copyright JODI"; no explicit commercial-use terms were found. **The product owner accepted display and derived use on 2026-10-02 without written confirmation from JODI**; redistribution (raw-value exports) stays off. | **Verified (owner-accepted), live**: 405 India values, 2015–2026 |
+| World Bank commodity prices (Pink Sheet) | World Bank monthly XLSX | **Copper**, **coal (Australian)**, gold, wheat (US HRW) | Monthly | World Bank terms of use for datasets (CC BY 4.0). The file URL changes every release, so the adapter reads the one XLSX link from the official commodity-markets page. Link discovery **accepted by the product owner (2026-10-02)**. | **Verified, live**: 3,080 values from 1960 (September 2026 release, data through August 2026) |
+| PPAC (India) | ppac.gov.in public table endpoints (`AjaxController/…`, one form POST per financial year) | **Indian basket** (monthly average); consumption (total, diesel, petrol, jet, LPG); **crude imports**, product imports and exports, LPG imports, net imports; natural gas net production, LNG imports, consumption; crude processed (all refineries) | Monthly | ppac.gov.in terms: material "may be reproduced free of charge", accurately, not misleadingly, with the source prominently acknowledged; third-party copyright excluded. **Accepted by the product owner (2026-10-02)**, including the Indian basket (PPAC's own average of Brent Dated and Oman/Dubai). No robots.txt. Historical files that need a PPAC login are not used. | **Verified (owner-accepted), live** from April 2020 (gas from April 2022). The Indian basket has no FY 2022-23 (PPAC serves the wrong year's row; quarantined). |
 
 ## India rates context — deferred
 
@@ -51,14 +52,20 @@ Status key: **Planned** (not yet checked), **Verified** (record complete),
 | 9 | Broad USD index | FRED / Federal Reserve |
 | 10 | India crude imports | JODI |
 | 11 | India refinery intake | JODI |
-| 12 | India crude imports | PPAC (if terms confirmed) |
+| 12 | India crude imports | PPAC |
 | 13 | Copper | World Bank |
 | 14 | Coal, Australian | World Bank |
 
-That is five sources even without PPAC.
+Six sources are live, including PPAC.
 
 ## Scraping rule
 
 No source is scraped unless its terms allow it. File downloads of officially
 published files are not scraping. Parsing a portal's HTML pages is, and needs
 explicit permission in the terms.
+
+PPAC is the one portal read through the requests its own public pages make (JSON,
+not HTML). Its terms permit free reproduction with acknowledgement, the product owner
+accepted that use on 2026-10-02, requests are paced and carry an identifying user
+agent, and nothing behind its login is touched. If PPAC objects or publishes a
+documented feed, switch to that.

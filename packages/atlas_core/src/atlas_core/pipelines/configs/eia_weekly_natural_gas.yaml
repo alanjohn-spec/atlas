@@ -1,0 +1,17 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+id: eia_weekly_natural_gas
+name: EIA weekly natural gas storage
+adapter: atlas_core.pipelines.adapters.energy.eia:EiaSeriesAdapter
+source: eia
+licence: eia-public-domain
+country: US
+cadence: weekly
+frequency: weekly
+schedule: "0 16 * * 4"
+freshness: {expected_every_days: 7, late_after_days: 10, stale_after_days: 21}
+series:
+  - {source_key: NG.NW2_EPG0_SWO_R48_BCF.W, metric: natural_gas_storage, name: "US Lower 48 working gas in storage (EIA)",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: Bcf}
+quality: {min_value: 0, max_null_rate: 0, spike_sigma: 12}

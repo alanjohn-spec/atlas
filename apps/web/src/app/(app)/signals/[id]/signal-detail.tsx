@@ -24,6 +24,8 @@ export function SignalDetail({ id }: { id: string }) {
   return <ResourceView resource={detail} rows={6}>{(e) => <Body d={e.data} meta={e.meta} />}</ResourceView>;
 }
 
+const BASELINE_LABEL: Record<string, string> = { level: "Usual level", year_on_year: "A year earlier", move: "Previous" };
+
 function Body({ d, meta }: { d: Schemas["SignalDetail"]; meta: Schemas["DataMeta"] }) {
   const [open, setOpen] = useState(false);
   const c = d.card;
@@ -31,10 +33,12 @@ function Body({ d, meta }: { d: Schemas["SignalDetail"]; meta: Schemas["DataMeta
   const format = useMemo(() => (v: number) => formatValue(v, unit), [unit]);
   const points = useMemo(() => d.history.map((h) => [h.period, h.value] as [string, number]), [d.history]);
   const band: Band | null = useMemo(() => {
-    if (c.basis !== "level" || d.baseline_value == null || d.score == null || d.score === 0) return null;
-    const sd = Math.abs((c.current_value - d.baseline_value) / d.score);
-    return { low: d.baseline_value - 2 * sd, high: d.baseline_value + 2 * sd, label: "usual range (±2 SD)" };
-  }, [c, d.baseline_value, d.score]);
+    // The baseline is the robust centre (the same-period median), so the spread comes from the
+    // robust score too.
+    if (c.basis !== "level" || d.baseline_value == null || d.robust_score == null || d.robust_score === 0) return null;
+    const spread = Math.abs((c.current_value - d.baseline_value) / d.robust_score);
+    return { low: d.baseline_value - 2 * spread, high: d.baseline_value + 2 * spread, label: "usual range (median ± 2 robust SD)" };
+  }, [c, d.baseline_value, d.robust_score]);
   const highlight = useMemo(() => ({ date: String(c.period_start), direction: c.direction, text: format(c.current_value) }), [c, format]);
   return (
     <>
@@ -54,7 +58,7 @@ function Body({ d, meta }: { d: Schemas["SignalDetail"]; meta: Schemas["DataMeta
       <dl className="mb-5 grid grid-cols-2 overflow-hidden rounded-panel border border-border bg-surface sm:grid-cols-3 lg:grid-cols-6">
         {[
           ["Last", format(c.current_value), c.direction],
-          [c.basis === "level" ? "Usual level" : "Previous", d.baseline_value != null ? format(d.baseline_value) : "—", null],
+          [BASELINE_LABEL[c.basis] ?? "Previous", d.baseline_value != null ? format(d.baseline_value) : "—", null],
           ["Robust score", d.robust_score != null ? `${d.robust_score > 0 ? "+" : ""}${d.robust_score.toFixed(1)}σ` : "—", c.direction],
           ["Classic score", d.score != null ? `${d.score > 0 ? "+" : ""}${d.score.toFixed(1)}σ` : "—", null],
           ["Compared with", `${d.sample_size} values`, null],

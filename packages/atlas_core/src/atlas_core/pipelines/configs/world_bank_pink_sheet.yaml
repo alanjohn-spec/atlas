@@ -18,7 +18,7 @@ series:
   - {source_key: "Coal, Australian", metric: commodity_benchmark_price, name: "Coal, Australian, monthly average (World Bank)",
      entity: {scheme: atlas_commodity, value: coal}, original_unit: usd_t,
      price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Coal, Australian", currency: USD}}
-  - {source_key: Gold, metric: commodity_benchmark_price, name: "Gold, monthly average (World Bank)",
+  - {source_key: Gold, metric: precious_metal_price, name: "Gold, monthly average (World Bank)",
      entity: {scheme: atlas_commodity, value: gold}, original_unit: usd_oz_t,
      price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Gold", currency: USD}}
   - {source_key: "Wheat, US HRW", metric: commodity_benchmark_price, name: "Wheat, US HRW, monthly average (World Bank)",

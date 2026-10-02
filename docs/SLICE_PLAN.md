@@ -7,7 +7,7 @@ The source of truth for what is built. Update it at the end of every increment.
 | 0 | Foundation and accounts: repo, CI, compose, tokens, shell, Google sign-in, orgs and roles, allowlist, audit log, entitlements stub | An allowlisted user signs in with Google and lands on an empty, designed Overview; tenant isolation tests pass | **Gate passed** (2026-10-02): the product owner signed in with Google and landed on the Overview; isolation tests pass. |
 | 1 | Ontology, commodities, demo data, Explore map | Both countries render with commodity layers; radius and containment work; unit tests pass; DEMO badges visible | **Gate passed** (see Slice 1 evidence below) |
 | 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | **Gate passed** (live EIA, 2026-10-02) |
-| 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | Built: Treasury, FRED, World Bank live; JODI live but gated on terms; PPAC deferred (see the source plan) |
+| 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | Built: Treasury, FRED, World Bank, JODI and PPAC live (PPAC added 2026-10-03, see the source plan) |
 | 4 | Correlation engine v0 and `docs/validation/feasibility.md` | Gate B go | **GO** with EIA: 21 series / 6 sources, 7/7 sanity, 0/12 controls (q ≤ 0.01; the looser-threshold result is disclosed). Product-owner review requested. |
 | 5 | Signals and Overview | Planted anomalies found; every signal shows its calculation | **Gate passed** (Gate A waived) |
 | 6 | Signal detail, Moves with, evidence, entity pages, exports | Every number opens its source trail; wording tests pass | Next |
@@ -57,7 +57,7 @@ Known gaps:
 | "If PPAC proves awkward, ship India with fewer metrics" | Done: PPAC deferred with reasons; India comes from JODI |
 
 Known gaps:
-- JODI is hidden from customers until its terms are confirmed. Until then, India has **no customer-visible real series** (only the DEMO India dataset). This is the most important open item for the India half of the product.
+- ~~JODI is hidden from customers until its terms are confirmed.~~ Resolved 2026-10-02: the product owner accepted the terms; JODI and PPAC India data are customer-visible.
 - JODI's assessment codes (2 "use with caution", 3 "not assessed") are not yet shown in the UI.
 
 ## Slice 4 evidence (2026-10-02)
@@ -88,6 +88,26 @@ Defects found and fixed while building this slice:
 
 Known gaps: the five-minute test (an unaided analyst) has not been run by a human. Weekly signal headlines use the week ending Friday, so a source with another week convention needs a config option.
 
+## Data expansion (2026-10-02 to 2026-10-03)
+
+| Added | Series | Notes |
+|---|---|---|
+| EIA daily spot | US Gulf Coast gasoline, NY Harbor and Gulf Coast ULSD diesel, Gulf Coast jet fuel, Mont Belvieu propane | Last 5,000 trading days each (about 20 years) |
+| EIA weekly petroleum | SPR, gasoline, distillate and jet stocks; crude production, exports and refinery input; total, gasoline and distillate product supplied | Full history |
+| EIA weekly natural gas | Lower 48 working gas in storage | From 2010 |
+| PPAC (India) | Indian basket; consumption (total, diesel, petrol, jet, LPG); crude and product imports, product exports (total, diesel, petrol, jet), LPG imports, net imports; gas production, LNG imports and consumption; crude processed (all refineries) | From April 2020 (gas from April 2022). The Indian basket has **no FY 2022-23**: PPAC serves another year's row for that request, which is now quarantined with a reason. |
+
+Defects found and fixed while loading:
+- PPAC served a row labelled 2023-24 for the FY 2022-23 request; the first load stored it as April 2022. Mislabelled rows are now quarantined, the bad value was removed, and a regression test covers it.
+- The signal engine read a gap in the data as one move. Moves now only join adjacent periods (atlas-signals-v0.4); the correlation engine already did this.
+- The level test called India jet fuel "notably high" on a robust score of -2.2: the 5-year same-month average was dragged down by 2020-21 while severity used another centre. The seasonal centre is now the same-period **median**, and the words and arrow follow the same score as the severity.
+- Flows (consumption, trade, production) are now judged on their **year-on-year change** against past year-on-year changes (migration 0007 adds the `year_on_year` basis). The level test mostly measured growth: it flagged petrol's normal +8% as "unusually high" and missed LPG consumption's -17%. Stocks keep the 5-year same-period test (the industry convention).
+- The Overview's "last 30 days" filtered on period start, so monthly data published in September for August never showed. Periods now count if they ended in the window or their data normally arrives in it (publication lag: 3 days daily, 7 weekly, 31 monthly).
+- Rows after a story looked like part of it; stories now carry a left rail.
+- The feasibility report counted datasets as sources and printed a hard-coded licence caveat; both now come from the data.
+
+Next for data: per-refinery crude processing (PPAC has 23 Indian refineries by name) with real refinery entities on the map; Cushing stocks with a real Cushing hub entity; JODI assessment codes in the UI; exports must honour `redistribution: false` (JODI, PPAC).
+
 ## Waiting on the product owner
 
 | Item | Needed for | Status |
@@ -95,7 +115,7 @@ Known gaps: the five-minute test (an unaided analyst) has not been run by a huma
 | Google OAuth client ID and secret | Slice 0 gate (live Google sign-in) | **Done**: real Google sign-in verified by the product owner (2026-10-02). |
 | EIA API key | Slice 2 gate | **Done** (2026-10-02) |
 | Claude API key approval | Slice 8 live answers | Not requested; Ask runs on a fake provider |
-| Confirm licence records (all marked "engineering draft") | Customer display of every real source | Admin → Licences lists them |
-| JODI written confirmation of commercial use | Showing India's real data to customers | Data is loaded but hidden |
-| PPAC commercial-use confirmation, and agreement on parsing the Flash Report PDF | India official statistics | Deferred |
-| World Bank: link discovery on the commodity-markets page | Monthly refresh without manual URL edits | Working; confirm it is acceptable |
+| Confirm licence records | Customer display of every real source | **Done** (2026-10-02): all confirmed by the product owner |
+| JODI commercial use | Showing India's real data to customers | **Accepted by the product owner** without written confirmation from JODI (2026-10-02); exports of raw JODI values stay off |
+| PPAC terms | India official statistics | **Accepted** (2026-10-02); live since 2026-10-03 via the public table endpoints |
+| World Bank: link discovery on the commodity-markets page | Monthly refresh without manual URL edits | **Accepted** (2026-10-02) |

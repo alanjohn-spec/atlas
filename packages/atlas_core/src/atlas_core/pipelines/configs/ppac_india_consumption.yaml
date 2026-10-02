@@ -1,0 +1,22 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# India's monthly petroleum product consumption (market demand), thousand tonnes.
+id: ppac_india_consumption
+name: PPAC India petroleum consumption
+adapter: atlas_core.pipelines.adapters.energy.ppac:PpacTableAdapter
+source: ppac
+licence: ppac-reproduction-with-acknowledgement
+country: IN
+cadence: monthly
+frequency: monthly
+schedule: "0 6 * * 1"
+freshness: {expected_every_days: 31, late_after_days: 60, stale_after_days: 100}
+options: {endpoint: getConsumptionPetroleumProductsData, page_id: 43, report_by: 1, first_fy: 2020}
+series:
+  - {source_key: total, metric: products_consumption_volume, name: "India petroleum products consumption (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: hsd, metric: diesel_consumption_volume, name: "India diesel consumption (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: ms, metric: gasoline_consumption_volume, name: "India petrol consumption (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: atf, metric: jet_fuel_consumption_volume, name: "India jet fuel consumption (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: lpg, metric: lpg_consumption_volume, name: "India LPG consumption (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+quality: {min_value: 0, max_null_rate: 0, spike_sigma: 10}

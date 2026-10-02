@@ -12,8 +12,10 @@ import re
 from datetime import date, timedelta
 
 import numpy as np
+import pytest
 
-from atlas_core.signals.engine import SeriesData, evaluate, fmt, recent
+from atlas_core.signals.engine import SeriesData, adjacent, evaluate, fmt, recent
+from atlas_core.signals.service import _shown, in_window, period_end
 
 RNG = np.random.default_rng(7)
 
@@ -145,3 +147,126 @@ def test_a_negative_price_does_not_turn_moves_into_level_differences() -> None:
     at_negative = evaluate(series.model_copy(update={"points": points[:301]}))
     assert at_negative is not None
     assert at_negative.signal_type == "PERCENT_CHANGE"  # undefined move: change only, no score
+
+
+def test_adjacency_allows_holidays_but_not_gaps() -> None:
+    assert adjacent(date(2026, 9, 25), date(2026, 9, 28), "daily")  # Friday to Monday
+    assert adjacent(date(2026, 12, 24), date(2026, 12, 28), "daily")  # Christmas
+    assert not adjacent(date(2026, 9, 1), date(2026, 9, 15), "daily")
+    assert adjacent(date(2026, 9, 12), date(2026, 9, 19), "weekly")
+    assert not adjacent(date(2026, 9, 5), date(2026, 9, 19), "weekly")
+    assert adjacent(date(2025, 12, 1), date(2026, 1, 1), "monthly")
+    assert not adjacent(date(2022, 3, 1), date(2023, 4, 1), "monthly")
+
+
+def test_a_gap_in_the_data_is_never_read_as_one_move() -> None:
+    # PPAC's Indian basket has no FY 2022-23: March 2022 is followed by April 2023.
+    rng = np.random.default_rng(3)
+    before = list(80 * np.exp(np.cumsum(rng.normal(0, 0.03, 60))))
+    points = [(date(2018 + i // 12, i % 12 + 1, 1), float(v)) for i, v in enumerate(before)]
+    assert points[-1][0] == date(2022, 12, 1)
+    jump = (date(2024, 2, 1), before[-1] * 1.6)
+    meta = {
+        "key": "ICB",
+        "name": "Indian basket",
+        "frequency": "monthly",
+        "kind": "price",
+        "unit": "usd_bbl",
+        "unit_symbol": "$/bbl",
+    }
+    gapped = SeriesData.model_validate({**meta, "points": [*points, jump]})
+    assert evaluate(gapped) is None  # no "rose 60% in a month" across a 14-month gap
+    follow = (date(2024, 3, 1), jump[1] * 1.01)
+    sig = evaluate(SeriesData.model_validate({**meta, "points": [*points, jump, follow]}))
+    assert sig is not None
+    assert sig.severity in {"none", "low"}  # the jump across the gap is not in the history
+    assert sig.sample_size == len(points) - 1
+
+
+def test_the_feed_window_allows_for_publication_lag() -> None:
+    since = date(2026, 9, 3)  # "last 30 days" on 3 October
+    assert period_end(date(2026, 8, 1), "monthly") == date(2026, 8, 31)
+    assert period_end(date(2026, 12, 1), "monthly") == date(2026, 12, 31)
+    assert in_window(date(2026, 8, 1), "monthly", since)  # August, published mid-September
+    assert not in_window(date(2026, 6, 1), "monthly", since)
+    assert in_window(date(2026, 8, 29), "weekly", since)
+    assert not in_window(date(2026, 8, 1), "daily", since)
+
+
+def test_words_follow_the_score_after_an_abnormal_year() -> None:
+    # A stock judged on its level: the 5-year same-month average is dragged down by two
+    # abnormal years, so a reading below every normal year sat above the average. It was
+    # headlined "notably high" with a robust score of -2.2 (India jet fuel, August 2026).
+    rng = np.random.default_rng(11)
+    points: list[tuple[date, float]] = []
+    for i in range(12 * 7 + 4):  # April 2019 .. July 2026
+        d = date(2019 + (i + 3) // 12, (i + 3) % 12 + 1, 1)
+        normal = 800 + rng.normal(0, 12)
+        points.append((d, normal * (0.35 if date(2020, 4, 1) <= d < date(2021, 10, 1) else 1)))
+    points.append((date(2026, 8, 1), 726.0))
+    sig = evaluate(
+        SeriesData(
+            key="STK",
+            name="Storage",
+            frequency="monthly",
+            kind="stock",
+            unit="kt",
+            unit_symbol="kt",
+            points=points,
+        )
+    )
+    assert sig is not None
+    assert sig.basis == "level"
+    assert sig.robust_score is not None
+    assert sig.robust_score < 0
+    assert sig.direction == "down"
+    assert " low " in sig.headline
+    assert sig.baseline_value is not None
+    assert sig.baseline_value > 726  # the median of the same month, not the dragged average
+
+
+def india_flow(augusts: dict[int, float], growth: float, name: str) -> SeriesData:
+    r"""Monthly flow growing \`growth\` a year with a mild season, ending at the given Augusts."""
+    rng = np.random.default_rng(5)
+    points: list[tuple[date, float]] = []
+    for year in range(2019, 2027):
+        for month in range(1, 13):
+            d = date(year, month, 1)
+            if d > date(2026, 8, 1):
+                break
+            if month == 8 and year in augusts:
+                points.append((d, augusts[year]))
+                continue
+            base = 1000 * (1 + growth) ** (year - 2019 + month / 12)
+            points.append((d, base * (1 + 0.05 * math.sin(month)) * (1 + rng.normal(0, 0.015))))
+    return SeriesData(
+        key=name,
+        name=name,
+        frequency="monthly",
+        kind="physical_flow",
+        unit="kt",
+        unit_symbol="kt",
+        points=points,
+    )
+
+
+def test_a_growing_flow_is_judged_on_its_year_on_year_change() -> None:
+    usual = india_flow({2025: 1000 * 1.07**6.7, 2026: 1000 * 1.07**7.7}, 0.07, "Petrol")
+    sig = evaluate(usual)
+    assert sig is not None
+    assert sig.basis == "year_on_year"
+    assert sig.severity in {"none", "low"}  # +7% on a year earlier is its normal growth
+    broken = india_flow({2025: 1000 * 1.07**6.7, 2026: 1000 * 1.07**6.7 * 0.83}, 0.07, "LPG")
+    sig = evaluate(broken)
+    assert sig is not None
+    assert sig.severity == "high"  # -17% on a year earlier, against +7% normally
+    assert sig.direction == "down"
+    assert "weak" in sig.headline
+    assert "-17.0% on a year earlier" in sig.headline
+    assert sig.baseline_value == pytest.approx(1000 * 1.07**6.7)
+
+
+def test_a_filtered_story_says_how_much_of_it_is_shown() -> None:
+    head = "Several places crude oil: 9 related moves in September 2026"
+    assert _shown(head, 3) == "Several places crude oil: 3 of 9 related moves in September 2026"
+    assert _shown(head, 9) == head

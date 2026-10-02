@@ -46,7 +46,7 @@ class SourceHttp:
     sleep: Callable[[float], Awaitable[None]] | None = None  # injectable for tests
     _hosts: dict[str, _HostState] = field(default_factory=dict)
 
-    async def _pause(self, seconds: float) -> None:
+    async def pause(self, seconds: float) -> None:
         if seconds <= 0:
             return
         if self.sleep is not None:
@@ -55,6 +55,20 @@ class SourceHttp:
             await asyncio.sleep(seconds)
 
     async def get(self, url: str, *, params: dict[str, str] | None = None) -> httpx.Response:
+        return await self._request("GET", url, params=params)
+
+    async def post(self, url: str, *, data: dict[str, str]) -> httpx.Response:
+        """A form POST, for sources whose public tables are only served that way (PPAC)."""
+        return await self._request("POST", url, data=data)
+
+    async def _request(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: dict[str, str] | None = None,
+        data: dict[str, str] | None = None,
+    ) -> httpx.Response:
         host = urlsplit(url).netloc
         state = self._hosts.setdefault(host, _HostState())
         now = time.monotonic()
@@ -64,11 +78,16 @@ class SourceHttp:
             )
         last_error: Exception | None = None
         for attempt in range(self.attempts):
-            await self._pause(state.last_request + self.min_interval - time.monotonic())
+            await self.pause(state.last_request + self.min_interval - time.monotonic())
             state.last_request = time.monotonic()
             try:
-                response = await self.client.get(
-                    url, params=params, timeout=self.timeout, follow_redirects=True
+                response = await self.client.request(
+                    method,
+                    url,
+                    params=params,
+                    data=data,
+                    timeout=self.timeout,
+                    follow_redirects=True,
                 )
             except (httpx.TimeoutException, httpx.TransportError) as exc:
                 last_error = exc
@@ -84,7 +103,7 @@ class SourceHttp:
                     response=response,
                 )
             backoff = min(self.max_delay, self.base_delay * 2**attempt)
-            await self._pause(backoff * (0.5 + random.random() / 2))  # noqa: S311 - jitter
+            await self.pause(backoff * (0.5 + random.random() / 2))  # noqa: S311 - jitter
         state.consecutive_failures += 1
         if state.consecutive_failures >= self.breaker_threshold:
             state.open_until = time.monotonic() + self.breaker_cooldown

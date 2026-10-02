@@ -45,6 +45,8 @@ class SeriesInfo(BaseModel):
     n: int
     licence_complete: bool
     visible: bool
+    source_id: str = ""
+    licence_reviewer: str | None = None
 
 
 class Expectation(BaseModel):
@@ -135,8 +137,10 @@ async def load_series(
                 SELECT x.id, x.dataset_id, x.source_key, x.name, x.frequency, m.kind,
                        m.aggregation,
                        (d.licence_id IN (SELECT id FROM licence_publishable)) AS licence_complete,
-                       (d.id IN (SELECT id FROM datasets_visible)) AS visible
+                       (d.id IN (SELECT id FROM datasets_visible)) AS visible,
+                       d.source_id, l.reviewer AS licence_reviewer
                   FROM series x JOIN datasets d ON d.id = x.dataset_id
+                  LEFT JOIN licence_records l ON l.id = d.licence_id
                   JOIN metrics m ON m.id = x.metric_id
                  WHERE NOT d.is_demo AND x.frequency IN ('daily', 'weekly', 'monthly')
                  ORDER BY x.dataset_id, x.source_key
@@ -172,6 +176,8 @@ async def load_series(
                 n=len(points),
                 licence_complete=r.licence_complete,
                 visible=r.visible,
+                source_id=r.source_id,
+                licence_reviewer=r.licence_reviewer,
             )
         )
         inputs.append(
@@ -373,7 +379,7 @@ def render(result: Result, *, idempotency: Sequence[tuple[str, str, str]]) -> st
     expected_pairs = {frozenset((e.a, e.b)) for e in EXPECTED}
     surprising = [r for r in real_hits if frozenset((r.leader, r.follower)) not in expected_pairs]
     checks = sanity(result)
-    sources = sorted({s.dataset_id for s in result.series})
+    sources = sorted({s.source_id or s.dataset_id for s in result.series})
     passed_sanity = sum(ok for _, _, ok in checks)
     go = (
         len(result.series) >= 12
@@ -442,9 +448,16 @@ def render(result: Result, *, idempotency: Sequence[tuple[str, str, str]]) -> st
             "customers until the licence record is complete; analysed here because feasibility "
             "is internal"
         )
-    caveats.append(
-        "every licence record is an engineering draft awaiting product-owner confirmation"
+    drafts = sorted(
+        {s.dataset_id for s in result.series if s.licence_reviewer == "engineering draft"}
     )
+    if drafts:
+        caveats.append(
+            f"the licence records for {', '.join(drafts)} are engineering drafts awaiting "
+            "product-owner confirmation"
+        )
+    if not caveats:
+        caveats.append("none recorded by this run")
     w("**Assessment — caveats the product owner should weigh:** " + "; ".join(caveats) + ".")
     w("")
     w("## Method")
@@ -481,16 +494,17 @@ def render(result: Result, *, idempotency: Sequence[tuple[str, str, str]]) -> st
     w("|---|---|---|---|---|---|---|---|---|")
     for s in result.series:
         years = (s.last - s.first).days / 365.25
+        draft = " (draft)" if s.licence_reviewer == "engineering draft" else ""
+        licence = f"complete{draft}" if s.licence_complete else "**incomplete**"
         w(
             f"| `{s.dataset_id}` | {s.name} | {s.frequency} | {s.first} | {s.last} | {s.n:,} | "
-            f"{years:.1f} | {'complete (draft)' if s.licence_complete else '**incomplete**'} | "
+            f"{years:.1f} | {licence} | "
             f"{'yes' if s.visible else '**no — gated**'} |"
         )
     w("")
     w(
-        "Licence records marked “draft” were written by the build and await product-owner "
-        "confirmation "
-        "(Admin → Licences)."
+        "“Draft” marks a licence record written by the build and not yet confirmed by the "
+        "product owner (Admin → Licences)."
     )
     w("")
     w("## Idempotent refresh")

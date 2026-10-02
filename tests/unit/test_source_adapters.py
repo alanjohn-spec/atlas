@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import io
 from collections.abc import Callable
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -18,6 +18,7 @@ import pytest
 from atlas_core.pipelines.adapters.commodities.world_bank import PinkSheetAdapter
 from atlas_core.pipelines.adapters.energy.eia import EiaSeriesAdapter
 from atlas_core.pipelines.adapters.energy.jodi import JodiPrimaryAdapter
+from atlas_core.pipelines.adapters.energy.ppac import PpacTableAdapter, normalise
 from atlas_core.pipelines.adapters.macro.fred import FredSeriesAdapter
 from atlas_core.pipelines.adapters.rates.us_treasury import TreasuryYieldCurveAdapter
 from atlas_core.pipelines.framework.contracts import CanonicalRow, Window
@@ -246,3 +247,104 @@ async def test_eia_refuses_to_run_without_a_key() -> None:
     adapter = EiaSeriesAdapter(cfg, {}, http(lambda _: httpx.Response(200, json={})))
     with pytest.raises(RuntimeError, match="ATLAS_EIA_API_KEY"):
         await rows_from(adapter, Window(start=None, end=date(2026, 10, 2)))
+
+
+def _ppac(fixture_by_year: dict[str, str], seen: list[dict[str, str]] | None = None) -> SourceHttp:
+    def handler(request: httpx.Request) -> httpx.Response:
+        form = dict(httpx.QueryParams(request.content.decode()))
+        if seen is not None:
+            seen.append(form)
+        name = fixture_by_year.get(form["financialYear"])
+        if name is None:
+            return httpx.Response(200, content=b'{"result":[]}')
+        return httpx.Response(200, content=(FIXTURES / name).read_bytes())
+
+    return http(handler)
+
+
+def test_ppac_titles_lose_markup_and_footnote_markers() -> None:
+    assert normalise('<b id="lupdateddate">PRODUCT EXPORT @</b>') == "product export"
+    assert normalise("MS!") == "ms"
+    assert normalise("LNG import**") == "lng import"
+    assert normalise("TOTAL, ") == "total"
+    assert normalise("IOCL-BARAUNI,BIHAR") == "iocl-barauni,bihar"
+
+
+async def test_ppac_keys_repeated_titles_by_section_and_posts_one_form_per_year() -> None:
+    seen: list[dict[str, str]] = []
+    cfg = load_config(CONFIG_DIR / "ppac_india_trade.yaml")
+    adapter = PpacTableAdapter(cfg, {}, _ppac({"2025-2026": "ppac_trade_2025-2026.json"}, seen))
+    rows = await rows_from(adapter, Window(start=date(2025, 6, 1), end=date(2026, 5, 1)))
+    by = {(r.source_series_key, r.period_start): r.value for r in rows}
+    # Fixture: CRUDE OIL April 20986 and March 19389; LPG is 1606 imported and 46 exported.
+    assert by[("import/crude oil", date(2025, 4, 1))] == 20986
+    assert by[("import/crude oil", date(2026, 3, 1))] == 19389
+    assert by[("import/lpg", date(2025, 4, 1))] == 1606
+    assert by[("export/hsd", date(2025, 4, 1))] == 1296
+    assert ("net import", date(2025, 4, 1)) in by  # top level again after the export section
+    assert [f["financialYear"] for f in seen] == ["2025-2026", "2026-2027"]
+    assert {f["pageId"] for f in seen} == {"14"}
+    assert all(r.period_end.month == r.period_start.month for r in rows)
+
+
+async def test_ppac_drops_the_month_in_progress_and_keys_the_financial_year_row() -> None:
+    cfg = load_config(CONFIG_DIR / "ppac_indian_basket.yaml")
+    adapter = PpacTableAdapter(cfg, {}, _ppac({"2026-2027": "ppac_icb_2026-2027.json"}))
+    payloads = [
+        p async for p in adapter.extract(Window(start=date(2026, 4, 1), end=date(2026, 9, 30)))
+    ]
+    early = payloads[0].model_copy(update={"retrieved_at": datetime(2026, 9, 15, tzinfo=UTC)})
+    months = [adapter.to_canonical(r) for r in adapter.parse(early)]
+    starts = sorted(row.period_start for rows in months for row in rows)
+    assert starts[0] == date(2026, 4, 1)
+    assert starts[-1] == date(2026, 8, 1)  # September was still in progress on the 15th
+    late = payloads[0].model_copy(update={"retrieved_at": datetime(2026, 10, 3, tzinfo=UTC)})
+    values = {
+        row.period_start: row.value
+        for record in adapter.parse(late)
+        for row in adapter.to_canonical(record)
+    }
+    assert values[date(2026, 9, 1)] == pytest.approx(116.09, abs=0.005)
+
+
+async def test_ppac_reads_bold_rows() -> None:
+    cfg = load_config(CONFIG_DIR / "ppac_india_gas.yaml")
+    adapter = PpacTableAdapter(cfg, {}, _ppac({"2026-2027": "ppac_gas_2026-2027.json"}))
+    rows = await rows_from(adapter, Window(start=date(2026, 4, 1), end=date(2026, 6, 30)))
+    april = {
+        r.source_series_key: r.value or 0.0 for r in rows if r.period_start == date(2026, 4, 1)
+    }
+    assert april["net production"] + april["lng import"] == pytest.approx(
+        april["total consumption (net production + lng import)"], abs=2
+    )
+
+
+async def test_ppac_retries_an_empty_body_then_fails_the_run() -> None:
+    calls = 0
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(200, content=b"")
+
+    cfg = load_config(CONFIG_DIR / "ppac_india_gas.yaml")
+    adapter = PpacTableAdapter(cfg, {}, http(handler))
+    with pytest.raises(RuntimeError, match="no table"):
+        await rows_from(adapter, Window(start=date(2026, 4, 1), end=date(2026, 6, 30)))
+    assert calls == 4
+
+
+async def test_ppac_quarantines_a_row_served_for_the_wrong_year() -> None:
+    # Recorded behaviour: asking for FY 2022-2023 returned a row labelled "2023-24".
+    body = (FIXTURES / "ppac_icb_2026-2027.json").read_bytes()
+    cfg = load_config(CONFIG_DIR / "ppac_indian_basket.yaml")
+    adapter = PpacTableAdapter(cfg, {}, http(lambda _: httpx.Response(200, content=body)))
+    payloads = [
+        p async for p in adapter.extract(Window(start=date(2025, 4, 1), end=date(2025, 5, 1)))
+    ]
+    records = list(adapter.parse(payloads[0]))  # FY 2025-2026 asked, 2026-27 served
+    assert records
+    with pytest.raises(
+        ValueError, match="labelled 2026-27 was served for financial year 2025-2026"
+    ):
+        list(adapter.to_canonical(records[0]))

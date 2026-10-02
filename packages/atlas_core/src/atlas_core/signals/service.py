@@ -15,6 +15,7 @@ Rules carried out here:
 from __future__ import annotations
 
 import math
+import re
 from collections import defaultdict
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
@@ -36,6 +37,27 @@ LOOKBACK_PERIODS = {"daily": 260, "weekly": 53, "monthly": 13}
 STORED = {"high", "notable"}
 SEVERITY_WEIGHT = {"high": 3.0, "notable": 2.0}
 HALF_LIFE_DAYS = {"daily": 10.0, "weekly": 21.0, "monthly": 60.0}
+# How long after a period ends its data usually arrives. "What changed in the last 30 days"
+# must include August's monthly figures published in mid-September, although August
+# ended more than 30 days ago.
+PUBLICATION_LAG_DAYS = {"daily": 3, "weekly": 7, "monthly": 31}
+
+
+def period_end(start: date, frequency: str) -> date:
+    if frequency == "monthly":
+        following = date(start.year + start.month // 12, start.month % 12 + 1, 1)
+        return following - timedelta(days=1)
+    if frequency == "weekly":
+        return start + timedelta(days=6)
+    return start
+
+
+def in_window(start: date, frequency: str, since: date) -> bool:
+    """A period is in the window if it ended there, or its data would normally have been
+    published there."""
+    return period_end(start, frequency) + timedelta(days=PUBLICATION_LAG_DAYS[frequency]) >= since
+
+
 CLASS_OF_FILTER = {"crude": {"crude_oil"}, "products": {"refined_product"}, "gas": {"natural_gas"}}
 
 
@@ -437,7 +459,13 @@ async def feed(
                        coalesce(l.attribution, src.name) AS source_attribution,
                        l.url AS source_licence_url, l.tier AS source_tier,
                        d.is_demo AS source_is_demo,
-                       iso.value AS country_code,
+                       -- Where the series' market is: its place's country; else a regional
+                       -- benchmark's market; crude benchmarks are global context; else the
+                       -- dataset's country (US Gulf Coast diesel is a US market).
+                       coalesce(iso.value, e.metadata->>'market',
+                         CASE WHEN coalesce(root.class, ct.class) = 'crude_oil'
+                              AND e.type_id = 'commodity' THEN NULL ELSE d.country END)
+                         AS country_code,
                        coalesce(root.class, ct.class) AS commodity_class
                   FROM signals s JOIN series x ON x.id = s.series_id
                   JOIN datasets_visible d ON d.id = x.dataset_id
@@ -451,12 +479,13 @@ async def feed(
                     ON iso.entity_id = ctry.id AND iso.scheme = 'iso3166_1_alpha2'
                   LEFT JOIN commodity_taxonomy ct ON ct.entity_id = m.commodity_id
                   LEFT JOIN commodity_taxonomy root ON root.entity_id = ct.parent_commodity_id
-                 WHERE s.superseded_by IS NULL AND s.period_start >= :since
+                 WHERE s.superseded_by IS NULL AND s.period_start >= :earliest
                 """
             ),
-            {"since": since},
+            {"earliest": since - timedelta(days=62)},
         )
     ).all()
+    rows = [r for r in rows if in_window(r.period_start, r.frequency, since)]
     wanted_classes = CLASS_OF_FILTER.get(commodity)
     region_code = {"us": "US", "in": "IN"}.get(region)
     picked = [
@@ -468,7 +497,7 @@ async def feed(
     today = date.today()
     cards: list[SignalCard] = []
     for r in picked:
-        age = (today - r.period_start).days
+        age = max((today - period_end(r.period_start, r.frequency)).days, 0)
         score = (
             SEVERITY_WEIGHT[r.severity]
             * (r.importance / 5)
@@ -545,7 +574,9 @@ async def feed(
             )
         else:
             head, why = headlines.get(cid, (members[0].headline, None))
-            out.append(Cluster(id=cid, headline=head, rationale=why, signals=members))
+            out.append(
+                Cluster(id=cid, headline=_shown(head, len(members)), rationale=why, signals=members)
+            )
     out.sort(key=lambda c: -max(s.rank_score for s in c.signals))
     out = out[:limit]
     sources = [
@@ -564,6 +595,14 @@ async def feed(
     ]
     as_of = max((s.last_updated for c in out for s in c.signals), default=None)
     return Envelope(data=out, meta=DataMeta.of(sources, as_of))
+
+
+def _shown(headline: str, shown: int) -> str:
+    """A story told under a filter says how much of it is on screen: "3 of 9 related moves"."""
+    match = re.search(r"(\d+) related moves", headline)
+    if match is None or int(match.group(1)) == shown:
+        return headline
+    return headline.replace(match.group(0), f"{shown} of {match.group(1)} related moves", 1)
 
 
 class HistoryPoint(BaseModel):

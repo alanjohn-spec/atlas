@@ -9,13 +9,20 @@ Two families, chosen by what the metric measures:
   to a 5-year average says little. For them the question is "was this period's MOVE unusual?":
   the latest change (log change, or a point change for rates) against the distribution of past
   changes in a rolling window.
-- Stocks, flows and activity have seasons. The question is "is this LEVEL unusual for the time
-  of year?": the latest value against the same period in previous years (a seasonal baseline)
-  once at least three full seasons exist, otherwise against a rolling window.
+- Stocks have seasons and revert to a range. The question is "is this LEVEL unusual for the
+  time of year?": the latest value against the same period in previous years (a seasonal
+  baseline) once at least three full seasons exist, otherwise against a rolling window.
+- Flows (consumption, trade, production) have seasons AND grow, so a level test mostly measures
+  the growth trend. The question is "is this YEAR-ON-YEAR change unusual?": the change against
+  the same period a year earlier, against the distribution of past year-on-year changes.
 
 Every result carries both a classical score (mean / standard deviation) and a robust one
 (median / MAD), the exact window and parameters, a plain-language sentence and the calculation.
 Below the minimum history only a percent change is reported, never an anomaly.
+
+A move is only taken between adjacent periods (next month, next week, or the next trading day
+allowing for up to three holidays). A gap in the data is never read as one large move, and a
+period that follows a gap gets no move signal at all.
 """
 
 from __future__ import annotations
@@ -29,7 +36,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-METHOD_VERSION = "atlas-signals-v0.3"  # v0.3: undefined log moves skipped
+METHOD_VERSION = "atlas-signals-v0.4"  # v0.4: no gaps bridged; median centre; flows year on year
 Frequency = Literal["daily", "weekly", "monthly"]
 
 # Minimum history before an anomaly may be raised (Part 6, configurable).
@@ -78,7 +85,7 @@ class Signal(BaseModel):
     direction: Literal["up", "down", "flat"]
     confidence: Literal["high", "medium", "low"]
     method: str = METHOD_VERSION
-    basis: Literal["move", "level"]
+    basis: Literal["move", "level", "year_on_year"]
     baseline_definition: str
     window_start: date | None
     window_end: date | None
@@ -90,6 +97,16 @@ class Signal(BaseModel):
 
 
 # ----------------------------------------------------------------------------- helpers
+
+
+def adjacent(a: date, b: date, frequency: Frequency) -> bool:
+    """Whether `b` is the period right after `a` (holidays allowed for daily data)."""
+    if frequency == "monthly":
+        return (b.year * 12 + b.month) - (a.year * 12 + a.month) == 1
+    if frequency == "weekly":
+        return 6 <= (b - a).days <= 8
+    weekdays = sum((a + timedelta(days=i)).weekday() < 5 for i in range(1, (b - a).days + 1))
+    return 1 <= weekdays <= 4
 
 
 def _robust(values: Sequence[float]) -> tuple[float, float]:
@@ -167,14 +184,17 @@ def _seasonal_residuals(
     lookup: dict[tuple[int, int], float],
     frequency: Frequency,
     p: Params,
-) -> list[float]:
-    """For each recent point, its distance from its own same-period average in earlier years."""
-    out: list[float] = []
+) -> tuple[list[float], list[float]]:
+    """For each recent point, its distance from its own same-period centre in earlier years:
+    (from the average, from the median) - the classic and the robust spread."""
+    classic: list[float] = []
+    robust: list[float] = []
     for d, v in history[-RESIDUAL_WINDOW[frequency] :]:
         prior = _same_period(lookup, d, frequency, p.seasonal_years)
         if len(prior) >= p.min_seasons:
-            out.append(v - statistics.fmean(prior))
-    return out
+            classic.append(v - statistics.fmean(prior))
+            robust.append(v - statistics.median(prior))
+    return classic, robust
 
 
 def _period_phrase(d: date, frequency: Frequency) -> str:
@@ -198,12 +218,18 @@ def evaluate(
     if len(points) < 2:
         return None
     current_date, current = points[-1]
+    if not adjacent(points[-2][0], current_date, series.frequency):
+        return None  # the period before is missing: there is no move to judge
     previous = points[-2][1]
     history = points[:-1]
     minimum = p.min_history[series.frequency]
     pct = (current - previous) / abs(previous) * 100 if previous else None
     if series.kind in {"price", "index", "rate"}:
         return _move_signal(series, points, current_date, current, previous, pct, minimum, p)
+    if series.kind == "physical_flow" and series.frequency in {"weekly", "monthly"}:
+        yoy = _year_on_year_signal(series, history, current_date, current, minimum, p)
+        if yoy is not None:
+            return yoy
     return _level_signal(series, history, current_date, current, previous, pct, minimum, p)
 
 
@@ -220,8 +246,12 @@ def _move_signal(
     positive = sum(v > 0 for _, v in points) / len(points)
     use_log = s.kind != "rate" and positive >= 0.99
     moves: list[float | None] = [
-        (math.log(b) - math.log(a) if a > 0 and b > 0 else None) if use_log else (b - a)
-        for (_, a), (_, b) in pairwise(points)
+        None
+        if not adjacent(da, db, s.frequency)
+        else (math.log(b) - math.log(a) if a > 0 and b > 0 else None)
+        if use_log
+        else (b - a)
+        for (da, a), (db, b) in pairwise(points)
     ]
     if moves[-1] is None:  # e.g. a price at or below zero: a percentage move is undefined
         return _change_only(s, when, current, previous, pct, 0, minimum, p)
@@ -313,15 +343,19 @@ def _level_signal(
     seasonal = s.frequency in {"weekly", "monthly"}
     lookup = _seasonal_lookup(history, s.frequency) if seasonal else {}
     same = _same_period(lookup, when, s.frequency, p.seasonal_years) if seasonal else []
-    residuals = _seasonal_residuals(history, lookup, s.frequency, p) if seasonal else []
+    residuals, robust_residuals = (
+        _seasonal_residuals(history, lookup, s.frequency, p) if seasonal else ([], [])
+    )
     if seasonal and len(same) >= p.min_seasons and len(residuals) >= RESIDUALS_MIN:
-        # Centre: the same period in previous years. Spread: how far values usually sit from
-        # their own same-period average, measured over ~3 years. Five same-period values alone
-        # give an unstable spread (a tiny MAD by chance turns noise into a "High" signal).
+        # Centre: the same period in previous years - the median for the robust score, so one
+        # abnormal year (2020) cannot drag "usual" down; the average for the classic score.
+        # Spread: how far values usually sit from their own same-period centre, over ~3 years.
+        # Five same-period values alone give an unstable spread (a tiny MAD by chance turns
+        # noise into a "High" signal).
         mean = statistics.fmean(same)
+        median = statistics.median(same)
         _, sd = _classic(residuals)
-        median_resid, mad = _robust(residuals)
-        median = mean + median_resid
+        _, mad = _robust([r - statistics.median(robust_residuals) for r in robust_residuals])
         definition = f"the same {_unit_word(s.frequency)} in the previous {len(same)} years"
         spread_note = f"spread from {len(residuals)} {_units(s.frequency)} of seasonal deviations"
         window_start = date(when.year - len(same), when.month, 1)
@@ -337,10 +371,13 @@ def _level_signal(
     classic = (current - mean) / sd if sd > 0 else None
     robust = (current - median) / mad if mad > 0 else None
     severity = _severity(robust, p)
-    direction = "up" if current > mean else "down" if current < mean else "flat"
-    vs_base = (current - mean) / abs(mean) * 100 if mean else None
+    # Words and arrow follow the same score as the severity (the robust one when it exists), so
+    # a reading can never be called "notably high" on a score that says low.
+    centre = median if robust is not None else mean
+    direction = "up" if current > centre else "down" if current < centre else "flat"
+    vs_base = (current - centre) / abs(centre) * 100 if centre else None
     period = _period_phrase(when, s.frequency)
-    high_low = "high" if current >= mean else "low"
+    high_low = "high" if current >= centre else "low"
     adjective = {
         "high": "Unusually",
         "notable": "Notably",
@@ -358,10 +395,11 @@ def _level_signal(
         else f"Within the normal range for {definition}."
     )
     calculation = (
-        f"Current {fmt(current, s.unit_symbol)}; {definition} averaged {fmt(mean, s.unit_symbol)} "
-        f"(median {fmt(median, s.unit_symbol)}); {vs_base:+.1f}% against the average; "
-        f"{abs(classic):.1f} standard deviations {'above' if classic >= 0 else 'below'} it "
-        f"(robust score {robust:+.1f}); {n_compared} comparison values; {spread_note}."
+        f"Current {fmt(current, s.unit_symbol)}; {definition}: median "
+        f"{fmt(median, s.unit_symbol)}, average {fmt(mean, s.unit_symbol)}; {vs_base:+.1f}% "
+        f"against the median; robust score {robust:+.1f} (classic {classic:+.1f}, "
+        f"{abs(classic):.1f} standard deviations {'above' if classic >= 0 else 'below'} the "
+        f"average); {n_compared} comparison values; {spread_note}."
         if classic is not None and robust is not None and vs_base is not None
         else f"Current {fmt(current, s.unit_symbol)}; the comparison values have no spread, "
         "so no score."
@@ -372,8 +410,8 @@ def _level_signal(
         period_start=when,
         current_value=current,
         previous_value=previous,
-        baseline_value=mean,
-        abs_change=current - mean,
+        baseline_value=centre,
+        abs_change=current - centre,
         pct_change=vs_base,
         score=_round(classic),
         robust_score=_round(robust),
@@ -385,6 +423,93 @@ def _level_signal(
         window_start=window_start,
         window_end=history[-1][0],
         sample_size=n_compared,
+        params=p,
+        headline=headline,
+        explanation=explanation,
+        calculation=calculation,
+    )
+
+
+def _year_on_year_signal(
+    s: SeriesData,
+    history: list[tuple[date, float]],
+    when: date,
+    current: float,
+    minimum: int,
+    p: Params,
+) -> Signal | None:
+    """None when there is no comparable year-earlier value or too few past changes; the caller
+    then falls back to the level test."""
+    lookup = _seasonal_lookup(history, s.frequency)
+    year_ago = lookup.get((when.year - 1, _season_key(when, s.frequency)))
+    if len(history) < minimum or year_ago is None or year_ago <= 0 or current <= 0:
+        return None
+    past: list[float] = []
+    for d, v in history[-RESIDUAL_WINDOW[s.frequency] :]:
+        before = lookup.get((d.year - 1, _season_key(d, s.frequency)))
+        if before is not None and before > 0 and v > 0:
+            past.append(math.log(v / before))
+    if len(past) < RESIDUALS_MIN:
+        return None
+    latest = math.log(current / year_ago)
+    mean, sd = _classic(past)
+    median, mad = _robust(past)
+    classic = (latest - mean) / sd if sd > 0 else None
+    robust = (latest - median) / mad if mad > 0 else None
+    severity = _severity(robust, p)
+    stronger = latest >= median
+    change = (math.exp(latest) - 1) * 100
+    typical = (math.exp(median) - 1) * 100
+    word = _unit_word(s.frequency)
+    period = _period_phrase(when, s.frequency)
+    adjective = {"high": "Unusually", "notable": "Notably", "low": "Slightly", "none": ""}[severity]
+    strong_weak = "strong" if stronger else "weak"
+    headline = (
+        f"{s.name} {change:+.1f}% on a year earlier {period}, a usual change"
+        if severity == "none"
+        else (
+            f"{s.name} {adjective.lower()} {strong_weak} {period}: {change:+.1f}% on a year earlier"
+        )
+    )
+    explanation = (
+        f"{adjective} {strong_weak} compared with a year earlier: over the last {len(past)} "
+        f"{_units(s.frequency)} the change on the same {word} a year before was typically "
+        f"{typical:+.1f}%; this {word} it was {change:+.1f}%."
+        if severity != "none"
+        else f"A usual year-on-year change: typically {typical:+.1f}% over the last "
+        f"{len(past)} {_units(s.frequency)}."
+    )
+    calculation = (
+        f"Current {fmt(current, s.unit_symbol)}; the same {word} a year earlier "
+        f"{fmt(year_ago, s.unit_symbol)}; change {change:+.1f}% (log {latest:+.4f}); past "
+        f"{len(past)} year-on-year log changes: median {median:+.4f}, MAD-based spread "
+        f"{mad:.4f}, mean {mean:+.4f}, SD {sd:.4f}. Robust score {robust:+.1f}; classic score "
+        f"{classic:+.1f}."
+        if robust is not None and classic is not None
+        else f"Current {fmt(current, s.unit_symbol)}; past year-on-year changes have no spread, "
+        "so no score."
+    )
+    return Signal(
+        series_key=s.key,
+        signal_type="ANOMALY",
+        period_start=when,
+        current_value=current,
+        previous_value=year_ago,
+        baseline_value=year_ago,
+        abs_change=current - year_ago,
+        pct_change=change,
+        score=_round(classic),
+        robust_score=_round(robust),
+        severity=severity,
+        direction="up" if stronger else "down",
+        confidence=_confidence(len(history), minimum, classic, robust),
+        basis="year_on_year",
+        baseline_definition=(
+            f"the same {word} a year earlier, against the last {len(past)} year-on-year changes"
+        ),
+        window_start=history[-RESIDUAL_WINDOW[s.frequency] :][0][0],
+        window_end=history[-1][0],
+        sample_size=len(past),
         params=p,
         headline=headline,
         explanation=explanation,

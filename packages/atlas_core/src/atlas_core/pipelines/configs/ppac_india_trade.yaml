@@ -1,0 +1,31 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# India's monthly oil imports and exports, thousand tonnes (LNG excluded; see ppac_india_gas).
+id: ppac_india_trade
+name: PPAC India oil imports and exports
+adapter: atlas_core.pipelines.adapters.energy.ppac:PpacTableAdapter
+source: ppac
+licence: ppac-reproduction-with-acknowledgement
+country: IN
+cadence: monthly
+frequency: monthly
+schedule: "0 6 * * 1"
+freshness: {expected_every_days: 31, late_after_days: 60, stale_after_days: 100}
+options:
+  endpoint: getImportExports
+  page_id: 14
+  report_by: 1
+  first_fy: 2020
+  sections: {import: import, products: import, product export: export}
+  top_level: [total import, net import]
+series:
+  - {source_key: import/crude oil, metric: crude_imports_volume, name: "India crude oil imports (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: import/product import, metric: products_imports_volume, name: "India petroleum products imports (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: import/lpg, metric: lpg_imports_volume, name: "India LPG imports (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: export/total product export, metric: products_exports_volume, name: "India petroleum products exports (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: export/hsd, metric: diesel_exports_volume, name: "India diesel exports (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: export/ms, metric: gasoline_exports_volume, name: "India petrol exports (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: export/atf, metric: jet_fuel_exports_volume, name: "India jet fuel exports (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: net import, metric: net_oil_imports_volume, name: "India net oil imports (PPAC)", entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+quality: {min_value: 0, max_null_rate: 0, spike_sigma: 10}

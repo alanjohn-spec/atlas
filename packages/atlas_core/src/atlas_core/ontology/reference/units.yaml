@@ -24,6 +24,7 @@ units:
   - {id: Bcf, name: billion cubic feet, dimension: gas_volume, symbol: Bcf}
   - {id: m3_gas, name: cubic metres of gas, dimension: gas_volume, symbol: m³}
   - {id: bcm, name: billion cubic metres of gas, dimension: gas_volume, symbol: bcm}
+  - {id: mmscm, name: million standard cubic metres of gas, dimension: gas_volume, symbol: MMSCM}
   - {id: bbl_d, name: barrels per day, dimension: volume_rate, symbol: b/d}
   - {id: kbbl_d, name: thousand barrels per day, dimension: volume_rate, symbol: kb/d}
   - {id: Mbbl_d, name: million barrels per day, dimension: volume_rate, symbol: mb/d}
@@ -53,6 +54,7 @@ conversions:
   - {from: Bcf, to: cf, factor: 1000000000, citation: "SI prefix (definition)"}
   - {from: cf, to: m3_gas, factor: 0.028316846592, citation: "cubic foot = 0.028316846592 m³ (NIST, exact)"}
   - {from: bcm, to: m3_gas, factor: 1000000000, citation: "SI prefix (definition)"}
+  - {from: mmscm, to: m3_gas, factor: 1000000, citation: "SI prefix (definition); standard conditions as reported by PPAC"}
   - {from: kbbl_d, to: bbl_d, factor: 1000, citation: "SI prefix (definition)"}
   - {from: Mbbl_d, to: bbl_d, factor: 1000000, citation: "SI prefix (definition)"}
   - {from: Bcf_d, to: MMcf_d, factor: 1000, citation: "SI prefix (definition)"}
