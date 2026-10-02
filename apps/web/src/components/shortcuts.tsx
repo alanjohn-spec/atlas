@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 const JUMPS: Record<string, { href: string; label: string }> = {
   o: { href: "/overview", label: "Overview" },
   e: { href: "/explore", label: "Explore" },
+  i: { href: "/impact", label: "Impact" },
   d: { href: "/data-health", label: "Data health" },
   w: { href: "/watchlists", label: "Watchlists" },
 };

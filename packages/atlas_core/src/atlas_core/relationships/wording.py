@@ -49,7 +49,9 @@ class Phrase(BaseModel):
     def sentence(self, subject: str, obj: str, *, inverse: bool = False) -> str:
         verb = self.inverse_verb if inverse else self.verb
         core = f"{subject} {verb} {obj}"
-        return f"{self.lead} {core[0].lower()}{core[1:]}." if self.lead else f"{core}."
+        if self.lead:
+            return f"{self.lead} {core[0].lower()}{core[1:]}."
+        return f"{core[0].upper()}{core[1:]}."
 
 
 _QUALIFIER = {Confidence.HIGH: "", Confidence.MEDIUM: "loosely ", Confidence.LOW: "weakly "}

@@ -13,6 +13,7 @@ const TABS = [
   { href: "/admin/pipelines", label: "Pipelines" },
   { href: "/admin/quarantine", label: "Quarantine" },
   { href: "/admin/licences", label: "Licences" },
+  { href: "/admin/candidates", label: "Causal candidates" },
 ];
 
 /** Admin is for ATLAS data operations (ADR-0007); org roles never reach it. */

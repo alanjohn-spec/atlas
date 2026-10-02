@@ -9,6 +9,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { TimeChart, type Band } from "@/components/charts/time-chart";
 import { MovesWith } from "@/components/moves-with";
 import { ResourceView } from "@/components/resource-view";
+import { SeriesImpact } from "@/components/series-impact";
 import { SourceTrailProvider, TracedValue, useSourceTrail } from "@/components/source-trail";
 import { Badge, DemoBadge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
@@ -21,7 +22,8 @@ import { CADENCE, formatValue } from "@/lib/values";
 /** Signal detail in the spec's fixed order (Part 2): (1) headline and number, (2) chart with
  * the normal range and the flagged period, (3) why it is flagged, with the calculation one click
  * away, (4) what it has historically moved with, (5) where it comes from. Every observed number
- * opens its source trail; derived numbers open the calculation. Impact joins in Slice 7. */
+ * opens its source trail; derived numbers open the calculation; (6) impact through curated,
+ * evidenced links only. */
 export function SignalDetail({ id }: { id: string }) {
   const detail = useResource(() => api.GET("/api/v1/signals/{signal_id}", { params: { path: { signal_id: id } } }));
   return (
@@ -137,6 +139,9 @@ function Body({ d, meta }: { d: Schemas["SignalDetail"]; meta: Schemas["DataMeta
           </Panel>
           <Panel title="Moves with" aside={<Link href={`/series/${c.series_id}`} className="text-xs text-accent underline underline-offset-2">Open the series</Link>}>
             <MovesWith seriesId={c.series_id} />
+          </Panel>
+          <Panel title="Impact">
+            <SeriesImpact seriesId={c.series_id} />
           </Panel>
         </div>
         <Panel title="Where this comes from">

@@ -307,3 +307,93 @@ async def test_feed_for_one_place_and_signal_export(
     assert lines[0].startswith("signal_id,series,headline,severity")
     assert len(lines) > 1
     assert all(",True," in line for line in lines[1:])  # every row says it is DEMO
+
+
+async def test_impact_graph_publishes_only_evidenced_edges_and_places_series(
+    analyst: Actor, test_database: ScratchDatabase
+) -> None:
+    from atlas_core.causal import service as causal
+    from atlas_core.causal.rules import load_rules
+
+    database = Database(test_database.worker_url)
+    try:
+        async with database.sessions() as db, db.begin():
+            counts = await causal.seed(db, load_rules())
+    finally:
+        await database.dispose()
+    g = (await analyst.get("/api/v1/impact/graph")).json()
+    assert len(g["edges"]) == counts["edges"]
+    edge = next(e for e in g["edges"] if e["id"] == "us-runs-to-crude-stocks")
+    assert edge["evidence"][0]["url"].startswith("https://www.eia.gov/")
+    assert edge["sentence"].startswith("Evidence suggests")
+    assert edge["direction_text"] == "higher US refinery runs, lower US commercial crude stocks"
+
+    # The gate: take an edge's evidence away and it is no longer published anywhere.
+    owner_sql(
+        test_database,
+        "DELETE FROM causal_edge_evidence WHERE edge_id = 'us-runs-to-crude-stocks'",
+    )
+    try:
+        ids = {e["id"] for e in (await analyst.get("/api/v1/impact/graph")).json()["edges"]}
+        assert "us-runs-to-crude-stocks" not in ids
+    finally:
+        owner_sql(
+            test_database,
+            "INSERT INTO causal_edge_evidence (edge_id, evidence_id) "
+            "VALUES ('us-runs-to-crude-stocks', 'eia-supply-disposition')",
+        )
+
+    stocks = owner_sql(
+        test_database, "SELECT id FROM series WHERE name = 'US commercial crude oil stocks'"
+    )[0][0]
+    impact = (await analyst.get(f"/api/v1/series/{stocks}/impact")).json()
+    assert [n["id"] for n in impact["nodes"]] == ["us_crude_stocks"]
+    assert impact["downstream"][0]["node_ids"][0] == "us_crude_stocks"
+    assert any("crude_benchmarks" in c["node_ids"] for c in impact["downstream"])
+    assert {c["node_ids"][-1] for c in impact["upstream"]} == {"us_crude_stocks"}
+    assert all(len(c["steps"]) <= 3 for c in impact["downstream"])
+    chains = (
+        await analyst.get(
+            "/api/v1/impact/nodes/us_crude_stocks/chains", params={"direction": "upstream"}
+        )
+    ).json()
+    assert chains
+    assert (await analyst.get("/api/v1/impact/nodes/nope/chains")).status_code == 404
+
+
+async def test_candidates_are_reviewed_by_operators_and_never_published(
+    app: FastAPI, analyst: Actor, test_database: ScratchDatabase
+) -> None:
+    rows = owner_sql(
+        test_database,
+        "SELECT id FROM series WHERE name IN ('Henry Hub natural gas spot', "
+        "'US commercial crude oil stocks') ORDER BY name",
+    )
+    gas, stocks = rows[0][0], rows[1][0]
+    cid = owner_sql(
+        test_database,
+        "INSERT INTO relationship_candidates (leader_series_id, follower_series_id, from_node, "
+        "to_node, r_pearson, lag, frequency, n) VALUES (%(a)s, %(b)s, 'henry_hub', "
+        "'us_crude_stocks', -0.55, 1, 'weekly', 300) RETURNING id",
+        {"a": gas, "b": stocks},
+    )[0][0]
+    assert (await analyst.get("/api/v1/admin/relationship-candidates")).status_code == 403
+    ops = await sign_in(app, "ops@acme-atlas.com")
+    listed = (await ops.get("/api/v1/admin/relationship-candidates")).json()
+    mine = next(c for c in listed if c["id"] == str(cid))
+    assert mine["statistical_sentence"].startswith("Henry Hub natural gas spot has historically")
+    decided = await ops.send(
+        "POST",
+        f"/api/v1/admin/relationship-candidates/{cid}/decision",
+        {"decision": "accepted_for_curation", "note": "worth a rule if evidence exists"},
+    )
+    assert decided.status_code == 204
+    edges = (await analyst.get("/api/v1/impact/graph")).json()["edges"]
+    assert not any(
+        e["from_node"] == "henry_hub" and e["to_node"] == "us_crude_stocks" for e in edges
+    )
+    audited = owner_sql(
+        test_database,
+        "SELECT count(*) FROM audit_log WHERE action = 'operator.causal_candidate_decided'",
+    )[0][0]
+    assert audited == 1

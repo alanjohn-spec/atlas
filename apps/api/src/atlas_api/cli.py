@@ -6,8 +6,10 @@
 atlas seed reference     licences, sources, types, units, commodities, metrics
 atlas seed geography     Natural Earth countries and first-level divisions
 atlas seed facilities    real facilities with Wikidata locations (data/facilities/facilities.yaml)
+atlas seed causal        the curated causal rule set (data/causal/rules.yaml)
 atlas seed demo          the labelled DEMO facilities (data/demo/facilities.yaml)
-atlas seed all           all four, in order
+atlas seed all           all of them, in order
+atlas causal verify      check every evidence quote is still at its URL (network)
 """
 
 from __future__ import annotations
@@ -22,6 +24,10 @@ from pathlib import Path
 
 from sqlalchemy import text
 
+from atlas_core.causal import service as causal
+from atlas_core.causal.evidence_check import report as evidence_report
+from atlas_core.causal.evidence_check import verify as verify_evidence
+from atlas_core.causal.rules import load_rules
 from atlas_core.config import Settings
 from atlas_core.correlations import feasibility
 from atlas_core.db.engine import Database
@@ -51,7 +57,9 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
     if not settings.worker_database_url:
         raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
     database = Database(settings.worker_database_url)
-    steps = ["reference", "geography", "facilities", "demo"] if target == "all" else [target]
+    steps = (
+        ["reference", "geography", "facilities", "causal", "demo"] if target == "all" else [target]
+    )
     results: dict[str, dict[str, int]] = {}
     try:
         for step in steps:
@@ -62,6 +70,8 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     results[step] = await load_geography(db, settings.cache_dir)
                 elif step == "facilities":
                     results[step] = await load_facilities(db, read_facilities(FACILITIES_FILE))
+                elif step == "causal":
+                    results[step] = await causal.seed(db, load_rules())
                 else:
                     results[step] = await load_demo(db, read_demo(DEMO_FILE))
                     results["events"] = await load_demo_events(db, read_events(EVENTS_FILE))
@@ -163,10 +173,31 @@ async def _relationships(settings: Settings) -> str:
     try:
         async with database.sessions() as db, db.begin():
             result = await feasibility.run(db)
+            candidates = await causal.suggest_candidates(db)
     finally:
         await database.dispose()
     discovered = sum(r.status == "discovered" for r in result.relationships)
-    return f"{len(result.series)} series, {result.pairs_tested} pairs, {discovered} discovered"
+    return (
+        f"{len(result.series)} series, {result.pairs_tested} pairs, {discovered} discovered, "
+        f"{candidates} causal candidates for review"
+    )
+
+
+EVIDENCE_SCHEDULE = "0 4 * * 1"  # weekly: are the cited quotes still at their URLs?
+
+
+async def _verify_evidence(settings: Settings) -> str:
+    if not settings.worker_database_url:
+        raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
+    rules = load_rules()
+    checks = await verify_evidence(rules)
+    database = Database(settings.worker_database_url)
+    try:
+        async with database.sessions() as db, db.begin():
+            await causal.record_checks(db, checks)
+    finally:
+        await database.dispose()
+    return evidence_report(checks)
 
 
 async def _signals(settings: Settings) -> signals.ComputeReport:
@@ -194,6 +225,10 @@ async def _worker(settings: Settings, poll_seconds: float) -> None:
             now = datetime.now(UTC).replace(second=0, microsecond=0)
             if now != last_minute:
                 await enqueue_due(database, configs, now)
+                if matches(EVIDENCE_SCHEDULE, now):
+                    logging.getLogger("atlas.worker").info(
+                        "evidence: %s", await _verify_evidence(settings)
+                    )
                 if matches(RELATIONSHIPS_SCHEDULE, now):
                     logging.getLogger("atlas.worker").info(
                         "relationships: %s", await _relationships(settings)
@@ -211,7 +246,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="atlas")
     commands = parser.add_subparsers(dest="command", required=True)
     seed = commands.add_parser("seed", help="load reference, geography or demo data")
-    seed.add_argument("target", choices=["reference", "geography", "facilities", "demo", "all"])
+    seed.add_argument(
+        "target", choices=["reference", "geography", "facilities", "causal", "demo", "all"]
+    )
     pipeline = commands.add_parser("pipeline", help="run or inspect dataset pipelines")
     pipeline.add_argument("action", choices=["list", "run", "backfill", "reprocess"])
     pipeline.add_argument("dataset", nargs="?")
@@ -225,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
     analyze.add_argument(
         "--out", type=Path, default=REPO / "docs" / "validation" / "feasibility.md"
     )
+    causal_cmd = commands.add_parser("causal", help="the curated causal graph")
+    causal_cmd.add_argument("action", choices=["verify"])
     worker = commands.add_parser("worker", help="process queued and scheduled pipeline runs")
     worker.add_argument("--poll-seconds", type=float, default=5.0)
     args = parser.parse_args(argv)
@@ -247,6 +286,9 @@ def main(argv: list[str] | None = None) -> int:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(report, encoding="utf-8")
         print(f"report written to {args.out}")
+        return 0
+    if args.command == "causal":
+        print(asyncio.run(_verify_evidence(settings)))
         return 0
     if args.command == "worker":
         asyncio.run(_worker(settings, args.poll_seconds))

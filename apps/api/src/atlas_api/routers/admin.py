@@ -1,7 +1,8 @@
 # © 2026 Alan John. All rights reserved.
 # ATLAS — proprietary and confidential.
 # Unauthorized copying or distribution of this file is prohibited.
-"""Operator endpoints (ADR-0007): pipelines, runs, quarantine and licence records."""
+"""Operator endpoints (ADR-0007): pipelines, runs, quarantine, licence records and the causal
+candidate review queue."""
 
 from __future__ import annotations
 
@@ -15,6 +16,8 @@ from sqlalchemy import text
 
 from atlas_api.deps import DB, Meta, Operator
 from atlas_core.accounts import audit
+from atlas_core.causal import service as causal
+from atlas_core.causal.service import CandidateOut
 from atlas_core.errors import ConflictError, InvalidInputError, NotFoundError
 from atlas_core.pipelines import reads
 from atlas_core.pipelines.reads import (
@@ -112,3 +115,39 @@ async def quarantine(
 @router.get("/licences")
 async def licences(db: DB, _: Operator) -> list[LicenceRow]:
     return await reads.licences(db)
+
+
+class Decision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    decision: Literal["accepted_for_curation", "rejected"]
+    note: str | None = None
+
+
+@router.get("/relationship-candidates")
+async def relationship_candidates(
+    db: DB,
+    _: Operator,
+    status: Literal["pending", "accepted_for_curation", "rejected"] | None = None,
+) -> list[CandidateOut]:
+    """Statistical links between impact nodes with no curated edge, for a curator to review."""
+    return await causal.candidates(db, status)
+
+
+@router.post("/relationship-candidates/{candidate_id}/decision", status_code=204)
+async def decide_candidate(
+    db: DB, principal: Operator, candidate_id: UUID, body: Decision, meta: Meta
+) -> None:
+    """Accepting marks the pair for curation; it never creates a causal edge. Edges are added
+    only by editing data/causal/rules.yaml with evidence, reviewed like code."""
+    await causal.decide(db, candidate_id, body.decision, body.note, principal.user_id)
+    await audit.record(
+        db,
+        "operator.causal_candidate_decided",
+        org_id=None,
+        actor_user_id=principal.user_id,
+        target_type="relationship_candidate",
+        target_id=str(candidate_id),
+        metadata=body.model_dump(mode="json"),
+        meta=meta,
+    )

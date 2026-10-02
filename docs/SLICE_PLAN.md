@@ -11,7 +11,7 @@ The source of truth for what is built. Update it at the end of every increment.
 | 4 | Correlation engine v0 and `docs/validation/feasibility.md` | Gate B go | **GO** (re-run 2026-10-03 with atlas-correlation-v0.3): 78 series / 6 sources, 6/7 sanity, 0/12 controls at q ≤ 0.01 (looser-threshold result disclosed). Product-owner review requested. |
 | 5 | Signals and Overview | Planted anomalies found; every signal shows its calculation | **Gate passed** (Gate A waived) |
 | 6 | Signal detail, Moves with, evidence, entity pages, exports | Every number opens its source trail; wording tests pass | **Gate passed** (see Slice 6 evidence) |
-| 7 | Relationships, `phrase_for`, causal rule set, Impact | No causal edge without evidence | Not started |
+| 7 | Relationships, `phrase_for`, causal rule set, Impact | No causal edge without evidence | **Gate passed** (see Slice 7 evidence) |
 | 8 | Ask, API keys, REST, MCP, golden evaluation set | 100% numeric grounding and citation coverage on the golden set | Not started |
 | 9 | Watchlists, alerts, hardening | Launch checklist | Not started |
 
@@ -126,6 +126,19 @@ Defects found and fixed while building this slice:
 - **One shared shock:** April 2020 moved every Indian series at once; one negative control was "discovered" against India LPG. Changes beyond 5 robust SD are clipped before correlating. The re-run gate is GO (0/12 controls). The JODI imports~refinery-intake sanity check now fails (r 0.25): its earlier pass was partly shared calendar effects (month length), which the method now removes; recorded rather than tuned away.
 - Stale relationship rows from earlier scans survived (only the current method's rows were deleted).
 - The trail linked a PPAC form POST as if it were a URL; it now says what the request was.
+
+## Slice 7 evidence (2026-10-03)
+
+| Gate item | Evidence |
+|---|---|
+| No causal edge without evidence | Three layers: the rule loader refuses an edge with no or unknown evidence (`tests/unit/test_causal.py`); the database publishes only `causal_edges_published`, which requires an evidence link; and an integration test removes an edge's evidence and shows it disappears from the API. |
+| Curated rule set (30–50 edges) | `data/causal/rules.yaml`: 42 edges between 33 factors, 14 evidence items (EIA, DOE, BTS, PPAC), each with exact quotes. `atlas causal verify` fetched every page on 2026-10-03: **27 of 27 quotes found**; the worker re-checks weekly and the UI shows when each quote was last verified. |
+| Classes and wording | 33 documented, 9 hypotheses. `phrase_for` words them ("Evidence suggests…" / "… may affect …"); a test checks every shipped edge stays within its class. |
+| Traversal | Depth-limited (3), cycle-protected, ranked by weakest confidence then lag (`chains`, unit-tested on a cyclic graph). |
+| Candidate review queue | After each daily relationship scan, strong stable co-movements between factors with no curated edge become candidates (7 today, all product prices moving with the Indian basket or each other: a common cause, crude, which is exactly why they are not published). Operators accept for curation or reject; accepting never creates an edge. Audited. |
+| Impact UI | Impact page (factor list with flagged markers, two-step neighbourhood graph, chains with reasoning and evidence), Impact panel on signal detail, admin review page. Verified in Chrome, light and dark. |
+
+Known gaps: refining margins, freight and airline costs, hurricanes and the import bill are concepts ATLAS has no series for (shown as "no data yet"). Entity pages do not show Impact yet; it appears on signal detail and the Impact page.
 
 ## Waiting on the product owner
 

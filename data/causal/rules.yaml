@@ -1,0 +1,261 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+#
+# The curated causal rule set (Part 6). Reviewed like code: every change goes through a commit.
+# Rules:
+# - Every edge cites at least one evidence item; an edge without evidence cannot be loaded.
+# - Every evidence quote is copied exactly from the page at `url`, read on `accessed`.
+# - DOCUMENTED_CAUSAL: the mechanism is stated by the cited source (or is an accounting identity
+#   the source defines). CAUSAL_HYPOTHESIS: plausible and curated, but the source only supports
+#   it indirectly; it is worded "may affect".
+# - Statistical co-movement is never a reason to add an edge; the correlation engine may only
+#   suggest candidates for review.
+# - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
+version: 2026-10-03.1
+
+evidence:
+  - id: eia-gasoline-factors
+    title: Factors affecting gasoline prices (Gasoline explained)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/energyexplained/gasoline/factors-affecting-gasoline-prices.php
+    accessed: 2026-10-03
+    quotes:
+      - "The largest component of the retail price of gasoline is the cost of crude oil, and its share of the retail gasoline price varies over time and across regions of the country."
+      - "The retail price of gasoline includes: The cost of crude oil Taxes Refining costs and profits Distribution and marketing"
+      - "Gasoline demand usually increases in the summer, which generally results in higher prices."
+  - id: eia-diesel-factors
+    title: Factors affecting diesel prices (Diesel fuel explained)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/energyexplained/diesel-fuel/factors-affecting-diesel-prices.php
+    accessed: 2026-10-03
+    quotes:
+      - "The cost of crude oil is the largest component in the retail price of diesel fuel"
+      - "If petroleum supply declines unexpectedly as a result of refinery problems or lagging imports, diesel inventories (stocks) may decline rapidly. When stocks are low or falling, some wholesalers and marketers may bid higher for available supplies."
+      - "Because heating oil and diesel fuel are practically the same fuels, changes in demand for one fuel may affect the price of the other fuel."
+  - id: eia-oil-prices
+    title: Oil prices and outlook (Oil and petroleum products explained)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/energyexplained/oil-and-petroleum-products/prices-and-outlook.php
+    accessed: 2026-10-03
+    quotes:
+      - "When spare capacity and inventories are low, a potential supply disruption may have a greater impact on prices than might be expected if we only examine current demand and supply."
+      - "Hurricanes in the Gulf of America can affect oil production and refinery operations in the Gulf region. As a result, U.S. petroleum product prices may increase sharply as supplies from the Gulf to other regions drop."
+  - id: eia-gas-factors
+    title: Factors affecting natural gas prices (Natural gas explained)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/energyexplained/natural-gas/factors-affecting-natural-gas-prices.php
+    accessed: 2026-10-03
+    quotes:
+      - "Three major supply-side factors affect prices: Amount of natural gas production Volume of natural gas in storage Volumes of natural gas imports and exports"
+      - "Hurricanes and other severe weather can affect natural gas supply."
+  - id: eia-hgl-prices
+    title: Prices for hydrocarbon gas liquids (Hydrocarbon gas liquids explained)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/energyexplained/hydrocarbon-gas-liquids/prices-for-hydrocarbon-gas-liquids.php
+    accessed: 2026-10-03
+    quotes:
+      - "Prices for hydrocarbon gas liquids (HGLs) are related to their sources (crude oil and natural gas) and to their demand and supply."
+  - id: eia-refining-outputs
+    title: Refining crude oil — inputs and outputs (Oil and petroleum products explained)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/energyexplained/oil-and-petroleum-products/refining-crude-oil-inputs-and-outputs.php
+    accessed: 2026-10-03
+    quotes:
+      - "Refineries can produce high-value products such as gasoline, diesel fuel, and jet fuel from light crude oil with simple distillation."
+      - "Gasoline accounts for the largest share of total petroleum products produced each year in U.S. petroleum refineries."
+  - id: eia-diesel-use
+    title: Use of diesel (Diesel fuel explained)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/energyexplained/diesel-fuel/use-of-diesel.php
+    accessed: 2026-10-03
+    quotes:
+      - "Most of the products we use are transported by trucks and trains with diesel engines"
+  - id: eia-supply-disposition
+    title: Supply and disposition definitions (Petroleum & other liquids)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/dnav/pet/TblDefs/pet_sum_snd_tbldef2.asp
+    accessed: 2026-10-03
+    quotes:
+      - "field production, plus transfers to crude oil supply, plus biofuels plant net production, plus refinery and blender net production, plus imports, plus net receipts, plus adjustments, minus stock change, minus refinery and blender net inputs, minus exports."
+      - "Stock Change The difference between stocks at the beginning of the month and stocks at the end of the month."
+  - id: doe-spr
+    title: Strategic Petroleum Reserve
+    publisher: U.S. Department of Energy, Office of Cybersecurity, Energy Security, and Emergency Response
+    url: https://www.energy.gov/ceser/strategic-petroleum-reserve
+    accessed: 2026-10-03
+    quotes:
+      - "Historically , the President has authorized emergency releases from the SPR on four occasions."
+  - id: bts-airline-fuel
+    title: Airline Fuel Cost and Consumption (U.S. carriers)
+    publisher: U.S. Bureau of Transportation Statistics
+    url: https://www.transtats.bts.gov/fuel.asp
+    accessed: 2026-10-03
+    quotes:
+      - "Airline Fuel Cost and Consumption"
+  - id: ppac-indian-basket
+    title: Crude oil FOB price (Indian basket), table posted 01.10.2026, notes
+    publisher: Petroleum Planning & Analysis Cell, Government of India
+    url: https://ppac.gov.in/download.php?file=reports/1790833982_Crude_PP_1_a_InternationalPrice(C)_01.10.2026.xlsx
+    accessed: 2026-10-03
+    quotes:
+      - "The Indian basket of Crude Oil represents a derived basket comprising of Sweet grade (Brent Dated) and Sour grade (Oman & Dubai average) of Crude oil imported by Indian refineries during each month."
+  - id: ppac-snapshot-aug-2026
+    title: Snapshot of India's Oil & Gas data, August 2026
+    publisher: Petroleum Planning & Analysis Cell, Government of India
+    url: https://ppac.gov.in/download.php?file=rep_studies/1790418308_Final_Snapshot_of_Indias_Oil_Gas_data_augpages.pdf
+    accessed: 2026-10-03
+    quotes:
+      - "Total indigenous crude oil processed was 2.2 MMT and total Imported crude oil processed was 19.9 by all Indian refineries (PSU+JV+PVT)."
+      - "Out of which, crude oil imports constitutes $11.7 billion, LNG imports $1.2 billion and the exports were $ 5.0 billion during Aug 2026."
+      - "Decrease in POL products imports during April-August FY2026-27 was mainly due to reduction in imports of liquefied petroleum gas (LPG), petcoke and fuel oil (FO) etc."
+  - id: ppac-gas-balance
+    title: Snapshot of India's Oil & Gas data, August 2026 — natural gas balance table
+    publisher: Petroleum Planning & Analysis Cell, Government of India
+    url: https://ppac.gov.in/download.php?file=rep_studies/1790418308_Final_Snapshot_of_Indias_Oil_Gas_data_augpages.pdf
+    accessed: 2026-10-03
+    quotes:
+      - "(b) Net production"
+      - "(c) LNG import"
+      - "(d) Total consumption including internal consumption (b+c)"
+  - id: ppac-consumption-notes
+    title: Snapshot of India's Oil & Gas data, August 2026 — consumption and processing
+    publisher: Petroleum Planning & Analysis Cell, Government of India
+    url: https://ppac.gov.in/download.php?file=rep_studies/1790418308_Final_Snapshot_of_Indias_Oil_Gas_data_augpages.pdf
+    accessed: 2026-10-03
+    quotes:
+      - "Total Crude oil processed during August 2026 was 22 MMT"
+      - "The consumption of petroleum products during Aug'26, with a volume of 18.6 MMT"
+
+# Nodes are the factors chains run through. `metrics` (and `country`) bind a node to the series
+# ATLAS has for it, so a chain can show current data and signals; a node without metrics is a
+# concept ATLAS has no data for yet (shown as such).
+nodes:
+  - {id: crude_benchmarks, name: Crude oil benchmark prices, kind: price, metrics: [crude_spot_price, crude_monthly_average_price], commodities: [brent, wti, dubai], description: "Brent, WTI and Dubai."}
+  - {id: indian_basket, name: Indian crude basket price, kind: price, metrics: [crude_monthly_average_price], commodities: [indian_basket], description: "PPAC's monthly average of Brent Dated and Oman/Dubai, weighted by Indian refiners' imports."}
+  - {id: us_gasoline_price, name: US gasoline prices, kind: price, country: US, metrics: [gasoline_spot_price]}
+  - {id: us_diesel_price, name: US diesel prices, kind: price, country: US, metrics: [diesel_spot_price]}
+  - {id: us_jet_price, name: US jet fuel prices, kind: price, country: US, metrics: [jet_fuel_spot_price]}
+  - {id: us_propane_price, name: US propane prices, kind: price, country: US, metrics: [propane_spot_price]}
+  - {id: henry_hub, name: US natural gas price (Henry Hub), kind: price, country: US, metrics: [natural_gas_spot_price, natural_gas_monthly_average_price]}
+  - {id: refining_margins, name: Refining margins, kind: concept, description: "Product prices minus the cost of crude (crack spreads). ATLAS does not compute them yet."}
+  - {id: us_crude_stocks, name: US commercial crude stocks, kind: stock, country: US, metrics: [crude_stocks_commercial]}
+  - {id: us_spr, name: US Strategic Petroleum Reserve, kind: stock, country: US, metrics: [crude_stocks_spr]}
+  - {id: us_refinery_runs, name: US refinery runs, kind: flow, country: US, metrics: [refinery_utilization, refinery_crude_input_rate]}
+  - {id: us_crude_imports, name: US crude imports, kind: flow, country: US, metrics: [crude_imports_rate]}
+  - {id: us_crude_exports, name: US crude exports, kind: flow, country: US, metrics: [crude_exports_rate]}
+  - {id: us_crude_production, name: US crude production, kind: flow, country: US, metrics: [crude_production_rate]}
+  - {id: us_gasoline_stocks, name: US gasoline stocks, kind: stock, country: US, metrics: [gasoline_stocks]}
+  - {id: us_distillate_stocks, name: US distillate (diesel) stocks, kind: stock, country: US, metrics: [distillate_stocks]}
+  - {id: us_gasoline_demand, name: US gasoline demand, kind: flow, country: US, metrics: [gasoline_supplied_rate]}
+  - {id: us_distillate_demand, name: US distillate demand, kind: flow, country: US, metrics: [distillate_supplied_rate]}
+  - {id: us_gas_storage, name: US natural gas storage, kind: stock, country: US, metrics: [natural_gas_storage]}
+  - {id: gulf_hurricanes, name: Gulf of Mexico hurricanes, kind: event, description: "Severe weather in the Gulf (EIA now calls it the Gulf of America)."}
+  - {id: airline_fuel_costs, name: Airline fuel costs, kind: concept}
+  - {id: freight_costs, name: Road and rail freight costs, kind: concept}
+  - {id: india_crude_imports, name: India crude imports, kind: flow, country: IN, metrics: [crude_imports_volume]}
+  - {id: india_refinery_runs, name: India refinery runs, kind: flow, country: IN, metrics: [refinery_crude_processed_volume, refinery_intake_volume, facility_crude_processed_volume]}
+  - {id: india_import_bill, name: India oil and gas import bill, kind: concept}
+  - {id: india_product_demand, name: India petroleum product demand, kind: flow, country: IN, metrics: [products_consumption_volume, diesel_consumption_volume, gasoline_consumption_volume, jet_fuel_consumption_volume]}
+  - {id: india_product_exports, name: India product exports, kind: flow, country: IN, metrics: [products_exports_volume, diesel_exports_volume, gasoline_exports_volume, jet_fuel_exports_volume]}
+  - {id: india_lpg_demand, name: India LPG demand, kind: flow, country: IN, metrics: [lpg_consumption_volume]}
+  - {id: india_lpg_imports, name: India LPG imports, kind: flow, country: IN, metrics: [lpg_imports_volume]}
+  - {id: india_product_imports, name: India product imports, kind: flow, country: IN, metrics: [products_imports_volume]}
+  - {id: india_lng_imports, name: India LNG imports, kind: flow, country: IN, metrics: [lng_imports_volume]}
+  - {id: india_gas_production, name: India natural gas production, kind: flow, country: IN, metrics: [natural_gas_production_volume]}
+  - {id: india_gas_consumption, name: India natural gas consumption, kind: flow, country: IN, metrics: [natural_gas_consumption_volume]}
+
+edges:
+  # ---- prices: crude to products
+  - {id: crude-to-us-gasoline, from: crude_benchmarks, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
+     methodology: "Crude oil is the largest cost component of gasoline (about half of the retail price, 2016-2025).", evidence: [eia-gasoline-factors]}
+  - {id: crude-to-us-diesel, from: crude_benchmarks, to: us_diesel_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
+     methodology: "Crude oil is the largest cost component of diesel (about 51% of the retail price, 2004-2025).", evidence: [eia-diesel-factors]}
+  - {id: crude-to-us-jet, from: crude_benchmarks, to: us_jet_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: medium,
+     methodology: "Jet fuel is a refined product of crude oil; as for gasoline and diesel, crude is its main input cost.", evidence: [eia-refining-outputs]}
+  - {id: crude-to-us-propane, from: crude_benchmarks, to: us_propane_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 60], strength: moderate, scope: US, confidence: medium,
+     methodology: "Propane is a hydrocarbon gas liquid; EIA relates HGL prices to their sources, crude oil and natural gas.", evidence: [eia-hgl-prices]}
+  - {id: gas-to-us-propane, from: henry_hub, to: us_propane_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 60], strength: weak, scope: US, confidence: low,
+     methodology: "HGL prices are related to natural gas prices; since 2009 the link has weakened as US propane is priced for export.", evidence: [eia-hgl-prices]}
+  - {id: crude-to-indian-basket, from: crude_benchmarks, to: indian_basket, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 0], strength: strong, scope: IN, confidence: high,
+     methodology: "By construction: the Indian basket is a weighted average of Brent Dated and Oman/Dubai.", evidence: [ppac-indian-basket]}
+  - {id: diesel-to-us-diesel-heating, from: us_distillate_demand, to: us_diesel_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: moderate, scope: US, confidence: medium,
+     methodology: "Diesel and heating oil are practically the same fuel, so demand for either moves the price of both.", evidence: [eia-diesel-factors]}
+  # ---- prices to costs
+  - {id: jet-to-airline-costs, from: us_jet_price, to: airline_fuel_costs, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 90], strength: strong, scope: "US airlines", confidence: medium,
+     methodology: "Airline fuel cost is gallons consumed times the price paid; BTS reports both for US carriers. Hedging delays and dampens the effect.", evidence: [bts-airline-fuel]}
+  - {id: diesel-to-freight-costs, from: us_diesel_price, to: freight_costs, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [0, 90], strength: moderate, scope: "US freight", confidence: medium,
+     methodology: "Most goods move by diesel trucks and trains, so diesel is a direct operating cost of freight; fuel surcharges pass part of it on.", evidence: [eia-diesel-use]}
+  # ---- refining margins
+  - {id: gasoline-to-margins, from: us_gasoline_price, to: refining_margins, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 0], strength: strong, scope: US, confidence: high,
+     methodology: "By definition a refining margin is product value minus crude cost; EIA lists refining costs and profits as a component of the retail price.", evidence: [eia-gasoline-factors]}
+  - {id: diesel-to-margins, from: us_diesel_price, to: refining_margins, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 0], strength: strong, scope: US, confidence: high,
+     methodology: "By definition a refining margin is product value minus crude cost.", evidence: [eia-diesel-factors]}
+  - {id: crude-to-margins, from: crude_benchmarks, to: refining_margins, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 0], strength: moderate, scope: global, confidence: medium,
+     methodology: "Crude is the refiner's input cost: with product prices unchanged, dearer crude narrows the margin.", evidence: [eia-gasoline-factors, eia-diesel-factors]}
+  - {id: margins-to-us-runs, from: refining_margins, to: us_refinery_runs, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [7, 60], strength: moderate, scope: US, confidence: low,
+     methodology: "Refiners have an incentive to run harder when margins are wide; capacity, maintenance and outages limit how much.", evidence: [eia-refining-outputs]}
+  - {id: margins-to-india-exports, from: refining_margins, to: india_product_exports, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [30, 90], strength: weak, scope: IN, confidence: low,
+     methodology: "Indian export refiners (Jamnagar, Vadinar) sell into international product markets, where margins set the reward for exporting.", evidence: [eia-refining-outputs]}
+  # ---- US crude balance (accounting identity)
+  - {id: us-runs-to-crude-stocks, from: us_refinery_runs, to: us_crude_stocks, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 7], strength: strong, scope: US, confidence: high,
+     methodology: "Supply and disposition identity: crude put into refineries leaves storage.", evidence: [eia-supply-disposition]}
+  - {id: us-imports-to-crude-stocks, from: us_crude_imports, to: us_crude_stocks, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 7], strength: strong, scope: US, confidence: high,
+     methodology: "Supply and disposition identity: imports add to supply; what is not used is a stock change.", evidence: [eia-supply-disposition]}
+  - {id: us-production-to-crude-stocks, from: us_crude_production, to: us_crude_stocks, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 7], strength: moderate, scope: US, confidence: high,
+     methodology: "Supply and disposition identity: field production adds to supply.", evidence: [eia-supply-disposition]}
+  - {id: us-exports-to-crude-stocks, from: us_crude_exports, to: us_crude_stocks, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 7], strength: strong, scope: US, confidence: high,
+     methodology: "Supply and disposition identity: exports leave the domestic balance.", evidence: [eia-supply-disposition]}
+  - {id: spr-to-crude-stocks, from: us_spr, to: us_crude_stocks, class: CAUSAL_HYPOTHESIS, sign: -1, lag_days: [7, 60], strength: moderate, scope: US, confidence: medium,
+     methodology: "Emergency SPR sales move government crude into the commercial market, so a falling SPR can add to commercial supply.", evidence: [doe-spr]}
+  - {id: crude-stocks-to-crude-price, from: us_crude_stocks, to: crude_benchmarks, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 30], strength: weak, scope: global, confidence: medium,
+     methodology: "Low inventories make prices more sensitive to supply disruptions.", evidence: [eia-oil-prices]}
+  # ---- US products balance
+  - {id: us-runs-to-gasoline-stocks, from: us_refinery_runs, to: us_gasoline_stocks, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 14], strength: strong, scope: US, confidence: high,
+     methodology: "Supply and disposition identity: refinery production adds to product supply; gasoline is the largest share of US refinery output.", evidence: [eia-supply-disposition, eia-refining-outputs]}
+  - {id: us-runs-to-distillate-stocks, from: us_refinery_runs, to: us_distillate_stocks, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 14], strength: strong, scope: US, confidence: high,
+     methodology: "Supply and disposition identity: refinery production adds to distillate supply.", evidence: [eia-supply-disposition]}
+  - {id: us-gasoline-demand-to-stocks, from: us_gasoline_demand, to: us_gasoline_stocks, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 7], strength: strong, scope: US, confidence: high,
+     methodology: "Supply and disposition identity: product supplied (demand) draws on stocks.", evidence: [eia-supply-disposition]}
+  - {id: us-distillate-demand-to-stocks, from: us_distillate_demand, to: us_distillate_stocks, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 7], strength: strong, scope: US, confidence: high,
+     methodology: "Supply and disposition identity: product supplied (demand) draws on stocks.", evidence: [eia-supply-disposition]}
+  - {id: us-gasoline-demand-to-price, from: us_gasoline_demand, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: moderate, scope: US, confidence: medium,
+     methodology: "Seasonal demand: summer driving raises gasoline prices.", evidence: [eia-gasoline-factors]}
+  - {id: us-gasoline-stocks-to-price, from: us_gasoline_stocks, to: us_gasoline_price, class: CAUSAL_HYPOTHESIS, sign: -1, lag_days: [0, 30], strength: moderate, scope: US, confidence: medium,
+     methodology: "As EIA describes for diesel, low or falling product stocks lead buyers to bid more for available supply.", evidence: [eia-diesel-factors]}
+  - {id: us-distillate-stocks-to-price, from: us_distillate_stocks, to: us_diesel_price, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 30], strength: moderate, scope: US, confidence: high,
+     methodology: "When diesel stocks are low or falling, wholesalers and marketers bid higher for available supplies.", evidence: [eia-diesel-factors]}
+  # ---- natural gas
+  - {id: gas-storage-to-henry-hub, from: us_gas_storage, to: henry_hub, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 30], strength: moderate, scope: US, confidence: high,
+     methodology: "The volume of gas in storage is one of the three supply-side factors EIA lists for natural gas prices.", evidence: [eia-gas-factors]}
+  # ---- hurricanes
+  - {id: hurricanes-to-us-runs, from: gulf_hurricanes, to: us_refinery_runs, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 30], strength: strong, scope: "US Gulf Coast", confidence: high,
+     methodology: "Gulf hurricanes can shut refinery operations in the region.", evidence: [eia-oil-prices]}
+  - {id: hurricanes-to-us-production, from: gulf_hurricanes, to: us_crude_production, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 30], strength: moderate, scope: "US Gulf Coast", confidence: high,
+     methodology: "Gulf hurricanes can shut offshore oil production.", evidence: [eia-oil-prices]}
+  - {id: hurricanes-to-us-gasoline, from: gulf_hurricanes, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
+     methodology: "Product prices may increase sharply as supplies from the Gulf to other regions drop.", evidence: [eia-oil-prices]}
+  - {id: hurricanes-to-henry-hub, from: gulf_hurricanes, to: henry_hub, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: moderate, scope: US, confidence: medium,
+     methodology: "Hurricanes can disrupt natural gas supply (as in 2005).", evidence: [eia-gas-factors]}
+  # ---- India crude
+  - {id: india-runs-to-imports, from: india_refinery_runs, to: india_crude_imports, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 60], strength: strong, scope: IN, confidence: high,
+     methodology: "About nine tenths of the crude Indian refiners process is imported (19.9 of 22 MMT in August 2026), so runs set import needs.", evidence: [ppac-snapshot-aug-2026]}
+  - {id: india-basket-to-bill, from: indian_basket, to: india_import_bill, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 60], strength: strong, scope: IN, confidence: high,
+     methodology: "The import bill is volume times price; crude is its largest part ($11.7 billion of the August 2026 bill).", evidence: [ppac-snapshot-aug-2026, ppac-indian-basket]}
+  - {id: india-imports-to-bill, from: india_crude_imports, to: india_import_bill, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: IN, confidence: high,
+     methodology: "The import bill is volume times price.", evidence: [ppac-snapshot-aug-2026]}
+  - {id: india-lng-to-bill, from: india_lng_imports, to: india_import_bill, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: weak, scope: IN, confidence: high,
+     methodology: "LNG imports are part of the oil and gas import bill ($1.2 billion in August 2026).", evidence: [ppac-snapshot-aug-2026]}
+  - {id: india-demand-to-runs, from: india_product_demand, to: india_refinery_runs, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [0, 60], strength: moderate, scope: IN, confidence: medium,
+     methodology: "Indian refiners mainly supply the domestic market (22 MMT processed against 18.6 MMT consumed in August 2026).", evidence: [ppac-consumption-notes]}
+  - {id: india-runs-to-exports, from: india_refinery_runs, to: india_product_exports, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [0, 30], strength: moderate, scope: IN, confidence: low,
+     methodology: "What refiners produce beyond domestic demand is available for export.", evidence: [ppac-snapshot-aug-2026]}
+  # ---- India LPG and gas
+  - {id: india-lpg-imports-to-product-imports, from: india_lpg_imports, to: india_product_imports, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 0], strength: strong, scope: IN, confidence: high,
+     methodology: "LPG is part of product imports; PPAC attributes the 2026 fall in product imports mainly to lower LPG imports.", evidence: [ppac-snapshot-aug-2026]}
+  - {id: india-lpg-imports-to-demand, from: india_lpg_imports, to: india_lpg_demand, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [0, 60], strength: moderate, scope: IN, confidence: medium,
+     methodology: "Imports supply a large share of Indian LPG; when imports fall, less is available to sell.", evidence: [ppac-snapshot-aug-2026, ppac-consumption-notes]}
+  - {id: india-lng-to-gas-consumption, from: india_lng_imports, to: india_gas_consumption, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 0], strength: strong, scope: IN, confidence: high,
+     methodology: "By PPAC's definition: consumption = net production + LNG imports.", evidence: [ppac-gas-balance]}
+  - {id: india-gas-production-to-consumption, from: india_gas_production, to: india_gas_consumption, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 0], strength: strong, scope: IN, confidence: high,
+     methodology: "By PPAC's definition: consumption = net production + LNG imports.", evidence: [ppac-gas-balance]}

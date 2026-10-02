@@ -87,6 +87,11 @@ and only rows from visible sources are returned.
 | Method and path | Permission | Notes |
 |---|---|---|
 | `GET /signals?region=both\|us\|in&commodity=all\|crude\|products\|gas&range=7d\|30d\|90d\|1y&limit=` | `data:read` | Ranked by severity × metric importance × recency × confidence; latest signal per series; related signals grouped into clusters |
+| `GET /impact/graph` | `data:read` | Curated factors and published (evidenced) edges with class, sign, lag, wording, evidence and last quote check |
+| `GET /impact/nodes/{id}/chains?direction=downstream\|upstream&depth=` | `data:read` | Ordered chains, depth ≤ 3, cycle-protected |
+| `GET /series/{id}/impact` | `data:read` | The series' factors, what it may affect and what may drive it |
+| `GET /admin/relationship-candidates?status=` | operator | Statistical candidates for curation |
+| `POST /admin/relationship-candidates/{id}/decision` | operator | `accepted_for_curation` or `rejected`, with a note; never creates an edge; audited |
 | `GET /signals?…&entity_id=` | `data:read` | The same feed limited to one entity and everything inside it |
 | `GET /signals/export?region=&commodity=&range=` | `data:read` + plan `exports` | The feed as CSV; only signals whose licence allows derived use. Audited (`signals.exported`) and metered. |
 | `GET /signals/{id}` | `data:read` | Calculation, baseline, window, params, history for the chart, earlier versions; provenance of this signal's own dataset only |

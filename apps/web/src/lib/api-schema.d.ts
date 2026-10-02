@@ -77,6 +77,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/relationship-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Relationship Candidates
+         * @description Statistical links between impact nodes with no curated edge, for a curator to review.
+         */
+        get: operations["relationship_candidates_api_v1_admin_relationship_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/relationship-candidates/{candidate_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Candidate
+         * @description Accepting marks the pair for curation; it never creates a causal edge. Edges are added
+         *     only by editing data/causal/rules.yaml with evidence, reviewed like code.
+         */
+        post: operations["decide_candidate_api_v1_admin_relationship_candidates__candidate_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/runs/{run_id}": {
         parameters: {
             query?: never;
@@ -370,6 +411,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/impact/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Impact Graph */
+        get: operations["impact_graph_api_v1_impact_graph_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/impact/nodes/{node_id}/chains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Node Chains */
+        get: operations["node_chains_api_v1_impact_nodes__node_id__chains_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/map/layers": {
         parameters: {
             query?: never;
@@ -628,6 +703,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/series/{series_id}/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Series Impact
+         * @description What this series may affect, and what may be driving it, through curated edges only.
+         */
+        get: operations["series_impact_api_v1_series__series_id__impact_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/series/{series_id}/observations": {
         parameters: {
             query?: never;
@@ -857,6 +952,73 @@ export interface components {
             /** Target Type */
             target_type: string | null;
         };
+        /** CandidateOut */
+        CandidateOut: {
+            /** Decided At */
+            decided_at: string | null;
+            /** Follower Name */
+            follower_name: string;
+            /**
+             * Follower Series Id
+             * Format: uuid
+             */
+            follower_series_id: string;
+            /** Frequency */
+            frequency: string;
+            /** From Name */
+            from_name: string;
+            /** From Node */
+            from_node: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lag */
+            lag: number;
+            /** Leader Name */
+            leader_name: string;
+            /**
+             * Leader Series Id
+             * Format: uuid
+             */
+            leader_series_id: string;
+            /** N */
+            n: number;
+            /** Note */
+            note: string | null;
+            /** R Pearson */
+            r_pearson: number;
+            /** Statistical Sentence */
+            statistical_sentence: string;
+            /** Status */
+            status: string;
+            /**
+             * Suggested At
+             * Format: date-time
+             */
+            suggested_at: string;
+            /** To Name */
+            to_name: string;
+            /** To Node */
+            to_node: string;
+        };
+        /** Chain */
+        Chain: {
+            /** Edge Ids */
+            edge_ids: string[];
+            /** Lag Days Max */
+            lag_days_max: number;
+            /** Lag Days Min */
+            lag_days_min: number;
+            /** Node Ids */
+            node_ids: string[];
+            /** Steps */
+            steps: components["schemas"]["EdgeOut"][];
+            /** Summary */
+            summary: string;
+            weakest_confidence: components["schemas"]["Confidence"];
+        };
         /** ChildSummary */
         ChildSummary: {
             /** Count */
@@ -973,6 +1135,16 @@ export interface components {
             source: string;
             status: components["schemas"]["Status"];
         };
+        /** Decision */
+        Decision: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "accepted_for_curation" | "rejected";
+            /** Note */
+            note?: string | null;
+        };
         /** DevLogin */
         DevLogin: {
             /**
@@ -985,6 +1157,39 @@ export interface components {
              * @default
              */
             name: string;
+        };
+        /** EdgeOut */
+        EdgeOut: {
+            /** Caveat */
+            caveat: string;
+            confidence: components["schemas"]["Confidence"];
+            /** Direction Text */
+            direction_text: string;
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceOut"][];
+            /** From Node */
+            from_node: string;
+            /** Id */
+            id: string;
+            /** Lag Days Max */
+            lag_days_max: number;
+            /** Lag Days Min */
+            lag_days_min: number;
+            /** Methodology */
+            methodology: string;
+            relationship_class: components["schemas"]["RelationshipClass"];
+            /** Scope */
+            scope: string;
+            /** Sentence */
+            sentence: string;
+            /** Sign */
+            sign: number;
+            /** Strength */
+            strength: string;
+            /** Timing Text */
+            timing_text: string;
+            /** To Node */
+            to_node: string;
         };
         /** EntityDetail */
         EntityDetail: {
@@ -1154,6 +1359,28 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** EvidenceOut */
+        EvidenceOut: {
+            /**
+             * Accessed On
+             * Format: date
+             */
+            accessed_on: string;
+            /** Id */
+            id: string;
+            /** Last Check Ok */
+            last_check_ok: boolean | null;
+            /** Last Checked At */
+            last_checked_at: string | null;
+            /** Publisher */
+            publisher: string;
+            /** Quotes */
+            quotes: string[];
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1175,6 +1402,15 @@ export interface components {
             period: string;
             /** Value */
             value: number;
+        };
+        /** ImpactGraph */
+        ImpactGraph: {
+            /** Edges */
+            edges: components["schemas"]["EdgeOut"][];
+            /** Nodes */
+            nodes: components["schemas"]["NodeOut"][];
+            /** Rules Version */
+            rules_version: string | null;
         };
         /** InvitationCreate */
         InvitationCreate: {
@@ -1414,6 +1650,39 @@ export interface components {
             type: string;
             /** Type Name */
             type_name: string;
+        };
+        /** NodeOut */
+        NodeOut: {
+            /** Country */
+            country: string | null;
+            /** Description */
+            description: string | null;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            latest_signal: components["schemas"]["NodeSignal"] | null;
+            /** Name */
+            name: string;
+            /** Series Ids */
+            series_ids: string[];
+        };
+        /** NodeSignal */
+        NodeSignal: {
+            /** Headline */
+            headline: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Severity */
+            severity: string;
         };
         /** OrganizationOut */
         OrganizationOut: {
@@ -1786,6 +2055,15 @@ export interface components {
             points: components["schemas"]["Point"][];
             series: components["schemas"]["SeriesSummary"];
         };
+        /** SeriesImpact */
+        SeriesImpact: {
+            /** Downstream */
+            downstream: components["schemas"]["Chain"][];
+            /** Nodes */
+            nodes: components["schemas"]["NodeOut"][];
+            /** Upstream */
+            upstream: components["schemas"]["Chain"][];
+        };
         /** SeriesSummary */
         SeriesSummary: {
             /** Dataset Id */
@@ -2152,6 +2430,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["QuarantineRow"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    relationship_candidates_api_v1_admin_relationship_candidates_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "accepted_for_curation" | "rejected") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_candidate_api_v1_admin_relationship_candidates__candidate_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Decision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -2658,6 +3000,60 @@ export interface operations {
             };
         };
     };
+    impact_graph_api_v1_impact_graph_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpactGraph"];
+                };
+            };
+        };
+    };
+    node_chains_api_v1_impact_nodes__node_id__chains_get: {
+        parameters: {
+            query?: {
+                direction?: "downstream" | "upstream";
+                depth?: number;
+            };
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Chain"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     map_layers_api_v1_map_layers_get: {
         parameters: {
             query?: never;
@@ -3139,6 +3535,37 @@ export interface operations {
                 };
                 content: {
                     "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    series_impact_api_v1_series__series_id__impact_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                series_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesImpact"];
                 };
             };
             /** @description Validation Error */

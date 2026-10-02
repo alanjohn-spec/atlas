@@ -19,6 +19,7 @@ from atlas_api.routers import (
     auth,
     data,
     health,
+    impact,
     me,
     organizations,
     signals,
@@ -64,7 +65,7 @@ def create_app(settings: Settings | None = None, *, google: AuthProvider | None 
     middleware.install(app, settings)
 
     api = APIRouter(prefix=API_PREFIX)
-    for module in (health, auth, me, organizations, account, world, data, signals, admin):
+    for module in (health, auth, me, organizations, account, world, data, signals, impact, admin):
         api.include_router(module.router)
     if settings.dev_login and local:  # Settings already refuses dev_login outside local
         api.include_router(auth.dev_router)

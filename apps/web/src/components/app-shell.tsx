@@ -4,7 +4,7 @@
 "use client";
 
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Bell, Check, ChevronDown, Compass, Gauge, Keyboard, LogOut, MessageSquareText, Search } from "lucide-react";
+import { Bell, Check, ChevronDown, Compass, Gauge, Keyboard, LogOut, MessageSquareText, Network, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -21,6 +21,7 @@ import { Wordmark } from "./wordmark";
 const NAV = [
   { href: "/overview", label: "Overview", icon: Gauge, key: "g o" },
   { href: "/explore", label: "Explore", icon: Compass, key: "g e" },
+  { href: "/impact", label: "Impact", icon: Network, key: "g i" },
   { href: "/ask", label: "Ask", icon: MessageSquareText, key: null },
   { href: "/watchlists", label: "Watchlists", icon: Bell, key: "g w" },
 ] as const;

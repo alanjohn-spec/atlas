@@ -237,6 +237,174 @@
         "title": "AuditRecord",
         "type": "object"
       },
+      "CandidateOut": {
+        "properties": {
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "follower_name": {
+            "title": "Follower Name",
+            "type": "string"
+          },
+          "follower_series_id": {
+            "format": "uuid",
+            "title": "Follower Series Id",
+            "type": "string"
+          },
+          "frequency": {
+            "title": "Frequency",
+            "type": "string"
+          },
+          "from_name": {
+            "title": "From Name",
+            "type": "string"
+          },
+          "from_node": {
+            "title": "From Node",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lag": {
+            "title": "Lag",
+            "type": "integer"
+          },
+          "leader_name": {
+            "title": "Leader Name",
+            "type": "string"
+          },
+          "leader_series_id": {
+            "format": "uuid",
+            "title": "Leader Series Id",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "r_pearson": {
+            "title": "R Pearson",
+            "type": "number"
+          },
+          "statistical_sentence": {
+            "title": "Statistical Sentence",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "suggested_at": {
+            "format": "date-time",
+            "title": "Suggested At",
+            "type": "string"
+          },
+          "to_name": {
+            "title": "To Name",
+            "type": "string"
+          },
+          "to_node": {
+            "title": "To Node",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from_node",
+          "from_name",
+          "to_node",
+          "to_name",
+          "leader_series_id",
+          "leader_name",
+          "follower_series_id",
+          "follower_name",
+          "r_pearson",
+          "lag",
+          "frequency",
+          "n",
+          "status",
+          "note",
+          "decided_at",
+          "suggested_at",
+          "statistical_sentence"
+        ],
+        "title": "CandidateOut",
+        "type": "object"
+      },
+      "Chain": {
+        "properties": {
+          "edge_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Edge Ids",
+            "type": "array"
+          },
+          "lag_days_max": {
+            "title": "Lag Days Max",
+            "type": "integer"
+          },
+          "lag_days_min": {
+            "title": "Lag Days Min",
+            "type": "integer"
+          },
+          "node_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Node Ids",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "weakest_confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          }
+        },
+        "required": [
+          "node_ids",
+          "edge_ids",
+          "steps",
+          "weakest_confidence",
+          "lag_days_min",
+          "lag_days_max",
+          "summary"
+        ],
+        "title": "Chain",
+        "type": "object"
+      },
       "ChildSummary": {
         "properties": {
           "count": {
@@ -603,6 +771,35 @@
         "title": "DatasetHealth",
         "type": "object"
       },
+      "Decision": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "accepted_for_curation",
+              "rejected"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "Decision",
+        "type": "object"
+      },
       "DevLogin": {
         "additionalProperties": false,
         "properties": {
@@ -622,6 +819,95 @@
           "email"
         ],
         "title": "DevLogin",
+        "type": "object"
+      },
+      "EdgeOut": {
+        "properties": {
+          "caveat": {
+            "title": "Caveat",
+            "type": "string"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "direction_text": {
+            "title": "Direction Text",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceOut"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "from_node": {
+            "title": "From Node",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lag_days_max": {
+            "title": "Lag Days Max",
+            "type": "integer"
+          },
+          "lag_days_min": {
+            "title": "Lag Days Min",
+            "type": "integer"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "relationship_class": {
+            "$ref": "#/components/schemas/RelationshipClass"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "sign": {
+            "title": "Sign",
+            "type": "integer"
+          },
+          "strength": {
+            "title": "Strength",
+            "type": "string"
+          },
+          "timing_text": {
+            "title": "Timing Text",
+            "type": "string"
+          },
+          "to_node": {
+            "title": "To Node",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from_node",
+          "to_node",
+          "relationship_class",
+          "sign",
+          "lag_days_min",
+          "lag_days_max",
+          "strength",
+          "scope",
+          "confidence",
+          "methodology",
+          "sentence",
+          "direction_text",
+          "timing_text",
+          "caveat",
+          "evidence"
+        ],
+        "title": "EdgeOut",
         "type": "object"
       },
       "EntityDetail": {
@@ -1129,6 +1415,73 @@
         "title": "EventOut",
         "type": "object"
       },
+      "EvidenceOut": {
+        "properties": {
+          "accessed_on": {
+            "format": "date",
+            "title": "Accessed On",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_check_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Check Ok"
+          },
+          "last_checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Checked At"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "quotes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Quotes",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "publisher",
+          "url",
+          "accessed_on",
+          "quotes",
+          "last_checked_at",
+          "last_check_ok"
+        ],
+        "title": "EvidenceOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1183,6 +1536,42 @@
           "value"
         ],
         "title": "HistoryPoint",
+        "type": "object"
+      },
+      "ImpactGraph": {
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeOut"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NodeOut"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "rules_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules Version"
+          }
+        },
+        "required": [
+          "rules_version",
+          "nodes",
+          "edges"
+        ],
+        "title": "ImpactGraph",
         "type": "object"
       },
       "InvitationCreate": {
@@ -1842,6 +2231,103 @@
           "distance_km"
         ],
         "title": "NearbyHit",
+        "type": "object"
+      },
+      "NodeOut": {
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "latest_signal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeSignal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "series_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Series Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "country",
+          "description",
+          "series_ids",
+          "latest_signal"
+        ],
+        "title": "NodeOut",
+        "type": "object"
+      },
+      "NodeSignal": {
+        "properties": {
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "headline",
+          "severity",
+          "period_start"
+        ],
+        "title": "NodeSignal",
         "type": "object"
       },
       "OrganizationOut": {
@@ -2888,6 +3374,38 @@
         "title": "SeriesData",
         "type": "object"
       },
+      "SeriesImpact": {
+        "properties": {
+          "downstream": {
+            "items": {
+              "$ref": "#/components/schemas/Chain"
+            },
+            "title": "Downstream",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NodeOut"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "upstream": {
+            "items": {
+              "$ref": "#/components/schemas/Chain"
+            },
+            "title": "Upstream",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nodes",
+          "downstream",
+          "upstream"
+        ],
+        "title": "SeriesImpact",
+        "type": "object"
+      },
       "SeriesSummary": {
         "properties": {
           "dataset_id": {
@@ -3788,6 +4306,112 @@
         ]
       }
     },
+    "/api/v1/admin/relationship-candidates": {
+      "get": {
+        "description": "Statistical links between impact nodes with no curated edge, for a curator to review.",
+        "operationId": "relationship_candidates_api_v1_admin_relationship_candidates_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "accepted_for_curation",
+                    "rejected"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CandidateOut"
+                  },
+                  "title": "Response Relationship Candidates Api V1 Admin Relationship Candidates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Relationship Candidates",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/relationship-candidates/{candidate_id}/decision": {
+      "post": {
+        "description": "Accepting marks the pair for curation; it never creates a causal edge. Edges are added\nonly by editing data/causal/rules.yaml with evidence, reviewed like code.",
+        "operationId": "decide_candidate_api_v1_admin_relationship_candidates__candidate_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Candidate",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/runs/{run_id}": {
       "get": {
         "operationId": "run_detail_api_v1_admin_runs__run_id__get",
@@ -4559,6 +5183,99 @@
         ]
       }
     },
+    "/api/v1/impact/graph": {
+      "get": {
+        "operationId": "impact_graph_api_v1_impact_graph_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactGraph"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Impact Graph",
+        "tags": [
+          "impact"
+        ]
+      }
+    },
+    "/api/v1/impact/nodes/{node_id}/chains": {
+      "get": {
+        "operationId": "node_chains_api_v1_impact_nodes__node_id__chains_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "default": "downstream",
+              "enum": [
+                "downstream",
+                "upstream"
+              ],
+              "title": "Direction",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "depth",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "maximum": 3,
+              "minimum": 1,
+              "title": "Depth",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Chain"
+                  },
+                  "title": "Response Node Chains Api V1 Impact Nodes  Node Id  Chains Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Node Chains",
+        "tags": [
+          "impact"
+        ]
+      }
+    },
     "/api/v1/map/layers": {
       "get": {
         "operationId": "map_layers_api_v1_map_layers_get",
@@ -5247,6 +5964,50 @@
         "summary": "Export Series",
         "tags": [
           "data"
+        ]
+      }
+    },
+    "/api/v1/series/{series_id}/impact": {
+      "get": {
+        "description": "What this series may affect, and what may be driving it, through curated edges only.",
+        "operationId": "series_impact_api_v1_series__series_id__impact_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "series_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Series Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesImpact"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Series Impact",
+        "tags": [
+          "impact"
         ]
       }
     },
