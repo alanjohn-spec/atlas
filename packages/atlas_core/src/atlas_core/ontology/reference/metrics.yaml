@@ -157,3 +157,29 @@
   methodology: Monthly average as published by the source; the benchmark is on the series.
   good_direction: neutral
   importance: 2
+- id: crude_monthly_average_price
+  name: Crude oil price, monthly average
+  description: Monthly average of a crude oil benchmark price. Not the same series as daily spot.
+  domain: energy
+  kind: price
+  unit: usd_bbl
+  frequency: monthly
+  aggregation: mean
+  geography_level: pricing_point
+  methodology: Monthly average as published by the source for the named benchmark.
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
+- id: natural_gas_monthly_average_price
+  name: Natural gas price, monthly average
+  description: Monthly average of a natural gas benchmark price.
+  domain: energy
+  kind: price
+  unit: usd_mmbtu
+  frequency: monthly
+  aggregation: mean
+  geography_level: pricing_point
+  methodology: Monthly average as published by the source for the named benchmark.
+  good_direction: neutral
+  importance: 3
+  commodity: natural_gas

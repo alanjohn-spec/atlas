@@ -46,7 +46,7 @@ from atlas_core.pipelines.framework.contracts import (
 from atlas_core.pipelines.framework.dataset_config import DatasetConfig, SeriesMapping
 from atlas_core.pipelines.framework.diff import Change, Classified, Staged, classify, counts
 from atlas_core.pipelines.framework.raw_store import RawStore
-from atlas_core.pipelines.framework.registry import sync_dataset
+from atlas_core.pipelines.framework.registry import config_sha, sync_dataset
 from atlas_core.version import code_version
 
 log = logging.getLogger("atlas.pipeline")
@@ -189,8 +189,8 @@ class Runner:
                     text(
                         """
                         INSERT INTO pipeline_runs (dataset_id, mode, dry_run, window_start,
-                          window_end, status, requested_by, code_version)
-                        VALUES (:d, :mode, :dry, :ws, :we, 'running', :by, :code)
+                          window_end, status, requested_by, code_version, config_sha256)
+                        VALUES (:d, :mode, :dry, :ws, :we, 'running', :by, :code, :cfg)
                         RETURNING id
                         """
                     ),
@@ -202,6 +202,7 @@ class Runner:
                         "we": window.end,
                         "by": requested_by,
                         "code": code_version(),
+                        "cfg": config_sha(config),
                     },
                 )
             ).scalar_one()
@@ -213,7 +214,10 @@ class Runner:
         samples: list[Sample] = []
         try:
             adapter = self.adapter_factory(config)
-            artifacts, unchanged = await self._extract(ctx, adapter)
+            if mode is RunMode.REPROCESS:
+                artifacts, unchanged = await self._from_raw(ctx), False
+            else:
+                artifacts, unchanged = await self._extract(ctx, adapter)
             if unchanged and mode is RunMode.INCREMENTAL and not dry_run:
                 await self._skip_rest(ctx, "the source returned exactly the same bytes as before")
                 return await self._finish(ctx, RunStatus.NO_CHANGE, quality, samples)
@@ -291,14 +295,15 @@ class Runner:
                         {"d": ctx.config.id, "s": sha},
                     )
                     # "No change" means these exact bytes were already *published* by a
-                    # successful run, not merely seen: a failed run's bytes must be retried.
+                    # successful run that used this same config: a failed run's bytes are
+                    # retried, and a config change (new series, mapping fix) is applied.
                     published = existing is not None and await db.scalar(
                         text(
                             "SELECT EXISTS (SELECT 1 FROM pipeline_run_artifacts a "
                             "JOIN pipeline_runs r ON r.id = a.run_id WHERE a.artifact_id = :a "
-                            "AND r.status = 'succeeded')"
+                            "AND r.status = 'succeeded' AND r.config_sha256 = :cfg)"
                         ),
-                        {"a": existing},
+                        {"a": existing, "cfg": config_sha(ctx.config)},
                     )
                     if not published:
                         all_known = False
@@ -358,6 +363,66 @@ class Runner:
             )
             raise StepFailedError("extract", "the source returned nothing")
         return stored, all_known and bool(stored)
+
+    async def _from_raw(self, ctx: _Context) -> list[tuple[UUID | None, RawPayload]]:
+        """Reprocess (Part 5): re-read the artifacts of the last successful fetch from the raw
+        store, without calling the source, e.g. after a mapping or unit fix."""
+        began = time.monotonic()
+        async with self.database.sessions() as db:
+            rows = (
+                await db.execute(
+                    text(
+                        """
+                        SELECT a.id, a.storage_key, a.content_type, a.source_url, a.label,
+                               a.retrieved_at
+                          FROM pipeline_run_artifacts p JOIN raw_artifacts a ON a.id = p.artifact_id
+                         WHERE p.run_id = (SELECT r.id FROM pipeline_runs r
+                                            WHERE r.dataset_id = :d AND r.status = 'succeeded'
+                                              AND r.mode <> 'reprocess'
+                                            ORDER BY r.started_at DESC LIMIT 1)
+                        """
+                    ),
+                    {"d": ctx.config.id},
+                )
+            ).all()
+            if not ctx.dry_run:
+                for r in rows:
+                    await db.execute(
+                        text(
+                            "INSERT INTO pipeline_run_artifacts (run_id, artifact_id) "
+                            "VALUES (:r, :a) ON CONFLICT DO NOTHING"
+                        ),
+                        {"r": ctx.run_id, "a": r.id},
+                    )
+                await db.commit()
+        if not rows:
+            await self._step(
+                ctx, "extract", 2, began, status="failed", detail="nothing stored to reprocess yet"
+            )
+            raise StepFailedError("extract", "there is no successful fetch to reprocess")
+        payloads = [
+            (
+                r.id,
+                RawPayload(
+                    content=self.store.get(r.storage_key),
+                    content_type=r.content_type,
+                    source_url=r.source_url,
+                    retrieved_at=r.retrieved_at,
+                    label=r.label,
+                ),
+            )
+            for r in rows
+        ]
+        ctx.counts["artifacts"] = len(payloads)
+        await self._step(
+            ctx,
+            "extract",
+            2,
+            began,
+            counts={"artifacts": len(payloads)},
+            detail="reprocessing stored artifacts; the source was not called",
+        )
+        return payloads
 
     async def _validate(
         self, ctx: _Context, adapter: Adapter, artifacts: list[tuple[UUID | None, RawPayload]]

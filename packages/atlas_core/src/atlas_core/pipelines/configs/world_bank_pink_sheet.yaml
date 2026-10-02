@@ -24,4 +24,16 @@ series:
   - {source_key: "Wheat, US HRW", metric: commodity_benchmark_price, name: "Wheat, US HRW, monthly average (World Bank)",
      entity: {scheme: atlas_commodity, value: wheat}, original_unit: usd_t,
      price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Wheat, US HRW", currency: USD}}
+  - {source_key: "Crude oil, Brent", metric: crude_monthly_average_price, name: "Brent crude, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: brent}, original_unit: usd_bbl,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Crude oil, Brent", currency: USD}}
+  - {source_key: "Crude oil, WTI", metric: crude_monthly_average_price, name: "WTI crude, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: wti}, original_unit: usd_bbl,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Crude oil, WTI", currency: USD}}
+  - {source_key: "Crude oil, Dubai", metric: crude_monthly_average_price, name: "Dubai crude, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: dubai}, original_unit: usd_bbl,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Crude oil, Dubai", currency: USD}}
+  - {source_key: "Natural gas, US", metric: natural_gas_monthly_average_price, name: "US natural gas, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: natural_gas}, original_unit: usd_mmbtu,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Natural gas, US", currency: USD}}
 quality: {min_value: 0, max_null_rate: 0, spike_sigma: 15}

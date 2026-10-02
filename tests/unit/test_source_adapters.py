@@ -16,6 +16,7 @@ import openpyxl
 import pytest
 
 from atlas_core.pipelines.adapters.commodities.world_bank import PinkSheetAdapter
+from atlas_core.pipelines.adapters.energy.jodi import JodiPrimaryAdapter
 from atlas_core.pipelines.adapters.macro.fred import FredSeriesAdapter
 from atlas_core.pipelines.adapters.rates.us_treasury import TreasuryYieldCurveAdapter
 from atlas_core.pipelines.framework.contracts import CanonicalRow, Window
@@ -90,10 +91,32 @@ def pink_sheet_xlsx() -> bytes:
     sheet.append(["monthly prices in nominal US dollars, 1960 to present"])
     sheet.append(["(monthly series are available only in nominal US dollars)"])
     sheet.append(["Updated on September 02, 2026"])
-    sheet.append([None, "Crude oil, Brent", "Coal, Australian", "Copper", "Gold", "Wheat, US HRW"])
-    sheet.append([None, "($/bbl)", "($/mt)", "($/mt)", "($/troy oz)", "($/mt)"])
-    sheet.append(["1960M01", 1.63, "…", 678.0, 35.27, 60.0])
-    sheet.append(["2026M08", 90.9, 135.2, 14326.0, 4411.0, 330.0])
+    names = [
+        "Crude oil, Brent",
+        "Crude oil, Dubai",
+        "Crude oil, WTI",
+        "Coal, Australian",
+        "Natural gas, US",
+        "Copper",
+        "Gold",
+        "Wheat, US HRW",
+    ]
+    sheet.append([None, *names])
+    sheet.append(
+        [
+            None,
+            "($/bbl)",
+            "($/bbl)",
+            "($/bbl)",
+            "($/mt)",
+            "($/mmbtu)",
+            "($/mt)",
+            "($/troy oz)",
+            "($/mt)",
+        ]
+    )
+    sheet.append(["1960M01", 1.63, 1.63, "…", "…", 0.14, 678.0, 35.27, 60.0])
+    sheet.append(["2026M08", 90.9, 89.1, 86.4, 135.2, 2.77, 14326.0, 4411.0, 330.0])
     out = io.BytesIO()
     book.save(out)
     return out.getvalue()
@@ -116,6 +139,7 @@ async def test_pink_sheet_finds_link_reads_headers_and_skips_unpublished() -> No
     assert by[("Copper", date(2026, 8, 1))].period_end == date(2026, 8, 31)
     assert by[("Gold", date(2026, 8, 1))].original_unit == "usd_oz_t"
     assert ("Coal, Australian", date(1960, 1, 1)) not in by  # "…" is not an observation
+    assert by[("Crude oil, WTI", date(2026, 8, 1))].value == 86.4
 
 
 async def test_pink_sheet_fails_loudly_when_layout_changes() -> None:
@@ -166,3 +190,26 @@ async def test_http_circuit_breaker_opens_after_repeated_failures() -> None:
     with pytest.raises(SourceUnavailableError, match="pausing requests"):
         await client.get("https://flaky.example/data")
     assert calls["n"] == 4  # the third call never reached the network
+
+
+async def test_jodi_filters_country_and_skips_confidential_values() -> None:
+    body = (FIXTURES / "jodi_2025_sample.csv").read_bytes()
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return httpx.Response(200, content=body)
+
+    cfg = load_config(CONFIG_DIR / "jodi_india_oil.yaml")
+    adapter = JodiPrimaryAdapter(cfg, {}, http(handler))
+    rows = await rows_from(adapter, Window(start=date(2025, 1, 1), end=date(2025, 12, 31)))
+    assert seen == [
+        "https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/primaryyear2025.csv"
+    ]
+    keys = {(r.source_series_key, r.period_start) for r in rows}
+    assert ("CRUDEOIL.TOTIMPSB.KTONS", date(2025, 1, 1)) in keys
+    assert ("CRUDEOIL.TOTIMPSB.KTONS", date(2025, 3, 1)) not in keys  # "x": confidential
+    assert ("CRUDEOIL.INDPROD.KTONS", date(2025, 3, 1)) not in keys  # "-": not applicable
+    assert all(r.original_unit == "kt" for r in rows)  # KBD rows are not mapped
+    assert {r.attributes["assessment_code"] for r in rows} <= {"1", "2", "3"}
+    assert len({r.period_start for r in rows}) == 2  # UAE rows filtered out by country

@@ -8,3 +8,4 @@ Recorded source responses for offline adapter tests (ADR-0005: no network in tes
 The World Bank Pink Sheet fixture is built in the test with openpyxl in the official layout
 (title rows, header on row 5, units on row 6, "…" for unpublished months), because the real
 file is 0.6 MB.
+| jodi_2025_sample.csv | jodidata.org annual-csv/primary/2025.csv | 2026-10-02 | India and UAE crude rows for Jan–Feb 2025, unmodified, plus two synthetic rows exercising "x" (confidential) and "-" (not applicable) |

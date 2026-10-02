@@ -30,6 +30,7 @@ from atlas_core.pipelines.framework.contracts import (
     RawPayload,
     RawRecord,
     RawSchema,
+    RunMode,
     SourceDescription,
     Window,
 )
@@ -439,3 +440,37 @@ async def test_copyright_restricted_series_are_filtered(platform: tuple[Database
     report = await runner_for(platform, source).run(restricted)
     assert report.counts["filtered_copyright"] == 3
     assert {k for k, _ in await current(platform[0], "t_copyright")} == {"STOCKS"}
+
+
+async def test_config_change_is_applied_even_when_source_bytes_are_unchanged(
+    platform: tuple[Database, Path],
+) -> None:
+    source = FakeSource()
+    source.points = {"STOCKS": weekly(3, 400_000), "IMPORTS": weekly(3, 6.0)}
+    only_stocks = make_config("t_config_change")
+    only_stocks = only_stocks.model_copy(update={"series": [only_stocks.series[0]]})
+    first = await runner_for(platform, source).run(only_stocks)
+    assert first.counts["new"] == 3  # IMPORTS rows were quarantined as unmapped
+
+    both = make_config("t_config_change")  # same bytes, one more series mapped
+    second = await runner_for(platform, source).run(both)
+    assert second.status is RunStatus.SUCCEEDED, "a config change must not look like 'no change'"
+    assert second.counts["new"] == 3
+    assert second.counts["unchanged"] == 3
+    third = await runner_for(platform, source).run(both)
+    assert third.status is RunStatus.NO_CHANGE
+
+
+async def test_reprocess_reads_stored_artifacts_without_calling_the_source(
+    platform: tuple[Database, Path],
+) -> None:
+    source = FakeSource()
+    source.points = {"STOCKS": weekly(3, 400_000), "IMPORTS": weekly(3, 6.0)}
+    cfg = make_config("t_reprocess")
+    assert (await runner_for(platform, source).run(cfg)).status is RunStatus.SUCCEEDED
+
+    source.points = {}  # if the source were called now, it would return nothing
+    report = await runner_for(platform, source).run(cfg, mode=RunMode.REPROCESS)
+    assert report.status is RunStatus.SUCCEEDED
+    assert report.counts["artifacts"] == 2
+    assert report.counts["unchanged"] == 6

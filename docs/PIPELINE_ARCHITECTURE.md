@@ -111,7 +111,8 @@ Slice 3 report includes `git diff --stat` for those paths as proof.
 | Adapter contract | `atlas_core/pipelines/framework/contracts.py`. Adds `parse(payload) -> RawRecord` between extract and canonical, so each record keeps a locator into its artifact. |
 | Dataset config | `atlas_core/pipelines/configs/*.yaml`, validated by `dataset_config.py`, and cross-checked against reference data by a gate test |
 | Runner | `framework/runner.py`: 9 stages, advisory lock, a step row per stage, quarantine with reasons, atomic publish of vintages |
-| "No change" | Every payload's SHA-256 was already part of a **succeeded** run. A failed run's bytes are always retried. |
+| "No change" | Every payload's SHA-256 was already part of a **succeeded** run that used the **same dataset config** (`pipeline_runs.config_sha256`, migration 0004). A failed run's bytes are always retried, and a config change (a new series, a mapping fix) is applied even when the source bytes are identical. |
+| Reprocess | `atlas pipeline reprocess <id>` re-reads the stored artifacts of the last successful fetch and runs validate through publish, without calling the source |
 | Incremental window | From the latest stored period minus a lookback (14 days daily, 8 weeks weekly, 6 months monthly) to catch revisions |
 | Raw store | `LocalRawStore` (content-addressed, files made read-only) behind the `RawStore` interface. A GCS store plugs in at deployment. |
 | Queue and schedule | `pipeline_jobs` and `atlas worker` (ADR-0002 amendment) |

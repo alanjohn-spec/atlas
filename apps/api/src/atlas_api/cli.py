@@ -71,7 +71,10 @@ async def _pipeline(args: argparse.Namespace, settings: Settings) -> int:
     database = Database(settings.worker_database_url)
     try:
         runner = make_runner(settings, database)
-        mode = RunMode.BACKFILL if args.action == "backfill" else RunMode.INCREMENTAL
+        mode = {
+            "backfill": RunMode.BACKFILL,
+            "reprocess": RunMode.REPROCESS,
+        }.get(args.action, RunMode.INCREMENTAL)
         report = await runner.run(
             configs[args.dataset],
             mode=mode,
@@ -115,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     seed = commands.add_parser("seed", help="load reference, geography or demo data")
     seed.add_argument("target", choices=["reference", "geography", "demo", "all"])
     pipeline = commands.add_parser("pipeline", help="run or inspect dataset pipelines")
-    pipeline.add_argument("action", choices=["list", "run", "backfill"])
+    pipeline.add_argument("action", choices=["list", "run", "backfill", "reprocess"])
     pipeline.add_argument("dataset", nargs="?")
     pipeline.add_argument("--from", dest="start", type=date.fromisoformat)
     pipeline.add_argument("--to", dest="end", type=date.fromisoformat)

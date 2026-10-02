@@ -65,7 +65,7 @@ midpoint, or a point itself.
 | `observations` | Range-partitioned by year (1950–2040 plus a default partition). PK (series_id, period_start, revision). Keeps value and unit plus the original value and unit, `approximate`, `known_at`, `is_current`, `quality_status`, run, artifact and locator. BRIN on period_start; partial btree on current rows. |
 | `observations_current` (view) | The latest vintage |
 | `observations_as_of(series, ts)` | Point-in-time read |
-| `pipeline_runs`, `pipeline_run_steps` | Run log: status, window, counts, code version; one row per stage |
+| `pipeline_runs`, `pipeline_run_steps` | Run log: status, window, counts, code version, dataset config SHA-256 (migration 0004); one row per stage |
 | `raw_artifacts`, `pipeline_run_artifacts` | Content-addressed (dataset, sha256) and immutable; which run saw which artifact |
 | `quarantined_records` | Rows a run could not use, with the reason and the raw record |
 | `quality_check_results` | Every check of every run |

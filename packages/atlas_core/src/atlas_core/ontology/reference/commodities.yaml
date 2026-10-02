@@ -7,6 +7,7 @@
 - {key: wti, name: WTI crude oil, class: crude_oil, unit: bbl, parent: crude_oil,
    aliases: [West Texas Intermediate, WTI]}
 - {key: brent, name: Brent crude oil, class: crude_oil, unit: bbl, parent: crude_oil, aliases: [Brent]}
+- {key: dubai, name: Dubai crude oil, class: crude_oil, unit: bbl, parent: crude_oil, aliases: [Dubai, Oman/Dubai]}
 - {key: indian_basket, name: Indian basket crude oil, class: crude_oil, unit: bbl, parent: crude_oil,
    aliases: [Indian crude basket, Indian basket]}
 - {key: refined_products, name: Refined products, class: refined_product, unit: bbl, aliases: [products, oil products]}
