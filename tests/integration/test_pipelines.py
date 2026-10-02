@@ -38,7 +38,7 @@ from atlas_core.pipelines.framework.dataset_config import DatasetConfig
 from atlas_core.pipelines.framework.raw_store import LocalRawStore
 from atlas_core.pipelines.framework.runner import AlreadyRunningError, Runner, RunStatus
 from atlas_core.pipelines.service import process_next_job
-from tests.integration.conftest import ScratchDatabase, owner_sql, sign_in
+from tests.integration.conftest import ScratchDatabase, owner_sql, set_plan, sign_in
 
 D0 = date(2026, 1, 2)
 
@@ -512,3 +512,62 @@ async def test_reseeding_drops_licences_no_longer_in_the_reference_unless_still_
     assert "renamed-away" not in ids  # would otherwise linger in Admin as a stale record
     assert "still-used" in ids  # a source still points at it
     assert "jodi-owner-accepted" in ids
+
+
+async def test_exports_follow_the_plan_and_the_licence(
+    platform: tuple[Database, Path], app: FastAPI, test_database: ScratchDatabase
+) -> None:
+    for lic, redistribution in (("t-export-ok", True), ("t-export-no", False)):
+        owner_sql(
+            test_database,
+            "INSERT INTO licence_records (id, name, url, tier, commercial_use, display, "
+            "derived_use, redistribution, attribution, reviewed_on, reviewer) VALUES "
+            "(%(id)s, %(id)s, 'https://x', 'A', true, true, true, %(r)s, %(a)s, "
+            "'2026-10-01', 'test') ON CONFLICT DO NOTHING",
+            {"id": lic, "r": redistribution, "a": f"Source: {lic}"},
+        )
+    source = FakeSource()
+    source.points = {"STOCKS": weekly(3, 400_000), "IMPORTS": weekly(3, 6.0)}
+    for dataset, lic in (("t_export_ok", "t-export-ok"), ("t_export_no", "t-export-no")):
+        report = await runner_for(platform, source).run(
+            make_config(dataset, licence=lic, is_demo=False)
+        )
+        assert report.status is RunStatus.SUCCEEDED
+
+    def series_of(dataset: str) -> str:
+        sql = "SELECT id FROM series WHERE dataset_id = %(d)s AND source_key = 'STOCKS'"
+        return str(owner_sql(test_database, sql, {"d": dataset})[0][0])
+
+    ok, no = series_of("t_export_ok"), series_of("t_export_no")
+    analyst = await sign_in(app, "export-analyst@acme-atlas.com")
+    free = await analyst.get(f"/api/v1/series/{ok}/export")
+    assert free.status_code == 403
+    assert free.json()["error"]["code"] == "entitlement_exceeded"
+
+    set_plan(test_database, analyst.org_id, "team")
+    csv_response = await analyst.get(f"/api/v1/series/{ok}/export")
+    assert csv_response.status_code == 200
+    assert csv_response.headers["content-type"].startswith("text/csv")
+    assert "attachment" in csv_response.headers["content-disposition"]
+    lines = csv_response.text.strip().split("\n")
+    assert lines[0].startswith("series,period_start,period_end,value,unit")
+    assert len(lines) == 4
+    assert "Source: t-export-ok" in lines[1]  # attribution travels with every row
+
+    refused = await analyst.get(f"/api/v1/series/{no}/export")
+    assert refused.status_code == 403
+    assert refused.json()["error"]["code"] == "licence_restricted"
+    assert "redistributed" in refused.json()["error"]["message"]
+
+    audited = owner_sql(
+        test_database,
+        "SELECT count(*) FROM audit_log WHERE action = 'data.exported' AND org_id = %(o)s",
+        {"o": analyst.org_id},
+    )[0][0]
+    assert audited == 1  # the refused export is not recorded as an export
+    used = owner_sql(
+        test_database,
+        "SELECT count(*) FROM usage_events WHERE kind = 'export' AND org_id = %(o)s",
+        {"o": analyst.org_id},
+    )[0][0]
+    assert used == 1

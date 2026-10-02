@@ -8,9 +8,9 @@ The source of truth for what is built. Update it at the end of every increment.
 | 1 | Ontology, commodities, demo data, Explore map | Both countries render with commodity layers; radius and containment work; unit tests pass; DEMO badges visible | **Gate passed** (see Slice 1 evidence below) |
 | 2 | Pipeline framework and EIA, licence gate, admin pipelines, Data health | Real EIA load; second run is a no-op; a revision creates a vintage; an unlicensed dataset is blocked | **Gate passed** (live EIA, 2026-10-02) |
 | 3 | PPAC, JODI, World Bank, Treasury, FRED dollar index through the same framework | Zero core diff | Built: Treasury, FRED, World Bank, JODI and PPAC live (PPAC added 2026-10-03, see the source plan) |
-| 4 | Correlation engine v0 and `docs/validation/feasibility.md` | Gate B go | **GO** with EIA: 21 series / 6 sources, 7/7 sanity, 0/12 controls (q ≤ 0.01; the looser-threshold result is disclosed). Product-owner review requested. |
+| 4 | Correlation engine v0 and `docs/validation/feasibility.md` | Gate B go | **GO** (re-run 2026-10-03 with atlas-correlation-v0.3): 78 series / 6 sources, 6/7 sanity, 0/12 controls at q ≤ 0.01 (looser-threshold result disclosed). Product-owner review requested. |
 | 5 | Signals and Overview | Planted anomalies found; every signal shows its calculation | **Gate passed** (Gate A waived) |
-| 6 | Signal detail, Moves with, evidence, entity pages, exports | Every number opens its source trail; wording tests pass | Next |
+| 6 | Signal detail, Moves with, evidence, entity pages, exports | Every number opens its source trail; wording tests pass | **Gate passed** (see Slice 6 evidence) |
 | 7 | Relationships, `phrase_for`, causal rule set, Impact | No causal edge without evidence | Not started |
 | 8 | Ask, API keys, REST, MCP, golden evaluation set | 100% numeric grounding and citation coverage on the golden set | Not started |
 | 9 | Watchlists, alerts, hardening | Launch checklist | Not started |
@@ -109,6 +109,23 @@ Defects found and fixed while loading:
 Real facilities (2026-10-03): `data/facilities/facilities.yaml` holds India's 23 refineries and four US pricing hubs (Cushing, Henry Hub, New York Harbor, Mont Belvieu), located from Wikidata (CC0) with a recorded precision (`site`, or `town` when the facility item has no coordinates; 9 refineries). PPAC crude processed now loads per refinery (22 reporting, April 2020 onward; the parts reconcile with PPAC's grand total within 0.2%), and EIA Cushing stocks bind to the real Cushing hub. DEMO points that duplicated a real facility were removed; DEMO series and events now point at the real hubs (gate: `tests/gates/test_facilities.py`).
 
 Still open for data: US refinery locations (the canonical EIA layer needs a token; public copies are third-party re-hosts); JODI assessment codes in the UI; exports must honour `redistribution: false` (JODI, PPAC).
+
+## Slice 6 evidence (2026-10-03)
+
+| Gate item | Evidence |
+|---|---|
+| Every number opens its source trail | Signal detail: the last value and an observed baseline (previous period, or the same period a year earlier) open the trail drawer; derived numbers (usual level, scores) open the calculation; every chart point opens its trail. Series page: every value in the table and every chart point. The trail shows publisher, request, raw file hash and row, the conversion, the run and its checks, every revision, and the licence (verified in Chrome, light and dark). |
+| Correlation wording tests pass | `tests/unit/test_wording.py`: every class × confidence stays within its class; statistical text never contains causal words; described relationships never overstate and never show internal keys. `phrase_for` lives in `relationships/wording.py` and is the only source of relationship wording. |
+| Moves with | `GET /series/{id}/related`; relationships refresh daily in the worker (`atlas analyze relationships`, 03:30 UTC) and fully replace the previous scan. Integration test: a relationship to a hidden series is not shown. |
+| Entity pages | One template: overview with location precision and its Wikidata source, what changed here (signals on the entity and everything inside it), the data about it, commodity facts, sources. |
+| Exports | Series CSV (redistribution required; JODI and PPAC refused with the reason) and signals CSV (derived use required); plan entitlement, audit and usage tested. |
+
+Defects found and fixed while building this slice:
+- Correlations matched relationships back to series by `source_key`, which is not unique across datasets; keys are now qualified when they collide.
+- **Seasonal artefacts:** two unrelated seasonal series correlated through their shared calendar cycle (India LPG demand "moved with" US gas storage). Stocks and flows are now compared after removing each calendar month's or week's average change (atlas-correlation-v0.3, regression test).
+- **One shared shock:** April 2020 moved every Indian series at once; one negative control was "discovered" against India LPG. Changes beyond 5 robust SD are clipped before correlating. The re-run gate is GO (0/12 controls). The JODI imports~refinery-intake sanity check now fails (r 0.25): its earlier pass was partly shared calendar effects (month length), which the method now removes; recorded rather than tuned away.
+- Stale relationship rows from earlier scans survived (only the current method's rows were deleted).
+- The trail linked a PPAC form POST as if it were a URL; it now says what the request was.
 
 ## Waiting on the product owner
 

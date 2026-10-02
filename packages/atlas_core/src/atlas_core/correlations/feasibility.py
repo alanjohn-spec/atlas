@@ -12,6 +12,7 @@ docs/validation/feasibility.md. The report is generated from the numbers, never 
 from __future__ import annotations
 
 import json
+from collections import Counter
 from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from typing import Literal
@@ -36,6 +37,7 @@ class SeriesInfo(BaseModel):
     id: UUID
     dataset_id: str
     source_key: str
+    key: str = ""  # the analysis key: source_key, qualified by dataset when not unique
     name: str
     frequency: str
     kind: str
@@ -150,7 +152,10 @@ async def load_series(
     ).all()
     infos: list[SeriesInfo] = []
     inputs: list[SeriesInput] = []
+    counts = Counter(r.source_key for r in rows)
     for r in rows:
+        # Source keys are unique within a dataset, not across them ("total" could recur).
+        key = r.source_key if counts[r.source_key] == 1 else f"{r.dataset_id}/{r.source_key}"
         points = (
             await db.execute(
                 text(
@@ -167,6 +172,7 @@ async def load_series(
                 id=r.id,
                 dataset_id=r.dataset_id,
                 source_key=r.source_key,
+                key=key,
                 name=r.name,
                 frequency=r.frequency,
                 kind=r.kind,
@@ -182,7 +188,7 @@ async def load_series(
         )
         inputs.append(
             SeriesInput(
-                key=r.source_key,
+                key=key,
                 name=r.name,
                 frequency=r.frequency,
                 kind=r.kind,
@@ -263,11 +269,10 @@ async def run(db: AsyncSession, *, params: Params | None = None) -> Result:
     infos, inputs = await load_series(db, as_of=as_of)
     extra, specs = controls(inputs)
     relationships = scan(inputs, params, controls=extra)
-    by_key = {i.source_key: i.id for i in infos}
+    by_key = {i.key: i.id for i in infos}
     real = [r for r in relationships if r.leader in by_key and r.follower in by_key]
-    await db.execute(
-        text("DELETE FROM series_relationships WHERE method = :m"), {"m": METHOD_VERSION}
-    )
+    # Each scan replaces the last one entirely: pairs, keys and methods all change over time.
+    await db.execute(text("DELETE FROM series_relationships"))
     for r in real:
         await db.execute(
             text(

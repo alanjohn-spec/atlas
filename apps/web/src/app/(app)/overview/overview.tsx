@@ -6,6 +6,7 @@
 import { Activity, CalendarClock, Eye } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { CsvButton } from "@/components/csv-button";
 import { ResourceView } from "@/components/resource-view";
 import { SignalTable } from "@/components/signal-table";
 import { DemoBadge } from "@/components/ui/badge";
@@ -100,10 +101,18 @@ function Feed({ query, onChange }: {
                 <>
                   <Summary clusters={envelope.data} range={query.range} />
                   <SignalTable clusters={envelope.data} />
-                  <p className="text-xs text-faint">
-                    <kbd>j</kbd> <kbd>k</kbd> to move, <kbd>Enter</kbd> to open, <kbd>?</kbd> for all shortcuts.
-                    Changes are robust scores (σ) where history allows, otherwise percent.
-                  </p>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <p className="text-xs text-faint">
+                      <kbd>j</kbd> <kbd>k</kbd> to move, <kbd>Enter</kbd> to open, <kbd>?</kbd> for all shortcuts.
+                      Changes are robust scores (σ) where history allows, otherwise percent.
+                    </p>
+                    <CsvButton
+                      size="sm"
+                      label="Export these signals"
+                      fallbackName="atlas-signals.csv"
+                      fetch={() => api.GET("/api/v1/signals/export", { params: { query }, parseAs: "blob" })}
+                    />
+                  </div>
                 </>
               )
             }

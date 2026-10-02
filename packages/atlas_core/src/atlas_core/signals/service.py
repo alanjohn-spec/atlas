@@ -446,6 +446,7 @@ async def feed(
     commodity: str,
     range_: str,
     limit: int = 10,
+    entity_id: UUID | None = None,
 ) -> Envelope[list[Cluster]]:
     since = date.today() - timedelta(days=RANGE_DAYS[range_])
     rows = (
@@ -480,9 +481,13 @@ async def feed(
                   LEFT JOIN commodity_taxonomy ct ON ct.entity_id = m.commodity_id
                   LEFT JOIN commodity_taxonomy root ON root.entity_id = ct.parent_commodity_id
                  WHERE s.superseded_by IS NULL AND s.period_start >= :earliest
+                   AND (CAST(:entity AS uuid) IS NULL OR EXISTS (
+                        SELECT 1 FROM entity_hierarchy h
+                         WHERE h.ancestor_id = CAST(:entity AS uuid)
+                           AND h.descendant_id = x.entity_id))
                 """
             ),
-            {"earliest": since - timedelta(days=62)},
+            {"earliest": since - timedelta(days=62), "entity": entity_id},
         )
     ).all()
     rows = [r for r in rows if in_window(r.period_start, r.frequency, since)]

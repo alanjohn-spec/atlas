@@ -194,14 +194,16 @@ def test_effective_n_never_exceeds_n() -> None:
 
 
 def test_a_single_shared_spike_is_not_a_discovery() -> None:
-    # Two independent series that share one enormous move: Pearson is pulled up by the outlier,
-    # the rank correlation is not, so it must not be reported as a relationship.
+    # Two independent series that share one enormous move (April 2020). Unclipped, Pearson was
+    # pulled above 0.4 by that one point; extreme changes are now clipped at 5 robust SD, and
+    # the rank correlation must agree in any case.
     n = 200
     ra, rb = RNG.normal(0, 0.02, n), RNG.normal(0, 0.02, n)
     ra[120] = rb[120] = 0.9
     rel = scan([price("A", ra, months(n)), price("B", rb, months(n))])[0]
     assert rel.r_pearson is not None
-    assert rel.r_pearson > 0.4
+    assert rel.r_pearson < 0.3
+    assert "extreme changes clipped" in rel.transformation["A"]
     assert rel.r_spearman is not None
     assert abs(rel.r_spearman) < 0.2
     assert rel.status == "not_significant"
@@ -231,3 +233,31 @@ def test_a_negative_price_skips_one_change_instead_of_switching_the_whole_series
     out, how = changes(values, rel_series, "monthly")
     assert how == "log change (2 undefined changes skipped)"
     assert len(out) == n - 1 - 2
+
+
+def test_a_shared_calendar_cycle_is_not_a_relationship() -> None:
+    # India LPG demand "moved with" US gas storage before v0.3: both have a yearly cycle, so
+    # their raw month-on-month changes correlated although nothing links them.
+    rng = np.random.default_rng(21)
+    months = [date(2010 + i // 12, i % 12 + 1, 1) for i in range(180)]
+
+    def seasonal(key: str, phase: float) -> SeriesInput:
+        values = [
+            1000
+            * (1 + 0.15 * math.sin(2 * math.pi * (d.month + phase) / 12))
+            * (1 + rng.normal(0, 0.02))
+            for d in months
+        ]
+        return SeriesInput(
+            key=key,
+            name=key,
+            frequency="monthly",
+            kind="physical_flow",
+            aggregation="sum",
+            points=list(zip(months, values, strict=True)),
+        )
+
+    rel = scan_pair(seasonal("A", 0.0), seasonal("B", 2.0), Params())
+    assert rel.r_pearson is not None
+    assert abs(rel.r_pearson) < 0.3
+    assert "calendar-month average removed" in rel.transformation["A"]

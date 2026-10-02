@@ -6,15 +6,18 @@
 import Link from "next/link";
 import { Overview, Sources } from "@/components/explore/entity-panel";
 import { ResourceView } from "@/components/resource-view";
+import { SignalTable } from "@/components/signal-table";
 import { DemoBadge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
 import { api, type Schemas } from "@/lib/api";
 import { useResource } from "@/lib/use-resource";
+import { CADENCE } from "@/lib/values";
 
-/** One template for every entity type (Part 2). Sections render only when they have content;
- * Activity (series) and Impact (causal links) join in Slices 5 and 7. */
+/** One template for every entity type (Part 2): overview, what changed here, the data about it,
+ * commodity facts, and sources. Sections render only when they have content; Impact (causal
+ * links) joins in Slice 7. */
 export function EntityPage({ id }: { id: string }) {
   const detail = useResource(() => api.GET("/api/v1/entities/{entity_id}", { params: { path: { entity_id: id } } }));
   return (
@@ -45,6 +48,8 @@ function Content({ detail, meta }: { detail: Schemas["EntityDetail"]; meta: Sche
           <Panel title="Overview">
             <Overview detail={detail} />
           </Panel>
+          <Changed id={detail.id} />
+          <DataAbout id={detail.id} />
           {detail.commodity ? (
             <Panel title="Commodity">
               <dl className="grid grid-cols-[160px_1fr] gap-y-2 text-base">
@@ -77,5 +82,55 @@ function Content({ detail, meta }: { detail: Schemas["EntityDetail"]; meta: Sche
         </Panel>
       </div>
     </>
+  );
+}
+
+/** Signals on this entity or anything inside it (a state includes its refineries). */
+function Changed({ id }: { id: string }) {
+  const feed = useResource(() => api.GET("/api/v1/signals", { params: { query: { range: "90d", limit: 20, entity_id: id } } }));
+  if (feed.state === "ready" && !feed.data.data.length) return null;
+  return (
+    <section aria-label="What changed here" className="space-y-2">
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-faint">What changed here (last 90 days)</h2>
+      <ResourceView resource={feed} rows={3}>{(e) => <SignalTable clusters={e.data} />}</ResourceView>
+    </section>
+  );
+}
+
+function DataAbout({ id }: { id: string }) {
+  const series = useResource(() => api.GET("/api/v1/series", { params: { query: { entity_id: id } } }));
+  if (series.state === "ready" && !series.data.data.length) return null;
+  return (
+    <Panel title="Data about it">
+      <ResourceView resource={series} rows={4}>
+        {(e) => (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs uppercase tracking-wider text-faint">
+                <th className="pb-1 font-medium">Series</th>
+                <th className="pb-1 text-right font-medium">Latest</th>
+                <th className="pb-1 pl-3 font-medium">Period</th>
+              </tr>
+            </thead>
+            <tbody>
+              {e.data.map((s) => (
+                <tr key={s.id} className="border-t border-border">
+                  <td className="py-1.5 pr-3">
+                    <Link href={`/series/${s.id}`} className="text-text underline-offset-2 hover:underline">{s.name}</Link>{" "}
+                    {s.is_demo ? <DemoBadge /> : null}
+                  </td>
+                  <td className="num py-1.5 text-right text-text">
+                    {s.latest_value != null ? `${s.latest_value.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${s.unit}` : "—"}
+                  </td>
+                  <td className="num py-1.5 pl-3 text-muted">
+                    {s.latest_period ?? "—"} <span className="text-faint">{CADENCE[s.frequency] ?? s.frequency}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </ResourceView>
+    </Panel>
   );
 }

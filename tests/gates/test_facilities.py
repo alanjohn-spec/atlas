@@ -19,9 +19,7 @@ def test_every_refinery_series_points_at_a_real_facility_and_back() -> None:
     refining = all_configs()["ppac_india_refining"]
     by_key = {p.key: p for p in FACILITIES.points}
     bound = {
-        s.entity.natural_key: s.source_key
-        for s in refining.series
-        if s.entity.source == "wikidata"
+        s.entity.natural_key: s.source_key for s in refining.series if s.entity.source == "wikidata"
     }
     for key, source_key in bound.items():
         assert key in by_key, key

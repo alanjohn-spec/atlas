@@ -26,7 +26,7 @@ from atlas_core.pipelines.framework.registry import build_adapter
 from atlas_core.pipelines.framework.runner import Runner, RunStatus
 from atlas_core.signals import service as signals
 from atlas_core.signals.service import in_window
-from tests.integration.conftest import Actor, ScratchDatabase, sign_in
+from tests.integration.conftest import Actor, ScratchDatabase, owner_sql, set_plan, sign_in
 
 END = date(2026, 10, 2)
 DEMO = ("demo_us_weekly", "demo_prices_daily", "demo_india_monthly")
@@ -234,3 +234,76 @@ async def test_stories_never_mix_demo_and_live_signals(analyst: Actor) -> None:
     feed = (await analyst.get("/api/v1/signals", params={"range": "1y", "limit": 50})).json()
     for cluster in feed["data"]:
         assert len({s["is_demo"] for s in cluster["signals"]}) == 1, cluster["headline"]
+
+
+async def test_moves_with_is_worded_by_policy_and_hides_invisible_series(
+    analyst: Actor, test_database: ScratchDatabase
+) -> None:
+    def sid(name: str) -> str:
+        return str(
+            owner_sql(test_database, "SELECT id FROM series WHERE name = %(n)s", {"n": name})[0][0]
+        )
+
+    gas, stocks = sid("Henry Hub natural gas spot"), sid("US commercial crude oil stocks")
+    owner_sql(
+        test_database,
+        "INSERT INTO series_relationships (leader_series_id, follower_series_id, status, "
+        "frequency, alignment, transformation, lag, r_pearson, r_spearman, ci_low, ci_high, n, "
+        "n_effective, q_value, stable, period_start, period_end, vintage_as_of, pairs_tested, "
+        "method, params, code_version) VALUES (%(a)s, %(b)s, 'discovered', 'weekly', "
+        "'k: weekly -> weekly mean', '{\"k\": \"log change\"}', 2, -0.41, -0.38, -0.5, -0.3, "
+        "300, 250, 0.001, true, '2019-01-01', '2026-09-01', now(), 100, 'test', '{}', 'test')",
+        {"a": gas, "b": stocks},
+    )
+    body = (await analyst.get(f"/api/v1/series/{stocks}/related")).json()
+    [rel] = body["data"]
+    assert rel["series"]["name"] == "Henry Hub natural gas spot"
+    assert rel["relationship_class"] == "STATISTICAL"
+    assert rel["sentence"] == (
+        "US commercial crude oil stocks has historically loosely moved opposite to "
+        "Henry Hub natural gas spot."
+    )
+    assert (
+        rel["timing"]
+        == "Changes in Henry Hub natural gas spot have tended to come 2 weeks earlier."
+    )
+    assert rel["timing_role"] == "other_leads"
+    assert "does not show that one causes the other" in rel["caveat"]
+    assert "k" not in rel["detail"].split()
+    assert body["meta"]["is_demo"] is True
+
+    # A relationship whose other side is not visible to customers is not shown at all.
+    owner_sql(test_database, "UPDATE datasets SET enabled = false WHERE id = 'demo_prices_daily'")
+    try:
+        assert (await analyst.get(f"/api/v1/series/{stocks}/related")).json()["data"] == []
+    finally:
+        owner_sql(
+            test_database, "UPDATE datasets SET enabled = true WHERE id = 'demo_prices_daily'"
+        )
+
+
+async def test_feed_for_one_place_and_signal_export(
+    app: FastAPI, analyst: Actor, test_database: ScratchDatabase
+) -> None:
+    india = owner_sql(
+        test_database, "SELECT entity_id FROM entity_external_ids WHERE value = 'IN'"
+    )[0][0]
+    place = cards(
+        (
+            await analyst.get(
+                "/api/v1/signals", params={"range": "1y", "limit": 50, "entity_id": str(india)}
+            )
+        ).json()
+    )
+    assert place
+    assert {c["series_name"] for c in place} == {"India crude oil imports"}
+
+    exporter = await sign_in(app, "signals-exporter@acme-atlas.com")
+    assert (await exporter.get("/api/v1/signals/export")).status_code == 403  # Free plan
+    set_plan(test_database, exporter.org_id, "team")
+    response = await exporter.get("/api/v1/signals/export", params={"range": "1y"})
+    assert response.status_code == 200
+    lines = response.text.strip().split("\n")
+    assert lines[0].startswith("signal_id,series,headline,severity")
+    assert len(lines) > 1
+    assert all(",True," in line for line in lines[1:])  # every row says it is DEMO

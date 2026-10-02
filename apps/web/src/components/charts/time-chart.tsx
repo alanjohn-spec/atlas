@@ -19,15 +19,21 @@ export type Band = { low: number; high: number; label: string };
 
 /** One series over time (ADR-0003): thin line, recessive grid, crosshair tooltip, an optional
  * "normal range" band and the flagged period marked and labelled. One axis, always. */
-export function TimeChart({ points, highlight, band, unit, label, format }: {
+export function TimeChart({ points, highlight, band, unit, label, format, onPick }: {
   points: [string, number][];
   highlight: { date: string; direction: string; text: string } | null;
   band: Band | null;
   unit: string;
   label: string;
   format: (v: number) => string;
+  /** Called with the period under the pointer when the chart is clicked (opens its trail). */
+  onPick?: (period: string) => void;
 }) {
   const el = useRef<HTMLDivElement>(null);
+  const pick = useRef(onPick);
+  useEffect(() => {
+    pick.current = onPick;
+  }, [onPick]);
   useEffect(() => {
     if (!el.current) return;
     const chart = echarts.init(el.current, undefined, { renderer: "canvas" });
@@ -87,6 +93,21 @@ export function TimeChart({ points, highlight, band, unit, label, format }: {
       );
     };
     draw();
+    // Click anywhere on the plot: the nearest period in time opens its source trail.
+    chart.getZr().on("click", (e: { offsetX: number; offsetY: number }) => {
+      if (!pick.current || !points.length) return;
+      const [x] = chart.convertFromPixel({ seriesIndex: 0 }, [e.offsetX, e.offsetY]) as number[];
+      let best = points[0][0];
+      let gap = Infinity;
+      for (const [d] of points) {
+        const g = Math.abs(new Date(d).getTime() - x);
+        if (g < gap) {
+          gap = g;
+          best = d;
+        }
+      }
+      pick.current(best);
+    });
     const resize = new ResizeObserver(() => chart.resize());
     resize.observe(el.current);
     const theme = new MutationObserver(draw);
@@ -100,5 +121,12 @@ export function TimeChart({ points, highlight, band, unit, label, format }: {
       chart.dispose();
     };
   }, [points, highlight, band, unit, label, format]);
-  return <div ref={el} className="h-72 w-full" role="img" aria-label={`${label}: ${points.length} values`} />;
+  return (
+    <div
+      ref={el}
+      className={`h-72 w-full ${onPick ? "cursor-pointer" : ""}`}
+      role="img"
+      aria-label={`${label}: ${points.length} values${onPick ? ". Click a point to see where its value comes from." : ""}`}
+    />
+  );
 }

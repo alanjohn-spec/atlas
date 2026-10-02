@@ -74,6 +74,9 @@ and only rows from visible sources are returned.
 | `GET /series?entity_id=&metric=` | `data:read` | Visible series with their latest value |
 | `GET /series/{id}/observations?from=&to=&as_of=` | `data:read` | `as_of` gives values as they were known then. A hidden dataset returns 404 with a licence message. |
 | `GET /series/{id}/observations/{period}/lineage` | `data:read` | The full source trail for one value |
+| `GET /series/{id}` | `data:read` | One series with its latest value and source |
+| `GET /series/{id}/related?limit=` | `data:read` | "Moves with": discovered statistical relationships with wording-policy sentences (`phrase_for`), timing, strength, evidence and caveat. Both series must be customer-visible; the same thing from another source is left out. |
+| `GET /series/{id}/export` | `data:read` + plan `exports` | CSV with source, attribution and licence on every row. Refused (`403 licence_restricted`) when the licence does not allow redistribution (JODI, PPAC). Audited (`data.exported`) and metered. |
 | `GET /admin/pipelines` | operator | Every dataset, including hidden ones, with `visible_to_customers` |
 | `POST /admin/pipelines/{id}/runs` | operator | Queues a job (202); 409 if one is already pending; audited |
 | `GET /admin/pipelines/{id}/runs`, `GET /admin/runs/{id}` | operator | Runs; stages, quality, artifacts |
@@ -84,6 +87,8 @@ and only rows from visible sources are returned.
 | Method and path | Permission | Notes |
 |---|---|---|
 | `GET /signals?region=both\|us\|in&commodity=all\|crude\|products\|gas&range=7d\|30d\|90d\|1y&limit=` | `data:read` | Ranked by severity × metric importance × recency × confidence; latest signal per series; related signals grouped into clusters |
+| `GET /signals?…&entity_id=` | `data:read` | The same feed limited to one entity and everything inside it |
+| `GET /signals/export?region=&commodity=&range=` | `data:read` + plan `exports` | The feed as CSV; only signals whose licence allows derived use. Audited (`signals.exported`) and metered. |
 | `GET /signals/{id}` | `data:read` | Calculation, baseline, window, params, history for the chart, earlier versions; provenance of this signal's own dataset only |
 | `GET /events?region=&range=` | `data:read` | |
 
@@ -92,7 +97,6 @@ and only rows from visible sources are returned.
 | Group | Slice | Permission |
 |---|---|---|
 | `/admin/users` | 9 | operator |
-| `/related-series`, `/exports` | 6 | `data:read`; exports need `exports:create` (analyst) plus the entitlement |
 | `/relationships`, `/impact`, `/admin/relationship-candidates` | 7 | `data:read`; operator for curation |
 | `/ask`, `/investigations`, `/mcp` | 8 | `ask:create` (analyst) plus quota; MCP uses an API key with the `mcp` scope |
 | `/watchlists`, `/alerts` | 9 | Read `workspace:read` (viewer); write `workspace:write` (analyst) |

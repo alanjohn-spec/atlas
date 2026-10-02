@@ -389,6 +389,15 @@
         "title": "CommodityOut",
         "type": "object"
       },
+      "Confidence": {
+        "enum": [
+          "high",
+          "medium",
+          "low"
+        ],
+        "title": "Confidence",
+        "type": "string"
+      },
       "ConversionOut": {
         "properties": {
           "approximate": {
@@ -873,6 +882,22 @@
         "title": "Envelope[SeriesData]",
         "type": "object"
       },
+      "Envelope_SeriesSummary_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SeriesSummary"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[SeriesSummary]",
+        "type": "object"
+      },
       "Envelope_SignalDetail_": {
         "properties": {
           "data": {
@@ -987,6 +1012,26 @@
           "meta"
         ],
         "title": "Envelope[list[NearbyHit]]",
+        "type": "object"
+      },
+      "Envelope_list_RelatedSeries__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RelatedSeries"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[list[RelatedSeries]]",
         "type": "object"
       },
       "Envelope_list_SeriesSummary__": {
@@ -2236,6 +2281,263 @@
         ],
         "title": "Queued",
         "type": "object"
+      },
+      "RelatedSeries": {
+        "properties": {
+          "alignment": {
+            "title": "Alignment",
+            "type": "string"
+          },
+          "caveat": {
+            "title": "Caveat",
+            "type": "string"
+          },
+          "ci_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High"
+          },
+          "ci_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "same",
+              "opposite"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "frequency": {
+            "title": "Frequency",
+            "type": "string"
+          },
+          "lag": {
+            "title": "Lag",
+            "type": "integer"
+          },
+          "lag_unit": {
+            "title": "Lag Unit",
+            "type": "string"
+          },
+          "latest_signal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RelatedSignal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "methods_disagree": {
+            "title": "Methods Disagree",
+            "type": "boolean"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "n_effective": {
+            "title": "N Effective",
+            "type": "number"
+          },
+          "pairs_tested": {
+            "title": "Pairs Tested",
+            "type": "integer"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "q_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q Value"
+          },
+          "r_pearson": {
+            "title": "R Pearson",
+            "type": "number"
+          },
+          "r_spearman": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R Spearman"
+          },
+          "relationship_class": {
+            "$ref": "#/components/schemas/RelationshipClass",
+            "default": "STATISTICAL"
+          },
+          "relationship_id": {
+            "format": "uuid",
+            "title": "Relationship Id",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "series": {
+            "$ref": "#/components/schemas/SeriesSummary"
+          },
+          "stable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stable"
+          },
+          "strength": {
+            "title": "Strength",
+            "type": "string"
+          },
+          "timing": {
+            "title": "Timing",
+            "type": "string"
+          },
+          "timing_role": {
+            "enum": [
+              "same_period",
+              "this_leads",
+              "other_leads"
+            ],
+            "title": "Timing Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "relationship_id",
+          "confidence",
+          "series",
+          "sentence",
+          "timing",
+          "strength",
+          "detail",
+          "caveat",
+          "direction",
+          "timing_role",
+          "lag",
+          "lag_unit",
+          "r_pearson",
+          "r_spearman",
+          "ci_low",
+          "ci_high",
+          "n",
+          "n_effective",
+          "q_value",
+          "stable",
+          "methods_disagree",
+          "period_start",
+          "period_end",
+          "frequency",
+          "alignment",
+          "pairs_tested",
+          "method",
+          "latest_signal"
+        ],
+        "title": "RelatedSeries",
+        "type": "object"
+      },
+      "RelatedSignal": {
+        "properties": {
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "headline",
+          "severity",
+          "period_start"
+        ],
+        "title": "RelatedSignal",
+        "type": "object"
+      },
+      "RelationshipClass": {
+        "enum": [
+          "WORLD",
+          "STATISTICAL",
+          "CAUSAL_HYPOTHESIS",
+          "DOCUMENTED_CAUSAL"
+        ],
+        "title": "RelationshipClass",
+        "type": "string"
       },
       "Role": {
         "enum": [
@@ -4866,6 +5168,88 @@
         ]
       }
     },
+    "/api/v1/series/{series_id}": {
+      "get": {
+        "operationId": "series_api_v1_series__series_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "series_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Series Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SeriesSummary_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Series",
+        "tags": [
+          "data"
+        ]
+      }
+    },
+    "/api/v1/series/{series_id}/export": {
+      "get": {
+        "operationId": "export_series_api_v1_series__series_id__export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "series_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Series Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "CSV with provenance on every row"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Series",
+        "tags": [
+          "data"
+        ]
+      }
+    },
     "/api/v1/series/{series_id}/observations": {
       "get": {
         "operationId": "observations_api_v1_series__series_id__observations_get",
@@ -5015,6 +5399,62 @@
         ]
       }
     },
+    "/api/v1/series/{series_id}/related": {
+      "get": {
+        "description": "Moves with: discovered statistical relationships, worded by the wording policy.",
+        "operationId": "related_api_v1_series__series_id__related_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "series_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Series Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 8,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_RelatedSeries__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Related",
+        "tags": [
+          "data"
+        ]
+      }
+    },
     "/api/v1/signals": {
       "get": {
         "operationId": "signals_api_v1_signals_get",
@@ -5077,6 +5517,25 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "description": "Only signals about this entity or places inside it",
+            "in": "query",
+            "name": "entity_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only signals about this entity or places inside it",
+              "title": "Entity Id"
+            }
           }
         ],
         "responses": {
@@ -5102,6 +5561,83 @@
           }
         },
         "summary": "Signals",
+        "tags": [
+          "signals"
+        ]
+      }
+    },
+    "/api/v1/signals/export": {
+      "get": {
+        "description": "The feed with the same filters, as CSV (derived figures; licences allowing derived use).",
+        "operationId": "export_signals_api_v1_signals_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "default": "both",
+              "enum": [
+                "both",
+                "us",
+                "in"
+              ],
+              "title": "Region",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "commodity",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "crude",
+                "products",
+                "gas"
+              ],
+              "title": "Commodity",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "default": "30d",
+              "enum": [
+                "7d",
+                "30d",
+                "90d",
+                "1y"
+              ],
+              "title": "Range",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "The feed as CSV"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Signals",
         "tags": [
           "signals"
         ]

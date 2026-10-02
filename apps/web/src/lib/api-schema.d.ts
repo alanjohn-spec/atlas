@@ -594,6 +594,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/series/{series_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Series */
+        get: operations["series_api_v1_series__series_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series/{series_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Series */
+        get: operations["export_series_api_v1_series__series_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/series/{series_id}/observations": {
         parameters: {
             query?: never;
@@ -628,6 +662,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/series/{series_id}/related": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Related
+         * @description Moves with: discovered statistical relationships, worded by the wording policy.
+         */
+        get: operations["related_api_v1_series__series_id__related_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/signals": {
         parameters: {
             query?: never;
@@ -637,6 +691,26 @@ export interface paths {
         };
         /** Signals */
         get: operations["signals_api_v1_signals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/signals/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Signals
+         * @description The feed with the same filters, as CSV (derived figures; licences allowing derived use).
+         */
+        get: operations["export_signals_api_v1_signals_export_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -831,6 +905,11 @@ export interface components {
             /** Parent Key */
             parent_key: string | null;
         };
+        /**
+         * Confidence
+         * @enum {string}
+         */
+        Confidence: "high" | "medium" | "low";
         /** ConversionOut */
         ConversionOut: {
             /** Approximate */
@@ -994,6 +1073,11 @@ export interface components {
             data: components["schemas"]["SeriesData"];
             meta: components["schemas"]["DataMeta"];
         };
+        /** Envelope[SeriesSummary] */
+        Envelope_SeriesSummary_: {
+            data: components["schemas"]["SeriesSummary"];
+            meta: components["schemas"]["DataMeta"];
+        };
         /** Envelope[SignalDetail] */
         Envelope_SignalDetail_: {
             data: components["schemas"]["SignalDetail"];
@@ -1027,6 +1111,12 @@ export interface components {
         Envelope_list_NearbyHit__: {
             /** Data */
             data: components["schemas"]["NearbyHit"][];
+            meta: components["schemas"]["DataMeta"];
+        };
+        /** Envelope[list[RelatedSeries]] */
+        Envelope_list_RelatedSeries__: {
+            /** Data */
+            data: components["schemas"]["RelatedSeries"][];
             meta: components["schemas"]["DataMeta"];
         };
         /** Envelope[list[SeriesSummary]] */
@@ -1470,6 +1560,95 @@ export interface components {
             /** Job Id */
             job_id: number;
         };
+        /** RelatedSeries */
+        RelatedSeries: {
+            /** Alignment */
+            alignment: string;
+            /** Caveat */
+            caveat: string;
+            /** Ci High */
+            ci_high: number | null;
+            /** Ci Low */
+            ci_low: number | null;
+            confidence: components["schemas"]["Confidence"];
+            /** Detail */
+            detail: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "same" | "opposite";
+            /** Frequency */
+            frequency: string;
+            /** Lag */
+            lag: number;
+            /** Lag Unit */
+            lag_unit: string;
+            latest_signal: components["schemas"]["RelatedSignal"] | null;
+            /** Method */
+            method: string;
+            /** Methods Disagree */
+            methods_disagree: boolean;
+            /** N */
+            n: number;
+            /** N Effective */
+            n_effective: number;
+            /** Pairs Tested */
+            pairs_tested: number;
+            /** Period End */
+            period_end: string | null;
+            /** Period Start */
+            period_start: string | null;
+            /** Q Value */
+            q_value: number | null;
+            /** R Pearson */
+            r_pearson: number;
+            /** R Spearman */
+            r_spearman: number | null;
+            /** @default STATISTICAL */
+            relationship_class: components["schemas"]["RelationshipClass"];
+            /**
+             * Relationship Id
+             * Format: uuid
+             */
+            relationship_id: string;
+            /** Sentence */
+            sentence: string;
+            series: components["schemas"]["SeriesSummary"];
+            /** Stable */
+            stable: boolean | null;
+            /** Strength */
+            strength: string;
+            /** Timing */
+            timing: string;
+            /**
+             * Timing Role
+             * @enum {string}
+             */
+            timing_role: "same_period" | "this_leads" | "other_leads";
+        };
+        /** RelatedSignal */
+        RelatedSignal: {
+            /** Headline */
+            headline: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Severity */
+            severity: string;
+        };
+        /**
+         * RelationshipClass
+         * @enum {string}
+         */
+        RelationshipClass: "WORLD" | "STATISTICAL" | "CAUSAL_HYPOTHESIS" | "DOCUMENTED_CAUSAL";
         /**
          * Role
          * @enum {string}
@@ -2911,6 +3090,68 @@ export interface operations {
             };
         };
     };
+    series_api_v1_series__series_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                series_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_SeriesSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_series_api_v1_series__series_id__export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                series_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV with provenance on every row */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     observations_api_v1_series__series_id__observations_get: {
         parameters: {
             query?: {
@@ -2979,6 +3220,39 @@ export interface operations {
             };
         };
     };
+    related_api_v1_series__series_id__related_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                series_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_RelatedSeries__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     signals_api_v1_signals_get: {
         parameters: {
             query?: {
@@ -2986,6 +3260,8 @@ export interface operations {
                 commodity?: "all" | "crude" | "products" | "gas";
                 range?: "7d" | "30d" | "90d" | "1y";
                 limit?: number;
+                /** @description Only signals about this entity or places inside it */
+                entity_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -3000,6 +3276,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_list_Cluster__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_signals_api_v1_signals_export_get: {
+        parameters: {
+            query?: {
+                region?: "both" | "us" | "in";
+                commodity?: "all" | "crude" | "products" | "gas";
+                range?: "7d" | "30d" | "90d" | "1y";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The feed as CSV */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
                 };
             };
             /** @description Validation Error */

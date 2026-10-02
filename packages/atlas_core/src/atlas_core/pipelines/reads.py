@@ -295,6 +295,15 @@ async def list_series(
     )
 
 
+async def series_summary(db: AsyncSession, series_id: UUID) -> Envelope[SeriesSummary]:
+    row = (
+        await db.execute(text(_SERIES_SQL + " WHERE x.id = :id"), {"id": series_id})
+    ).one_or_none()
+    if row is None:
+        raise NotFoundError("We could not find that series.")
+    return Envelope(data=_series(row), meta=DataMeta.of([_source(row)], row.known_at))
+
+
 async def series_data(
     db: AsyncSession,
     series_id: UUID,

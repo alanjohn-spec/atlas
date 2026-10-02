@@ -36,7 +36,7 @@ from scipy import stats
 Frequency = Literal["daily", "weekly", "monthly"]
 ORDER: dict[str, int] = {"daily": 0, "weekly": 1, "monthly": 2}
 LAG_WINDOW: dict[str, int] = {"daily": 10, "weekly": 8, "monthly": 6}
-METHOD_VERSION = "atlas-correlation-v0.2"
+METHOD_VERSION = "atlas-correlation-v0.3"  # v0.3: deseasonalised flows; shocks clipped
 
 
 class Params(BaseModel):
@@ -163,9 +163,59 @@ def changes(
             out[i1] = math.log(v1) - math.log(v0)
         else:
             skipped += 1
-    if not use_log:
-        return out, "first difference"
-    return out, "log change" + (f" ({skipped} undefined changes skipped)" if skipped else "")
+    how = "first difference" if not use_log else "log change"
+    if s.kind in SEASONAL_KINDS and frequency in {"weekly", "monthly"}:
+        out = _deseasonalise(out, frequency)
+        how += (
+            ", calendar-month average removed"
+            if frequency == "monthly"
+            else (", calendar-week average removed")
+        )
+    out, clipped = _clip(out)
+    if clipped:
+        how += f", {clipped} extreme changes clipped at {CLIP_SD:g} robust SD"
+    if use_log and skipped:
+        how += f" ({skipped} undefined changes skipped)"
+    return out, how
+
+
+# One shared shock (April 2020) moves every series at once; a handful of such points can
+# carry a Pearson correlation on their own. Changes beyond CLIP_SD robust standard deviations
+# are pulled back to that bound, so a relationship has to show up in ordinary periods too.
+CLIP_SD = 5.0
+
+
+def _clip(changes: dict[int, float]) -> tuple[dict[int, float], int]:
+    if len(changes) < 10:
+        return changes, 0
+    values = np.array(list(changes.values()))
+    median = float(np.median(values))
+    spread = 1.4826 * float(np.median(np.abs(values - median)))
+    if spread == 0:
+        return changes, 0
+    low, high = median - CLIP_SD * spread, median + CLIP_SD * spread
+    clipped = sum(1 for v in values if v < low or v > high)
+    return {i: min(max(v, low), high) for i, v in changes.items()}, clipped
+
+
+# Stocks and flows have a calendar cycle: their period-on-period changes share it, so two
+# unrelated seasonal series would correlate (India LPG demand "moved with" US gas storage).
+# Their changes are compared after removing each calendar month's (or week's) average change.
+SEASONAL_KINDS = {"stock", "physical_flow"}
+
+
+def _season_of(index: int, frequency: Frequency) -> int:
+    if frequency == "monthly":
+        return index % 12
+    return min(date.fromordinal(max(index * 7, 1)).isocalendar().week, 52)
+
+
+def _deseasonalise(changes: dict[int, float], frequency: Frequency) -> dict[int, float]:
+    by_season: dict[int, list[float]] = {}
+    for i, v in changes.items():
+        by_season.setdefault(_season_of(i, frequency), []).append(v)
+    mean = {k: float(np.mean(v)) for k, v in by_season.items()}
+    return {i: v - mean[_season_of(i, frequency)] for i, v in changes.items()}
 
 
 # --------------------------------------------------------------------------- statistics

@@ -107,9 +107,19 @@ export function Overview({ detail }: { detail: Detail }) {
           </div>
         ))}
       </dl>
-      {precision === "approximate" || precision === "schematic" ? (
+      {detail.is_demo && (precision === "approximate" || precision === "schematic") ? (
         <p className="text-sm text-faint">
           {precision === "approximate" ? "Location is approximate" : "Route is schematic"} in the demo dataset. Do not use it for analysis.
+        </p>
+      ) : null}
+      {!detail.is_demo && typeof md.location_source === "string" ? (
+        <p className="text-sm text-faint">
+          {precision === "approximate"
+            ? "Location is approximate: the town the facility is in, because its own coordinates are not published. "
+            : "Location of the facility itself. "}
+          <a className="text-accent underline underline-offset-2" href={md.location_source} target="_blank" rel="noreferrer">
+            Source: Wikidata
+          </a>
         </p>
       ) : null}
       {detail.children.length ? (

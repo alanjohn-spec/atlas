@@ -31,6 +31,7 @@ from atlas_core.ontology.geography import load_geography
 from atlas_core.ontology.reference import load as load_reference
 from atlas_core.ontology.seed_reference import seed_reference
 from atlas_core.pipelines.framework.contracts import RunMode
+from atlas_core.pipelines.framework.cron import matches
 from atlas_core.pipelines.service import (
     enqueue_due,
     load_configs,
@@ -151,6 +152,23 @@ async def _feasibility(settings: Settings) -> str:
     return feasibility.render(result, idempotency=evidence)
 
 
+RELATIONSHIPS_SCHEDULE = "30 3 * * *"  # daily, after the overnight loads
+
+
+async def _relationships(settings: Settings) -> str:
+    """Rescan every pair of visible series and store the results ("Moves with")."""
+    if not settings.worker_database_url:
+        raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
+    database = Database(settings.worker_database_url)
+    try:
+        async with database.sessions() as db, db.begin():
+            result = await feasibility.run(db)
+    finally:
+        await database.dispose()
+    discovered = sum(r.status == "discovered" for r in result.relationships)
+    return f"{len(result.series)} series, {result.pairs_tested} pairs, {discovered} discovered"
+
+
 async def _signals(settings: Settings) -> signals.ComputeReport:
     if not settings.worker_database_url:
         raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
@@ -176,6 +194,10 @@ async def _worker(settings: Settings, poll_seconds: float) -> None:
             now = datetime.now(UTC).replace(second=0, microsecond=0)
             if now != last_minute:
                 await enqueue_due(database, configs, now)
+                if matches(RELATIONSHIPS_SCHEDULE, now):
+                    logging.getLogger("atlas.worker").info(
+                        "relationships: %s", await _relationships(settings)
+                    )
                 last_minute = now
             if await process_next_job(runner, configs) is None:
                 await asyncio.sleep(poll_seconds)
@@ -199,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
     sig = commands.add_parser("signals", help="recompute signals and clusters")
     sig.add_argument("action", choices=["compute"])
     analyze = commands.add_parser("analyze", help="statistical analyses")
-    analyze.add_argument("analysis", choices=["feasibility"])
+    analyze.add_argument("analysis", choices=["feasibility", "relationships"])
     analyze.add_argument(
         "--out", type=Path, default=REPO / "docs" / "validation" / "feasibility.md"
     )
@@ -216,6 +238,9 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_pipeline(args, settings))
     if args.command == "signals":
         print(asyncio.run(_signals(settings)).model_dump_json(indent=2))
+        return 0
+    if args.command == "analyze" and args.analysis == "relationships":
+        print(asyncio.run(_relationships(settings)))
         return 0
     if args.command == "analyze":
         report = asyncio.run(_feasibility(settings))

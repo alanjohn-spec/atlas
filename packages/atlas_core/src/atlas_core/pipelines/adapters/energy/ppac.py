@@ -132,8 +132,10 @@ class PpacTableAdapter(HttpAdapter):
             yield RawPayload(
                 content=content,
                 content_type="application/json",
-                source_url=f"{BASE}{opts.endpoint}?"
-                + "&".join(f"{k}={v}" for k, v in form.items()),
+                # A form POST, not a link anyone can open: recorded as such.
+                source_url=f"{BASE}{opts.endpoint} (POST "
+                + ", ".join(f"{k}={v}" for k, v in form.items())
+                + ")",
                 retrieved_at=datetime.now().astimezone(),
                 label=f"PPAC {self.config.name} FY {fy_label(year)}",
             )
