@@ -408,6 +408,7 @@ class SignalCard(BaseModel):
     period_start: date
     current_value: float
     pct_change: float | None
+    abs_change: float | None = None
     score: float | None
     robust_score: float | None
     unit_symbol: str
@@ -535,6 +536,7 @@ async def feed(
                 period_start=r.period_start,
                 current_value=r.current_value,
                 pct_change=r.pct_change,
+                abs_change=r.abs_change,
                 score=r.score,
                 robust_score=r.robust_score,
                 unit_symbol=r.unit_symbol,

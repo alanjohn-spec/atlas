@@ -31,6 +31,7 @@ class Case:
             .replace("{run_id}", NIL)
             .replace("{signal_id}", NIL)
             .replace("{candidate_id}", NIL)
+            .replace("{investigation_id}", NIL)
             .replace("{node_id}", "no_such_node")
             .replace("{dataset_id}", "no_such_dataset")
             .replace("{period}", "2026-01-01")
@@ -94,6 +95,14 @@ CASES: tuple[Case, ...] = (
     Case("GET", f"{P}/signals", Permission.DATA_READ),
     Case("GET", f"{P}/signals/export", Permission.DATA_READ),
     Case("GET", f"{P}/impact/graph", Permission.DATA_READ),
+    Case("POST", f"{P}/ask", Permission.DATA_READ, {"question": "What changed in crude?"}),
+    Case("POST", f"{P}/ask/stream", Permission.DATA_READ, {"question": "What changed in crude?"}),
+    Case("GET", f"{P}/investigations", Permission.DATA_READ),
+    Case("POST", f"{P}/mcp", Permission.DATA_READ, {"jsonrpc": "2.0", "id": 1, "method": "ping"}),
+    Case("GET", f"{P}/investigations/{{investigation_id}}", Permission.DATA_READ),
+    Case(
+        "PATCH", f"{P}/investigations/{{investigation_id}}", Permission.DATA_READ, {"saved": True}
+    ),
     Case("GET", f"{P}/impact/nodes/{{node_id}}/chains", Permission.DATA_READ),
     Case("GET", f"{P}/series/{{series_id}}/impact", Permission.DATA_READ),
     Case("GET", f"{P}/signals/{{signal_id}}", Permission.DATA_READ),

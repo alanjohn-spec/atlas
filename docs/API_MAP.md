@@ -105,3 +105,13 @@ and only rows from visible sources are returned.
 | `/relationships`, `/impact`, `/admin/relationship-candidates` | 7 | `data:read`; operator for curation |
 | `/ask`, `/investigations`, `/mcp` | 8 | `ask:create` (analyst) plus quota; MCP uses an API key with the `mcp` scope |
 | `/watchlists`, `/alerts` | 9 | Read `workspace:read` (viewer); write `workspace:write` (analyst) |
+
+## Ask, investigations and MCP (Slice 8)
+
+| Endpoint | Access | Notes |
+|---|---|---|
+| `POST /ask` | `data:read` | Answer one question; returns the saved investigation (answer segments, numbered citations, tools, evidence, validation, corrections). Counts against `ai_questions_per_month`. |
+| `POST /ask/stream` | `data:read` | The same as server-sent events: `stage`, `tool`, then `answer` (or `error`). |
+| `GET /investigations?saved=&limit=` · `GET /investigations/{id}` · `PATCH /investigations/{id}` | `data:read` | The organization's questions (row-level security); save with a title. |
+| `POST /mcp` | `data:read` via API key + plan `mcp_access` | JSON-RPC 2.0: `initialize`, `tools/list`, `tools/call` (the read-only tools and `ask`), `ping`. Results carry as_of, sources, licence attribution, evidence ids, is_demo and relationship wording. |
+

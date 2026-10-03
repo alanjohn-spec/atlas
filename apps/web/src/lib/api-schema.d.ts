@@ -170,6 +170,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask
+         * @description Answer one question and return the saved investigation (answer, citations, the tools
+         *     used and their evidence, and the validation report).
+         */
+        post: operations["ask_api_v1_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ask/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Stream
+         * @description Server-sent events: `stage` and `tool` events while working, then `answer`.
+         */
+        post: operations["ask_stream_api_v1_ask_stream_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit-log": {
         parameters: {
             query?: never;
@@ -445,6 +486,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/investigations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Investigations */
+        get: operations["investigations_api_v1_investigations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/investigations/{investigation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Investigation */
+        get: operations["investigation_api_v1_investigations__investigation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Save Investigation */
+        patch: operations["save_investigation_api_v1_investigations__investigation_id__patch"];
+        trace?: never;
+    };
     "/api/v1/map/layers": {
         parameters: {
             query?: never;
@@ -473,6 +549,23 @@ export interface paths {
         get: operations["map_tile_api_v1_map_tiles__layer___z___x___y__mvt_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mcp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mcp */
+        post: operations["mcp_api_v1_mcp_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -877,6 +970,17 @@ export interface components {
              */
             org_id: string;
         };
+        /** Answer */
+        Answer: {
+            /** Citations */
+            citations: components["schemas"]["Citation"][];
+            /** Clarify */
+            clarify?: string | null;
+            /** Markdown */
+            markdown: string;
+            /** Segments */
+            segments: components["schemas"]["Segment"][];
+        };
         /** ApiKeyCreate */
         ApiKeyCreate: {
             /** Name */
@@ -1027,6 +1131,19 @@ export interface components {
             type: string;
             /** Type Plural */
             type_plural: string;
+        };
+        /** Citation */
+        Citation: {
+            /** Evidence Id */
+            evidence_id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Label */
+            label: string;
+            /** Link */
+            link: string | null;
+            /** N */
+            n: number;
         };
         /** Cluster */
         Cluster: {
@@ -1359,6 +1476,45 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** EvidenceItem */
+        EvidenceItem: {
+            /** As Of */
+            as_of?: string | null;
+            /** Data */
+            data?: {
+                [key: string]: unknown;
+            };
+            /** Dates */
+            dates?: string[];
+            /** Frequency */
+            frequency?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Is Demo
+             * @default false
+             */
+            is_demo: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "observation" | "series" | "signal" | "relationship" | "causal_edge" | "entity" | "source" | "event" | "calculation" | "metric" | "evidence";
+            /** Label */
+            label: string;
+            /** Link */
+            link?: string | null;
+            /** Names */
+            names?: string[];
+            /** Numbers */
+            numbers?: number[];
+            /** Relationship Class */
+            relationship_class?: string | null;
+            /** Source Ids */
+            source_ids?: string[];
+            /** Text */
+            text: string;
+        };
         /** EvidenceOut */
         EvidenceOut: {
             /**
@@ -1411,6 +1567,74 @@ export interface components {
             nodes: components["schemas"]["NodeOut"][];
             /** Rules Version */
             rules_version: string | null;
+        };
+        /** Investigation */
+        Investigation: {
+            answer: components["schemas"]["Answer"];
+            /**
+             * Corrected
+             * @default []
+             */
+            corrected: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceItem"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Intent */
+            intent: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Latency Ms */
+            latency_ms: number;
+            /** Provider */
+            provider: string;
+            /** Question */
+            question: string;
+            /** Saved */
+            saved: boolean;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "answered" | "no_data" | "clarify" | "safe_fallback";
+            /** Title */
+            title: string | null;
+            /** Tool Calls */
+            tool_calls: components["schemas"]["ToolCallLog"][];
+            validation: components["schemas"]["Report"];
+        };
+        /** InvestigationSummary */
+        InvestigationSummary: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Question */
+            question: string;
+            /** Saved */
+            saved: boolean;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string | null;
         };
         /** InvitationCreate */
         InvitationCreate: {
@@ -1777,6 +2001,15 @@ export interface components {
             /** Value */
             value: number | null;
         };
+        /** Problem */
+        Problem: {
+            /** Detail */
+            detail: string;
+            /** Rule */
+            rule: string;
+            /** Segment */
+            segment: number;
+        };
         /** Providers */
         Providers: {
             /** Dev */
@@ -1821,6 +2054,11 @@ export interface components {
              * Format: uuid
              */
             run_id: string;
+        };
+        /** Question */
+        Question: {
+            /** Question */
+            question: string;
         };
         /** Queued */
         Queued: {
@@ -1918,6 +2156,21 @@ export interface components {
          * @enum {string}
          */
         RelationshipClass: "WORLD" | "STATISTICAL" | "CAUSAL_HYPOTHESIS" | "DOCUMENTED_CAUSAL";
+        /** Report */
+        Report: {
+            /** Facts */
+            facts: number;
+            /** Facts Cited */
+            facts_cited: number;
+            /** Numbers Checked */
+            numbers_checked: number;
+            /** Numbers Grounded */
+            numbers_grounded: number;
+            /** Ok */
+            ok: boolean;
+            /** Problems */
+            problems: components["schemas"]["Problem"][];
+        };
         /**
          * Role
          * @enum {string}
@@ -2047,6 +2300,25 @@ export interface components {
             /** Step */
             step: string;
         };
+        /** SaveBody */
+        SaveBody: {
+            /** Saved */
+            saved: boolean;
+            /** Title */
+            title?: string | null;
+        };
+        /** Segment */
+        Segment: {
+            /** Cites */
+            cites?: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fact" | "caveat" | "meta";
+            /** Text */
+            text: string;
+        };
         /** SeriesData */
         SeriesData: {
             /** As Of */
@@ -2103,6 +2375,8 @@ export interface components {
         };
         /** SignalCard */
         SignalCard: {
+            /** Abs Change */
+            abs_change?: number | null;
             /** Basis */
             basis: string;
             /** Cluster Id */
@@ -2241,6 +2515,19 @@ export interface components {
          * @enum {string}
          */
         Status: "fresh" | "late" | "stale" | "failed" | "never_loaded";
+        /** ToolCallLog */
+        ToolCallLog: {
+            /** Args */
+            args: {
+                [key: string]: unknown;
+            };
+            /** Found */
+            found: number;
+            /** Note */
+            note: string | null;
+            /** Tool */
+            tool: string;
+        };
         /**
          * UsageKind
          * @enum {string}
@@ -2607,6 +2894,72 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_api_v1_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Question"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Investigation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_stream_api_v1_ask_stream_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Question"];
+            };
+        };
+        responses: {
+            /** @description Progress, then the answer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
             };
             /** @description Validation Error */
             422: {
@@ -3054,6 +3407,102 @@ export interface operations {
             };
         };
     };
+    investigations_api_v1_investigations_get: {
+        parameters: {
+            query?: {
+                saved?: boolean | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestigationSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    investigation_api_v1_investigations__investigation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                investigation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Investigation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_investigation_api_v1_investigations__investigation_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                investigation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     map_layers_api_v1_map_layers_get: {
         parameters: {
             query?: never;
@@ -3104,6 +3553,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mcp_api_v1_mcp_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
         };

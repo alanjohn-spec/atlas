@@ -24,7 +24,7 @@ from atlas_core.accounts.sessions import ActiveSession
 from atlas_core.accounts.tokens import csrf_valid
 from atlas_core.config import Settings
 from atlas_core.db.engine import Database
-from atlas_core.entitlements.service import UsageKind, record_usage
+from atlas_core.entitlements.service import Feature, UsageKind, record_usage, require_feature
 from atlas_core.errors import NotAuthenticatedError, PermissionDeniedError
 
 SESSION_COOKIE = "atlas_session"
@@ -84,8 +84,16 @@ async def _resolve(request: Request, db: AsyncSession) -> tuple[Principal, Activ
     authorization = request.headers.get("authorization", "")
     if authorization.lower().startswith("bearer "):
         principal = await principals.from_api_key(db, authorization[7:].strip())
+        # Product channels are plan features (Part 7): REST needs api_access, MCP mcp_access.
+        mcp = request.url.path.rstrip("/").endswith("/mcp")
+        await require_feature(
+            db, principal.tenant, Feature.MCP_ACCESS if mcp else Feature.API_ACCESS
+        )
         await record_usage(
-            db, principal.tenant, UsageKind.API_CALL, api_key_id=principal.api_key_id
+            db,
+            principal.tenant,
+            UsageKind.MCP_CALL if mcp else UsageKind.API_CALL,
+            api_key_id=principal.api_key_id,
         )
         result: tuple[Principal, ActiveSession | None] = (principal, None)
     else:

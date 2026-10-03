@@ -50,6 +50,11 @@ class Settings(BaseSettings):
     raw_dir: Path = _REPO_ROOT / ".data" / "raw"
     # Source credentials, passed to adapters by name. Empty = that source cannot run.
     eia_api_key: SecretStr = SecretStr("")
+    # Ask: "offline" (deterministic, no network) until the product owner approves a model key.
+    ai_provider: Literal["offline", "claude"] = "offline"
+    anthropic_api_key: SecretStr = SecretStr("")
+    ai_model_plan: str = ""  # e.g. a small model for intent and tool choice
+    ai_model_explain: str = ""  # a stronger model for the written answer
     public_origin: str = "http://localhost:3100"
     session_secret: SecretStr = SecretStr(_DEV_SECRET)
     session_ttl_days: int = 14
@@ -68,6 +73,16 @@ class Settings(BaseSettings):
         secret = self.session_secret.get_secret_value()
         if self.env != "local" and (secret == _DEV_SECRET or len(secret) < 32):
             raise ValueError("ATLAS_SESSION_SECRET must be a unique value of >= 32 characters")
+        claude_ready = bool(
+            self.anthropic_api_key.get_secret_value()
+            and self.ai_model_plan
+            and self.ai_model_explain
+        )
+        if self.ai_provider == "claude" and not claude_ready:
+            raise ValueError(
+                "ATLAS_AI_PROVIDER=claude needs ATLAS_ANTHROPIC_API_KEY, ATLAS_AI_MODEL_PLAN and "
+                "ATLAS_AI_MODEL_EXPLAIN"
+            )
         if bool(self.google_client_id) != bool(self.google_client_secret.get_secret_value()):
             raise ValueError("Set both ATLAS_GOOGLE_CLIENT_ID and ATLAS_GOOGLE_CLIENT_SECRET")
         return self

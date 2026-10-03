@@ -125,13 +125,14 @@ async def test_derive_stage_ran_inside_the_pipeline(
 
     steps = owner_sql(
         test_database,
-        "SELECT st.status, st.counts FROM pipeline_run_steps st "
+        "SELECT r.dataset_id, st.status FROM pipeline_run_steps st "
         "JOIN pipeline_runs r ON r.id = st.run_id "
         "WHERE st.step = 'derive' AND r.dataset_id = ANY(%(d)s)",
         {"d": list(DEMO)},
     )
-    assert steps
-    assert all(s[0] == "succeeded" for s in steps)
+    # The first load derives signals; a repeat load with no new values skips the stage.
+    assert {d for d, status in steps if status == "succeeded"} == set(DEMO)
+    assert {status for _, status in steps} <= {"succeeded", "skipped"}
 
 
 async def test_filters_region_and_commodity(analyst: Actor) -> None:
@@ -245,6 +246,7 @@ async def test_moves_with_is_worded_by_policy_and_hides_invisible_series(
         )
 
     gas, stocks = sid("Henry Hub natural gas spot"), sid("US commercial crude oil stocks")
+    owner_sql(test_database, "DELETE FROM series_relationships")  # other modules add their own
     owner_sql(
         test_database,
         "INSERT INTO series_relationships (leader_series_id, follower_series_id, status, "

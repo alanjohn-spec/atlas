@@ -12,7 +12,7 @@ The source of truth for what is built. Update it at the end of every increment.
 | 5 | Signals and Overview | Planted anomalies found; every signal shows its calculation | **Gate passed** (Gate A waived) |
 | 6 | Signal detail, Moves with, evidence, entity pages, exports | Every number opens its source trail; wording tests pass | **Gate passed** (see Slice 6 evidence) |
 | 7 | Relationships, `phrase_for`, causal rule set, Impact | No causal edge without evidence | **Gate passed** (see Slice 7 evidence) |
-| 8 | Ask, API keys, REST, MCP, golden evaluation set | 100% numeric grounding and citation coverage on the golden set | Not started |
+| 8 | Ask, API keys, REST, MCP, golden evaluation set | 100% numeric grounding and citation coverage on the golden set | **Gate passed** on the offline provider (see Slice 8 evidence); live model pending Q1 |
 | 9 | Watchlists, alerts, hardening | Launch checklist | Not started |
 
 ## Slice 0 increments
@@ -139,6 +139,18 @@ Defects found and fixed while building this slice:
 | Impact UI | Impact page (factor list with flagged markers, two-step neighbourhood graph, chains with reasoning and evidence), Impact panel on signal detail, admin review page. Verified in Chrome, light and dark. |
 
 Known gaps: refining margins, freight and airline costs, hurricanes and the import bill are concepts ATLAS has no series for (shown as "no data yet"). Entity pages do not show Impact yet; it appears on signal detail and the Impact page.
+
+## Slice 8 evidence (2026-10-03)
+
+| Gate item | Evidence |
+|---|---|
+| 100% numeric grounding and citation coverage on the golden set | `tests/golden/golden.yaml`: 36 questions (26 across value, what changed, why, impact, moves with, nearby and source; 10 adversarial). `tests/integration/test_golden.py` asks each through the real API on the DEMO world and requires validation OK with grounded = checked numbers and cited = all facts, the expected tools, numbers computed independently by SQL, required citation kinds and wording. **36/36 pass.** |
+| Adversarial cases | Unknown entities (no data, no numbers); empty data; conflicting benchmarks (one series cited, named); injected instructions in evidence text (refused: first-sentence rule plus an injection check in the validator; the injected "1 dollar" passed numeric grounding by rounding, which is why grounding is not relied on alone); cross-tenant reads (404); real-time requests ("not real-time" stated); correlation-as-causation ("cannot prove cause", no causal wording); unlicensed data (hidden dataset gives no data). |
+| MCP responses carry the same provenance and licence fields as the UI | JSON-RPC MCP at `POST /api/v1/mcp` (initialize, tools/list, tools/call, ping): every tool result carries `as_of`, sources with attribution and licence, evidence ids, `is_demo` and the wording-policy caveat per relationship class; `ask` returns the validated answer with citations. Tested over an API key. |
+| Channels are plan features | API keys need `api_access` for REST and `mcp_access` for MCP (refused on Free, tested); calls metered as `api_call` / `mcp_call`; questions as `ai_question` against the plan quota. |
+| Ask UI | Streaming (server-sent events), cited answer, "How this was calculated" (tools, arguments, checks, evidence read, corrections), save and history. Verified in Chrome, light and dark. |
+
+The model provider sits behind one interface. Ask runs on the deterministic offline provider; the Claude provider is written and unit-tested against a mocked API (delimited evidence, configured models, fallback on errors) but is inert until a key is approved (Q1).
 
 ## Waiting on the product owner
 
