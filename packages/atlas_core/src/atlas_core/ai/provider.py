@@ -38,7 +38,7 @@ class Understanding(BaseModel):
     model_config = ConfigDict(frozen=True)
     intent: Intent
     region: Literal["both", "us", "in"] = "both"
-    commodity: Literal["all", "crude", "products", "gas"] = "all"
+    commodity: Literal["all", "crude", "products", "gas", "metals", "agriculture"] = "all"
     range: Literal["7d", "30d", "90d", "1y"] = "30d"
     subject: str  # the words that name what the question is about
     realtime_asked: bool = False
@@ -72,7 +72,12 @@ class Provider(Protocol):
 # ----------------------------------------------------------------------- understanding
 
 _RULES: list[tuple[Intent, re.Pattern[str]]] = [
-    ("causation", re.compile(r"\b(cause[sd]?|causing|prove[sd]?|because of|drive[sn]?|driving)\b")),
+    (
+        "causation",
+        re.compile(
+            r"\b(cause[sd]?|causing|prove[sd]?|because of|drive[sn]?|driving|leads? to|led to)\b"
+        ),
+    ),
     (
         "impact",
         re.compile(r"\b(affect|affects|impact|knock-on|consequence|what happens (to|if))\b"),
@@ -90,6 +95,11 @@ _RULES: list[tuple[Intent, re.Pattern[str]]] = [
         ),
     ),
 ]
+_METALS = r"\b(metals?|gold|silver|platinum|copper|alumin(i)?um|nickel|zinc|tin|iron ore)\b"
+_AGRICULTURE = (
+    r"\b(agri\w*|grains?|wheat|maize|corn|soy\w*|palm oil|rice|sugar|coffee|cocoa|cotton|"
+    r"fertili[sz]ers?|urea)\b"
+)
 _REALTIME = re.compile(r"\b(real[- ]?time|live|right now|this (minute|second)|tick)\b")
 _INTENT_WORDS = re.compile(
     r"\b(what|why|how|is|are|was|were|the|a|an|of|in|on|for|to|does|did|do|has|have|show|me|"
@@ -138,11 +148,16 @@ class OfflineProvider:
             if re.search(r"\b(us|u\.s\.|united states|american|gulf coast|new york|cushing)\b", q)
             else "both"
         )
-        commodity: Literal["all", "crude", "products", "gas"] = (
+        commodity: Literal["all", "crude", "products", "gas", "metals", "agriculture"] = (
             "gas"
             if re.search(r"\b(natural gas|lng|henry hub|gas storage|gas)\b", q)
             else "products"
             if re.search(r"\b(diesel|gasoline|petrol|jet|propane|lpg|products?|distillate)\b", q)
+            # Before crude: "palm oil" is agriculture. "lead" is left out: it reads as "lead to".
+            else "metals"
+            if re.search(_METALS, q)
+            else "agriculture"
+            if re.search(_AGRICULTURE, q)
             else "crude"
             if re.search(r"\b(crude|oil|brent|wti|dubai|basket)\b", q)
             else "all"

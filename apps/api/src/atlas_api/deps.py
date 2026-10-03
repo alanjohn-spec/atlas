@@ -15,6 +15,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Annotated, Any
 
 from fastapi import Depends, Request
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from atlas_core.accounts import principals
@@ -43,9 +44,16 @@ def database_of(request: Request) -> Database:
     return database
 
 
+async def hide_demo_unless_enabled(db: AsyncSession, settings: Settings) -> None:
+    """DEMO data leaves every customer read path at once when it is switched off (0010)."""
+    if not settings.demo_visible:
+        await db.execute(text("SELECT set_config('atlas.show_demo', 'off', true)"))
+
+
 async def get_db(request: Request) -> AsyncIterator[AsyncSession]:
     """One transaction per request, committed before the response is sent."""
     async with database_of(request).sessions() as db, db.begin():
+        await hide_demo_unless_enabled(db, settings_of(request))
         yield db
 
 

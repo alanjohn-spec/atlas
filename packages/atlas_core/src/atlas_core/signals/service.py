@@ -58,7 +58,13 @@ def in_window(start: date, frequency: str, since: date) -> bool:
     return period_end(start, frequency) + timedelta(days=PUBLICATION_LAG_DAYS[frequency]) >= since
 
 
-CLASS_OF_FILTER = {"crude": {"crude_oil"}, "products": {"refined_product"}, "gas": {"natural_gas"}}
+CLASS_OF_FILTER = {
+    "crude": {"crude_oil"},
+    "products": {"refined_product"},
+    "gas": {"natural_gas"},
+    "metals": {"precious_metal", "base_metal"},
+    "agriculture": {"agriculture", "fertilizer"},
+}
 
 
 class ComputeReport(BaseModel):
@@ -465,10 +471,12 @@ async def feed(
                        -- benchmark's market; crude benchmarks are global context; else the
                        -- dataset's country (US Gulf Coast diesel is a US market).
                        coalesce(iso.value, e.metadata->>'market',
-                         CASE WHEN coalesce(root.class, ct.class) = 'crude_oil'
+                         CASE WHEN coalesce(et.class, root.class, ct.class) = 'crude_oil'
                               AND e.type_id = 'commodity' THEN NULL ELSE d.country END)
                          AS country_code,
-                       coalesce(root.class, ct.class) AS commodity_class
+                       -- The series' own commodity first (silver under a generic metal
+                       -- price metric), else the metric's commodity.
+                       coalesce(et.class, root.class, ct.class) AS commodity_class
                   FROM signals s JOIN series x ON x.id = s.series_id
                   JOIN datasets_visible d ON d.id = x.dataset_id
                   JOIN data_sources src ON src.id = d.source_id
@@ -481,6 +489,7 @@ async def feed(
                     ON iso.entity_id = ctry.id AND iso.scheme = 'iso3166_1_alpha2'
                   LEFT JOIN commodity_taxonomy ct ON ct.entity_id = m.commodity_id
                   LEFT JOIN commodity_taxonomy root ON root.entity_id = ct.parent_commodity_id
+                  LEFT JOIN commodity_taxonomy et ON et.entity_id = x.entity_id
                  WHERE s.superseded_by IS NULL AND s.period_start >= :earliest
                    AND (CAST(:entity AS uuid) IS NULL OR EXISTS (
                         SELECT 1 FROM entity_hierarchy h

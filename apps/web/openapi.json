@@ -7049,7 +7049,9 @@
                 "all",
                 "crude",
                 "products",
-                "gas"
+                "gas",
+                "metals",
+                "agriculture"
               ],
               "title": "Commodity",
               "type": "string"
@@ -7161,7 +7163,9 @@
                 "all",
                 "crude",
                 "products",
-                "gas"
+                "gas",
+                "metals",
+                "agriculture"
               ],
               "title": "Commodity",
               "type": "string"

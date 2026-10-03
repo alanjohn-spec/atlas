@@ -152,6 +152,20 @@ Known gaps: refining margins, freight and airline costs, hurricanes and the impo
 
 The model provider sits behind one interface. Ask runs on the deterministic offline provider; the Claude provider is written and unit-tested against a mocked API (delimited evidence, configured models, fallback on errors) but is inert until a key is approved (Q1).
 
+## Commodity expansion (2026-10-03)
+
+| Added | Detail |
+|---|---|
+| Metals | Silver and platinum (per troy ounce, with gold); aluminium, nickel, zinc, lead, tin (per tonne, with copper); iron ore (per dry metric tonne unit). World Bank Pink Sheet, monthly, CC BY 4.0. |
+| Gas | European natural gas and Japanese LNG (monthly). |
+| Agriculture and fertilizers | Maize, soybeans, soybean oil, palm oil, rice (Thai 5%), sugar, coffee (Arabica), cocoa, cotton (with wheat); urea and DAP. |
+| Taxonomy | Classes precious_metal, base_metal, agriculture, fertilizer; a signal's class now comes from its series' own commodity first. Overview, export, Ask and MCP accept `metals` and `agriculture`. |
+| DEMO switch | `ATLAS_SHOW_DEMO` (unset: shown only in local development). Migration 0010 makes the visibility views drop DEMO data when it is off, across every read path (tested). Every DEMO dataset has a live equivalent: EIA spot and weekly, JODI and PPAC. |
+
+Gate B re-run with 99 series and 6,039 pairs: one negative control passed at r = 0.26, about what a 1% false-discovery rate predicts at this scale. The effect-size floor rose from 0.2 to 0.3 (atlas-correlation-v0.4); the report prints what would pass at 0.2. Result: GO, 0/12 controls, 313 discoveries. Decision recorded as Q6.
+
+Not done: daily metals prices and Indian exchange prices need a licence (Q5); no curated causal links for metals and agriculture yet (each needs verified evidence before it is added).
+
 ## Waiting on the product owner
 
 | Item | Needed for | Status |

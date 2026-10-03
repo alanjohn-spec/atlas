@@ -94,7 +94,8 @@ class PinkSheetAdapter(HttpAdapter):
         wanted = {s.source_key for s in self.config.series}
         for number, row in enumerate(sheet.iter_rows(values_only=True), start=1):
             if number == self.options.header_row:
-                header = list(row)
+                # Some headers carry doubled or trailing spaces ("Rice, Thai 5%  ").
+                header = [re.sub(r"\s+", " ", h).strip() if isinstance(h, str) else h for h in row]
                 missing = wanted - {h for h in header if h}
                 if missing:
                     raise ValueError(f"columns not found in the Pink Sheet: {sorted(missing)}")

@@ -595,10 +595,9 @@
   frequency: monthly
   aggregation: mean
   geography_level: pricing_point
-  methodology: Monthly average as published by the source.
+  methodology: Monthly average as published by the source; the metal is the series' commodity.
   good_direction: neutral
   importance: 3
-  commodity: gold
 - id: facility_crude_processed_volume
   name: Crude oil processed by a refinery
   description: Crude oil processed by one refinery in the period.
@@ -612,3 +611,27 @@
   good_direction: neutral
   importance: 3
   commodity: crude_oil
+- id: commodity_price_per_kg
+  name: Commodity price per kilogram, monthly average
+  description: Monthly average benchmark price for a soft commodity quoted per kilogram.
+  domain: commodities
+  kind: price
+  unit: usd_kg
+  frequency: monthly
+  aggregation: mean
+  geography_level: global
+  methodology: Monthly average as published by the source; the benchmark is on the series.
+  good_direction: neutral
+  importance: 2
+- id: iron_ore_price
+  name: Iron ore price, monthly average
+  description: Monthly average iron ore price per dry metric tonne unit (CFR China).
+  domain: commodities
+  kind: price
+  unit: usd_dmtu
+  frequency: monthly
+  aggregation: mean
+  geography_level: global
+  methodology: Monthly average as published by the source.
+  good_direction: neutral
+  importance: 2

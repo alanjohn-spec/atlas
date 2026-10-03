@@ -25,7 +25,7 @@ from atlas_core.signals.service import Cluster, SignalDetail
 router = APIRouter(tags=["signals"])
 DataRead = Annotated[Principal, Depends(requires(Permission.DATA_READ))]
 Region = Literal["both", "us", "in"]
-CommodityFilter = Literal["all", "crude", "products", "gas"]
+CommodityFilter = Literal["all", "crude", "products", "gas", "metals", "agriculture"]
 Range = Literal["7d", "30d", "90d", "1y"]
 
 

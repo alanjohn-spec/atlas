@@ -24,7 +24,32 @@
 - {key: natural_gas, name: Natural gas, class: natural_gas, unit: MMBtu, aliases: [gas, NG]}
 - {key: lng, name: LNG, class: natural_gas, unit: MMBtu, parent: natural_gas,
    aliases: [liquefied natural gas]}
+- {key: natural_gas_europe, name: European natural gas, class: natural_gas, unit: MMBtu, parent: natural_gas,
+   aliases: [European gas, TTF, Europe gas]}
+- {key: lng_asia, name: Asian LNG (Japan), class: natural_gas, unit: MMBtu, parent: lng,
+   aliases: [Japan LNG, Asian LNG, JKM]}
 - {key: coal, name: Coal, class: coal, unit: t, aliases: [thermal coal]}
-- {key: copper, name: Copper, class: metal, unit: t, aliases: [Cu]}
-- {key: gold, name: Gold, class: metal, unit: oz_t, aliases: [Au]}
+# Metals. Precious metals are quoted per troy ounce, base metals per tonne.
+- {key: gold, name: Gold, class: precious_metal, unit: oz_t, aliases: [Au]}
+- {key: silver, name: Silver, class: precious_metal, unit: oz_t, aliases: [Ag]}
+- {key: platinum, name: Platinum, class: precious_metal, unit: oz_t, aliases: [Pt]}
+- {key: copper, name: Copper, class: base_metal, unit: t, aliases: [Cu]}
+- {key: aluminium, name: Aluminium, class: base_metal, unit: t, aliases: [aluminum, Al]}
+- {key: nickel, name: Nickel, class: base_metal, unit: t, aliases: [Ni]}
+- {key: zinc, name: Zinc, class: base_metal, unit: t, aliases: [Zn]}
+- {key: lead, name: Lead, class: base_metal, unit: t, aliases: [Pb]}
+- {key: tin, name: Tin, class: base_metal, unit: t, aliases: [Sn]}
+- {key: iron_ore, name: Iron ore, class: base_metal, unit: t, aliases: [iron ore fines]}
+# Agriculture and fertilizers.
 - {key: wheat, name: Wheat, class: agriculture, unit: t, aliases: []}
+- {key: maize, name: Maize, class: agriculture, unit: t, aliases: [corn]}
+- {key: soybeans, name: Soybeans, class: agriculture, unit: t, aliases: [soya, soybean]}
+- {key: soybean_oil, name: Soybean oil, class: agriculture, unit: t, aliases: [soya oil]}
+- {key: palm_oil, name: Palm oil, class: agriculture, unit: t, aliases: [crude palm oil, CPO]}
+- {key: rice, name: Rice, class: agriculture, unit: t, aliases: []}
+- {key: sugar, name: Sugar, class: agriculture, unit: t, aliases: [raw sugar]}
+- {key: coffee, name: Coffee, class: agriculture, unit: t, aliases: [arabica]}
+- {key: cocoa, name: Cocoa, class: agriculture, unit: t, aliases: [cocoa beans]}
+- {key: cotton, name: Cotton, class: agriculture, unit: t, aliases: []}
+- {key: urea, name: Urea, class: fertilizer, unit: t, aliases: [nitrogen fertilizer]}
+- {key: dap, name: DAP fertilizer, class: fertilizer, unit: t, aliases: [diammonium phosphate, DAP]}

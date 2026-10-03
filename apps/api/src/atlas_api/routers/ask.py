@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from atlas_api.deps import DB, database_of, requires, settings_of
+from atlas_api.deps import DB, database_of, hide_demo_unless_enabled, requires, settings_of
 from atlas_core.accounts.policy import Permission, Principal
 from atlas_core.ai import investigate
 from atlas_core.ai.claude import provider_for
@@ -63,11 +63,13 @@ async def ask_stream(
     """Server-sent events: `stage` and `tool` events while working, then `answer`."""
     await investigate.check_quota(db, principal)  # refuse before streaming starts
     database = database_of(request)
-    provider = provider_for(settings_of(request))
+    settings = settings_of(request)
+    provider = provider_for(settings)
 
     async def events() -> AsyncIterator[str]:
         async with database.sessions() as session, session.begin():
             await apply_rls(session, principal.tenant)
+            await hide_demo_unless_enabled(session, settings)
             try:
                 async for event in investigate.run(
                     session,

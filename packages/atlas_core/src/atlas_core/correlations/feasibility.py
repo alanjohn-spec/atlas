@@ -434,6 +434,22 @@ def render(result: Result, *, idempotency: Sequence[tuple[str, str, str]]) -> st
         f"false-discovery rate allows. ATLAS uses q ≤ {p.fdr_q}; this line is printed so the "
         "threshold cannot be quietly tuned."
     )
+    weak_floor = 0.2
+    weak = [
+        r
+        for r in result.relationships
+        if (r.leader in keys_control or r.follower in keys_control)
+        and r.q_value is not None
+        and r.q_value <= p.fdr_q
+        and abs(r.r_pearson or 0) >= weak_floor
+        and abs(r.r_spearman or 0) >= weak_floor
+        and (r.r_pearson or 0) * (r.r_spearman or 0) > 0
+    ]
+    w(
+        f"- Sensitivity: at the earlier effect-size floor |r| ≥ {weak_floor}, {len(weak)} control "
+        f"pair{'s' if len(weak) != 1 else ''} would pass at q ≤ {p.fdr_q}. ATLAS requires "
+        f"|r| ≥ {p.min_abs_r} (raised on 2026-10-03 when the scan grew to thousands of pairs)."
+    )
     w(
         f"- {len(real_hits)} relationships discovered among {result.pairs_tested} pairs tested "
         f"(false-discovery rate held at q ≤ {p.fdr_q})."

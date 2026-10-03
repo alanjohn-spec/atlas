@@ -29,6 +29,8 @@ const COMMODITIES = [
   { value: "crude", label: "Crude" },
   { value: "products", label: "Products" },
   { value: "gas", label: "Gas" },
+  { value: "metals", label: "Metals" },
+  { value: "agriculture", label: "Agriculture" },
 ] as const;
 const RANGES = [
   { value: "7d", label: "7d" },
@@ -68,7 +70,7 @@ function Feed({ query, onChange }: {
   const events = useResource(() => api.GET("/api/v1/events", { params: { query: { region: query.region, range: query.range } } }));
   const scope = [
     REGIONS.find((r) => r.value === query.region)?.label,
-    query.commodity === "all" ? "oil, gas, products and context" : COMMODITIES.find((c) => c.value === query.commodity)?.label.toLowerCase(),
+    query.commodity === "all" ? "energy, metals, agriculture and context" : COMMODITIES.find((c) => c.value === query.commodity)?.label.toLowerCase(),
     `last ${query.range}`,
   ].join(" · ");
 

@@ -132,7 +132,7 @@ class CausalArgs(_Args):
 
 class FeedArgs(_Args):
     region: Literal["both", "us", "in"] = "both"
-    commodity: Literal["all", "crude", "products", "gas"] = "all"
+    commodity: Literal["all", "crude", "products", "gas", "metals", "agriculture"] = "all"
     range: Literal["7d", "30d", "90d", "1y"] = "30d"
     entity_id: UUID | None = None
     limit: int = Field(default=8, ge=1, le=25)

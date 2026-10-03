@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     raw_dir: Path = _REPO_ROOT / ".data" / "raw"
     # Source credentials, passed to adapters by name. Empty = that source cannot run.
     eia_api_key: SecretStr = SecretStr("")
+    # DEMO data in customer views. Unset: shown in local development only (docs/QUESTIONS.md Q4).
+    show_demo: bool | None = None
     # Ask: "offline" (deterministic, no network) until the product owner approves a model key.
     ai_provider: Literal["offline", "claude"] = "offline"
     anthropic_api_key: SecretStr = SecretStr("")
@@ -65,6 +67,10 @@ class Settings(BaseSettings):
     google_client_secret: SecretStr = SecretStr("")
     dev_login: bool = False
     auth_rate_limit_per_minute: int = 20
+
+    @property
+    def demo_visible(self) -> bool:
+        return self.show_demo if self.show_demo is not None else self.env == "local"
 
     @model_validator(mode="after")
     def _refuse_unsafe(self) -> Settings:

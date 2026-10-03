@@ -36,4 +36,67 @@ series:
   - {source_key: "Natural gas, US", metric: natural_gas_monthly_average_price, name: "US natural gas, monthly average (World Bank)",
      entity: {scheme: atlas_commodity, value: natural_gas}, original_unit: usd_mmbtu,
      price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Natural gas, US", currency: USD}}
+  - {source_key: "Silver", metric: precious_metal_price, name: "Silver, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: silver}, original_unit: usd_oz_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Silver", currency: USD}}
+  - {source_key: "Platinum", metric: precious_metal_price, name: "Platinum, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: platinum}, original_unit: usd_oz_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Platinum", currency: USD}}
+  - {source_key: "Aluminum", metric: commodity_benchmark_price, name: "Aluminium, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: aluminium}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Aluminum", currency: USD}}
+  - {source_key: "Nickel", metric: commodity_benchmark_price, name: "Nickel, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: nickel}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Nickel", currency: USD}}
+  - {source_key: "Zinc", metric: commodity_benchmark_price, name: "Zinc, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: zinc}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Zinc", currency: USD}}
+  - {source_key: "Lead", metric: commodity_benchmark_price, name: "Lead, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: lead}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Lead", currency: USD}}
+  - {source_key: "Tin", metric: commodity_benchmark_price, name: "Tin, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: tin}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Tin", currency: USD}}
+  - {source_key: "Iron ore, cfr spot", metric: iron_ore_price, name: "Iron ore, CFR spot, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: iron_ore}, original_unit: usd_dmtu,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Iron ore, cfr spot", currency: USD}}
+  - {source_key: "Natural gas, Europe", metric: natural_gas_monthly_average_price, name: "European natural gas, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: natural_gas_europe}, original_unit: usd_mmbtu,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Natural gas, Europe", currency: USD}}
+  - {source_key: "Liquefied natural gas, Japan", metric: natural_gas_monthly_average_price, name: "LNG, Japan, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: lng_asia}, original_unit: usd_mmbtu,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Liquefied natural gas, Japan", currency: USD}}
+  - {source_key: "Maize", metric: commodity_benchmark_price, name: "Maize, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: maize}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Maize", currency: USD}}
+  - {source_key: "Soybeans", metric: commodity_benchmark_price, name: "Soybeans, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: soybeans}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Soybeans", currency: USD}}
+  - {source_key: "Soybean oil", metric: commodity_benchmark_price, name: "Soybean oil, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: soybean_oil}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Soybean oil", currency: USD}}
+  - {source_key: "Palm oil", metric: commodity_benchmark_price, name: "Palm oil, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: palm_oil}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Palm oil", currency: USD}}
+  - {source_key: "Rice, Thai 5%", metric: commodity_benchmark_price, name: "Rice, Thai 5%, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: rice}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Rice, Thai 5%", currency: USD}}
+  - {source_key: "Sugar, world", metric: commodity_price_per_kg, name: "Sugar, world, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: sugar}, original_unit: usd_kg,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Sugar, world", currency: USD}}
+  - {source_key: "Coffee, Arabica", metric: commodity_price_per_kg, name: "Coffee, Arabica, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: coffee}, original_unit: usd_kg,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Coffee, Arabica", currency: USD}}
+  - {source_key: "Cocoa", metric: commodity_price_per_kg, name: "Cocoa, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: cocoa}, original_unit: usd_kg,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Cocoa", currency: USD}}
+  - {source_key: "Cotton, A Index", metric: commodity_price_per_kg, name: "Cotton, A Index, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: cotton}, original_unit: usd_kg,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Cotton, A Index", currency: USD}}
+  - {source_key: "Urea", metric: commodity_benchmark_price, name: "Urea, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: urea}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Urea", currency: USD}}
+  - {source_key: "DAP", metric: commodity_benchmark_price, name: "DAP, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: dap}, original_unit: usd_t,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: DAP", currency: USD}}
 quality: {min_value: 0, max_null_rate: 0, spike_sigma: 15}

@@ -117,8 +117,48 @@ def pink_sheet_xlsx() -> bytes:
             "($/mt)",
         ]
     )
-    sheet.append(["1960M01", 1.63, 1.63, "…", "…", 0.14, 678.0, 35.27, 60.0])
-    sheet.append(["2026M08", 90.9, 89.1, 86.4, 135.2, 2.77, 14326.0, 4411.0, 330.0])
+    # The newer series, with the real file's quirks: a doubled space in "Rice, Thai 5%  ".
+    extra = [
+        "Silver",
+        "Platinum",
+        "Aluminum",
+        "Nickel",
+        "Zinc",
+        "Lead",
+        "Tin",
+        "Iron ore, cfr spot",
+        "Natural gas, Europe",
+        "Liquefied natural gas, Japan",
+        "Maize",
+        "Soybeans",
+        "Soybean oil",
+        "Palm oil",
+        "Rice, Thai 5%  ",
+        "Sugar, world",
+        "Coffee, Arabica",
+        "Cocoa",
+        "Cotton, A Index",
+        "Urea",
+        "DAP",
+    ]
+    for col, name in enumerate(extra, start=len(names) + 2):
+        sheet.cell(row=5, column=col, value=name)
+        sheet.cell(row=6, column=col, value="($/mt)")
+    sheet.append(["1960M01", 1.63, 1.63, "…", "…", 0.14, 678.0, 35.27, 60.0, *(["…"] * len(extra))])
+    sheet.append(
+        [
+            "2026M08",
+            90.9,
+            89.1,
+            86.4,
+            135.2,
+            2.77,
+            14326.0,
+            4411.0,
+            330.0,
+            *[float(i + 10) for i in range(len(extra))],
+        ]
+    )
     out = io.BytesIO()
     book.save(out)
     return out.getvalue()
@@ -142,6 +182,8 @@ async def test_pink_sheet_finds_link_reads_headers_and_skips_unpublished() -> No
     assert by[("Gold", date(2026, 8, 1))].original_unit == "usd_oz_t"
     assert ("Coal, Australian", date(1960, 1, 1)) not in by  # "…" is not an observation
     assert by[("Crude oil, WTI", date(2026, 8, 1))].value == 86.4
+    assert by[("Silver", date(2026, 8, 1))].value == 10.0
+    assert by[("Rice, Thai 5%", date(2026, 8, 1))].value == 24.0  # header whitespace normalised
 
 
 async def test_pink_sheet_fails_loudly_when_layout_changes() -> None:

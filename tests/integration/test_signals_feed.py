@@ -399,3 +399,32 @@ async def test_candidates_are_reviewed_by_operators_and_never_published(
         "SELECT count(*) FROM audit_log WHERE action = 'operator.causal_candidate_decided'",
     )[0][0]
     assert audited == 1
+
+
+async def test_demo_data_leaves_every_read_path_when_switched_off(
+    test_database: ScratchDatabase, demo_world: None
+) -> None:
+    from atlas_api.main import create_app
+    from tests.integration.conftest import settings_for
+
+    shown = create_app(settings_for(test_database))
+    hidden = create_app(settings_for(test_database, show_demo=False))
+    try:
+        on = await sign_in(shown, "demo-on@core-atlas.com")
+        off = await sign_in(hidden, "demo-off@core-atlas.com")
+        assert cards((await on.get("/api/v1/signals", params={"range": "1y"})).json())
+        assert cards((await off.get("/api/v1/signals", params={"range": "1y"})).json()) == []
+        assert any(d["is_demo"] for d in (await on.get("/api/v1/datasets")).json())
+        assert not any(d["is_demo"] for d in (await off.get("/api/v1/datasets")).json())
+        sid = owner_sql(
+            test_database, "SELECT id FROM series WHERE name = 'Henry Hub natural gas spot'"
+        )[0][0]
+        assert (await on.get(f"/api/v1/series/{sid}")).status_code == 200
+        assert (await off.get(f"/api/v1/series/{sid}")).status_code == 404
+        asked = (
+            await off.send("POST", "/api/v1/ask", {"question": "Henry Hub natural gas price?"})
+        ).json()
+        assert asked["status"] == "no_data"
+    finally:
+        await shown.state.database.dispose()
+        await hidden.state.database.dispose()

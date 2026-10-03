@@ -35,6 +35,8 @@ units:
   - {id: usd_mmbtu, name: US dollars per MMBtu, dimension: price_energy, symbol: $/MMBtu}
   - {id: usd_t, name: US dollars per tonne, dimension: price_mass, symbol: $/t}
   - {id: usd_oz_t, name: US dollars per troy ounce, dimension: price_mass, symbol: $/ozt}
+  - {id: usd_kg, name: US dollars per kilogram, dimension: price_mass, symbol: $/kg}
+  - {id: usd_dmtu, name: US dollars per dry metric tonne unit, dimension: price_iron_ore, symbol: $/dmtu}
   - {id: inr_bbl, name: Indian rupees per barrel, dimension: price_volume_inr, symbol: ₹/bbl}
   - {id: percent, name: percent, dimension: ratio, symbol: "%"}
   - {id: index, name: index points, dimension: index, symbol: pts}
@@ -76,3 +78,4 @@ conversions:
      citation: "Energy Institute Statistical Review of World Energy, approximate conversion factors (fuel oil)"}
   - {from: cf, to: MMBtu, factor: 0.001038, commodity: natural_gas, approximate: true,
      citation: "EIA: 2023 average heat content of US natural gas, about 1,038 Btu per cubic foot"}
+  - {from: usd_t, to: usd_kg, factor: 0.001, citation: "1 t = 1,000 kg (definition)"}

@@ -4153,7 +4153,7 @@ export interface operations {
         parameters: {
             query?: {
                 region?: "both" | "us" | "in";
-                commodity?: "all" | "crude" | "products" | "gas";
+                commodity?: "all" | "crude" | "products" | "gas" | "metals" | "agriculture";
                 range?: "7d" | "30d" | "90d" | "1y";
                 limit?: number;
                 /** @description Only signals about this entity or places inside it */
@@ -4189,7 +4189,7 @@ export interface operations {
         parameters: {
             query?: {
                 region?: "both" | "us" | "in";
-                commodity?: "all" | "crude" | "products" | "gas";
+                commodity?: "all" | "crude" | "products" | "gas" | "metals" | "agriculture";
                 range?: "7d" | "30d" | "90d" | "1y";
             };
             header?: never;

@@ -36,7 +36,7 @@ from scipy import stats
 Frequency = Literal["daily", "weekly", "monthly"]
 ORDER: dict[str, int] = {"daily": 0, "weekly": 1, "monthly": 2}
 LAG_WINDOW: dict[str, int] = {"daily": 10, "weekly": 8, "monthly": 6}
-METHOD_VERSION = "atlas-correlation-v0.3"  # v0.3: deseasonalised flows; shocks clipped
+METHOD_VERSION = "atlas-correlation-v0.4"  # v0.4: |r| floor 0.3; v0.3: deseasonalised, clipped
 
 
 class Params(BaseModel):
@@ -47,7 +47,9 @@ class Params(BaseModel):
     min_overlap: int = 30
     min_effective_n: float = 20.0
     fdr_q: float = 0.01  # see the Gate B report: at 0.05 one negative control slipped through
-    min_abs_r: float = 0.2
+    # Effect-size floor. 0.3 since 2026-10-03 (was 0.2): with ~6,000 pairs, links weaker than this
+    # carry little information and are where false discoveries land (Gate B re-run; Q6).
+    min_abs_r: float = 0.3
     stability_blocks: int = 4
     min_block_size: int = 15
     max_block_spread: float = 0.5
