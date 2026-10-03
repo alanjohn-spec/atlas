@@ -13,7 +13,7 @@ The source of truth for what is built. Update it at the end of every increment.
 | 6 | Signal detail, Moves with, evidence, entity pages, exports | Every number opens its source trail; wording tests pass | **Gate passed** (see Slice 6 evidence) |
 | 7 | Relationships, `phrase_for`, causal rule set, Impact | No causal edge without evidence | **Gate passed** (see Slice 7 evidence) |
 | 8 | Ask, API keys, REST, MCP, golden evaluation set | 100% numeric grounding and citation coverage on the golden set | **Gate passed** on the offline provider (see Slice 8 evidence); live model pending Q1 |
-| 9 | Watchlists, alerts, hardening | Launch checklist | Not started |
+| 9 | Watchlists, alerts, hardening | Launch checklist | **Built**; launch checklist scored below (production items wait on Q1–Q3) |
 
 ## Slice 0 increments
 
@@ -165,6 +165,30 @@ The model provider sits behind one interface. Ask runs on the deterministic offl
 Gate B re-run with 99 series and 6,039 pairs: one negative control passed at r = 0.26, about what a 1% false-discovery rate predicts at this scale. The effect-size floor rose from 0.2 to 0.3 (atlas-correlation-v0.4); the report prints what would pass at 0.2. Result: GO, 0/12 controls, 313 discoveries. Decision recorded as Q6.
 
 Not done: daily metals prices and Indian exchange prices need a licence (Q5); no curated causal links for metals and agriculture yet (each needs verified evidence before it is added).
+
+## Slice 9 evidence (2026-10-03)
+
+| Item | Evidence |
+|---|---|
+| Watchlists and alerts | Migration 0011 (RLS, worker policy). Watch from any series, place or signal; signal rules (Notable/High) and threshold rules; fire on new information only, once per trigger; in-app inbox; email waits for a sender (Q2). Plan limits enforced. The Overview ranks watched items higher (×1.5) and marks them. `test_watchlists.py`. |
+| Onboarding | First run asks region and commodities, then lands on that Overview (remembered per browser); a dismissible three-step "Get started" panel ticks itself off. |
+| Empty and error states | Every new screen has loading, empty (why and what to do) and error-with-retry states through the shared resource view. |
+| Accessibility | axe-core (WCAG 2.1 AA rules) in Chrome on 11 pages, light and dark: one issue found (signal table rows without cells) and fixed; 0 violations. Keyboard shortcuts, focus rings and reduced motion were already in place. |
+| Performance | All budgets met; two regressions found and fixed (signal detail p95 850 → 30 ms, Data health 1,200 → 109 ms). docs/PERFORMANCE.md. |
+| Security review | docs/SECURITY_REVIEW.md. Added in the review: API-key and Ask rate limits (with tests), a sign-in rate-limit test, setuptools upgrade (pip-audit clean), npm audit clean. Open: rotate the EIA key and Google secret; nonce-based CSP. |
+| Restore test | `make restore-test`: dump, restore into a scratch database, compare migration version, row counts, RLS tables and policies, and a checksum of current observations. Passed on 2026-10-03 (11 MB dump). |
+| Terms and Privacy | Placeholder pages, clearly marked as not written or reviewed by a lawyer, linked from sign-in and the account menu. |
+
+### Launch checklist (ENGINEERING_SPEC.md)
+
+| Item | Status |
+|---|---|
+| Sign in with Google; see what changed in crude, products and gas for India and the US; open a signal, its calculation, sources and Moves with; explore Impact; ask and get a cited answer; save it; add to a watchlist | **Met** (the answer comes from the offline provider until Q1) |
+| API key holder reaches the same data via REST and MCP with the same provenance, licence and wording fields | **Met** (tested) |
+| Data health shows true cadence, freshness and licence; admins refresh in one click | **Met** |
+| Gate A recorded; Gate B passed; no correlation presented as causation | Gate A waived (decision log); Gate B GO; wording tests and golden set enforce it |
+| Performance, accessibility and security targets; tenant isolation; a backup restores | **Met locally**; production hosting, key rotation and nonce CSP open (Q3, security review) |
+| No unlabelled DEMO data in production views; every shown dataset has a complete licence record; nothing described as real-time | **Met** (`ATLAS_SHOW_DEMO` off outside local; licence gate; cadence validator) |
 
 ## Waiting on the product owner
 

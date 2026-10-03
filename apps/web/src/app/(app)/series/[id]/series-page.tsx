@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { TimeChart } from "@/components/charts/time-chart";
 import { CsvButton } from "@/components/csv-button";
+import { WatchButton } from "@/components/watch-button";
 import { MovesWith } from "@/components/moves-with";
 import { ResourceView } from "@/components/resource-view";
 import { SignalTable } from "@/components/signal-table";
@@ -50,7 +51,12 @@ function Body({ s, meta }: { s: Schemas["SeriesSummary"]; meta: Schemas["DataMet
             {s.is_demo ? <DemoBadge /> : null}
           </span>
         }
-        controls={<ExportButton seriesId={s.id} />}
+        controls={
+          <div className="flex items-start gap-2">
+            <WatchButton seriesId={s.id} label={s.name} />
+            <ExportButton seriesId={s.id} />
+          </div>
+        }
       />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">

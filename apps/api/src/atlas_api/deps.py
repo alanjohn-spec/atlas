@@ -26,7 +26,7 @@ from atlas_core.accounts.tokens import csrf_valid
 from atlas_core.config import Settings
 from atlas_core.db.engine import Database
 from atlas_core.entitlements.service import Feature, UsageKind, record_usage, require_feature
-from atlas_core.errors import NotAuthenticatedError, PermissionDeniedError
+from atlas_core.errors import NotAuthenticatedError, PermissionDeniedError, RateLimitedError
 
 SESSION_COOKIE = "atlas_session"
 CSRF_COOKIE = "atlas_csrf"
@@ -92,6 +92,15 @@ async def _resolve(request: Request, db: AsyncSession) -> tuple[Principal, Activ
     authorization = request.headers.get("authorization", "")
     if authorization.lower().startswith("bearer "):
         principal = await principals.from_api_key(db, authorization[7:].strip())
+        recent = await db.scalar(
+            text(
+                "SELECT count(*) FROM usage_events WHERE api_key_id = :k "
+                "AND occurred_at > now() - interval '1 minute'"
+            ),
+            {"k": principal.api_key_id},
+        )
+        if int(recent or 0) >= settings.api_key_rate_limit_per_minute:
+            raise RateLimitedError("This API key is making too many requests; try again shortly.")
         # Product channels are plan features (Part 7): REST needs api_access, MCP mcp_access.
         mcp = request.url.path.rstrip("/").endswith("/mcp")
         await require_feature(

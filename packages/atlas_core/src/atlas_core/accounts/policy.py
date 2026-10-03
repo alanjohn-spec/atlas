@@ -42,11 +42,13 @@ class Permission(StrEnum):
     USAGE_READ = "usage:read"
     AUDIT_READ = "audit:read"
     DATA_READ = "data:read"
+    WATCHLISTS_MANAGE = "watchlists:manage"
 
 
 MIN_ROLE: dict[Permission, Role] = {
     Permission.ORG_READ: Role.VIEWER,
     Permission.DATA_READ: Role.VIEWER,
+    Permission.WATCHLISTS_MANAGE: Role.ANALYST,
     Permission.MEMBERS_READ: Role.VIEWER,
     Permission.MEMBERS_MANAGE: Role.ADMIN,
     Permission.INVITATIONS_MANAGE: Role.ADMIN,

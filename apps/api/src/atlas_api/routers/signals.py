@@ -21,6 +21,7 @@ from atlas_core.signals import events as events_service
 from atlas_core.signals import service
 from atlas_core.signals.events import EventOut
 from atlas_core.signals.service import Cluster, SignalDetail
+from atlas_core.watchlists.service import watched_series
 
 router = APIRouter(tags=["signals"])
 DataRead = Annotated[Principal, Depends(requires(Permission.DATA_READ))]
@@ -32,7 +33,7 @@ Range = Literal["7d", "30d", "90d", "1y"]
 @router.get("/signals")
 async def signals(
     db: DB,
-    _: DataRead,
+    principal: DataRead,
     region: Region = "both",
     commodity: CommodityFilter = "all",
     range: Annotated[Range, Query(alias="range")] = "30d",
@@ -42,7 +43,13 @@ async def signals(
     ] = None,
 ) -> Envelope[list[Cluster]]:
     return await service.feed(
-        db, region=region, commodity=commodity, range_=range, limit=limit, entity_id=entity_id
+        db,
+        region=region,
+        commodity=commodity,
+        range_=range,
+        limit=limit,
+        entity_id=entity_id,
+        watched=await watched_series(db, principal),
     )
 
 

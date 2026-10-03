@@ -32,6 +32,10 @@ class Case:
             .replace("{signal_id}", NIL)
             .replace("{candidate_id}", NIL)
             .replace("{investigation_id}", NIL)
+            .replace("{watchlist_id}", NIL)
+            .replace("{item_id}", NIL)
+            .replace("{rule_id}", NIL)
+            .replace("{notification_id}", NIL)
             .replace("{node_id}", "no_such_node")
             .replace("{dataset_id}", "no_such_dataset")
             .replace("{period}", "2026-01-01")
@@ -98,6 +102,30 @@ CASES: tuple[Case, ...] = (
     Case("POST", f"{P}/ask", Permission.DATA_READ, {"question": "What changed in crude?"}),
     Case("POST", f"{P}/ask/stream", Permission.DATA_READ, {"question": "What changed in crude?"}),
     Case("GET", f"{P}/investigations", Permission.DATA_READ),
+    Case("GET", f"{P}/watchlists", Permission.DATA_READ),
+    Case("POST", f"{P}/watchlists", Permission.WATCHLISTS_MANAGE, {"name": "Crude"}),
+    Case("GET", f"{P}/watchlists/{{watchlist_id}}", Permission.DATA_READ),
+    Case("PATCH", f"{P}/watchlists/{{watchlist_id}}", Permission.WATCHLISTS_MANAGE, {"name": "x"}),
+    Case("DELETE", f"{P}/watchlists/{{watchlist_id}}", Permission.WATCHLISTS_MANAGE),
+    Case(
+        "POST",
+        f"{P}/watchlists/{{watchlist_id}}/items",
+        Permission.WATCHLISTS_MANAGE,
+        {"entity_id": NIL},
+    ),
+    Case(
+        "DELETE", f"{P}/watchlists/{{watchlist_id}}/items/{{item_id}}", Permission.WATCHLISTS_MANAGE
+    ),
+    Case(
+        "POST",
+        f"{P}/watchlists/{{watchlist_id}}/rules",
+        Permission.WATCHLISTS_MANAGE,
+        {"name": "x", "kind": "signal"},
+    ),
+    Case("PATCH", f"{P}/alert-rules/{{rule_id}}", Permission.WATCHLISTS_MANAGE, {"active": False}),
+    Case("DELETE", f"{P}/alert-rules/{{rule_id}}", Permission.WATCHLISTS_MANAGE),
+    Case("GET", f"{P}/notifications", Permission.DATA_READ),
+    Case("POST", f"{P}/notifications/{{notification_id}}/read", Permission.DATA_READ),
     Case("POST", f"{P}/mcp", Permission.DATA_READ, {"jsonrpc": "2.0", "id": 1, "method": "ping"}),
     Case("GET", f"{P}/investigations/{{investigation_id}}", Permission.DATA_READ),
     Case(

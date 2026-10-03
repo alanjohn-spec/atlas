@@ -10,6 +10,7 @@ import { TimeChart, type Band } from "@/components/charts/time-chart";
 import { MovesWith } from "@/components/moves-with";
 import { ResourceView } from "@/components/resource-view";
 import { SeriesImpact } from "@/components/series-impact";
+import { WatchButton } from "@/components/watch-button";
 import { SourceTrailProvider, TracedValue, useSourceTrail } from "@/components/source-trail";
 import { Badge, DemoBadge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
@@ -75,6 +76,7 @@ function Body({ d, meta }: { d: Schemas["SignalDetail"]; meta: Schemas["DataMeta
     <>
       <PageHeader
         question={c.headline}
+        controls={<WatchButton seriesId={c.series_id} label={c.series_name} />}
         subtitle={
           <span className="inline-flex flex-wrap items-center gap-2">
             <Badge tone={c.severity === "high" ? "warn" : "neutral"}>{c.severity === "high" ? "High" : "Notable"}</Badge>

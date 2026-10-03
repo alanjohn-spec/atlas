@@ -247,3 +247,26 @@ async def test_local_http_drops_the_secure_flag_but_nothing_else(
     assert "httponly" in session.lower()
     assert "samesite=lax" in session.lower()
     await app.state.database.dispose()
+
+
+async def test_sign_in_is_rate_limited_per_address(test_database: ScratchDatabase) -> None:
+    import httpx
+
+    from atlas_api.main import create_app
+    from tests.integration.conftest import settings_for
+
+    strict = create_app(settings_for(test_database, auth_rate_limit_per_minute=2))
+    try:
+        # Its own address (TEST-NET-2), so other tests' sign-ins do not share the counter.
+        client = httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=strict, client=("198.51.100.77", 50000)),
+            base_url="https://testserver",
+        )
+        body = {"email": "rate-limit@acme-atlas.com", "name": ""}
+        codes = [
+            (await client.post("/api/v1/auth/dev-login", json=body)).status_code for _ in range(3)
+        ]
+        assert codes[:2] == [200, 200]
+        assert codes[2] == 429
+    finally:
+        await strict.state.database.dispose()

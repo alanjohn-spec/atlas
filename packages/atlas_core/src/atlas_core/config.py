@@ -67,6 +67,8 @@ class Settings(BaseSettings):
     google_client_secret: SecretStr = SecretStr("")
     dev_login: bool = False
     auth_rate_limit_per_minute: int = 20
+    api_key_rate_limit_per_minute: int = 120
+    ask_rate_limit_per_minute: int = 10
 
     @property
     def demo_visible(self) -> bool:

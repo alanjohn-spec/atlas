@@ -32,6 +32,8 @@ const ACCOUNT_LINKS = [
   { href: "/team", label: "Team" },
   { href: "/usage", label: "Usage", permission: "usage:read" },
   { href: "/api-access", label: "API access", permission: "api_keys:manage" },
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
 ] as const;
 
 const item =

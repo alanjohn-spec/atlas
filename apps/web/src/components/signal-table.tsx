@@ -3,6 +3,7 @@
 // Unauthorized copying or distribution of this file is prohibited.
 "use client";
 
+import { Eye } from "lucide-react";
 import Link from "next/link";
 import { useRef } from "react";
 import type { Schemas } from "@/lib/api";
@@ -35,9 +36,11 @@ export function SignalTable({ clusters }: { clusters: Cluster[] }) {
         c.signals.length > 1 ? (
           // The rail marks which rows belong to the story; a row after it stands alone.
           <div key={c.id ?? c.headline} role="rowgroup" aria-label={c.headline} className="border-b border-l-2 border-b-border border-l-accent/60 last:border-b-0">
-            <div className="flex min-w-[760px] items-baseline gap-3 bg-surface-2/60 px-3 py-1.5">
-              <span className="text-sm font-semibold text-text">{c.headline}</span>
-              {c.rationale ? <span className="text-xs text-faint">grouped: {c.rationale}</span> : null}
+            <div role="row" className="flex min-w-[760px] items-baseline gap-3 bg-surface-2/60 px-3 py-1.5">
+              <span role="cell" aria-colspan={6} className="flex items-baseline gap-3">
+                <span className="text-sm font-semibold text-text">{c.headline}</span>
+                {c.rationale ? <span className="text-xs text-faint">grouped: {c.rationale}</span> : null}
+              </span>
             </div>
             {c.signals.map((s) => <Row key={s.id} s={s} nested />)}
           </div>
@@ -71,23 +74,24 @@ function Row({ s, nested = false }: { s: Card; nested?: boolean }) {
         nested && "pl-6",
       )}
     >
-      <Severity level={s.severity} />
-      <span className="min-w-0">
+      <span role="cell"><Severity level={s.severity} /></span>
+      <span role="cell" className="min-w-0">
         <span className="flex items-center gap-2">
           <span className="truncate text-base font-medium text-text">{s.series_name}</span>
+          {s.watched ? <Eye size={12} className="shrink-0 text-accent" aria-label="On your watchlist" /> : null}
           {s.is_demo ? <span className="shrink-0 rounded-sm bg-demo-bg px-1 text-[10px] font-semibold tracking-wider text-demo-fg">DEMO</span> : null}
           {s.data_revised ? <span className="shrink-0 text-[10px] uppercase tracking-wider text-warn">revised</span> : null}
         </span>
         <span className="block truncate text-sm text-muted">{s.headline}</span>
       </span>
-      <span className="num text-right text-base text-text">{formatValue(s.current_value, s.unit_symbol)}</span>
-      <span className={cn("num text-right text-base", flat ? "text-muted" : up ? "text-up" : "text-down")}>
+      <span role="cell" className="num text-right text-base text-text">{formatValue(s.current_value, s.unit_symbol)}</span>
+      <span role="cell" className={cn("num text-right text-base", flat ? "text-muted" : up ? "text-up" : "text-down")}>
         <span aria-hidden className="mr-1 text-[10px]">{arrow}</span>
         <span className="sr-only">{up ? "up" : flat ? "flat" : "down"} </span>
         {change}
       </span>
-      <Sparkline values={s.sparkline} direction={s.direction} label={`${s.series_name}, last ${s.sparkline.length} values`} />
-      <span className="min-w-0 text-sm text-muted">
+      <span role="cell"><Sparkline values={s.sparkline} direction={s.direction} label={`${s.series_name}, last ${s.sparkline.length} values`} /></span>
+      <span role="cell" className="min-w-0 text-sm text-muted">
         <span className="num block">{s.period_start}</span>
         <span className="block text-faint">{CADENCE[s.frequency] ?? s.frequency}</span>
       </span>

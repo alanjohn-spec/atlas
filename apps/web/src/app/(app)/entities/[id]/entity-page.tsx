@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Overview, Sources } from "@/components/explore/entity-panel";
 import { ResourceView } from "@/components/resource-view";
 import { SignalTable } from "@/components/signal-table";
+import { WatchButton } from "@/components/watch-button";
 import { DemoBadge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -41,7 +42,12 @@ function Content({ detail, meta }: { detail: Schemas["EntityDetail"]; meta: Sche
             {detail.is_demo ? <DemoBadge /> : null}
           </span>
         }
-        controls={onMap ? <Link href={`/explore?entity=${detail.id}`} className={buttonStyles({ variant: "secondary" })}>Show on map</Link> : null}
+        controls={
+          <div className="flex items-start gap-2">
+            <WatchButton entityId={detail.id} label={detail.name} />
+            {onMap ? <Link href={`/explore?entity=${detail.id}`} className={buttonStyles({ variant: "secondary" })}>Show on map</Link> : null}
+          </div>
+        }
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">

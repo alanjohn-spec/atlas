@@ -2,6 +2,7 @@
 // ATLAS — proprietary and confidential.
 // Unauthorized copying or distribution of this file is prohibited.
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { Wordmark } from "@/components/wordmark";
@@ -54,6 +55,10 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           ATLAS is in private beta. If your account is not on the list yet, you will be able to request access.
         </p>
       </div>
+      <p className="fixed bottom-4 left-0 right-0 text-center text-xs text-faint">
+        <Link href="/terms" className="underline-offset-2 hover:underline">Terms</Link> ·{" "}
+        <Link href="/privacy" className="underline-offset-2 hover:underline">Privacy</Link>
+      </p>
     </main>
   );
 }

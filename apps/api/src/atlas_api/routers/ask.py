@@ -41,12 +41,14 @@ class SaveBody(BaseModel):
 async def ask(db: DB, principal: DataRead, request: Request, body: Question) -> Investigation:
     """Answer one question and return the saved investigation (answer, citations, the tools
     used and their evidence, and the validation report)."""
+    settings = settings_of(request)
     return await investigate.answer_once(
         db,
         principal,
         body.question,
-        provider_for(settings_of(request)),
+        provider_for(settings),
         "api" if principal.is_api_key else "web",
+        settings.ask_rate_limit_per_minute,
     )
 
 
@@ -61,9 +63,10 @@ async def ask_stream(
     db: DB, principal: DataRead, request: Request, body: Question
 ) -> StreamingResponse:
     """Server-sent events: `stage` and `tool` events while working, then `answer`."""
-    await investigate.check_quota(db, principal)  # refuse before streaming starts
     database = database_of(request)
     settings = settings_of(request)
+    # Refuse before streaming starts (quota and rate limit).
+    await investigate.check_quota(db, principal, settings.ask_rate_limit_per_minute)
     provider = provider_for(settings)
 
     async def events() -> AsyncIterator[str]:
@@ -77,6 +80,7 @@ async def ask_stream(
                     body.question,
                     provider,
                     "api" if principal.is_api_key else "web",
+                    settings.ask_rate_limit_per_minute,
                 ):
                     yield f"event: {event.type}\ndata: {event.model_dump_json()}\n\n"
             except Exception as exc:  # the stream has started: report, never leak internals

@@ -25,6 +25,7 @@ from atlas_api.routers import (
     me,
     organizations,
     signals,
+    watchlists,
     world,
 )
 from atlas_core.accounts.providers.base import AuthProvider
@@ -79,6 +80,7 @@ def create_app(settings: Settings | None = None, *, google: AuthProvider | None 
         impact,
         ask,
         mcp,
+        watchlists,
         admin,
     )
     for module in routers:

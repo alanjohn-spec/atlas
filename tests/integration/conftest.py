@@ -90,6 +90,8 @@ def settings_for(db: ScratchDatabase, **overrides: Any) -> Settings:
         "operators": "ops@acme-atlas.com",
         "session_secret": SecretStr("integration-test-secret-" + "x" * 20),
         "auth_rate_limit_per_minute": 10_000,
+        "api_key_rate_limit_per_minute": 10_000,
+        "ask_rate_limit_per_minute": 10_000,
     }
     values.update(overrides)
     return Settings(_env_file=None, **values)

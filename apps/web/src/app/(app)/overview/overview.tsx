@@ -6,11 +6,13 @@
 import { Activity, CalendarClock, Eye } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { CsvButton } from "@/components/csv-button";
+import { GetStarted } from "@/components/get-started";
 import { ResourceView } from "@/components/resource-view";
 import { SignalTable } from "@/components/signal-table";
 import { DemoBadge } from "@/components/ui/badge";
-import { buttonStyles } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
@@ -45,6 +47,44 @@ function pick<T extends readonly { value: string }[]>(options: T, raw: string | 
   return (options.find((o) => o.value === raw)?.value ?? fallback) as Option<T>;
 }
 
+const DEFAULTS_KEY = "atlas-overview-defaults";
+
+function readDefaults(): string | null {
+  try {
+    return localStorage.getItem(DEFAULTS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function subscribeDefaults(onChange: () => void): () => void {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
+/** First run: what to show, in one step, then straight to a populated Overview. */
+function FirstRun({ onDone }: { onDone: (region: string, commodity: string) => void }) {
+  const [region, setRegion] = useState<string>("both");
+  const [commodity, setCommodity] = useState<string>("all");
+  return (
+    <div className="mx-auto max-w-xl py-10">
+      <h1 className="text-2xl font-semibold tracking-tight text-text">What would you like to follow?</h1>
+      <p className="mt-2 text-md text-muted">ATLAS shows what changed, why, and what it may affect. You can change this any time with the filters.</p>
+      <div className="mt-6 space-y-4">
+        <div>
+          <div className="mb-1.5 text-sm font-medium text-text">Region</div>
+          <Segmented label="Region" options={[...REGIONS]} value={region} onChange={setRegion} />
+        </div>
+        <div>
+          <div className="mb-1.5 text-sm font-medium text-text">Commodities</div>
+          <Segmented label="Commodities" options={[...COMMODITIES]} value={commodity} onChange={setCommodity} />
+        </div>
+      </div>
+      <Button className="mt-6" onClick={() => onDone(region, commodity)}>Show what changed</Button>
+    </div>
+  );
+}
+
 /** "What changed?" — ranked signals, related moves told as one story (Part 2). */
 export function Overview() {
   const router = useRouter();
@@ -55,9 +95,39 @@ export function Overview() {
   const range = pick(RANGES, params.get("range"), "30d");
   const query = { region, commodity, range };
   const key = JSON.stringify(query);
+  const bare = !params.get("region") && !params.get("commodity");
+  const saved = useSyncExternalStore(subscribeDefaults, readDefaults, () => undefined);
+  const [picked, setPicked] = useState(false);
+  useEffect(() => {
+    // First run (PRODUCT.md): the viewer's own defaults, remembered per browser.
+    if (saved && bare) router.replace(`${pathname}?${saved}`, { scroll: false });
+  }, [saved, bare, pathname, router]);
+  const chosen = saved === undefined ? null : Boolean(saved) || picked;
+  if (chosen === false && bare) {
+    return (
+      <FirstRun
+        onDone={(r, c) => {
+          const next = new URLSearchParams({ region: r, commodity: c });
+          try {
+            localStorage.setItem(DEFAULTS_KEY, next.toString());
+          } catch {
+            /* storage unavailable: the choice applies to this visit */
+          }
+          setPicked(true);
+          router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+        }}
+      />
+    );
+  }
   return <Feed key={key} query={query} onChange={(k, v) => {
     const next = new URLSearchParams(params);
     next.set(k, v);
+    try {
+      const defaults = new URLSearchParams({ region: next.get("region") ?? "both", commodity: next.get("commodity") ?? "all" });
+      localStorage.setItem(DEFAULTS_KEY, defaults.toString());
+    } catch {
+      /* not remembered */
+    }
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   }} />;
 }
@@ -101,6 +171,7 @@ function Feed({ query, onChange }: {
                 </EmptyState>
               ) : (
                 <>
+                  <GetStarted firstSignal={envelope.data[0]?.signals[0]?.id ?? null} />
                   <Summary clusters={envelope.data} range={query.range} />
                   <SignalTable clusters={envelope.data} />
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -139,9 +210,7 @@ function Feed({ query, onChange }: {
               }
             </ResourceView>
           </Panel>
-          <Panel title="Watchlist highlights">
-            <SideEmpty icon={<Eye size={16} />}>You are not watching anything yet. Watchlists arrive in a later release of the beta.</SideEmpty>
-          </Panel>
+          <WatchlistHighlights />
         </aside>
       </div>
     </>
@@ -176,5 +245,33 @@ function SideEmpty({ icon, children }: { icon: React.ReactNode; children: React.
       <span className="mt-0.5 text-faint" aria-hidden>{icon}</span>
       <span>{children}</span>
     </p>
+  );
+}
+
+/** The right column's watchlist panel: unread alerts first, else how to start watching. */
+function WatchlistHighlights() {
+  const alerts = useResource(() => api.GET("/api/v1/notifications", { params: { query: { unread: true, limit: 5 } } }));
+  const lists = useResource(() => api.GET("/api/v1/watchlists"));
+  return (
+    <Panel title="Watchlist highlights" aside={<Link href="/watchlists" className="text-xs text-accent underline underline-offset-2">Open</Link>}>
+      <ResourceView resource={alerts} rows={2}>
+        {(items) =>
+          items.length ? (
+            <ul className="space-y-2">
+              {items.map((n) => (
+                <li key={n.id} className="text-sm">
+                  <Link href={n.link ?? "/watchlists"} className="text-text underline-offset-2 hover:underline">{n.title}</Link>
+                  <div className="text-xs text-faint">{n.rule_name}</div>
+                </li>
+              ))}
+            </ul>
+          ) : lists.state === "ready" && lists.data.some((l) => l.items.length) ? (
+            <SideEmpty icon={<Eye size={16} />}>No new alerts on what you watch. Watched markets are marked with an eye in the table.</SideEmpty>
+          ) : (
+            <SideEmpty icon={<Eye size={16} />}>You are not watching anything yet. Use Watch on any signal, series or place.</SideEmpty>
+          )
+        }
+      </ResourceView>
+    </Panel>
   );
 }

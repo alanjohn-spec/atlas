@@ -114,6 +114,8 @@ export function AtlasMap({ visible, selection, frame, onSelect, onHover }: {
       });
       m.touchZoomRotate.disableRotation();
       map.current = m;
+      // Development builds only: lets the performance check drive the map (docs/PERFORMANCE.md).
+      if (process.env.NODE_ENV !== "production") (window as unknown as { __atlasMap?: MapLibreMap }).__atlasMap = m;
       m.once("load", () => setReady(true));
       m.on("click", (e) => {
         const facility = m.queryRenderedFeatures(e.point, { layers: [...FACILITY_LAYERS] })[0];

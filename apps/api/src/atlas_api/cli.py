@@ -46,6 +46,7 @@ from atlas_core.pipelines.service import (
     sync_all,
 )
 from atlas_core.signals import service as signals
+from atlas_core.watchlists import service as watchlists
 
 REPO = Path(__file__).resolve().parents[4]
 DEMO_FILE = REPO / "data" / "demo" / "facilities.yaml"
@@ -183,6 +184,17 @@ async def _relationships(settings: Settings) -> str:
     )
 
 
+async def _alerts(settings: Settings) -> watchlists.EvaluationReport:
+    if not settings.worker_database_url:
+        raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
+    database = Database(settings.worker_database_url)
+    try:
+        async with database.sessions() as db, db.begin():
+            return await watchlists.evaluate(db)
+    finally:
+        await database.dispose()
+
+
 EVIDENCE_SCHEDULE = "0 4 * * 1"  # weekly: are the cited quotes still at their URLs?
 
 
@@ -225,6 +237,9 @@ async def _worker(settings: Settings, poll_seconds: float) -> None:
             now = datetime.now(UTC).replace(second=0, microsecond=0)
             if now != last_minute:
                 await enqueue_due(database, configs, now)
+                report = await _alerts(settings)  # every minute: new signals become alerts
+                if report.notified:
+                    logging.getLogger("atlas.worker").info("alerts: %s", report)
                 if matches(EVIDENCE_SCHEDULE, now):
                     logging.getLogger("atlas.worker").info(
                         "evidence: %s", await _verify_evidence(settings)
@@ -262,6 +277,8 @@ def main(argv: list[str] | None = None) -> int:
     analyze.add_argument(
         "--out", type=Path, default=REPO / "docs" / "validation" / "feasibility.md"
     )
+    alerts_cmd = commands.add_parser("alerts", help="evaluate watchlist alert rules")
+    alerts_cmd.add_argument("action", choices=["evaluate"])
     causal_cmd = commands.add_parser("causal", help="the curated causal graph")
     causal_cmd.add_argument("action", choices=["verify"])
     worker = commands.add_parser("worker", help="process queued and scheduled pipeline runs")
@@ -286,6 +303,9 @@ def main(argv: list[str] | None = None) -> int:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(report, encoding="utf-8")
         print(f"report written to {args.out}")
+        return 0
+    if args.command == "alerts":
+        print(asyncio.run(_alerts(settings)).model_dump_json())
         return 0
     if args.command == "causal":
         print(asyncio.run(_verify_evidence(settings)))

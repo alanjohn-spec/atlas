@@ -79,7 +79,7 @@ async def demo_world(
     )
     for dataset in DEMO:
         report = await runner.run(load_config(CONFIG_DIR / f"{dataset}.yaml"), end=END)
-        assert report.status is RunStatus.SUCCEEDED, report.error
+        assert report.status in {RunStatus.SUCCEEDED, RunStatus.NO_CHANGE}, report.error
     await database.dispose()
 
 

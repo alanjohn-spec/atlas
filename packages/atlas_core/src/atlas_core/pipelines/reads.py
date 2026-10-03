@@ -108,31 +108,35 @@ class Lineage(_Out):
 
 
 _HEALTH_SQL = """
+    WITH obs AS (
+      -- One pass over observations for every dataset (was five subqueries per dataset).
+      SELECT y.dataset_id,
+             max(o.known_at) AS last_success,
+             min(o.period_start) FILTER (WHERE o.is_current) AS cov_start,
+             max(o.period_start) FILTER (WHERE o.is_current) AS cov_end,
+             count(*) FILTER (WHERE o.is_current) AS n_obs
+        FROM observations o JOIN series y ON y.id = o.series_id
+       GROUP BY y.dataset_id
+    )
     SELECT d.id, d.name, d.cadence, d.is_demo, d.freshness, s.name AS source, s.publisher,
            l.id AS lic_id, l.name AS lic_name, l.url AS lic_url, l.tier AS lic_tier,
            l.attribution AS lic_attr,
            (l.id IN (SELECT id FROM licence_publishable)) AS lic_complete,
            -- "Last updated" = when we last learned a new or revised value (not when we last
            -- looked): a source that stops publishing must turn Late even if runs succeed.
-           (SELECT max(o.known_at) FROM observations o JOIN series y ON y.id = o.series_id
-             WHERE y.dataset_id = d.id) AS last_success,
+           obs.last_success,
            (SELECT r.status = 'failed' FROM pipeline_runs r WHERE r.dataset_id = d.id
              AND NOT r.dry_run ORDER BY r.started_at DESC LIMIT 1) AS last_failed,
-           (SELECT min(o.period_start) FROM observations_current o JOIN series x ON x.id =
-             o.series_id
-             WHERE x.dataset_id = d.id) AS cov_start,
-           (SELECT max(o.period_start) FROM observations_current o JOIN series x ON x.id =
-             o.series_id
-             WHERE x.dataset_id = d.id) AS cov_end,
+           obs.cov_start, obs.cov_end,
            (SELECT count(*) FROM series x WHERE x.dataset_id = d.id) AS n_series,
-           (SELECT count(*) FROM observations_current o JOIN series x ON x.id = o.series_id
-             WHERE x.dataset_id = d.id) AS n_obs,
+           coalesce(obs.n_obs, 0) AS n_obs,
            (SELECT array_agg(DISTINCT m.methodology) FROM series x JOIN metrics m ON m.id =
              x.metric_id
              WHERE x.dataset_id = d.id) AS methodology,
            d.schedule
       FROM {table} d JOIN data_sources s ON s.id = d.source_id
       JOIN licence_records l ON l.id = d.licence_id
+      LEFT JOIN obs ON obs.dataset_id = d.id
      ORDER BY d.is_demo, d.name
 """
 

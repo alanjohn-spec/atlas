@@ -252,3 +252,37 @@ async def test_rest_and_mcp_carry_the_same_provenance_and_respect_the_plan(
         assert refused.json()["error"]["code"] == "entitlement_exceeded"
     finally:
         set_plan(test_database, asker.org_id, "team")
+
+
+async def test_ask_and_api_keys_are_rate_limited(
+    asker: Actor, test_database: ScratchDatabase
+) -> None:
+    from atlas_api.main import create_app
+    from tests.integration.conftest import client_for, settings_for
+
+    strict = create_app(
+        settings_for(test_database, ask_rate_limit_per_minute=1, api_key_rate_limit_per_minute=2)
+    )
+    try:
+        person = await sign_in(strict, "golden-ratelimit@acme-atlas.com")
+        set_plan(test_database, person.org_id, "team")
+        first = await person.send(
+            "POST", "/api/v1/ask", {"question": "What is WTI at Cushing now?"}
+        )
+        assert first.status_code == 200
+        second = await person.send(
+            "POST", "/api/v1/ask", {"question": "What is WTI at Cushing now?"}
+        )
+        assert second.status_code == 429
+        assert second.json()["error"]["code"] == "rate_limited"
+        key = (
+            await person.send("POST", "/api/v1/api-keys", {"name": "rl", "scopes": ["read"]})
+        ).json()
+        machine = client_for(strict)
+        auth = {"Authorization": f"Bearer {key['secret']}"}
+        codes = [
+            (await machine.get("/api/v1/datasets", headers=auth)).status_code for _ in range(3)
+        ]
+        assert codes == [200, 200, 429]
+    finally:
+        await strict.state.database.dispose()

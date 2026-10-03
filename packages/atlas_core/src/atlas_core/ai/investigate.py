@@ -32,7 +32,12 @@ from atlas_core.entitlements.service import (
     record_usage,
     usage_this_month,
 )
-from atlas_core.errors import EntitlementExceededError, InvalidInputError, NotFoundError
+from atlas_core.errors import (
+    EntitlementExceededError,
+    InvalidInputError,
+    NotFoundError,
+    RateLimitedError,
+)
 from atlas_core.provenance import SourceRef
 
 MAX_TOOL_CALLS = 6
@@ -76,7 +81,18 @@ class Event(BaseModel):
     investigation: Investigation | None = None
 
 
-async def check_quota(db: AsyncSession, principal: Principal) -> None:
+async def check_quota(db: AsyncSession, principal: Principal, per_minute: int = 10) -> None:
+    """The plan's monthly quota, and a per-minute rate limit per person or API key."""
+    recent = await db.scalar(
+        text(
+            "SELECT count(*) FROM investigations WHERE org_id = :o "
+            "AND user_id IS NOT DISTINCT FROM :u AND api_key_id IS NOT DISTINCT FROM :k "
+            "AND created_at > now() - interval '1 minute'"
+        ),
+        {"o": principal.org_id, "u": principal.user_id, "k": principal.api_key_id},
+    )
+    if int(recent or 0) >= per_minute:
+        raise RateLimitedError("Too many questions in a minute; try again shortly.")
     plan = await current_plan(db, principal.tenant)
     limit = plan.entitlements.ai_questions_per_month
     if limit is not None:
@@ -94,11 +110,12 @@ async def run(
     question: str,
     provider: Provider,
     channel: Channel,
+    per_minute: int = 10,
 ) -> AsyncIterator[Event]:
     question = question.strip()
     if not 3 <= len(question) <= 1000:
         raise InvalidInputError("Ask a question between 3 and 1000 characters long.")
-    await check_quota(db, principal)
+    await check_quota(db, principal, per_minute)
     started = time.monotonic()
     yield Event(type="stage", stage="understanding")
     u = await provider.understand(question)
@@ -235,10 +252,15 @@ async def _persist(
 
 
 async def answer_once(
-    db: AsyncSession, principal: Principal, question: str, provider: Provider, channel: Channel
+    db: AsyncSession,
+    principal: Principal,
+    question: str,
+    provider: Provider,
+    channel: Channel,
+    per_minute: int = 10,
 ) -> Investigation:
     """For channels without streaming (REST, MCP, the golden set)."""
-    async for event in run(db, principal, question, provider, channel):
+    async for event in run(db, principal, question, provider, channel, per_minute):
         if event.investigation is not None:
             return event.investigation
     raise RuntimeError("the investigation produced no answer")

@@ -40,6 +40,7 @@ HALF_LIFE_DAYS = {"daily": 10.0, "weekly": 21.0, "monthly": 60.0}
 # How long after a period ends its data usually arrives. "What changed in the last 30 days"
 # must include August's monthly figures published in mid-September, although August
 # ended more than 30 days ago.
+WATCHED_BOOST = 1.5
 PUBLICATION_LAG_DAYS = {"daily": 3, "weekly": 7, "monthly": 31}
 
 
@@ -415,6 +416,7 @@ class SignalCard(BaseModel):
     current_value: float
     pct_change: float | None
     abs_change: float | None = None
+    watched: bool = False
     score: float | None
     robust_score: float | None
     unit_symbol: str
@@ -454,6 +456,8 @@ async def feed(
     range_: str,
     limit: int = 10,
     entity_id: UUID | None = None,
+    watched: set[UUID] | None = None,
+    signal_id: UUID | None = None,
 ) -> Envelope[list[Cluster]]:
     since = date.today() - timedelta(days=RANGE_DAYS[range_])
     rows = (
@@ -490,17 +494,20 @@ async def feed(
                   LEFT JOIN commodity_taxonomy ct ON ct.entity_id = m.commodity_id
                   LEFT JOIN commodity_taxonomy root ON root.entity_id = ct.parent_commodity_id
                   LEFT JOIN commodity_taxonomy et ON et.entity_id = x.entity_id
-                 WHERE s.superseded_by IS NULL AND s.period_start >= :earliest
+                 WHERE s.superseded_by IS NULL
+                   AND (s.period_start >= :earliest OR CAST(:sid AS uuid) IS NOT NULL)
+                   AND (CAST(:sid AS uuid) IS NULL OR s.id = CAST(:sid AS uuid))
                    AND (CAST(:entity AS uuid) IS NULL OR EXISTS (
                         SELECT 1 FROM entity_hierarchy h
                          WHERE h.ancestor_id = CAST(:entity AS uuid)
                            AND h.descendant_id = x.entity_id))
                 """
             ),
-            {"earliest": since - timedelta(days=62), "entity": entity_id},
+            {"earliest": since - timedelta(days=62), "entity": entity_id, "sid": signal_id},
         )
     ).all()
-    rows = [r for r in rows if in_window(r.period_start, r.frequency, since)]
+    if signal_id is None:  # one signal's card is built whatever its age
+        rows = [r for r in rows if in_window(r.period_start, r.frequency, since)]
     wanted_classes = CLASS_OF_FILTER.get(commodity)
     region_code = {"us": "US", "in": "IN"}.get(region)
     picked = [
@@ -518,6 +525,8 @@ async def feed(
             * (r.importance / 5)
             * 0.5 ** (age / HALF_LIFE_DAYS[r.frequency])
             * (1.0 if r.confidence == "high" else 0.8 if r.confidence == "medium" else 0.6)
+            # Relevance to the organization's watchlists (Part 6 ranking).
+            * (WATCHED_BOOST if watched and r.series_id in watched else 1.0)
         )
         spark = (
             (
@@ -546,6 +555,7 @@ async def feed(
                 current_value=r.current_value,
                 pct_change=r.pct_change,
                 abs_change=r.abs_change,
+                watched=bool(watched and r.series_id in watched),
                 score=r.score,
                 robust_score=r.robust_score,
                 unit_symbol=r.unit_symbol,
@@ -662,9 +672,12 @@ async def detail(db: AsyncSession, signal_id: UUID) -> Envelope[SignalDetail]:
     ).one_or_none()
     if row is None:
         raise NotFoundError("We could not find that signal.")
-    envelope = await feed(db, region="both", commodity="all", range_="1y", limit=10_000)
+    # The same card code as the feed, for this one signal (not the whole year's feed).
+    envelope = await feed(
+        db, region="both", commodity="all", range_="1y", limit=1, signal_id=signal_id
+    )
     card = next((s for c in envelope.data for s in c.signals if s.id == signal_id), None)
-    if card is None:  # older than the feed shows: build the card from the row alone
+    if card is None:
         raise NotFoundError("That signal is no longer current.")
     history = (
         await db.execute(

@@ -6,7 +6,7 @@ PY      := .venv/bin
 OWNER   := postgresql+psycopg://atlas_owner:atlas_owner_local@localhost:5434/atlas
 export ATLAS_MIGRATION_DATABASE_URL ?= $(OWNER)
 
-.PHONY: setup db migrate seed seed-demo api web dev test test-unit lint typecheck check api-client
+.PHONY: setup db migrate seed seed-demo api web dev test test-unit lint typecheck check api-client restore-test
 
 setup:            ## Create the Python venv and install web dependencies
 	python3.11 -m venv .venv
@@ -59,3 +59,6 @@ check: lint typecheck test   ## The definition-of-done gate
 api-client:       ## Regenerate the typed web client from the API schema
 	$(PY)/python -m atlas_api.openapi > apps/web/openapi.json
 	cd apps/web && npx openapi-typescript openapi.json -o src/lib/api-schema.d.ts
+
+restore-test:     ## Back up the database, restore it into a scratch database and verify the copy
+	./scripts/backup_restore_test.sh

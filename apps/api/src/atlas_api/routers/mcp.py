@@ -112,6 +112,7 @@ async def mcp(db: DB, principal: DataRead, request: Request) -> Response:
                 str(arguments.get("question", "")),
                 provider_for(settings_of(request)),
                 "mcp",
+                settings_of(request).ask_rate_limit_per_minute,
             )
         except DomainError as exc:
             return _ok(rid, {"content": [{"type": "text", "text": exc.message}], "isError": True})

@@ -1,13 +1,16 @@
 # ATLAS
 
 Commodity intelligence for analysts: what changed in oil, gas and refined
-products across the US and India, why it might have changed, and what it
-connects to. Every number is traceable to its source.
+products across the US and India, plus metals, agriculture and rates as context;
+why it might have changed; and what it may affect. Every number is traceable to
+its source, and every relationship says how strong its evidence is.
 
 - Product contract: [docs/PRODUCT.md](docs/PRODUCT.md)
 - Build contract: [docs/ENGINEERING_SPEC.md](docs/ENGINEERING_SPEC.md)
 - What is built and what is next: [docs/SLICE_PLAN.md](docs/SLICE_PLAN.md)
 - Architecture and decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/adr/](docs/adr/)
+- Open questions for the product owner: [docs/QUESTIONS.md](docs/QUESTIONS.md)
+- Quality records: [performance](docs/PERFORMANCE.md), [security review](docs/SECURITY_REVIEW.md), [Gate B validation](docs/validation/feasibility.md)
 
 ## Run it locally
 
@@ -32,8 +35,19 @@ Data pipelines (run as `atlas_worker`):
 .venv/bin/atlas pipeline run demo_us_weekly            # one incremental run now
 .venv/bin/atlas pipeline run demo_us_weekly --dry-run  # what would change, writes nothing
 .venv/bin/atlas pipeline backfill <id> --from 2015-01-01
-.venv/bin/atlas worker                                 # queued "refresh now" jobs + schedules
+.venv/bin/atlas worker                                 # queued jobs, schedules, alerts, daily relationships
+.venv/bin/atlas seed facilities                        # real refineries and hubs (Wikidata locations)
+.venv/bin/atlas seed causal                            # the curated causal rule set
+.venv/bin/atlas causal verify                          # re-check every cited quote at its URL
+.venv/bin/atlas analyze relationships                  # rescan "Moves with" (also daily in the worker)
+.venv/bin/atlas analyze feasibility                    # regenerate docs/validation/feasibility.md
+.venv/bin/atlas alerts evaluate                        # evaluate watchlist alerts now
 ```
+
+Live sources need `ATLAS_EIA_API_KEY` (free, from eia.gov). `ATLAS_SHOW_DEMO` controls whether
+DEMO data is visible (default: only in local development). Ask runs on an offline provider;
+`ATLAS_AI_PROVIDER=claude` needs an approved key and model names. `make restore-test` backs up the
+database, restores it into a scratch database and verifies the copy.
 
 `make check` runs the definition-of-done gate: lint, type checks, all three
 test tiers, and the web build. `make test-unit` runs only the offline tier.
