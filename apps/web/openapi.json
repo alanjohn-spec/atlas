@@ -1052,6 +1052,189 @@
         "title": "ConversionOut",
         "type": "object"
       },
+      "CountryMeasure": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "measure": {
+            "enum": [
+              "data_series",
+              "population",
+              "population_change",
+              "population_growth",
+              "net_migration_rate",
+              "crude_production_change",
+              "crude_imports_change",
+              "crude_exports_change",
+              "refinery_intake_change"
+            ],
+            "title": "Measure",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "scale": {
+            "enum": [
+              "sequential",
+              "diverging"
+            ],
+            "title": "Scale",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/CountryValue"
+            },
+            "title": "Values",
+            "type": "array"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "year_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Max"
+          },
+          "year_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Min"
+          },
+          "years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years"
+          }
+        },
+        "required": [
+          "measure",
+          "label",
+          "unit",
+          "years",
+          "year",
+          "year_min",
+          "year_max",
+          "scale",
+          "note",
+          "values"
+        ],
+        "title": "CountryMeasure",
+        "type": "object"
+      },
+      "CountryValue": {
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "from_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Value"
+          },
+          "from_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Year"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "to_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Value"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "entity_id",
+          "name",
+          "value"
+        ],
+        "title": "CountryValue",
+        "type": "object"
+      },
       "Created": {
         "properties": {
           "id": {
@@ -1593,6 +1776,22 @@
           "meta"
         ],
         "title": "Envelope[Comparison]",
+        "type": "object"
+      },
+      "Envelope_CountryMeasure_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CountryMeasure"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[CountryMeasure]",
         "type": "object"
       },
       "Envelope_EntityDetail_": {
@@ -7291,6 +7490,93 @@
         "summary": "Save Investigation",
         "tags": [
           "ask"
+        ]
+      }
+    },
+    "/api/v1/map/countries": {
+      "get": {
+        "description": "A country data layer: one value per country for a measure, year and span.",
+        "operationId": "map_countries_api_v1_map_countries_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "measure",
+            "required": false,
+            "schema": {
+              "default": "data_series",
+              "enum": [
+                "data_series",
+                "population",
+                "population_change",
+                "population_growth",
+                "net_migration_rate",
+                "crude_production_change",
+                "crude_imports_change",
+                "crude_exports_change",
+                "refinery_intake_change"
+              ],
+              "title": "Measure",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Span for changes: 1, 3, 5, 10, 20 or 40",
+            "in": "query",
+            "name": "years",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "description": "Span for changes: 1, 3, 5, 10, 20 or 40",
+              "title": "Years",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "End year; each country's latest if unset",
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 1960,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End year; each country's latest if unset",
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_CountryMeasure_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Map Countries",
+        "tags": [
+          "world"
         ]
       }
     },

@@ -560,6 +560,26 @@ export interface paths {
         patch: operations["save_investigation_api_v1_investigations__investigation_id__patch"];
         trace?: never;
     };
+    "/api/v1/map/countries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Map Countries
+         * @description A country data layer: one value per country for a measure, year and span.
+         */
+        get: operations["map_countries_api_v1_map_countries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/map/layers": {
         parameters: {
             query?: never;
@@ -1504,6 +1524,57 @@ export interface components {
             /** Value */
             value: number;
         };
+        /** CountryMeasure */
+        CountryMeasure: {
+            /** Label */
+            label: string;
+            /**
+             * Measure
+             * @enum {string}
+             */
+            measure: "data_series" | "population" | "population_change" | "population_growth" | "net_migration_rate" | "crude_production_change" | "crude_imports_change" | "crude_exports_change" | "refinery_intake_change";
+            /** Note */
+            note: string;
+            /**
+             * Scale
+             * @enum {string}
+             */
+            scale: "sequential" | "diverging";
+            /** Unit */
+            unit: string;
+            /** Values */
+            values: components["schemas"]["CountryValue"][];
+            /** Year */
+            year: number | null;
+            /** Year Max */
+            year_max: number | null;
+            /** Year Min */
+            year_min: number | null;
+            /** Years */
+            years: number | null;
+        };
+        /** CountryValue */
+        CountryValue: {
+            /**
+             * Entity Id
+             * Format: uuid
+             */
+            entity_id: string;
+            /** From Value */
+            from_value?: number | null;
+            /** From Year */
+            from_year?: number | null;
+            /** Name */
+            name: string;
+            /** To Value */
+            to_value?: number | null;
+            /** Unit */
+            unit?: string | null;
+            /** Value */
+            value: number;
+            /** Year */
+            year?: number | null;
+        };
         /** Created */
         Created: {
             /**
@@ -1691,6 +1762,11 @@ export interface components {
         /** Envelope[Comparison] */
         Envelope_Comparison_: {
             data: components["schemas"]["Comparison"];
+            meta: components["schemas"]["DataMeta"];
+        };
+        /** Envelope[CountryMeasure] */
+        Envelope_CountryMeasure_: {
+            data: components["schemas"]["CountryMeasure"];
             meta: components["schemas"]["DataMeta"];
         };
         /** Envelope[EntityDetail] */
@@ -4157,6 +4233,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    map_countries_api_v1_map_countries_get: {
+        parameters: {
+            query?: {
+                measure?: "data_series" | "population" | "population_change" | "population_growth" | "net_migration_rate" | "crude_production_change" | "crude_imports_change" | "crude_exports_change" | "refinery_intake_change";
+                /** @description Span for changes: 1, 3, 5, 10, 20 or 40 */
+                years?: number;
+                /** @description End year; each country's latest if unset */
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_CountryMeasure_"];
+                };
             };
             /** @description Validation Error */
             422: {

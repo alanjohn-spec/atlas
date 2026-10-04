@@ -1,0 +1,272 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+"""Country data layers for the map: one number per country for a measure, a year and (for
+changes) a span of years, so the map can colour countries by increase or decrease.
+
+Every value is computed here from stored observations of visible series (datasets_visible),
+with the years it compares, so the map colour, its legend, the hover text and the country
+panel cannot disagree. Oil layers use calendar-year totals of the monthly series and only
+years with all twelve months; a year in progress is never compared with a full one."""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from atlas_core.errors import InvalidInputError
+from atlas_core.provenance import DataMeta, Envelope, SourceRef
+
+Measure = Literal[
+    "data_series",
+    "population",
+    "population_change",
+    "population_growth",
+    "net_migration_rate",
+    "crude_production_change",
+    "crude_imports_change",
+    "crude_exports_change",
+    "refinery_intake_change",
+]
+SPANS = (1, 3, 5, 10, 20, 40)
+
+# measure -> (metric, label, kind). kind: level | change | rate | migration
+LAYERS: dict[str, tuple[str, str, str]] = {
+    "population": ("population_total", "Population", "level"),
+    "population_change": ("population_total", "Population change", "change"),
+    "population_growth": ("population_growth_rate", "Population growth", "rate"),
+    "net_migration_rate": ("net_migration", "Net migration per 1,000 people", "migration"),
+    "crude_production_change": ("crude_production_volume", "Crude oil production change", "change"),
+    "crude_imports_change": ("crude_imports_volume", "Crude oil imports change", "change"),
+    "crude_exports_change": ("crude_exports_volume", "Crude oil exports change", "change"),
+    "refinery_intake_change": ("refinery_intake_volume", "Refinery crude intake change", "change"),
+}
+MONTHLY = {
+    "crude_production_volume",
+    "crude_imports_volume",
+    "crude_exports_volume",
+    "refinery_intake_volume",
+}
+
+
+class CountryValue(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    entity_id: UUID
+    name: str
+    value: float
+    year: int | None = None  # the (end) year the value describes
+    from_year: int | None = None  # changes: the start year
+    from_value: float | None = None
+    to_value: float | None = None
+    unit: str | None = None  # unit of from_value / to_value
+
+
+class CountryMeasure(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    measure: Measure
+    label: str
+    unit: str
+    years: int | None  # span for changes
+    year: int | None  # the end year asked for (None: each country's latest)
+    year_min: int | None  # the range of end years this measure can show
+    year_max: int | None
+    scale: Literal["sequential", "diverging"]
+    note: str
+    values: list[CountryValue]
+
+
+async def yearly(db: AsyncSession, metric: str) -> dict[UUID, tuple[str, dict[int, float], str]]:
+    """Country -> (name, year -> value, unit). Monthly metrics become calendar-year totals of
+    complete years; when a country has the metric from several sources, JODI is used (the one
+    source that covers every country, so countries are compared like for like)."""
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT x.entity_id, e.name, x.dataset_id, x.unit_id, o.period_start, o.value
+                  FROM series x
+                  JOIN datasets_visible d ON d.id = x.dataset_id
+                  JOIN entities e ON e.id = x.entity_id AND e.type_id = 'country'
+                  JOIN observations_current o ON o.series_id = x.id
+                 WHERE x.metric_id = :metric AND o.value IS NOT NULL
+                """
+            ),
+            {"metric": metric},
+        )
+    ).all()
+    chosen: dict[UUID, str] = {}
+    for r in rows:
+        prior = chosen.get(r.entity_id)
+        if prior is None or (r.dataset_id.startswith("jodi") and not prior.startswith("jodi")):
+            chosen[r.entity_id] = r.dataset_id
+    names: dict[UUID, str] = {}
+    units: dict[UUID, str] = {}
+    by: dict[UUID, dict[int, list[float]]] = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        if chosen[r.entity_id] != r.dataset_id:
+            continue
+        names[r.entity_id] = r.name
+        units[r.entity_id] = r.unit_id
+        by[r.entity_id][r.period_start.year].append(float(r.value))
+    out: dict[UUID, tuple[str, dict[int, float], str]] = {}
+    for eid, per_year in by.items():
+        if metric in MONTHLY:
+            ys = {y: sum(v) for y, v in per_year.items() if len(v) == 12}
+        else:
+            ys = {y: v[-1] for y, v in per_year.items()}
+        if ys:
+            out[eid] = (names[eid], ys, units[eid])
+    return out
+
+
+def change(
+    years: dict[int, float], span: int, end: int | None
+) -> tuple[int, int, float, float, float] | None:
+    """(from_year, to_year, from_value, to_value, % change) over `span` years ending at `end`
+    (each country's latest year when None); None when either end is missing."""
+    if not years:
+        return None
+    last = end if end is not None else max(years)
+    first = last - span
+    if last not in years or first not in years or years[first] <= 0:
+        return None
+    return first, last, years[first], years[last], (years[last] / years[first] - 1) * 100
+
+
+async def _sources(db: AsyncSession, metric: str | None) -> list[SourceRef]:
+    rows = (
+        await db.execute(
+            text(
+                "SELECT DISTINCT s.id, s.name, s.publisher, coalesce(l.attribution, s.name) "
+                "AS attribution, l.url, l.tier, s.is_demo FROM series x "
+                "JOIN datasets_visible d ON d.id = x.dataset_id "
+                "JOIN data_sources s ON s.id = d.source_id "
+                "LEFT JOIN licence_records l ON l.id = d.licence_id "
+                "JOIN entities e ON e.id = x.entity_id AND e.type_id = 'country' "
+                "WHERE (CAST(:metric AS text) IS NULL OR x.metric_id = :metric)"
+            ),
+            {"metric": metric},
+        )
+    ).all()
+    return [
+        SourceRef(
+            id=r.id,
+            name=r.name,
+            publisher=r.publisher,
+            attribution=r.attribution,
+            licence_url=r.url,
+            tier=r.tier,
+            is_demo=r.is_demo,
+        )
+        for r in rows
+    ]
+
+
+NOTES = {
+    "level": "Midyear population.",
+    "rate": "Annual population growth (% a year).",
+    "migration": "People moving in minus people moving out in the year, per 1,000 residents. "
+    "UN estimates, revised with each World Population Prospects.",
+}
+UNITS = {"level": "people", "rate": "% a year", "migration": "per 1,000", "change": "%"}
+
+
+async def country_measure(
+    db: AsyncSession, measure: Measure, *, years: int = 10, year: int | None = None
+) -> Envelope[CountryMeasure]:
+    if years not in SPANS:
+        raise InvalidInputError(f"years must be one of {', '.join(map(str, SPANS))}.")
+    if measure == "data_series":
+        rows = (
+            await db.execute(
+                text(
+                    "SELECT e.id, e.name, count(DISTINCT x.id) AS n FROM entities e "
+                    "JOIN series x ON x.entity_id = e.id "
+                    "JOIN datasets_visible d ON d.id = x.dataset_id "
+                    "WHERE e.type_id = 'country' GROUP BY e.id, e.name"
+                )
+            )
+        ).all()
+        result = CountryMeasure(
+            measure=measure,
+            label="Data in ATLAS",
+            unit="series",
+            years=None,
+            year=None,
+            year_min=None,
+            year_max=None,
+            scale="sequential",
+            note="How many data series ATLAS holds for each country (oil, gas, prices, people).",
+            values=[CountryValue(entity_id=r.id, name=r.name, value=float(r.n)) for r in rows],
+        )
+        return Envelope(data=result, meta=DataMeta.of(await _sources(db, None), None))
+
+    metric, label, kind = LAYERS[measure]
+    data = await yearly(db, metric)
+    all_years = sorted({y for _, ys, _ in data.values() for y in ys})
+    pops = await yearly(db, "population_total") if kind == "migration" else {}
+    values: list[CountryValue] = []
+    for eid, (name, ys, unit) in data.items():
+        if kind == "change":
+            got = change(ys, years, year)
+            if got:
+                first, last, a, b, pct = got
+                values.append(
+                    CountryValue(
+                        entity_id=eid,
+                        name=name,
+                        value=pct,
+                        year=last,
+                        from_year=first,
+                        from_value=a,
+                        to_value=b,
+                        unit=unit,
+                    )
+                )
+            continue
+        y = year if year is not None else max(ys)
+        if y not in ys:
+            continue
+        if kind == "migration":
+            pop = pops.get(eid, ("", {}, ""))[1].get(y)
+            if pop:
+                values.append(
+                    CountryValue(
+                        entity_id=eid,
+                        name=name,
+                        value=ys[y] / pop * 1000,
+                        year=y,
+                        to_value=ys[y],
+                        unit="persons",
+                    )
+                )
+            continue
+        values.append(CountryValue(entity_id=eid, name=name, value=ys[y], year=y, unit=unit))
+
+    is_change = kind == "change"
+    note = NOTES.get(kind) or (
+        f"Change over {years} years to the chosen year"
+        + (
+            ", from calendar-year totals of the monthly figures (complete years only)."
+            if metric in MONTHLY
+            else "."
+        )
+    )
+    result = CountryMeasure(
+        measure=measure,
+        label=label + (f" over {years} years" if is_change else ""),
+        unit=UNITS[kind],
+        years=years if is_change else None,
+        year=year,
+        year_min=(all_years[0] + (years if is_change else 0)) if all_years else None,
+        year_max=all_years[-1] if all_years else None,
+        scale="sequential" if kind == "level" else "diverging",
+        note=note,
+        values=values,
+    )
+    return Envelope(data=result, meta=DataMeta.of(await _sources(db, metric), None))

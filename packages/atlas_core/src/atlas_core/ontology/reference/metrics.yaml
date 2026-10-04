@@ -685,3 +685,51 @@
   good_direction: neutral
   importance: 3
   commodity: crude_oil
+- id: population_total
+  name: Population
+  description: "Midyear population: all residents regardless of legal status or citizenship."
+  domain: demographics
+  kind: stock
+  unit: persons
+  frequency: annual
+  aggregation: last
+  geography_level: country
+  methodology: "Midyear estimate as published by the World Bank (WDI SP.POP.TOTL), from UN Population Division and national sources."
+  good_direction: neutral
+  importance: 2
+- id: population_growth_rate
+  name: Population growth
+  description: "Annual population growth, the exponential rate of change of midyear population."
+  domain: demographics
+  kind: rate
+  unit: percent
+  frequency: annual
+  aggregation: mean
+  geography_level: country
+  methodology: "As published (WDI SP.POP.GROW), percent per year."
+  good_direction: neutral
+  importance: 2
+- id: net_migration
+  name: Net migration
+  description: "People immigrating minus people emigrating in the year, citizens and non-citizens."
+  domain: demographics
+  kind: physical_flow
+  unit: persons
+  frequency: annual
+  aggregation: sum
+  geography_level: country
+  methodology: "As published (WDI SM.POP.NETM); UN estimates, revised with each World Population Prospects."
+  good_direction: neutral
+  importance: 2
+- id: urban_population_share
+  name: Urban population share
+  description: "Share of the population living in urban areas as defined by each country."
+  domain: demographics
+  kind: rate
+  unit: percent
+  frequency: annual
+  aggregation: mean
+  geography_level: country
+  methodology: "As published (WDI SP.URB.TOTL.IN.ZS); national definitions of urban differ."
+  good_direction: neutral
+  importance: 2

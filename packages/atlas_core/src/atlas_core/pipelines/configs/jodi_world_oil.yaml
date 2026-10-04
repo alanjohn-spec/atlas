@@ -1,14 +1,15 @@
 # © 2026 Alan John. All rights reserved.
 # ATLAS — proprietary and confidential.
 # Unauthorized copying or distribution of this file is prohibited.
-# Crude oil in the JODI Oil World Database for 27 countries beyond India (India keeps its own
-# dataset, jodi_india_oil; the US is covered weekly by EIA). One download of each year's file
+# Crude oil in the JODI Oil World Database for 28 countries beyond India (India keeps its own
+# dataset, jodi_india_oil). The US is here too, monthly in thousand tonnes like the others, so
+# countries compare like for like; its weekly EIA series stay the detailed US view. One download of each year's file
 # serves every country. Licence jodi-owner-accepted (2026-10-02); raw-value exports stay off.
 # Only the flows each country reported in 2025 are listed. Checked 2026-10-04: the UAE, Iraq,
 # Qatar, Oman, Iran, Russia, Brazil, Angola, Libya and Colombia report no crude quantities to
 # JODI (their rows carry only the barrels-per-tonne factor, CONVBBL), so they are not here.
 id: jodi_world_oil
-name: JODI crude oil, 27 countries
+name: JODI crude oil, 28 countries
 adapter: atlas_core.pipelines.adapters.energy.jodi:JodiPrimaryAdapter
 source: jodi
 licence: jodi-owner-accepted
@@ -19,8 +20,18 @@ schedule: "15 5 20 * *"
 freshness: {expected_every_days: 31, late_after_days: 50, stale_after_days: 90}
 options:
   first_year: 2015
-  countries: ["SA", "KW", "BH", "NO", "GB", "CA", "MX", "VE", "NG", "DZ", "EG", "KZ", "AZ", "CN", "JP", "KR", "SG", "MY", "TH", "ID", "AU", "DE", "FR", "IT", "ES", "NL", "TR"]
+  countries: ["US", "SA", "KW", "BH", "NO", "GB", "CA", "MX", "VE", "NG", "DZ", "EG", "KZ", "AZ", "CN", "JP", "KR", "SG", "MY", "TH", "ID", "AU", "DE", "FR", "IT", "ES", "NL", "TR"]
 series:
+  - {source_key: "US.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "United States crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "US"}, original_unit: kt}
+  - {source_key: "US.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "United States crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "US"}, original_unit: kt}
+  - {source_key: "US.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "United States crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "US"}, original_unit: kt}
+  - {source_key: "US.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "United States refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "US"}, original_unit: kt}
+  - {source_key: "US.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "United States crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "US"}, original_unit: kt}
   - {source_key: "SA.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Saudi Arabia crude oil production (JODI)",
      entity: {scheme: iso3166_1_alpha2, value: "SA"}, original_unit: kt}
   - {source_key: "SA.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Saudi Arabia crude oil imports (JODI)",

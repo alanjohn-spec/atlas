@@ -129,3 +129,19 @@ def test_co_movement_refuses_a_thin_overlap_and_says_why() -> None:
     assert got.status == "insufficient"
     assert got.reason is not None
     assert "longer period" in got.reason
+
+
+def test_country_change_compares_the_chosen_span_and_end_year() -> None:
+    from atlas_core.country_measures import change
+
+    years = {1985: 772.6, 2015: 1322.9, 2020: 1396.4, 2024: 1450.9, 2025: 1463.9}
+    forty = change(years, 40, None)
+    assert forty is not None
+    assert forty[:2] == (1985, 2025)
+    assert forty[4] == pytest.approx((1463.9 / 772.6 - 1) * 100)
+    five = change(years, 5, 2020)
+    assert five is not None
+    assert five[:4] == (2015, 2020, 1322.9, 1396.4)
+    assert five[4] == pytest.approx(5.556, abs=1e-3)
+    assert change(years, 3, None) is None  # 2022 missing: no comparison, not a guess
+    assert change(years, 1, 2030) is None

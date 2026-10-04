@@ -61,6 +61,7 @@ and only rows from visible sources are returned.
 | `GET /entities/{id}/nearby?radius_km=&type=` | `data:read` | Radius on the spheroid, measured to each item's real shape; at most 1,000 km |
 | `GET /entities/{id}/within?type=` | `data:read` | Areas only: hierarchy members, plus points inside and lines crossing |
 | `GET /map/layers` | `data:read` | Map-layer types with counts and a DEMO flag |
+| `GET /map/countries?measure=&years=&year=` | `data:read` | A country data layer for the map: one value per country with the years compared. Measures: data_series, population, population_change, population_growth, net_migration_rate, crude_production_change, crude_imports_change, crude_exports_change, refinery_intake_change. Changes are over `years` (1, 3, 5, 10, 20, 40) ending at `year` (each country's latest if unset); oil uses calendar-year totals of complete years, JODI first. |
 | `GET /map/tiles/{layer}/{z}/{x}/{y}.mvt` | `data:read` | `countries` and `states` (basemap) or any map-layer type; ETag plus 304 |
 | `GET /commodities` | `data:read` | Taxonomy with parent keys |
 | `GET /metrics` | `data:read` | Metric definitions |

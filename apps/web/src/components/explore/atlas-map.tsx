@@ -29,6 +29,8 @@ function vector(layer: string, minzoom = 0) {
     tiles: [`${window.location.origin}/api/v1/map/tiles/${layer}/{z}/{x}/{y}.mvt`],
     minzoom,
     maxzoom: 12,
+    // Entity id as the feature id, so a country can be shaded by feature-state.
+    promoteId: "id",
   };
 }
 
@@ -44,6 +46,11 @@ function style(p: MapPalette): StyleSpecification {
     layers: [
       { id: "water", type: "background", paint: { "background-color": p.water } },
       { id: "land", type: "fill", source: "countries", "source-layer": "countries", paint: { "fill-color": p.land } },
+      // Countries shaded by a measure: the colour is set per country through feature-state.
+      {
+        id: "country-shade", type: "fill", source: "countries", "source-layer": "countries",
+        paint: { "fill-color": ["coalesce", ["feature-state", "c"], "rgba(0,0,0,0)"] as unknown as string },
+      },
       // Invisible fill so a click anywhere inside a state can pick it.
       { id: "state-fill", type: "fill", source: "states", "source-layer": "states", paint: { "fill-opacity": 0 } },
       {
@@ -82,19 +89,23 @@ function style(p: MapPalette): StyleSpecification {
   };
 }
 
-export function AtlasMap({ visible, selection, frame, onSelect, onHover }: {
+export function AtlasMap({ visible, selection, frame, onSelect, onHover, shade = null }: {
   visible: Record<string, boolean>;
   selection: Selection;
   frame: Bounds | null;
   onSelect: (f: MapFeature | null) => void;
   onHover: (f: (MapFeature & { x: number; y: number }) | null) => void;
+  /** Country entity id -> fill colour; null for no shading. Hovering a country reports it. */
+  shade?: Record<string, string> | null;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const [ready, setReady] = useState(false); // map is created asynchronously; effects wait for it
   const handlers = useRef({ onSelect, onHover });
+  const shading = useRef(false);
   useEffect(() => {
     handlers.current = { onSelect, onHover };
+    shading.current = shade !== null;
   });
 
   useEffect(() => {
@@ -128,7 +139,9 @@ export function AtlasMap({ visible, selection, frame, onSelect, onHover }: {
         handlers.current.onSelect(picked ? (picked.properties as MapFeature) : null);
       });
       m.on("mousemove", (e) => {
-        const hit = m.queryRenderedFeatures(e.point, { layers: [...FACILITY_LAYERS] })[0];
+        const hit =
+          m.queryRenderedFeatures(e.point, { layers: [...FACILITY_LAYERS] })[0] ??
+          (shading.current ? m.queryRenderedFeatures(e.point, { layers: ["land"] })[0] : undefined);
         m.getCanvas().style.cursor = hit ? "pointer" : "";
         handlers.current.onHover(hit ? { ...(hit.properties as MapFeature), x: e.point.x, y: e.point.y } : null);
       });
@@ -169,11 +182,19 @@ export function AtlasMap({ visible, selection, frame, onSelect, onHover }: {
     if (frame && m && ready) m.fitBounds(frame, { padding: 64, maxZoom: 8, duration: 600 });
   }, [frame, ready]);
 
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    const target = { source: "countries", sourceLayer: "countries" };
+    m.removeFeatureState(target);
+    for (const [id, colour] of Object.entries(shade ?? {})) m.setFeatureState({ ...target, id }, { c: colour });
+  }, [shade, ready]);
+
   // MapLibre's CSS makes its container position:relative, so the container fills a
   // positioned wrapper instead of being positioned itself.
   return (
     <div className="absolute inset-0">
-      <div ref={container} className="h-full w-full" role="region" aria-label="Map of facilities in the US and India" />
+      <div ref={container} className="h-full w-full" role="region" aria-label="World map of countries and facilities" />
     </div>
   );
 }

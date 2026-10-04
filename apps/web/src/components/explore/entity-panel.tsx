@@ -242,9 +242,12 @@ function PlaceData({ id }: { id: string }) {
           if (!e.data.length) {
             return <p className="text-sm text-faint">ATLAS has no data series for this place yet.</p>;
           }
+          const population = e.data.find((s) => s.metric_id === "population_total");
           const groups = new Map<string, Schemas["SeriesSummary"][]>();
           for (const s of e.data) groups.set(s.metric_name, [...(groups.get(s.metric_name) ?? []), s]);
           return (
+            <>
+            {population ? <PopulationChange series={population} /> : null}
             <section aria-label="Data series" className="space-y-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">{e.data.length} data series</h3>
               {[...groups.entries()].map(([metric, items]) => (
@@ -266,9 +269,71 @@ function PlaceData({ id }: { id: string }) {
                 </div>
               ))}
             </section>
+            </>
           );
         }}
       </ResourceView>
     </div>
+  );
+}
+
+const SPANS = [1, 3, 5, 10, 20, 40] as const;
+const people = (v: number) =>
+  v >= 1e9 ? `${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : `${(v / 1e3).toFixed(0)}K`;
+
+/** Population now and its change over 1 to 40 years, from the stored annual values. */
+function PopulationChange({ series }: { series: Schemas["SeriesSummary"] }) {
+  const obs = useResource(() =>
+    api.GET("/api/v1/series/{series_id}/observations", { params: { path: { series_id: series.id } } }),
+  );
+  return (
+    <ResourceView resource={obs} rows={3}>
+      {(e) => {
+        const byYear = new Map(
+          e.data.points.filter((p) => p.value != null).map((p) => [Number(p.period_start.slice(0, 4)), p.value as number]),
+        );
+        const last = Math.max(...byYear.keys());
+        const now = byYear.get(last);
+        if (now == null) return null;
+        return (
+          <section aria-label="Population change" className="rounded-control bg-surface-2 p-2.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">Population</h3>
+            <p className="num mt-0.5 text-md text-text">
+              {now.toLocaleString("en-US")} <span className="text-xs text-faint">({last})</span>
+            </p>
+            <table className="mt-2 w-full text-sm">
+              <caption className="sr-only">Population change over periods ending {last}</caption>
+              <thead>
+                <tr className="text-left text-xs text-faint">
+                  <th scope="col" className="font-normal">Over</th>
+                  <th scope="col" className="font-normal">From</th>
+                  <th scope="col" className="text-right font-normal">Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SPANS.map((y) => {
+                  const then = byYear.get(last - y);
+                  const pct = then ? (now / then - 1) * 100 : null;
+                  return (
+                    <tr key={y} className="border-t border-border">
+                      <th scope="row" className="py-1 text-left font-normal text-muted">
+                        {y} {y === 1 ? "year" : "years"}
+                      </th>
+                      <td className="num py-1 text-muted">
+                        {then ? `${people(then)} (${last - y})` : "—"}
+                      </td>
+                      <td className={`num py-1 text-right ${pct == null ? "text-faint" : pct >= 0 ? "text-up" : "text-down"}`}>
+                        {pct == null ? "—" : `${pct >= 0 ? "+" : "−"}${Math.abs(pct).toFixed(1)}%`}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="mt-1.5 text-xs text-faint">World Bank WDI, midyear estimates.</p>
+          </section>
+        );
+      }}
+    </ResourceView>
   );
 }

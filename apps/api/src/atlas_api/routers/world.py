@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 
 from atlas_api.deps import DB, requires
+from atlas_core import country_measures
 from atlas_core.accounts.policy import Permission, Principal
 from atlas_core.ontology import service
 from atlas_core.ontology.service import EntityDetail, EntityHit, MapLayer, NearbyHit
@@ -102,6 +103,20 @@ async def within(
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
 ) -> Envelope[list[EntityHit]]:
     return await service.within(db, entity_id, types=types, limit=limit)
+
+
+@router.get("/map/countries")
+async def map_countries(
+    db: DB,
+    _: DataRead,
+    measure: country_measures.Measure = "data_series",
+    years: Annotated[int, Query(description="Span for changes: 1, 3, 5, 10, 20 or 40")] = 10,
+    year: Annotated[
+        int | None, Query(ge=1960, le=2100, description="End year; each country's latest if unset")
+    ] = None,
+) -> Envelope[country_measures.CountryMeasure]:
+    """A country data layer: one value per country for a measure, year and span."""
+    return await country_measures.country_measure(db, measure, years=years, year=year)
 
 
 @router.get("/map/layers")

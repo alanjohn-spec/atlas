@@ -227,3 +227,9 @@ sources:
     homepage_url: https://finance.yahoo.com/
     licence: yahoo-personal-use
     description: Daily closes of world equity indices and Gulf country ETFs, for the owner's personal analysis only.
+  - id: world_bank_wdi
+    name: World Bank World Development Indicators
+    publisher: World Bank
+    homepage_url: https://data.worldbank.org/
+    licence: world-bank-cc-by-4
+    description: Annual country indicators via the WDI API; ATLAS loads population, growth, net migration and urban share.
