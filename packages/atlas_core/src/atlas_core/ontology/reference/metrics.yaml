@@ -659,3 +659,29 @@
   methodology: Closing level as published; measures expected volatility, not the market's level.
   good_direction: neutral
   importance: 2
+- id: crude_exports_volume
+  name: Crude oil exports (volume)
+  description: Total crude oil exported in the period.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: Monthly total as reported, in thousand tonnes; convert to barrels only with the crude factor.
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
+- id: crude_stocks_closing
+  name: Crude oil closing stocks
+  description: Crude oil held in the country at the end of the month (primary stocks as reported).
+  domain: energy
+  kind: stock
+  unit: kt
+  frequency: monthly
+  aggregation: last
+  geography_level: country
+  methodology: End-of-month level as reported; coverage of stocks differs by country.
+  good_direction: neutral
+  importance: 3
+  commodity: crude_oil

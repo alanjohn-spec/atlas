@@ -36,8 +36,13 @@ NOT_OBSERVED = {"", "-", "x"}
 
 
 class Options(BaseModel):
+    """One reporting country (`country`; source keys "PRODUCT.FLOW.UNIT") or several
+    (`countries`; source keys "CC.PRODUCT.FLOW.UNIT"), so one download of each year's file
+    serves every country."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
-    country: str
+    country: str | None = None
+    countries: list[str] = []
     first_year: int = 2002
     # The current year's file has its own name on the JODI site.
     current_year_file: str = "primaryyear{year}.csv"
@@ -47,7 +52,14 @@ class Options(BaseModel):
 class JodiPrimaryAdapter(HttpAdapter):
     @property
     def options(self) -> Options:
-        return Options.model_validate(self.config.options)
+        options = Options.model_validate(self.config.options)
+        if bool(options.country) == bool(options.countries):
+            raise ValueError("JODI options need exactly one of country or countries")
+        return options
+
+    def _key(self, row: dict[str, str]) -> str:
+        key = f"{row['ENERGY_PRODUCT']}.{row['FLOW_BREAKDOWN']}.{row['UNIT_MEASURE']}"
+        return f"{row['REF_AREA']}.{key}" if self.options.countries else key
 
     def describe(self) -> SourceDescription:
         return SourceDescription(
@@ -57,7 +69,7 @@ class JodiPrimaryAdapter(HttpAdapter):
             licence_id=self.config.licence,
             attribution="Source: JODI Oil World Database",
             cadence="monthly",
-            geography=[self.options.country],
+            geography=[self.options.country] if self.options.country else self.options.countries,
             homepage_url="https://www.jodidata.org/oil/database/data-downloads.aspx",
         )
 
@@ -96,11 +108,12 @@ class JodiPrimaryAdapter(HttpAdapter):
 
     def parse(self, payload: RawPayload) -> Iterator[RawRecord]:
         wanted = {s.source_key for s in self.config.series}
+        areas = {self.options.country} if self.options.country else set(self.options.countries)
         reader = csv.DictReader(io.StringIO(payload.content.decode("utf-8-sig")))
         for line, row in enumerate(reader, start=2):
-            if row["REF_AREA"] != self.options.country:
+            if row["REF_AREA"] not in areas:
                 continue
-            key = f"{row['ENERGY_PRODUCT']}.{row['FLOW_BREAKDOWN']}.{row['UNIT_MEASURE']}"
+            key = self._key(row)
             if key in wanted:
                 yield RawRecord(data={**row, "series": key}, locator=f"line {line}")
 

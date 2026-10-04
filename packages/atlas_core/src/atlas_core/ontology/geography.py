@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -71,16 +72,36 @@ def _geometry(geo: Any) -> BaseGeometry:
     return geom if geom.is_valid else make_valid(geom)
 
 
+def iso_owners(records: Iterable[dict[str, Any]]) -> dict[str, str]:
+    """ISO alpha-2 code -> the ADM0_A3 of the one record that owns it: the record whose own
+    ADM0_A3 equals its ISO3, else the first record carrying the code."""
+    owner: dict[str, str] = {}
+    for rec in records:
+        iso2 = rec["ISO_A2_EH"]
+        if not iso2 or iso2 == "-99":
+            continue
+        if iso2 not in owner or rec["ADM0_A3"] == rec["ISO_A3_EH"]:
+            owner[iso2] = rec["ADM0_A3"]
+    return owner
+
+
 async def load_geography(db: AsyncSession, cache_dir: Path) -> dict[str, int]:
     cfg = config()
     countries_path, countries_sha = fetch(cfg.countries.url, cache_dir)
     admin1_path, admin1_sha = fetch(cfg.admin1.url, cache_dir)
 
     country_ids: dict[str, UUID] = {}
+    # Natural Earth gives some territories their sovereign's ISO code (Ashmore and Cartier Is.
+    # carry AU, Clipperton I. carries FR). An ISO code belongs to one entity, so it goes to the
+    # record whose own ADM0_A3 is that ISO3 (Australia, AUS), else to the first record with it.
+    with shapefile.Reader(str(countries_path)) as reader:
+        owner = iso_owners(r.as_dict() for r in reader.iterRecords())
     with shapefile.Reader(str(countries_path)) as reader:
         for sr in reader.iterShapeRecords():
             rec = sr.record.as_dict()
             iso2, iso3 = rec["ISO_A2_EH"], rec["ISO_A3_EH"]
+            if owner.get(iso2) != rec["ADM0_A3"]:
+                iso2 = iso3 = "-99"  # a territory sharing its sovereign's code
             external = [("ne_adm0_a3", rec["ADM0_A3"])]
             external += [("iso3166_1_alpha2", iso2)] if iso2 and iso2 != "-99" else []
             external += [("iso3166_1_alpha3", iso3)] if iso3 and iso3 != "-99" else []

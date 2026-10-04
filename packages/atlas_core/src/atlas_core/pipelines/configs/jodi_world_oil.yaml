@@ -1,0 +1,280 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Crude oil in the JODI Oil World Database for 27 countries beyond India (India keeps its own
+# dataset, jodi_india_oil; the US is covered weekly by EIA). One download of each year's file
+# serves every country. Licence jodi-owner-accepted (2026-10-02); raw-value exports stay off.
+# Only the flows each country reported in 2025 are listed. Checked 2026-10-04: the UAE, Iraq,
+# Qatar, Oman, Iran, Russia, Brazil, Angola, Libya and Colombia report no crude quantities to
+# JODI (their rows carry only the barrels-per-tonne factor, CONVBBL), so they are not here.
+id: jodi_world_oil
+name: JODI crude oil, 27 countries
+adapter: atlas_core.pipelines.adapters.energy.jodi:JodiPrimaryAdapter
+source: jodi
+licence: jodi-owner-accepted
+country: null
+cadence: monthly
+frequency: monthly
+schedule: "15 5 20 * *"
+freshness: {expected_every_days: 31, late_after_days: 50, stale_after_days: 90}
+options:
+  first_year: 2015
+  countries: ["SA", "KW", "BH", "NO", "GB", "CA", "MX", "VE", "NG", "DZ", "EG", "KZ", "AZ", "CN", "JP", "KR", "SG", "MY", "TH", "ID", "AU", "DE", "FR", "IT", "ES", "NL", "TR"]
+series:
+  - {source_key: "SA.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Saudi Arabia crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "SA"}, original_unit: kt}
+  - {source_key: "SA.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Saudi Arabia crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "SA"}, original_unit: kt}
+  - {source_key: "SA.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Saudi Arabia crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "SA"}, original_unit: kt}
+  - {source_key: "SA.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Saudi Arabia refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "SA"}, original_unit: kt}
+  - {source_key: "SA.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Saudi Arabia crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "SA"}, original_unit: kt}
+  - {source_key: "KW.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Kuwait crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KW"}, original_unit: kt}
+  - {source_key: "KW.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Kuwait crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KW"}, original_unit: kt}
+  - {source_key: "KW.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Kuwait crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KW"}, original_unit: kt}
+  - {source_key: "KW.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Kuwait refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KW"}, original_unit: kt}
+  - {source_key: "KW.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Kuwait crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KW"}, original_unit: kt}
+  - {source_key: "BH.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Bahrain crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "BH"}, original_unit: kt}
+  - {source_key: "BH.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Bahrain crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "BH"}, original_unit: kt}
+  - {source_key: "BH.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Bahrain crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "BH"}, original_unit: kt}
+  - {source_key: "BH.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Bahrain refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "BH"}, original_unit: kt}
+  - {source_key: "BH.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Bahrain crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "BH"}, original_unit: kt}
+  - {source_key: "NO.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Norway crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NO"}, original_unit: kt}
+  - {source_key: "NO.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Norway crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NO"}, original_unit: kt}
+  - {source_key: "NO.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Norway crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NO"}, original_unit: kt}
+  - {source_key: "NO.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Norway refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NO"}, original_unit: kt}
+  - {source_key: "NO.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Norway crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NO"}, original_unit: kt}
+  - {source_key: "GB.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "United Kingdom crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "GB"}, original_unit: kt}
+  - {source_key: "GB.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "United Kingdom crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "GB"}, original_unit: kt}
+  - {source_key: "GB.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "United Kingdom crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "GB"}, original_unit: kt}
+  - {source_key: "GB.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "United Kingdom refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "GB"}, original_unit: kt}
+  - {source_key: "GB.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "United Kingdom crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "GB"}, original_unit: kt}
+  - {source_key: "CA.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Canada crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "CA"}, original_unit: kt}
+  - {source_key: "CA.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Canada crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "CA"}, original_unit: kt}
+  - {source_key: "CA.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Canada crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "CA"}, original_unit: kt}
+  - {source_key: "CA.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Canada refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "CA"}, original_unit: kt}
+  - {source_key: "CA.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Canada crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "CA"}, original_unit: kt}
+  - {source_key: "MX.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Mexico crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "MX"}, original_unit: kt}
+  - {source_key: "MX.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Mexico crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "MX"}, original_unit: kt}
+  - {source_key: "MX.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Mexico crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "MX"}, original_unit: kt}
+  - {source_key: "MX.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Mexico refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "MX"}, original_unit: kt}
+  - {source_key: "MX.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Mexico crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "MX"}, original_unit: kt}
+  - {source_key: "VE.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Venezuela crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "VE"}, original_unit: kt}
+  - {source_key: "VE.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Venezuela crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "VE"}, original_unit: kt}
+  - {source_key: "VE.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Venezuela crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "VE"}, original_unit: kt}
+  - {source_key: "VE.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Venezuela refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "VE"}, original_unit: kt}
+  - {source_key: "VE.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Venezuela crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "VE"}, original_unit: kt}
+  - {source_key: "NG.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Nigeria crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NG"}, original_unit: kt}
+  - {source_key: "NG.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Nigeria crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NG"}, original_unit: kt}
+  - {source_key: "NG.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Nigeria crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NG"}, original_unit: kt}
+  - {source_key: "NG.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Nigeria refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NG"}, original_unit: kt}
+  - {source_key: "NG.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Nigeria crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NG"}, original_unit: kt}
+  - {source_key: "DZ.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Algeria crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "DZ"}, original_unit: kt}
+  - {source_key: "DZ.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Algeria crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "DZ"}, original_unit: kt}
+  - {source_key: "DZ.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Algeria crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "DZ"}, original_unit: kt}
+  - {source_key: "DZ.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Algeria refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "DZ"}, original_unit: kt}
+  - {source_key: "DZ.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Algeria crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "DZ"}, original_unit: kt}
+  - {source_key: "EG.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Egypt crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "EG"}, original_unit: kt}
+  - {source_key: "EG.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Egypt crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "EG"}, original_unit: kt}
+  - {source_key: "EG.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Egypt crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "EG"}, original_unit: kt}
+  - {source_key: "EG.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Egypt refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "EG"}, original_unit: kt}
+  - {source_key: "KZ.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Kazakhstan crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KZ"}, original_unit: kt}
+  - {source_key: "KZ.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Kazakhstan crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KZ"}, original_unit: kt}
+  - {source_key: "KZ.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Kazakhstan crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KZ"}, original_unit: kt}
+  - {source_key: "AZ.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Azerbaijan crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "AZ"}, original_unit: kt}
+  - {source_key: "AZ.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Azerbaijan crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "AZ"}, original_unit: kt}
+  - {source_key: "AZ.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Azerbaijan crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "AZ"}, original_unit: kt}
+  - {source_key: "AZ.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Azerbaijan refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "AZ"}, original_unit: kt}
+  - {source_key: "AZ.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Azerbaijan crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "AZ"}, original_unit: kt}
+  - {source_key: "CN.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "China crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "CN"}, original_unit: kt}
+  - {source_key: "CN.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "China crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "CN"}, original_unit: kt}
+  - {source_key: "CN.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "China crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "CN"}, original_unit: kt}
+  - {source_key: "CN.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "China refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "CN"}, original_unit: kt}
+  - {source_key: "JP.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Japan crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "JP"}, original_unit: kt}
+  - {source_key: "JP.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Japan crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "JP"}, original_unit: kt}
+  - {source_key: "JP.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Japan crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "JP"}, original_unit: kt}
+  - {source_key: "JP.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Japan refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "JP"}, original_unit: kt}
+  - {source_key: "JP.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Japan crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "JP"}, original_unit: kt}
+  - {source_key: "KR.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "South Korea crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KR"}, original_unit: kt}
+  - {source_key: "KR.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "South Korea crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KR"}, original_unit: kt}
+  - {source_key: "KR.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "South Korea crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KR"}, original_unit: kt}
+  - {source_key: "KR.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "South Korea refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KR"}, original_unit: kt}
+  - {source_key: "KR.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "South Korea crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "KR"}, original_unit: kt}
+  - {source_key: "SG.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Singapore crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "SG"}, original_unit: kt}
+  - {source_key: "SG.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Singapore crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "SG"}, original_unit: kt}
+  - {source_key: "SG.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Singapore crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "SG"}, original_unit: kt}
+  - {source_key: "MY.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Malaysia crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "MY"}, original_unit: kt}
+  - {source_key: "MY.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Malaysia crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "MY"}, original_unit: kt}
+  - {source_key: "MY.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Malaysia crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "MY"}, original_unit: kt}
+  - {source_key: "MY.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Malaysia refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "MY"}, original_unit: kt}
+  - {source_key: "TH.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Thailand crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "TH"}, original_unit: kt}
+  - {source_key: "TH.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Thailand crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "TH"}, original_unit: kt}
+  - {source_key: "TH.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Thailand crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "TH"}, original_unit: kt}
+  - {source_key: "TH.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Thailand refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "TH"}, original_unit: kt}
+  - {source_key: "TH.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Thailand crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "TH"}, original_unit: kt}
+  - {source_key: "ID.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Indonesia crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "ID"}, original_unit: kt}
+  - {source_key: "ID.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Indonesia crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "ID"}, original_unit: kt}
+  - {source_key: "ID.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Indonesia crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "ID"}, original_unit: kt}
+  - {source_key: "ID.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Indonesia refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "ID"}, original_unit: kt}
+  - {source_key: "ID.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Indonesia crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "ID"}, original_unit: kt}
+  - {source_key: "AU.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Ashmore and Cartier Is. crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "AU"}, original_unit: kt}
+  - {source_key: "AU.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Ashmore and Cartier Is. crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "AU"}, original_unit: kt}
+  - {source_key: "AU.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Ashmore and Cartier Is. crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "AU"}, original_unit: kt}
+  - {source_key: "AU.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Ashmore and Cartier Is. refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "AU"}, original_unit: kt}
+  - {source_key: "AU.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Ashmore and Cartier Is. crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "AU"}, original_unit: kt}
+  - {source_key: "DE.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Germany crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "DE"}, original_unit: kt}
+  - {source_key: "DE.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Germany crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "DE"}, original_unit: kt}
+  - {source_key: "DE.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Germany crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "DE"}, original_unit: kt}
+  - {source_key: "DE.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Germany refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "DE"}, original_unit: kt}
+  - {source_key: "DE.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Germany crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "DE"}, original_unit: kt}
+  - {source_key: "FR.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Clipperton I. crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "FR"}, original_unit: kt}
+  - {source_key: "FR.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Clipperton I. crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "FR"}, original_unit: kt}
+  - {source_key: "FR.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Clipperton I. crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "FR"}, original_unit: kt}
+  - {source_key: "FR.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Clipperton I. refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "FR"}, original_unit: kt}
+  - {source_key: "FR.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Clipperton I. crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "FR"}, original_unit: kt}
+  - {source_key: "IT.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Italy crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "IT"}, original_unit: kt}
+  - {source_key: "IT.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Italy crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "IT"}, original_unit: kt}
+  - {source_key: "IT.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Italy crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "IT"}, original_unit: kt}
+  - {source_key: "IT.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Italy refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "IT"}, original_unit: kt}
+  - {source_key: "IT.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Italy crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "IT"}, original_unit: kt}
+  - {source_key: "ES.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Spain crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "ES"}, original_unit: kt}
+  - {source_key: "ES.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Spain crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "ES"}, original_unit: kt}
+  - {source_key: "ES.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Spain crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "ES"}, original_unit: kt}
+  - {source_key: "ES.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Spain refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "ES"}, original_unit: kt}
+  - {source_key: "ES.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Spain crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "ES"}, original_unit: kt}
+  - {source_key: "NL.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Netherlands crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NL"}, original_unit: kt}
+  - {source_key: "NL.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Netherlands crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NL"}, original_unit: kt}
+  - {source_key: "NL.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Netherlands crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NL"}, original_unit: kt}
+  - {source_key: "NL.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Netherlands refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NL"}, original_unit: kt}
+  - {source_key: "NL.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Netherlands crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "NL"}, original_unit: kt}
+  - {source_key: "TR.CRUDEOIL.INDPROD.KTONS", metric: crude_production_volume, name: "Turkey crude oil production (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "TR"}, original_unit: kt}
+  - {source_key: "TR.CRUDEOIL.TOTIMPSB.KTONS", metric: crude_imports_volume, name: "Turkey crude oil imports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "TR"}, original_unit: kt}
+  - {source_key: "TR.CRUDEOIL.TOTEXPSB.KTONS", metric: crude_exports_volume, name: "Turkey crude oil exports (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "TR"}, original_unit: kt}
+  - {source_key: "TR.CRUDEOIL.REFINOBS.KTONS", metric: refinery_intake_volume, name: "Turkey refinery crude intake (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "TR"}, original_unit: kt}
+  - {source_key: "TR.CRUDEOIL.CLOSTLV.KTONS", metric: crude_stocks_closing, name: "Turkey crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: "TR"}, original_unit: kt}
+quality: {min_value: 0, max_null_rate: 0, spike_sigma: 10}

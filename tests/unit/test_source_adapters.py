@@ -497,3 +497,43 @@ def test_yahoo_keeps_one_close_per_day_when_the_live_bar_repeats_it() -> None:
         (date(2026, 10, 1), 13600.0),
         (date(2026, 10, 2), 13680.5),
     ]
+
+
+async def test_jodi_reads_many_countries_from_one_download() -> None:
+    body = (
+        b"REF_AREA,TIME_PERIOD,ENERGY_PRODUCT,FLOW_BREAKDOWN,UNIT_MEASURE,OBS_VALUE,ASSESSMENT_CODE\n"
+        b"SA,2025-12,CRUDEOIL,INDPROD,KTONS,42687.9694,1\n"
+        b"JP,2025-12,CRUDEOIL,TOTIMPSB,KTONS,12441.0000,1\n"
+        b"AE,2025-12,CRUDEOIL,INDPROD,CONVBBL,7596.0000,3\n"
+        b"FR,2025-12,CRUDEOIL,INDPROD,KTONS,x,1\n"
+        b"XX,2025-12,CRUDEOIL,INDPROD,KTONS,5.0,1\n"
+    )
+    cfg = load_config(CONFIG_DIR / "jodi_world_oil.yaml")
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return httpx.Response(200, content=body)
+
+    adapter = JodiPrimaryAdapter(cfg, {}, http(handler))
+    rows = await rows_from(adapter, Window(start=date(2025, 1, 1), end=date(2025, 12, 31)))
+    assert len(seen) == 1  # one file for every country
+    got = {(r.source_series_key, r.period_start): r.value for r in rows}
+    assert got == {
+        ("SA.CRUDEOIL.INDPROD.KTONS", date(2025, 12, 1)): pytest.approx(42687.9694),
+        ("JP.CRUDEOIL.TOTIMPSB.KTONS", date(2025, 12, 1)): 12441.0,
+    }
+
+
+def test_iso_codes_go_to_the_country_not_a_territory_sharing_them() -> None:
+    from atlas_core.ontology.geography import iso_owners
+
+    records = [
+        {"ADM0_A3": "AUS", "ISO_A2_EH": "AU", "ISO_A3_EH": "AUS"},
+        {"ADM0_A3": "ATC", "ISO_A2_EH": "AU", "ISO_A3_EH": "AUS"},  # Ashmore and Cartier Is.
+        {"ADM0_A3": "CLP", "ISO_A2_EH": "FR", "ISO_A3_EH": "FRA"},  # Clipperton I. first
+        {"ADM0_A3": "FRA", "ISO_A2_EH": "FR", "ISO_A3_EH": "FRA"},
+        {"ADM0_A3": "KOS", "ISO_A2_EH": "XK", "ISO_A3_EH": "XKX"},  # no exact match: first
+        {"ADM0_A3": "SOL", "ISO_A2_EH": "-99", "ISO_A3_EH": "-99"},
+    ]
+    assert iso_owners(records) == {"AU": "AUS", "FR": "FRA", "XK": "KOS"}
