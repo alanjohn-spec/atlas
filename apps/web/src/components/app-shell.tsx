@@ -4,7 +4,7 @@
 "use client";
 
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Bell, Check, ChevronDown, Compass, Gauge, Keyboard, LogOut, MessageSquareText, Network, Search } from "lucide-react";
+import { Bell, ChartLine, Check, ChevronDown, Compass, Gauge, Keyboard, LogOut, MessageSquareText, Network, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -22,6 +22,7 @@ const NAV = [
   { href: "/overview", label: "Overview", icon: Gauge, key: "g o" },
   { href: "/explore", label: "Explore", icon: Compass, key: "g e" },
   { href: "/impact", label: "Impact", icon: Network, key: "g i" },
+  { href: "/compare", label: "Compare", icon: ChartLine, key: "g c" },
   { href: "/ask", label: "Ask", icon: MessageSquareText, key: null },
   { href: "/watchlists", label: "Watchlists", icon: Bell, key: "g w" },
 ] as const;
@@ -169,7 +170,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
           {children}
         </main>
 
-        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-border bg-surface sm:hidden">
+        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid border-t border-border bg-surface sm:hidden" style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }}>
           {NAV.map(({ href, label, icon: Icon }) => {
             const active = pathname.startsWith(href);
             return (

@@ -46,6 +46,15 @@
   --mark-down: #ea580c;
   --mark-band: rgb(160 168 184 / 0.14);
   --mark-grid: #1e2430;
+  /* Categorical series slots for Compare (validated on --surface #10141b: lightness, chroma,
+     CVD and normal-vision separation, contrast >= 3:1). Six slots; green and red are left out
+     so no line reads as good or bad. */
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --series-5: #d55181;
+  --series-6: #9085e9;
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 6px 16px rgb(0 0 0 / 0.45);
   --shadow-2: 0 12px 40px rgb(0 0 0 / 0.6);
 
@@ -86,6 +95,13 @@
   --mark-down: #c2410c;
   --mark-band: rgb(74 84 102 / 0.12);
   --mark-grid: #e7e9ee;
+  /* Validated on #ffffff; slots 3-5 are under 3:1, so lines carry end labels and a table view. */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-5: #e87ba4;
+  --series-6: #4a3aa7;
   --shadow-1: 0 1px 2px rgb(18 23 34 / 0.06), 0 6px 16px rgb(18 23 34 / 0.08);
   --shadow-2: 0 12px 40px rgb(18 23 34 / 0.16);
 }

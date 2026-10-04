@@ -195,3 +195,26 @@ async def test_scan_and_signals_leave_it_out(
     finally:
         owner_sql(test_database, flag, {"p": True})
     assert "yahoo_world_indices" not in await scanned()
+
+
+async def test_compare_rebases_and_respects_visibility(
+    app: FastAPI, operator: Actor, markets_loaded: dict[str, str]
+) -> None:
+    """Compare reads through the same visibility as the series page: the operator may overlay a
+    personal-use index on a commodity; a customer asking for that index gets a 404."""
+    hh, gspc = markets_loaded["hh"], markets_loaded["^GSPC"]
+    mine = await operator.get("/api/v1/compare", params={"ids": [hh, gspc]})
+    assert mine.status_code == 200, mine.text
+    data = mine.json()["data"]
+    assert [s["status"] for s in data["series"]] == ["ok", "ok"]
+    for s in data["series"]:
+        assert s["points"][0]["index"] == pytest.approx(100.0)
+        assert s["base_period"] >= data["start"]
+        last = s["points"][-1]
+        assert last["index"] == pytest.approx(last["value"] / s["base_value"] * 100)
+    member = await sign_in(app, "compare-member@bolt-atlas.com")
+    assert (await member.get("/api/v1/compare", params={"ids": [hh]})).status_code == 200
+    hidden = await member.get("/api/v1/compare", params={"ids": [hh, gspc]})
+    assert hidden.status_code == 404
+    too_many = await member.get("/api/v1/compare", params={"ids": [hh] * 7})
+    assert too_many.status_code == 422

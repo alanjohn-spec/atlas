@@ -351,6 +351,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare
+         * @description Several series on one axis: each rebased to 100 at a common start.
+         */
+        get: operations["compare_api_v1_compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/datasets": {
         parameters: {
             query?: never;
@@ -1350,6 +1370,55 @@ export interface components {
             /** Parent Key */
             parent_key: string | null;
         };
+        /** ComparePoint */
+        ComparePoint: {
+            /** Index */
+            index: number;
+            /**
+             * Period
+             * Format: date
+             */
+            period: string;
+            /** Value */
+            value: number;
+        };
+        /** ComparedSeries */
+        ComparedSeries: {
+            /** Base Period */
+            base_period?: string | null;
+            /** Base Value */
+            base_value?: number | null;
+            /** Change Pct */
+            change_pct?: number | null;
+            /** Last Period */
+            last_period?: string | null;
+            /** Last Value */
+            last_value?: number | null;
+            /**
+             * Points
+             * @default []
+             */
+            points: components["schemas"]["ComparePoint"][];
+            /** Reason */
+            reason?: string | null;
+            series: components["schemas"]["SeriesSummary"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "no_data" | "not_rebasable";
+        };
+        /** Comparison */
+        Comparison: {
+            /** Basis */
+            basis: string;
+            /** End */
+            end: string | null;
+            /** Series */
+            series: components["schemas"]["ComparedSeries"][];
+            /** Start */
+            start: string | null;
+        };
         /**
          * Confidence
          * @enum {string}
@@ -1553,6 +1622,11 @@ export interface components {
             name: string;
             /** Type */
             type: string;
+        };
+        /** Envelope[Comparison] */
+        Envelope_Comparison_: {
+            data: components["schemas"]["Comparison"];
+            meta: components["schemas"]["DataMeta"];
         };
         /** Envelope[EntityDetail] */
         Envelope_EntityDetail_: {
@@ -3636,6 +3710,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommodityOut"][];
+                };
+            };
+        };
+    };
+    compare_api_v1_compare_get: {
+        parameters: {
+            query: {
+                ids: string[];
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_Comparison_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

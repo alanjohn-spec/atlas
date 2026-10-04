@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 
 from atlas_api.deps import DB, Meta, Operator, requires
+from atlas_core import compare as comparing
 from atlas_core import exports
 from atlas_core.accounts import audit
 from atlas_core.accounts.policy import Permission, Principal
@@ -49,6 +50,18 @@ async def list_series(
 @router.get("/series/{series_id}")
 async def series(db: DB, _: DataRead, series_id: UUID) -> Envelope[SeriesSummary]:
     return await reads.series_summary(db, series_id)
+
+
+@router.get("/compare")
+async def compare(
+    db: DB,
+    _: DataRead,
+    ids: Annotated[list[UUID], Query(min_length=1, max_length=comparing.MAX_SERIES)],
+    start: Annotated[date | None, Query(alias="from")] = None,
+    end: Annotated[date | None, Query(alias="to")] = None,
+) -> Envelope[comparing.Comparison]:
+    """Several series on one axis: each rebased to 100 at a common start."""
+    return await comparing.compare(db, ids, start=start, end=end)
 
 
 @router.get("/series/{series_id}/related")

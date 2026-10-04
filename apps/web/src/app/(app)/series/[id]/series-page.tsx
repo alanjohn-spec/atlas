@@ -4,6 +4,7 @@
 "use client";
 
 import Link from "next/link";
+import { buttonStyles } from "@/components/ui/button";
 import { useMemo } from "react";
 import { TimeChart } from "@/components/charts/time-chart";
 import { CsvButton } from "@/components/csv-button";
@@ -55,6 +56,9 @@ function Body({ s, meta }: { s: Schemas["SeriesSummary"]; meta: Schemas["DataMet
         controls={
           <div className="flex items-start gap-2">
             <WatchButton seriesId={s.id} label={s.name} />
+            <Link href={`/compare?ids=${s.id}~1&range=5y`} className={buttonStyles({ size: "sm" })}>
+              Compare
+            </Link>
             <ExportButton seriesId={s.id} />
           </div>
         }
