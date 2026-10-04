@@ -15,7 +15,7 @@ import { useResource } from "@/lib/use-resource";
 
 type Detail = Schemas["EntityDetail"];
 type Meta = Schemas["DataMeta"];
-type Tab = "overview" | "connections" | "sources";
+type Tab = "data" | "overview" | "connections" | "sources";
 
 /** Side panel for one entity (Part 2). Tabs with nothing in them are hidden; Activity and
  * Impact appear once the entity has series (Slice 5) and causal links (Slice 7). */
@@ -34,8 +34,9 @@ export function EntityPanel({ id, onClose, onPick }: { id: string; onClose: () =
 }
 
 function Body({ detail, meta, onClose, onPick }: { detail: Detail; meta: Meta; onClose: () => void; onPick: (id: string) => void }) {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("data");
   const tabs: { id: Tab; label: string }[] = [
+    { id: "data", label: "Data" },
     { id: "overview", label: "Overview" },
     { id: "connections", label: "Connections" },
     { id: "sources", label: "Sources" },
@@ -74,6 +75,7 @@ function Body({ detail, meta, onClose, onPick }: { detail: Detail; meta: Meta; o
       </div>
 
       <div role="tabpanel" className="pt-4">
+        {tab === "data" ? <PlaceData id={detail.id} /> : null}
         {tab === "overview" ? <Overview detail={detail} /> : null}
         {tab === "connections" ? <Connections detail={detail} onPick={onPick} /> : null}
         {tab === "sources" ? <Sources meta={meta} detail={detail} /> : null}
@@ -202,5 +204,71 @@ export function Sources({ meta, detail }: { meta: Meta; detail: Detail }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const num = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 2 });
+
+/** What ATLAS measures about this place: its series (latest value, linked) and its most recent
+ * flags. Empty places say so instead of showing a blank tab. */
+function PlaceData({ id }: { id: string }) {
+  const series = useResource(() => api.GET("/api/v1/series", { params: { query: { entity_id: id } } }));
+  const flags = useResource(() =>
+    api.GET("/api/v1/signals", { params: { query: { entity_id: id, range: "1y", limit: 5 } } }),
+  );
+  return (
+    <div className="space-y-5">
+      <ResourceView resource={flags} rows={2}>
+        {(e) => {
+          const cards = e.data.flatMap((c) => c.signals).slice(0, 5);
+          return cards.length ? (
+            <section aria-label="Recent flags">
+              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-faint">Flagged in the last year</h3>
+              <ul className="space-y-1.5">
+                {cards.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/signals/${c.id}`} className="text-sm text-accent underline-offset-2 hover:underline">
+                      {c.headline}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null;
+        }}
+      </ResourceView>
+      <ResourceView resource={series} rows={4}>
+        {(e) => {
+          if (!e.data.length) {
+            return <p className="text-sm text-faint">ATLAS has no data series for this place yet.</p>;
+          }
+          const groups = new Map<string, Schemas["SeriesSummary"][]>();
+          for (const s of e.data) groups.set(s.metric_name, [...(groups.get(s.metric_name) ?? []), s]);
+          return (
+            <section aria-label="Data series" className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">{e.data.length} data series</h3>
+              {[...groups.entries()].map(([metric, items]) => (
+                <div key={metric}>
+                  <h4 className="mb-1 text-sm font-medium text-muted">{metric}</h4>
+                  <ul className="space-y-1">
+                    {items.map((s) => (
+                      <li key={s.id} className="flex items-baseline justify-between gap-3 text-sm">
+                        <Link href={`/series/${s.id}`} className="min-w-0 truncate text-text underline-offset-2 hover:underline">
+                          {s.name}
+                        </Link>
+                        <span className="num shrink-0 text-muted">
+                          {s.latest_value != null ? `${num(s.latest_value)} ${s.unit}` : "—"}
+                          {s.latest_period ? <span className="ml-1.5 text-xs text-faint">{s.latest_period.slice(0, 7)}</span> : null}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          );
+        }}
+      </ResourceView>
+    </div>
   );
 }

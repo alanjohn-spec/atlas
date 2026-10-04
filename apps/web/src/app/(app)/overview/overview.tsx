@@ -22,7 +22,7 @@ import { formatDate } from "@/lib/format";
 import { useResource } from "@/lib/use-resource";
 
 const REGIONS = [
-  { value: "both", label: "US + India" },
+  { value: "both", label: "All countries" },
   { value: "us", label: "US" },
   { value: "in", label: "India" },
 ] as const;
