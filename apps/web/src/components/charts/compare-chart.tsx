@@ -26,6 +26,17 @@ export type CompareLine = {
   points: [string, number, number][];
 };
 
+// The validated slots (tokens.css), used only if the stylesheet has not loaded the tokens, so a
+// stale or blocked stylesheet can never leave the lines without a colour.
+const FALLBACK: Record<string, string> = {
+  "--series-1": "#3987e5",
+  "--series-2": "#d95926",
+  "--series-3": "#199e70",
+  "--series-4": "#c98500",
+  "--series-5": "#d55181",
+  "--series-6": "#9085e9",
+};
+
 const n = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: Math.abs(v) >= 100 ? 1 : 2 });
 
 /** Several series on ONE axis, each rebased to 100 at a common start (ADR-0003: never two
@@ -40,7 +51,7 @@ export function CompareChart({ lines, baseLabel, log = false }: { lines: Compare
       const text = token("--text-muted");
       const grid = token("--mark-grid");
       const narrow = (el.current?.clientWidth ?? 800) < 640;
-      const colors = Object.fromEntries(lines.map((l) => [l.id, token(l.slot)]));
+      const colors = Object.fromEntries(lines.map((l) => [l.id, token(l.slot) || FALLBACK[l.slot] || "#3987e5"]));
       chart.setOption(
         {
           animation: false,
@@ -97,9 +108,11 @@ export function CompareChart({ lines, baseLabel, log = false }: { lines: Compare
             type: log ? "log" : "value",
             logBase: 10,
             scale: true,
+            // A log axis otherwise snaps to whole powers of ten (10 to 10,000), wasting height.
+            ...(log ? { min: (v: { min: number }) => v.min * 0.9, max: (v: { max: number }) => v.max * 1.1 } : {}),
             name: `Index (${baseLabel} = 100)${log ? ", log scale" : ""}`,
             nameTextStyle: { color: text, fontSize: 11, align: "left" },
-            axisLabel: { color: text, fontSize: 11, formatter: (v: number) => n(v) },
+            axisLabel: { color: text, fontSize: 11, formatter: (v: number) => n(v), showMinLabel: !log, showMaxLabel: !log },
             splitLine: { lineStyle: { color: grid } },
           },
           labelLayout: { moveOverlap: "shiftY" },
@@ -156,7 +169,9 @@ export function CompareChart({ lines, baseLabel, log = false }: { lines: Compare
   return (
     <div
       ref={el}
-      className="h-96 w-full"
+      className="w-full"
+      // Height inline, not from a utility class: the canvas must never collapse to zero.
+      style={{ height: 384 }}
       role="img"
       aria-label={`${lines.length} series rebased to 100 at ${baseLabel}: ${lines.map((l) => l.name).join(", ")}. The table below lists the values.`}
     />

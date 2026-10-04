@@ -23,6 +23,7 @@ type Summary = Schemas["SeriesSummary"];
 type Range = "1y" | "3y" | "5y" | "10y" | "max";
 
 const MAX = 6; // the validated palette has six slots
+const SLOT_FALLBACK = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#9085e9"];
 const RANGES: readonly { value: Range; label: string }[] = [
   { value: "1y", label: "1Y" },
   { value: "3y", label: "3Y" },
@@ -110,7 +111,7 @@ function Body({ all }: { all: Summary[] }) {
           <div className="flex flex-wrap items-center gap-2">
             {chosen.map((c) => (
               <span key={c.id} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-surface py-0.5 pl-2 pr-1 text-sm text-text">
-                <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: `var(--series-${c.slot})` }} />
+                <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: `var(--series-${c.slot}, ${SLOT_FALLBACK[c.slot - 1]})` }} />
                 <span className="truncate">{byId[c.id]?.name ?? "Unavailable series"}</span>
                 <button type="button" onClick={() => remove(c.id)} aria-label={`Remove ${byId[c.id]?.name ?? "series"}`} className="rounded-full p-0.5 text-muted hover:bg-surface-2 hover:text-text">
                   <X size={12} aria-hidden />
@@ -185,7 +186,7 @@ function Picker({ all, chosen, onAdd }: { all: Summary[]; chosen: string[]; onAd
 }
 
 function Result({ chosen, from }: { chosen: { id: string; slot: number }[]; from: string | undefined }) {
-  const [scale, setScale] = useState<"linear" | "log">("linear");
+  const [picked, setScale] = useState<"linear" | "log" | null>(null);
   const data = useResource(() => api.GET("/api/v1/compare", { params: { query: { ids: chosen.map((c) => c.id), from } } }));
   return (
     <ResourceView resource={data} rows={6}>
@@ -201,6 +202,11 @@ function Result({ chosen, from }: { chosen: { id: string; slot: number }[]; from
           points: s.points.map((p) => [p.period, p.index, p.value] as [string, number, number]),
         }));
         const skipped = d.series.filter((s) => s.status !== "ok");
+        // Open on a log scale when one series swings so far (3x up or to a third) that a linear
+        // axis would flatten the others; the choice is the reader's after that.
+        const indices = ok.flatMap((s) => s.points.map((p) => p.index));
+        const wide = indices.length > 0 && (Math.max(...indices) > 300 || Math.min(...indices) < 100 / 3);
+        const scale = picked ?? (wide ? "log" : "linear");
         return (
           <div className="space-y-5">
             <Panel
@@ -218,6 +224,7 @@ function Result({ chosen, from }: { chosen: { id: string; slot: number }[]; from
               }
             >
               {lines.length ? <CompareChart lines={lines} baseLabel={d.start ? formatDate(d.start) : "start"} log={scale === "log"} /> : null}
+              {wide && picked === null ? <p className="mt-2 text-xs text-faint">Shown on a log scale because one series moved far enough to flatten the others on a linear one; equal distances are equal percentage moves.</p> : null}
               {skipped.map((s) => (
                 <p key={s.series.id} className="mt-2 text-sm text-warn">
                   {s.series.name} is not shown: {s.reason}
@@ -243,7 +250,7 @@ function Result({ chosen, from }: { chosen: { id: string; slot: number }[]; from
                       <tr key={s.series.id} className="border-b border-border last:border-0">
                         <th scope="row" className="py-2 pr-3 text-left font-normal">
                           <span className="flex items-center gap-2">
-                            <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: `var(--series-${slot[s.series.id] ?? 1})` }} />
+                            <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: `var(--series-${slot[s.series.id] ?? 1}, ${SLOT_FALLBACK[(slot[s.series.id] ?? 1) - 1]})` }} />
                             <Link href={`/series/${s.series.id}`} className="text-text underline-offset-2 hover:underline">{s.series.name}</Link>
                             {s.series.is_demo ? <DemoBadge /> : null}
                           </span>
