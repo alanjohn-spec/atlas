@@ -96,8 +96,14 @@ class YahooChartAdapter(HttpAdapter):
         closes = result["indicators"]["quote"][0].get("close") or []
         if len(stamps) != len(closes):
             raise ValueError(f"{symbol}: {len(stamps)} timestamps but {len(closes)} closes")
+        # The latest session can come twice: the daily bar and a live bar stamped later the same
+        # local day (seen for ^NZ50). One close per day: the latest non-null one.
+        by_day: dict[date, tuple[int, float | None]] = {}
         for i, (ts, close) in enumerate(zip(stamps, closes, strict=True)):
             day = (EPOCH + timedelta(seconds=int(ts)) + offset).date()
+            if day not in by_day or close is not None:
+                by_day[day] = (i, close)
+        for day, (i, close) in sorted(by_day.items()):
             yield RawRecord(
                 data={"symbol": symbol, "date": day.isoformat(), "close": close},
                 locator=f"{symbol}[{i}]",

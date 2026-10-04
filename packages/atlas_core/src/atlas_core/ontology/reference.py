@@ -137,12 +137,20 @@ class MetricSpec(_Strict):
     commodity: str | None = None
 
 
+class MarketRegionSpec(_Strict):
+    """A grouping an equity benchmark covers when no single country does (Euro area, World)."""
+
+    key: str
+    name: str
+
+
 class Reference(_Strict):
     sources: SourcesFile
     entity_types: list[EntityTypeSpec]
     units: UnitsFile
     commodities: list[CommoditySpec]
     metrics: list[MetricSpec]
+    market_regions: list[MarketRegionSpec] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _cross_references(self) -> Reference:
@@ -184,4 +192,7 @@ def load() -> Reference:
         units=UnitsFile.model_validate(_read("units.yaml")),
         commodities=TypeAdapter(list[CommoditySpec]).validate_python(_read("commodities.yaml")),
         metrics=TypeAdapter(list[MetricSpec]).validate_python(_read("metrics.yaml")),
+        market_regions=TypeAdapter(list[MarketRegionSpec]).validate_python(
+            _read("market_regions.yaml")
+        ),
     )

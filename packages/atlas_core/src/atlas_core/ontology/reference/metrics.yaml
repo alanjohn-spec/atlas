@@ -647,3 +647,15 @@
   methodology: Closing level as published, in the index's own currency (USD for country ETFs).
   good_direction: neutral
   importance: 2
+- id: equity_volatility_index
+  name: Equity volatility index
+  description: Daily close of an implied-volatility index on an equity benchmark (VIX, India VIX).
+  domain: markets
+  kind: index
+  unit: index
+  frequency: daily
+  aggregation: last
+  geography_level: country
+  methodology: Closing level as published; measures expected volatility, not the market's level.
+  good_direction: neutral
+  importance: 2

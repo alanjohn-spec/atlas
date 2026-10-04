@@ -1,9 +1,13 @@
 # © 2026 Alan John. All rights reserved.
 # ATLAS — proprietary and confidential.
 # Unauthorized copying or distribution of this file is prohibited.
-# World equity indices for the owner's personal analysis only (licence yahoo-personal-use,
-# migration 0013). The Gulf exchanges' own indices (TASI, DFMGI, FADGI) have no history on this
-# source, so US-listed MSCI country ETFs stand in for them, in USD and named as such.
+# World equity markets for the owner's personal analysis only (licence yahoo-personal-use,
+# migration 0013). Each exchange's own index where the source has its history; otherwise a
+# US-listed MSCI country ETF in USD, named as such (the Gulf, Chile, Peru, Colombia, Poland,
+# Thailand, Philippines, Vietnam). Argentina uses its ETF because MERVAL in pesos mostly
+# measures inflation. Regional and world benchmarks attach to `atlas_market` entities.
+# Checked on 2026-10-04: no history on this source for TASI, DFMGI, ADX, EGX 30, WIG20, CSI 300,
+# SET, PSEi, KSE 100, Nifty Energy / Oil & Gas / Auto / FMCG / Metal and other Nifty sectors.
 id: yahoo_world_indices
 name: World equity indices (personal use)
 adapter: atlas_core.pipelines.adapters.markets.yahoo:YahooChartAdapter
@@ -16,51 +20,137 @@ schedule: "30 23 * * 1-5"
 freshness: {expected_every_days: 1, late_after_days: 4, stale_after_days: 10}
 series:
   - {source_key: "^GSPC", metric: equity_index_level, name: "S&P 500",
-     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: index}
+     entity: {scheme: iso3166_1_alpha2, value: "US"}, original_unit: index}
   - {source_key: "^NYA", metric: equity_index_level, name: "NYSE Composite",
-     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: index}
+     entity: {scheme: iso3166_1_alpha2, value: "US"}, original_unit: index}
   - {source_key: "^IXIC", metric: equity_index_level, name: "Nasdaq Composite",
-     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: index}
-  - {source_key: "^NSEI", metric: equity_index_level, name: "Nifty 50",
-     entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: index}
-  - {source_key: "^BSESN", metric: equity_index_level, name: "BSE Sensex",
-     entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: index}
-  - {source_key: "^NSEBANK", metric: equity_index_level, name: "Nifty Bank",
-     entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: index}
-  - {source_key: "^FTSE", metric: equity_index_level, name: "FTSE 100 (London)",
-     entity: {scheme: iso3166_1_alpha2, value: GB}, original_unit: index}
-  - {source_key: "^GDAXI", metric: equity_index_level, name: "DAX (Frankfurt)",
-     entity: {scheme: iso3166_1_alpha2, value: DE}, original_unit: index}
-  - {source_key: "^FCHI", metric: equity_index_level, name: "CAC 40 (Paris)",
-     entity: {scheme: iso3166_1_alpha2, value: FR}, original_unit: index}
-  - {source_key: "^N225", metric: equity_index_level, name: "Nikkei 225 (Tokyo)",
-     entity: {scheme: iso3166_1_alpha2, value: JP}, original_unit: index}
-  - {source_key: "^HSI", metric: equity_index_level, name: "Hang Seng (Hong Kong)",
-     entity: {scheme: iso3166_1_alpha2, value: HK}, original_unit: index}
-  - {source_key: "000001.SS", metric: equity_index_level, name: "Shanghai Composite",
-     entity: {scheme: iso3166_1_alpha2, value: CN}, original_unit: index}
-  - {source_key: "^KS11", metric: equity_index_level, name: "KOSPI (Seoul)",
-     entity: {scheme: iso3166_1_alpha2, value: KR}, original_unit: index}
-  - {source_key: "^TWII", metric: equity_index_level, name: "TAIEX (Taipei)",
-     entity: {scheme: iso3166_1_alpha2, value: TW}, original_unit: index}
-  - {source_key: "^AXJO", metric: equity_index_level, name: "S&P/ASX 200 (Sydney)",
-     entity: {scheme: iso3166_1_alpha2, value: AU}, original_unit: index}
-  - {source_key: "^STI", metric: equity_index_level, name: "Straits Times (Singapore)",
-     entity: {scheme: iso3166_1_alpha2, value: SG}, original_unit: index}
-  - {source_key: "^JKSE", metric: equity_index_level, name: "IDX Composite (Jakarta)",
-     entity: {scheme: iso3166_1_alpha2, value: ID}, original_unit: index}
-  - {source_key: "KSA", metric: equity_index_level, name: "Saudi Arabia equities (iShares MSCI Saudi Arabia ETF, USD)",
-     entity: {scheme: iso3166_1_alpha2, value: SA}, original_unit: index}
-  - {source_key: "UAE", metric: equity_index_level, name: "UAE equities incl. Dubai (iShares MSCI UAE ETF, USD)",
-     entity: {scheme: iso3166_1_alpha2, value: AE}, original_unit: index}
-  - {source_key: "QAT", metric: equity_index_level, name: "Qatar equities (iShares MSCI Qatar ETF, USD)",
-     entity: {scheme: iso3166_1_alpha2, value: QA}, original_unit: index}
-  - {source_key: "XU100.IS", metric: equity_index_level, name: "BIST 100 (Istanbul)",
-     entity: {scheme: iso3166_1_alpha2, value: TR}, original_unit: index}
+     entity: {scheme: iso3166_1_alpha2, value: "US"}, original_unit: index}
+  - {source_key: "^DJI", metric: equity_index_level, name: "Dow Jones Industrial Average",
+     entity: {scheme: iso3166_1_alpha2, value: "US"}, original_unit: index}
+  - {source_key: "^RUT", metric: equity_index_level, name: "Russell 2000 (US small caps)",
+     entity: {scheme: iso3166_1_alpha2, value: "US"}, original_unit: index}
+  - {source_key: "XLE", metric: equity_index_level, name: "US energy stocks (Energy Select Sector SPDR ETF)",
+     entity: {scheme: iso3166_1_alpha2, value: "US"}, original_unit: index}
+  - {source_key: "^VIX", metric: equity_volatility_index, name: "CBOE VIX (US equity volatility)",
+     entity: {scheme: iso3166_1_alpha2, value: "US"}, original_unit: index}
   - {source_key: "^GSPTSE", metric: equity_index_level, name: "S&P/TSX Composite (Toronto)",
-     entity: {scheme: iso3166_1_alpha2, value: CA}, original_unit: index}
+     entity: {scheme: iso3166_1_alpha2, value: "CA"}, original_unit: index}
   - {source_key: "^BVSP", metric: equity_index_level, name: "Ibovespa (Sao Paulo)",
-     entity: {scheme: iso3166_1_alpha2, value: BR}, original_unit: index}
+     entity: {scheme: iso3166_1_alpha2, value: "BR"}, original_unit: index}
   - {source_key: "^MXX", metric: equity_index_level, name: "IPC (Mexico)",
-     entity: {scheme: iso3166_1_alpha2, value: MX}, original_unit: index}
+     entity: {scheme: iso3166_1_alpha2, value: "MX"}, original_unit: index}
+  - {source_key: "ARGT", metric: equity_index_level, name: "Argentina equities (Global X MSCI Argentina ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: "AR"}, original_unit: index}
+  - {source_key: "ECH", metric: equity_index_level, name: "Chile equities (iShares MSCI Chile ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: "CL"}, original_unit: index}
+  - {source_key: "EPU", metric: equity_index_level, name: "Peru equities (iShares MSCI Peru ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: "PE"}, original_unit: index}
+  - {source_key: "COLO", metric: equity_index_level, name: "Colombia equities (Global X MSCI Colombia ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: "CO"}, original_unit: index}
+  - {source_key: "^NSEI", metric: equity_index_level, name: "Nifty 50",
+     entity: {scheme: iso3166_1_alpha2, value: "IN"}, original_unit: index}
+  - {source_key: "^BSESN", metric: equity_index_level, name: "BSE Sensex",
+     entity: {scheme: iso3166_1_alpha2, value: "IN"}, original_unit: index}
+  - {source_key: "^NSEBANK", metric: equity_index_level, name: "Nifty Bank",
+     entity: {scheme: iso3166_1_alpha2, value: "IN"}, original_unit: index}
+  - {source_key: "^CRSLDX", metric: equity_index_level, name: "Nifty 500",
+     entity: {scheme: iso3166_1_alpha2, value: "IN"}, original_unit: index}
+  - {source_key: "^NSEMDCP50", metric: equity_index_level, name: "Nifty Midcap 50",
+     entity: {scheme: iso3166_1_alpha2, value: "IN"}, original_unit: index}
+  - {source_key: "^CNXIT", metric: equity_index_level, name: "Nifty IT",
+     entity: {scheme: iso3166_1_alpha2, value: "IN"}, original_unit: index}
+  - {source_key: "^CNXPHARMA", metric: equity_index_level, name: "Nifty Pharma",
+     entity: {scheme: iso3166_1_alpha2, value: "IN"}, original_unit: index}
+  - {source_key: "^INDIAVIX", metric: equity_volatility_index, name: "India VIX (equity volatility)",
+     entity: {scheme: iso3166_1_alpha2, value: "IN"}, original_unit: index}
+  - {source_key: "^FTSE", metric: equity_index_level, name: "FTSE 100 (London)",
+     entity: {scheme: iso3166_1_alpha2, value: "GB"}, original_unit: index}
+  - {source_key: "^GDAXI", metric: equity_index_level, name: "DAX (Frankfurt)",
+     entity: {scheme: iso3166_1_alpha2, value: "DE"}, original_unit: index}
+  - {source_key: "^FCHI", metric: equity_index_level, name: "CAC 40 (Paris)",
+     entity: {scheme: iso3166_1_alpha2, value: "FR"}, original_unit: index}
+  - {source_key: "^AEX", metric: equity_index_level, name: "AEX (Amsterdam)",
+     entity: {scheme: iso3166_1_alpha2, value: "NL"}, original_unit: index}
+  - {source_key: "^IBEX", metric: equity_index_level, name: "IBEX 35 (Madrid)",
+     entity: {scheme: iso3166_1_alpha2, value: "ES"}, original_unit: index}
+  - {source_key: "FTSEMIB.MI", metric: equity_index_level, name: "FTSE MIB (Milan)",
+     entity: {scheme: iso3166_1_alpha2, value: "IT"}, original_unit: index}
+  - {source_key: "^SSMI", metric: equity_index_level, name: "SMI (Zurich)",
+     entity: {scheme: iso3166_1_alpha2, value: "CH"}, original_unit: index}
+  - {source_key: "^OMX", metric: equity_index_level, name: "OMX Stockholm 30",
+     entity: {scheme: iso3166_1_alpha2, value: "SE"}, original_unit: index}
+  - {source_key: "OSEBX.OL", metric: equity_index_level, name: "Oslo Bors Benchmark",
+     entity: {scheme: iso3166_1_alpha2, value: "NO"}, original_unit: index}
+  - {source_key: "^OMXC25", metric: equity_index_level, name: "OMX Copenhagen 25",
+     entity: {scheme: iso3166_1_alpha2, value: "DK"}, original_unit: index}
+  - {source_key: "^OMXH25", metric: equity_index_level, name: "OMX Helsinki 25",
+     entity: {scheme: iso3166_1_alpha2, value: "FI"}, original_unit: index}
+  - {source_key: "^ATX", metric: equity_index_level, name: "ATX (Vienna)",
+     entity: {scheme: iso3166_1_alpha2, value: "AT"}, original_unit: index}
+  - {source_key: "^BFX", metric: equity_index_level, name: "BEL 20 (Brussels)",
+     entity: {scheme: iso3166_1_alpha2, value: "BE"}, original_unit: index}
+  - {source_key: "PSI20.LS", metric: equity_index_level, name: "PSI (Lisbon)",
+     entity: {scheme: iso3166_1_alpha2, value: "PT"}, original_unit: index}
+  - {source_key: "^ISEQ", metric: equity_index_level, name: "ISEQ All Share (Dublin)",
+     entity: {scheme: iso3166_1_alpha2, value: "IE"}, original_unit: index}
+  - {source_key: "GD.AT", metric: equity_index_level, name: "Athens Composite",
+     entity: {scheme: iso3166_1_alpha2, value: "GR"}, original_unit: index}
+  - {source_key: "EPOL", metric: equity_index_level, name: "Poland equities (iShares MSCI Poland ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: "PL"}, original_unit: index}
+  - {source_key: "XU100.IS", metric: equity_index_level, name: "BIST 100 (Istanbul)",
+     entity: {scheme: iso3166_1_alpha2, value: "TR"}, original_unit: index}
+  - {source_key: "^STOXX50E", metric: equity_index_level, name: "Euro STOXX 50",
+     entity: {scheme: atlas_market, value: "euro_area"}, original_unit: index}
+  - {source_key: "^STOXX", metric: equity_index_level, name: "STOXX Europe 600",
+     entity: {scheme: atlas_market, value: "europe"}, original_unit: index}
+  - {source_key: "^N100", metric: equity_index_level, name: "Euronext 100",
+     entity: {scheme: atlas_market, value: "europe"}, original_unit: index}
+  - {source_key: "KSA", metric: equity_index_level, name: "Saudi Arabia equities (iShares MSCI Saudi Arabia ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: "SA"}, original_unit: index}
+  - {source_key: "UAE", metric: equity_index_level, name: "UAE equities incl. Dubai (iShares MSCI UAE ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: "AE"}, original_unit: index}
+  - {source_key: "QAT", metric: equity_index_level, name: "Qatar equities (iShares MSCI Qatar ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: "QA"}, original_unit: index}
+  - {source_key: "KWT", metric: equity_index_level, name: "Kuwait equities (iShares MSCI Kuwait ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: "KW"}, original_unit: index}
+  - {source_key: "^TA125.TA", metric: equity_index_level, name: "TA-125 (Tel Aviv)",
+     entity: {scheme: iso3166_1_alpha2, value: "IL"}, original_unit: index}
+  - {source_key: "^J203.JO", metric: equity_index_level, name: "JSE All Share (Johannesburg)",
+     entity: {scheme: iso3166_1_alpha2, value: "ZA"}, original_unit: index}
+  - {source_key: "^N225", metric: equity_index_level, name: "Nikkei 225 (Tokyo)",
+     entity: {scheme: iso3166_1_alpha2, value: "JP"}, original_unit: index}
+  - {source_key: "^HSI", metric: equity_index_level, name: "Hang Seng (Hong Kong)",
+     entity: {scheme: iso3166_1_alpha2, value: "HK"}, original_unit: index}
+  - {source_key: "^HSCE", metric: equity_index_level, name: "Hang Seng China Enterprises",
+     entity: {scheme: iso3166_1_alpha2, value: "HK"}, original_unit: index}
+  - {source_key: "000001.SS", metric: equity_index_level, name: "Shanghai Composite",
+     entity: {scheme: iso3166_1_alpha2, value: "CN"}, original_unit: index}
+  - {source_key: "399001.SZ", metric: equity_index_level, name: "Shenzhen Component",
+     entity: {scheme: iso3166_1_alpha2, value: "CN"}, original_unit: index}
+  - {source_key: "^KS11", metric: equity_index_level, name: "KOSPI (Seoul)",
+     entity: {scheme: iso3166_1_alpha2, value: "KR"}, original_unit: index}
+  - {source_key: "^TWII", metric: equity_index_level, name: "TAIEX (Taipei)",
+     entity: {scheme: iso3166_1_alpha2, value: "TW"}, original_unit: index}
+  - {source_key: "^AXJO", metric: equity_index_level, name: "S&P/ASX 200 (Sydney)",
+     entity: {scheme: iso3166_1_alpha2, value: "AU"}, original_unit: index}
+  - {source_key: "^NZ50", metric: equity_index_level, name: "S&P/NZX 50 (Wellington)",
+     entity: {scheme: iso3166_1_alpha2, value: "NZ"}, original_unit: index}
+  - {source_key: "^STI", metric: equity_index_level, name: "Straits Times (Singapore)",
+     entity: {scheme: iso3166_1_alpha2, value: "SG"}, original_unit: index}
+  - {source_key: "^JKSE", metric: equity_index_level, name: "IDX Composite (Jakarta)",
+     entity: {scheme: iso3166_1_alpha2, value: "ID"}, original_unit: index}
+  - {source_key: "^KLSE", metric: equity_index_level, name: "FTSE Bursa Malaysia KLCI",
+     entity: {scheme: iso3166_1_alpha2, value: "MY"}, original_unit: index}
+  - {source_key: "THD", metric: equity_index_level, name: "Thailand equities (iShares MSCI Thailand ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: "TH"}, original_unit: index}
+  - {source_key: "EPHE", metric: equity_index_level, name: "Philippines equities (iShares MSCI Philippines ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: "PH"}, original_unit: index}
+  - {source_key: "VNM", metric: equity_index_level, name: "Vietnam equities (VanEck Vietnam ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: "VN"}, original_unit: index}
+  - {source_key: "ACWI", metric: equity_index_level, name: "World equities (iShares MSCI ACWI ETF, USD)",
+     entity: {scheme: atlas_market, value: "world"}, original_unit: index}
+  - {source_key: "URTH", metric: equity_index_level, name: "Developed markets (iShares MSCI World ETF, USD)",
+     entity: {scheme: atlas_market, value: "developed_markets"}, original_unit: index}
+  - {source_key: "EEM", metric: equity_index_level, name: "Emerging markets (iShares MSCI Emerging Markets ETF, USD)",
+     entity: {scheme: atlas_market, value: "emerging_markets"}, original_unit: index}
 quality: {min_value: 1, max_value: 1000000, max_null_rate: 0.02, spike_sigma: 15}

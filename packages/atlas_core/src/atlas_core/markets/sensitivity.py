@@ -190,10 +190,24 @@ def rank(
                 clear=clear,
             )
         )
-    by_strength = sorted(links, key=lambda x: (-abs(x.r_pearson), x.market))
-    most = by_strength[:TOP]
-    rest = [x for x in by_strength if x not in most]
-    least = sorted(rest, key=lambda x: (abs(x.r_pearson), x.market))[:TOP]
+
+    # One market per country or region in each list: with Nifty 50, Sensex, Nifty 500 and Nifty
+    # Bank all loaded, the strongest five would otherwise be one country four times.
+    def one_per_country(ordered: list[MarketLink], skip: set[str]) -> list[MarketLink]:
+        picked: list[MarketLink] = []
+        seen = set(skip)
+        for link in ordered:
+            if link.country not in seen:
+                picked.append(link)
+                seen.add(link.country)
+            if len(picked) == TOP:
+                break
+        return picked
+
+    most = one_per_country(sorted(links, key=lambda x: (-abs(x.r_pearson), x.market)), set())
+    least = one_per_country(
+        sorted(links, key=lambda x: (abs(x.r_pearson), x.market)), {m.country for m in most}
+    )
     unit = "week" if frequency == "weekly" else "month"
     return MarketSensitivity(
         series_id=target_id,

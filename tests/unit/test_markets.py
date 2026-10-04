@@ -41,7 +41,7 @@ def _market(name: str, returns: np.ndarray) -> _Market:
     return _Market(
         series_id=uuid.uuid4(),
         name=name,
-        country="Somewhere",
+        country=name,  # one market per country here; the next test shares countries
         data=_daily(returns, kind="index", aggregation="last"),
     )
 
@@ -126,3 +126,25 @@ def test_monthly_series_are_compared_monthly() -> None:
     assert result.frequency == "monthly"
     assert result.window_start is not None
     assert math.isclose((result.window_end - result.window_start).days / 365, 8, abs_tol=0.01)  # type: ignore[operator]
+
+
+def test_each_list_shows_one_market_per_country() -> None:
+    """Four Indian indices that all track oil must not fill the whole "most" list."""
+    rng = np.random.default_rng(9)
+    n = 1000
+    oil = rng.normal(0, 0.02, n)
+    markets = [
+        _Market(
+            series_id=uuid.uuid4(),
+            name=f"India {i}",
+            country="India",
+            data=_daily(-oil + rng.normal(0, 0.01, n), kind="index", aggregation="last"),
+        )
+        for i in range(4)
+    ] + [_market(f"Other {i}", rng.normal(0, 0.01, n)) for i in range(8)]
+    result = rank(uuid.uuid4(), "Crude", _daily(oil), markets, end=END)
+    countries = [m.country for m in result.most]
+    assert countries.count("India") == 1
+    assert countries[0] == "India"
+    assert len(result.most) == 5
+    assert "India" not in [m.country for m in result.least]

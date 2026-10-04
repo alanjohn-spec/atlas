@@ -94,6 +94,19 @@ async def seed_reference(db: AsyncSession, ref: Reference) -> dict[str, int]:
             u.model_dump(),
         )
 
+    for region in ref.market_regions:
+        await upsert_entity(
+            db,
+            EntityWrite(
+                source_id=REFERENCE_SOURCE,
+                natural_key=f"market:{region.key}",
+                type_id="instrument",
+                name=region.name,
+                metadata={"key": region.key},
+                external_ids=[("atlas_market", region.key)],
+            ),
+        )
+
     commodity_ids: dict[str, UUID] = {}
     for c in sorted(ref.commodities, key=lambda c: c.parent is not None):
         commodity_ids[c.key] = await upsert_entity(
@@ -171,5 +184,6 @@ async def seed_reference(db: AsyncSession, ref: Reference) -> dict[str, int]:
         "units": len(ref.units.units),
         "conversions": len(ref.units.conversions),
         "commodities": len(ref.commodities),
+        "market_regions": len(ref.market_regions),
         "metrics": len(ref.metrics),
     }

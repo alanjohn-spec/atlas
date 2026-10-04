@@ -461,3 +461,39 @@ def test_yahoo_fails_loudly_on_an_error_payload() -> None:
     )
     with pytest.raises(ValueError, match="error"):
         list(adapter.parse(raw))
+
+
+def test_yahoo_keeps_one_close_per_day_when_the_live_bar_repeats_it() -> None:
+    """^NZ50 (UTC+13) returned the 2 Oct 2026 session twice: the daily bar at 21:00 UTC the day
+    before and a live bar at 04:55 UTC; both are 2 Oct locally. One row, the later bar."""
+    cfg = load_config(CONFIG_DIR / "yahoo_world_indices.yaml")
+    adapter = YahooChartAdapter(cfg, {}, http(lambda _: httpx.Response(500)))
+    stamps = [
+        datetime(2026, 9, 30, 21, 0, tzinfo=UTC),
+        datetime(2026, 10, 1, 21, 0, tzinfo=UTC),
+        datetime(2026, 10, 2, 4, 55, 22, tzinfo=UTC),
+    ]
+    payload = {
+        "chart": {
+            "result": [
+                {
+                    "meta": {"symbol": "^NZ50", "gmtoffset": 46800},
+                    "timestamp": [int(t.timestamp()) for t in stamps],
+                    "indicators": {"quote": [{"close": [13600.0, 13680.49, 13680.5]}]},
+                }
+            ],
+            "error": None,
+        }
+    }
+    raw = RawPayload(
+        content=json.dumps(payload).encode(),
+        content_type="application/json",
+        source_url="https://example.invalid",
+        retrieved_at=datetime.now(UTC),
+        label="^NZ50",
+    )
+    rows = [row for rec in adapter.parse(raw) for row in adapter.to_canonical(rec)]
+    assert [(r.period_start, r.value) for r in rows] == [
+        (date(2026, 10, 1), 13600.0),
+        (date(2026, 10, 2), 13680.5),
+    ]
