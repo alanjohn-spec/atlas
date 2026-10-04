@@ -15,6 +15,7 @@ import { api, type Schemas } from "@/lib/api";
 import { useResource } from "@/lib/use-resource";
 
 const REGIONS = [
+  { value: "world", label: "World" },
   { value: "both", label: "US + India" },
   { value: "us", label: "US" },
   { value: "in", label: "India" },
@@ -31,7 +32,7 @@ export function Explore() {
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [showStates, setShowStates] = useState(true);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [region, setRegion] = useState<"both" | "us" | "in">("both");
+  const [region, setRegion] = useState<"world" | "both" | "us" | "in">("world");
   const [frame, setFrame] = useState<Bounds | null>(null);
   const [hover, setHover] = useState<(MapFeature & { x: number; y: number }) | null>(null);
   const [selection, setSelection] = useState<Selection>(null);

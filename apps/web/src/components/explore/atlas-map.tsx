@@ -13,7 +13,9 @@ export type Bounds = [number, number, number, number];
 export type Selection = { id: string; location: [number, number] | null } | null;
 
 export const FACILITY_LAYERS = ["pipeline", "storage_hub", "port", "refinery"] as const;
-export const FRAMES: Record<"both" | "us" | "in", Bounds> = {
+export const FRAMES: Record<"world" | "both" | "us" | "in", Bounds> = {
+  // Every inhabited continent (Antarctica and the far Arctic left out of the frame).
+  world: [-168, -50, 178, 72],
   both: [-128, 2, 100, 52],
   us: [-125, 24, -66, 50],
   in: [67, 6, 98, 36],
@@ -106,7 +108,7 @@ export function AtlasMap({ visible, selection, frame, onSelect, onHover }: {
       const m = new Map({
         container: container.current,
         style: style(readPalette()),
-        bounds: FRAMES.both,
+        bounds: FRAMES.world,
         renderWorldCopies: false,
         attributionControl: { compact: true, customAttribution: "Made with Natural Earth" },
         dragRotate: false,
