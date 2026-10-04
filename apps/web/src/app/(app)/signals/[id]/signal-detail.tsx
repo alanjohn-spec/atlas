@@ -10,6 +10,7 @@ import { TimeChart, type Band } from "@/components/charts/time-chart";
 import { MovesWith } from "@/components/moves-with";
 import { ResourceView } from "@/components/resource-view";
 import { SeriesImpact } from "@/components/series-impact";
+import { WorldMarkets } from "@/components/world-markets";
 import { WatchButton } from "@/components/watch-button";
 import { SourceTrailProvider, TracedValue, useSourceTrail } from "@/components/source-trail";
 import { Badge, DemoBadge } from "@/components/ui/badge";
@@ -145,6 +146,7 @@ function Body({ d, meta }: { d: Schemas["SignalDetail"]; meta: Schemas["DataMeta
           <Panel title="Impact">
             <SeriesImpact seriesId={c.series_id} />
           </Panel>
+          <WorldMarkets seriesId={c.series_id} />
         </div>
         <Panel title="Where this comes from">
           <ul className="space-y-3 text-base">

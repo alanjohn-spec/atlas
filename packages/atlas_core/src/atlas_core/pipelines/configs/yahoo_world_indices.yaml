@@ -1,0 +1,66 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# World equity indices for the owner's personal analysis only (licence yahoo-personal-use,
+# migration 0013). The Gulf exchanges' own indices (TASI, DFMGI, FADGI) have no history on this
+# source, so US-listed MSCI country ETFs stand in for them, in USD and named as such.
+id: yahoo_world_indices
+name: World equity indices (personal use)
+adapter: atlas_core.pipelines.adapters.markets.yahoo:YahooChartAdapter
+source: yahoo_finance
+licence: yahoo-personal-use
+country: null
+cadence: daily
+frequency: daily
+schedule: "30 23 * * 1-5"
+freshness: {expected_every_days: 1, late_after_days: 4, stale_after_days: 10}
+series:
+  - {source_key: "^GSPC", metric: equity_index_level, name: "S&P 500",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: index}
+  - {source_key: "^NYA", metric: equity_index_level, name: "NYSE Composite",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: index}
+  - {source_key: "^IXIC", metric: equity_index_level, name: "Nasdaq Composite",
+     entity: {scheme: iso3166_1_alpha2, value: US}, original_unit: index}
+  - {source_key: "^NSEI", metric: equity_index_level, name: "Nifty 50",
+     entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: index}
+  - {source_key: "^BSESN", metric: equity_index_level, name: "BSE Sensex",
+     entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: index}
+  - {source_key: "^NSEBANK", metric: equity_index_level, name: "Nifty Bank",
+     entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: index}
+  - {source_key: "^FTSE", metric: equity_index_level, name: "FTSE 100 (London)",
+     entity: {scheme: iso3166_1_alpha2, value: GB}, original_unit: index}
+  - {source_key: "^GDAXI", metric: equity_index_level, name: "DAX (Frankfurt)",
+     entity: {scheme: iso3166_1_alpha2, value: DE}, original_unit: index}
+  - {source_key: "^FCHI", metric: equity_index_level, name: "CAC 40 (Paris)",
+     entity: {scheme: iso3166_1_alpha2, value: FR}, original_unit: index}
+  - {source_key: "^N225", metric: equity_index_level, name: "Nikkei 225 (Tokyo)",
+     entity: {scheme: iso3166_1_alpha2, value: JP}, original_unit: index}
+  - {source_key: "^HSI", metric: equity_index_level, name: "Hang Seng (Hong Kong)",
+     entity: {scheme: iso3166_1_alpha2, value: HK}, original_unit: index}
+  - {source_key: "000001.SS", metric: equity_index_level, name: "Shanghai Composite",
+     entity: {scheme: iso3166_1_alpha2, value: CN}, original_unit: index}
+  - {source_key: "^KS11", metric: equity_index_level, name: "KOSPI (Seoul)",
+     entity: {scheme: iso3166_1_alpha2, value: KR}, original_unit: index}
+  - {source_key: "^TWII", metric: equity_index_level, name: "TAIEX (Taipei)",
+     entity: {scheme: iso3166_1_alpha2, value: TW}, original_unit: index}
+  - {source_key: "^AXJO", metric: equity_index_level, name: "S&P/ASX 200 (Sydney)",
+     entity: {scheme: iso3166_1_alpha2, value: AU}, original_unit: index}
+  - {source_key: "^STI", metric: equity_index_level, name: "Straits Times (Singapore)",
+     entity: {scheme: iso3166_1_alpha2, value: SG}, original_unit: index}
+  - {source_key: "^JKSE", metric: equity_index_level, name: "IDX Composite (Jakarta)",
+     entity: {scheme: iso3166_1_alpha2, value: ID}, original_unit: index}
+  - {source_key: "KSA", metric: equity_index_level, name: "Saudi Arabia equities (iShares MSCI Saudi Arabia ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: SA}, original_unit: index}
+  - {source_key: "UAE", metric: equity_index_level, name: "UAE equities incl. Dubai (iShares MSCI UAE ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: AE}, original_unit: index}
+  - {source_key: "QAT", metric: equity_index_level, name: "Qatar equities (iShares MSCI Qatar ETF, USD)",
+     entity: {scheme: iso3166_1_alpha2, value: QA}, original_unit: index}
+  - {source_key: "XU100.IS", metric: equity_index_level, name: "BIST 100 (Istanbul)",
+     entity: {scheme: iso3166_1_alpha2, value: TR}, original_unit: index}
+  - {source_key: "^GSPTSE", metric: equity_index_level, name: "S&P/TSX Composite (Toronto)",
+     entity: {scheme: iso3166_1_alpha2, value: CA}, original_unit: index}
+  - {source_key: "^BVSP", metric: equity_index_level, name: "Ibovespa (Sao Paulo)",
+     entity: {scheme: iso3166_1_alpha2, value: BR}, original_unit: index}
+  - {source_key: "^MXX", metric: equity_index_level, name: "IPC (Mexico)",
+     entity: {scheme: iso3166_1_alpha2, value: MX}, original_unit: index}
+quality: {min_value: 1, max_value: 1000000, max_null_rate: 0.02, spike_sigma: 15}

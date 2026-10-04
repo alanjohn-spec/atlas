@@ -635,3 +635,15 @@
   methodology: Monthly average as published by the source.
   good_direction: neutral
   importance: 2
+- id: equity_index_level
+  name: Equity index level
+  description: Daily closing level of a stock-market index (or a country ETF standing in for one).
+  domain: markets
+  kind: index
+  unit: index
+  frequency: daily
+  aggregation: last
+  geography_level: country
+  methodology: Closing level as published, in the index's own currency (USD for country ETFs).
+  good_direction: neutral
+  importance: 2

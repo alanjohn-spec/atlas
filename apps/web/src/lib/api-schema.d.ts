@@ -868,6 +868,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/series/{series_id}/markets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * World Markets
+         * @description World markets that have moved most and least with this series. Operator-only: the
+         *     market data is personal-use (migration 0013) and never reaches customers or API keys.
+         */
+        get: operations["world_markets_api_v1_series__series_id__markets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/series/{series_id}/observations": {
         parameters: {
             query?: never;
@@ -1543,6 +1564,11 @@ export interface components {
             data: components["schemas"]["Lineage"];
             meta: components["schemas"]["DataMeta"];
         };
+        /** Envelope[MarketSensitivity] */
+        Envelope_MarketSensitivity_: {
+            data: components["schemas"]["MarketSensitivity"];
+            meta: components["schemas"]["DataMeta"];
+        };
         /** Envelope[SeriesData] */
         Envelope_SeriesData_: {
             data: components["schemas"]["SeriesData"];
@@ -1972,6 +1998,87 @@ export interface components {
             is_demo: boolean;
             /** Name */
             name: string;
+        };
+        /**
+         * MarketLink
+         * @description One market compared with the series. Numbers first; the sentence is built from them.
+         */
+        MarketLink: {
+            /** Ci High */
+            ci_high: number;
+            /** Ci Low */
+            ci_low: number;
+            /** Clear */
+            clear: boolean;
+            /** Country */
+            country: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "same" | "opposite";
+            /** Market */
+            market: string;
+            /** N */
+            n: number;
+            /** N Effective */
+            n_effective: number;
+            /** R Pearson */
+            r_pearson: number;
+            /** R Spearman */
+            r_spearman: number;
+            /** Sentence */
+            sentence: string;
+            /**
+             * Series Id
+             * Format: uuid
+             */
+            series_id: string;
+            /** Strength */
+            strength: string;
+        };
+        /** MarketSensitivity */
+        MarketSensitivity: {
+            /** Caveat */
+            caveat: string;
+            /** Compared */
+            compared: number;
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "daily" | "weekly" | "monthly";
+            /** Insufficient */
+            insufficient: string[];
+            /** Least */
+            least: components["schemas"]["MarketLink"][];
+            /**
+             * Method
+             * @default atlas-market-sensitivity-v0.1
+             */
+            method: string;
+            /** Most */
+            most: components["schemas"]["MarketLink"][];
+            /**
+             * Personal Use
+             * @default true
+             */
+            personal_use: boolean;
+            /** @default STATISTICAL */
+            relationship_class: components["schemas"]["RelationshipClass"];
+            /**
+             * Series Id
+             * Format: uuid
+             */
+            series_id: string;
+            /** Series Name */
+            series_name: string;
+            /** Transformation */
+            transformation: string;
+            /** Window End */
+            window_end: string | null;
+            /** Window Start */
+            window_start: string | null;
         };
         /** MeOut */
         MeOut: {
@@ -4470,6 +4577,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SeriesImpact"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    world_markets_api_v1_series__series_id__markets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                series_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_MarketSensitivity_"];
                 };
             };
             /** @description Validation Error */

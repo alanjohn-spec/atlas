@@ -7,6 +7,7 @@ they share: retries with backoff, giving up, and the circuit breaker."""
 from __future__ import annotations
 
 import io
+import json
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -20,8 +21,9 @@ from atlas_core.pipelines.adapters.energy.eia import EiaSeriesAdapter
 from atlas_core.pipelines.adapters.energy.jodi import JodiPrimaryAdapter
 from atlas_core.pipelines.adapters.energy.ppac import PpacTableAdapter, normalise
 from atlas_core.pipelines.adapters.macro.fred import FredSeriesAdapter
+from atlas_core.pipelines.adapters.markets.yahoo import YahooChartAdapter
 from atlas_core.pipelines.adapters.rates.us_treasury import TreasuryYieldCurveAdapter
-from atlas_core.pipelines.framework.contracts import CanonicalRow, Window
+from atlas_core.pipelines.framework.contracts import CanonicalRow, RawPayload, Window
 from atlas_core.pipelines.framework.dataset_config import CONFIG_DIR, load_config
 from atlas_core.pipelines.framework.http import SourceHttp, SourceUnavailableError
 
@@ -390,3 +392,72 @@ async def test_ppac_quarantines_a_row_served_for_the_wrong_year() -> None:
         ValueError, match="labelled 2026-27 was served for financial year 2025-2026"
     ):
         list(adapter.to_canonical(records[0]))
+
+
+async def test_yahoo_skips_holiday_bars_and_asks_for_the_window() -> None:
+    body = (FIXTURES / "yahoo_nsei_2026-09-29.json").read_bytes()
+    cfg = load_config(CONFIG_DIR / "yahoo_world_indices.yaml")
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, content=body)
+
+    adapter = YahooChartAdapter(cfg, {}, http(handler))
+    rows = await rows_from(adapter, Window(start=date(2026, 9, 28), end=date(2026, 10, 2)))
+    nifty = [r for r in rows if r.source_series_key == "^NSEI"]
+    # One request per configured market, each for the window (end day included).
+    assert len(seen) == len(cfg.series)
+    assert seen[0].url.params["interval"] == "1d"
+    assert seen[0].url.params["period2"] == str(int(datetime(2026, 10, 3, tzinfo=UTC).timestamp()))
+    # 2 Oct is a holiday: Yahoo lists the bar with a null close; it is skipped, not stored.
+    # (The mock answers every market with the same Nifty file, hence the set.)
+    assert sorted({r.period_start for r in nifty}) == [
+        date(2026, 9, 28),
+        date(2026, 9, 29),
+        date(2026, 9, 30),
+        date(2026, 10, 1),
+    ]
+    assert nifty[-1].value == pytest.approx(22421.949, abs=1e-3)
+
+
+def test_yahoo_dates_a_close_by_the_exchange_calendar() -> None:
+    """Sydney in summer (UTC+11) opens at 23:00 UTC the day before: the bar is the local day."""
+    cfg = load_config(CONFIG_DIR / "yahoo_world_indices.yaml")
+    adapter = YahooChartAdapter(cfg, {}, http(lambda _: httpx.Response(500)))
+    open_utc = datetime(2026, 1, 5, 23, 0, tzinfo=UTC)  # Tuesday 6 Jan 10:00 in Sydney
+    payload = {
+        "chart": {
+            "result": [
+                {
+                    "meta": {"symbol": "^AXJO", "gmtoffset": 39600},
+                    "timestamp": [int(open_utc.timestamp())],
+                    "indicators": {"quote": [{"close": [8700.5]}]},
+                }
+            ],
+            "error": None,
+        }
+    }
+    raw = RawPayload(
+        content=json.dumps(payload).encode(),
+        content_type="application/json",
+        source_url="https://example.invalid",
+        retrieved_at=datetime.now(UTC),
+        label="^AXJO",
+    )
+    rows = [row for rec in adapter.parse(raw) for row in adapter.to_canonical(rec)]
+    assert [(r.period_start, r.value) for r in rows] == [(date(2026, 1, 6), 8700.5)]
+
+
+def test_yahoo_fails_loudly_on_an_error_payload() -> None:
+    cfg = load_config(CONFIG_DIR / "yahoo_world_indices.yaml")
+    adapter = YahooChartAdapter(cfg, {}, http(lambda _: httpx.Response(500)))
+    raw = RawPayload(
+        content=b'{"chart": {"result": null, "error": {"code": "Not Found"}}}',
+        content_type="application/json",
+        source_url="https://example.invalid",
+        retrieved_at=datetime.now(UTC),
+        label="^XXX",
+    )
+    with pytest.raises(ValueError, match="error"):
+        list(adapter.parse(raw))

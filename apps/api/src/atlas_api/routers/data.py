@@ -14,11 +14,13 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 
-from atlas_api.deps import DB, Meta, requires
+from atlas_api.deps import DB, Meta, Operator, requires
 from atlas_core import exports
 from atlas_core.accounts import audit
 from atlas_core.accounts.policy import Permission, Principal
 from atlas_core.entitlements.service import Feature, UsageKind, record_usage, require_feature
+from atlas_core.markets import sensitivity
+from atlas_core.markets.sensitivity import MarketSensitivity
 from atlas_core.pipelines import reads
 from atlas_core.pipelines.reads import DatasetHealth, Lineage, SeriesData, SeriesSummary
 from atlas_core.provenance import Envelope
@@ -55,6 +57,13 @@ async def related(
 ) -> Envelope[list[RelatedSeries]]:
     """Moves with: discovered statistical relationships, worded by the wording policy."""
     return await statistical.related(db, series_id, limit=limit)
+
+
+@router.get("/series/{series_id}/markets")
+async def world_markets(db: DB, _: Operator, series_id: UUID) -> Envelope[MarketSensitivity]:
+    """World markets that have moved most and least with this series. Operator-only: the
+    market data is personal-use (migration 0013) and never reaches customers or API keys."""
+    return await sensitivity.world_markets(db, series_id)
 
 
 CSV: dict[int | str, dict[str, Any]] = {

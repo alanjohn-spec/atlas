@@ -13,3 +13,4 @@ file is 0.6 MB.
 | ppac_icb_2026-2027.json | ppac.gov.in AjaxController/getInternationalPricesCrudeOil (FY 2026-2027, $/bbl) | 2026-10-03 | Unmodified |
 | ppac_trade_2025-2026.json | ppac.gov.in AjaxController/getImportExports (FY 2025-2026, '000 t) | 2026-10-03 | Unmodified; titles repeat across the import and export sections |
 | ppac_gas_2026-2027.json | ppac.gov.in AjaxController/getGasConsumption (FY 2026-2027, MMSCM) | 2026-10-03 | Unmodified; bold rows wrap titles and values in `<b>` |
+| yahoo_nsei_2026-09-29.json | query1.finance.yahoo.com/v8/finance/chart/^NSEI (28 Sep – 2 Oct 2026, daily) | 2026-10-04 | Unmodified; 2 Oct (Gandhi Jayanti, NSE closed) comes back as a bar with a null close. Personal-use source (migration 0013) |

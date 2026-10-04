@@ -93,6 +93,7 @@ CASES: tuple[Case, ...] = (
     Case("GET", f"{P}/series", Permission.DATA_READ),
     Case("GET", f"{P}/series/{{series_id}}", Permission.DATA_READ),
     Case("GET", f"{P}/series/{{series_id}}/related", Permission.DATA_READ),
+    Case("GET", f"{P}/series/{{series_id}}/markets", "operator"),
     Case("GET", f"{P}/series/{{series_id}}/export", Permission.DATA_READ),
     Case("GET", f"{P}/series/{{series_id}}/observations", Permission.DATA_READ),
     Case("GET", f"{P}/series/{{series_id}}/observations/{{period}}/lineage", Permission.DATA_READ),

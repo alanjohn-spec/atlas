@@ -33,6 +33,7 @@ must be done before production.
 | Control | How | Evidence |
 |---|---|---|
 | Only licence-complete or DEMO data reaches customers; DEMO can be switched off everywhere | `datasets_visible` / `sources_visible`, migration 0010 | `test_pipelines.py`, `test_demo_data_leaves_every_read_path_when_switched_off` |
+| Personal-use data (world indices) reaches only an operator's own browser session: `atlas.personal_data` is set in `deps._resolve` for operator sessions, never for API keys or MCP; licence display stays false | migration 0013, `deps.py` | `tests/integration/test_markets.py` (member 403/404, operator's own API key 403/404, scan and signals exclude it) |
 | Raw values export only where the licence allows redistribution; exports audited and metered | `exports.py` | `test_exports_follow_the_plan_and_the_licence` |
 | No user-supplied SQL or URLs anywhere (tools, MCP, Ask): typed arguments only | `ai/tools.py`, `routers/mcp.py` | MCP test refuses an unknown `run_sql` tool |
 | SQL is parameterized; string-built SQL is linted (ruff S608) | `text()` with binds | lint gate |
@@ -63,7 +64,7 @@ must be done before production.
 
 ## Open items
 
-1. **Rotate the EIA API key and the Google client secret** (both were pasted into a chat during setup). Before production.
+1. **Google client secret**: rotate before production (it was pasted into a chat during setup). **EIA API key: the product owner chose on 2026-10-03 to keep it** (low risk: a free, rate-limited key for public-domain data); rotate if it is ever misused.
 2. **Nonce-based CSP**: production still allows `'unsafe-inline'` scripts for the theme script and Next.js bootstrap; move to nonces. Before production.
 3. Email alerts need a sender (Q2); until then alerts are in-app only, so no email-specific risks exist yet.
 4. Production hosting (Q3): TLS, managed Postgres backups off this machine, and secret storage depend on it. The restore test (`make restore-test`) runs against the local database today.

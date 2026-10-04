@@ -24,14 +24,16 @@ async def seed_reference(db: AsyncSession, ref: Reference) -> dict[str, int]:
             text(
                 """
                 INSERT INTO licence_records (id, name, url, tier, commercial_use, display,
-                  derived_use, redistribution, attribution, reviewed_on, reviewer, notes)
+                  derived_use, redistribution, attribution, reviewed_on, reviewer, personal_use,
+                  notes)
                 VALUES (:id, :name, :url, :tier, :commercial_use, :display, :derived_use,
-                  :redistribution, :attribution, :reviewed_on, :reviewer, :notes)
+                  :redistribution, :attribution, :reviewed_on, :reviewer, :personal_use, :notes)
                 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, url = EXCLUDED.url,
                   tier = EXCLUDED.tier, commercial_use = EXCLUDED.commercial_use,
                   display = EXCLUDED.display, derived_use = EXCLUDED.derived_use,
                   redistribution = EXCLUDED.redistribution, attribution = EXCLUDED.attribution,
                   reviewed_on = EXCLUDED.reviewed_on, reviewer = EXCLUDED.reviewer,
+                  personal_use = EXCLUDED.personal_use,
                   notes = EXCLUDED.notes, updated_at = now()
                 """
             ),

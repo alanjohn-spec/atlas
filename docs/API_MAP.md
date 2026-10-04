@@ -76,6 +76,7 @@ and only rows from visible sources are returned.
 | `GET /series/{id}/observations/{period}/lineage` | `data:read` | The full source trail for one value |
 | `GET /series/{id}` | `data:read` | One series with its latest value and source |
 | `GET /series/{id}/related?limit=` | `data:read` | "Moves with": discovered statistical relationships with wording-policy sentences (`phrase_for`), timing, strength, evidence and caveat. Both series must be customer-visible; the same thing from another source is left out. |
+| `GET /series/{id}/markets` | operator | World markets: the 5 equity markets whose same-week (or same-month) changes moved most with the series and the 5 that moved least, with r, Spearman, 95% interval on the effective sample, and wording-policy sentences (`atlas-market-sensitivity-v0.1`). Personal-use data (migration 0013): an operator's own session only. |
 | `GET /series/{id}/export` | `data:read` + plan `exports` | CSV with source, attribution and licence on every row. Refused (`403 licence_restricted`) when the licence does not allow redistribution (JODI, PPAC). Audited (`data.exported`) and metered. |
 | `GET /admin/pipelines` | operator | Every dataset, including hidden ones, with `visible_to_customers` |
 | `POST /admin/pipelines/{id}/runs` | operator | Queues a job (202); 409 if one is already pending; audited |

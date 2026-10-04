@@ -91,6 +91,8 @@ async def _series_rows(db: AsyncSession, series_ids: Sequence[UUID] | None) -> l
                   FROM series x JOIN datasets d ON d.id = x.dataset_id
                   JOIN metrics m ON m.id = x.metric_id JOIN units u ON u.id = x.unit_id
                  WHERE x.frequency IN ('daily', 'weekly', 'monthly')
+                   -- Personal-use data (0013) is context for one person, not a signal source.
+                   AND d.licence_id NOT IN (SELECT id FROM licence_records WHERE personal_use)
                    AND (CAST(:ids AS uuid[]) IS NULL OR x.id = ANY(CAST(:ids AS uuid[])))
                 """
         ),

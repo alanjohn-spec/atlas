@@ -142,6 +142,23 @@ licences:
     notes: >-
       Wikidata's structured data is CC0: no conditions on commercial use or redistribution.
       Used only for facility coordinates; each facility records the item it came from.
+  - id: yahoo-personal-use
+    name: Yahoo Finance market data (owner's personal use only)
+    url: https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html
+    tier: C
+    commercial_use: false
+    display: false
+    derived_use: false
+    redistribution: false
+    attribution: "Market data: Yahoo Finance (personal use)"
+    reviewed_on: 2026-10-04
+    reviewer: Alan John (product owner)
+    personal_use: true
+    notes: >-
+      The product owner asked on 2026-10-04 for world equity indices for their own analysis,
+      to be replaced by a licensed feed before anyone else sees them (QUESTIONS.md Q8). Display
+      is false, so the data never reaches customers, API keys or MCP; only an operator's own
+      browser session sees it (migration 0013). Not used in the relationship scan or signals.
 
 sources:
   - id: atlas_reference
@@ -204,3 +221,9 @@ sources:
     homepage_url: https://www.wikidata.org/
     licence: wikidata-cc0
     description: Coordinates of real facilities (refineries, hubs), each linked to its Wikidata item.
+  - id: yahoo_finance
+    name: Yahoo Finance (chart data)
+    publisher: Yahoo (index values from the exchanges and index providers)
+    homepage_url: https://finance.yahoo.com/
+    licence: yahoo-personal-use
+    description: Daily closes of world equity indices and Gulf country ETFs, for the owner's personal analysis only.

@@ -1260,6 +1260,22 @@
         "title": "Envelope[Lineage]",
         "type": "object"
       },
+      "Envelope_MarketSensitivity_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MarketSensitivity"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[MarketSensitivity]",
+        "type": "object"
+      },
       "Envelope_SeriesData_": {
         "properties": {
           "data": {
@@ -2475,6 +2491,193 @@
           "is_demo"
         ],
         "title": "MapLayer",
+        "type": "object"
+      },
+      "MarketLink": {
+        "description": "One market compared with the series. Numbers first; the sentence is built from them.",
+        "properties": {
+          "ci_high": {
+            "title": "Ci High",
+            "type": "number"
+          },
+          "ci_low": {
+            "title": "Ci Low",
+            "type": "number"
+          },
+          "clear": {
+            "title": "Clear",
+            "type": "boolean"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "same",
+              "opposite"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "market": {
+            "title": "Market",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "n_effective": {
+            "title": "N Effective",
+            "type": "number"
+          },
+          "r_pearson": {
+            "title": "R Pearson",
+            "type": "number"
+          },
+          "r_spearman": {
+            "title": "R Spearman",
+            "type": "number"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "series_id": {
+            "format": "uuid",
+            "title": "Series Id",
+            "type": "string"
+          },
+          "strength": {
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "series_id",
+          "market",
+          "country",
+          "sentence",
+          "strength",
+          "direction",
+          "r_pearson",
+          "r_spearman",
+          "ci_low",
+          "ci_high",
+          "n",
+          "n_effective",
+          "clear"
+        ],
+        "title": "MarketLink",
+        "type": "object"
+      },
+      "MarketSensitivity": {
+        "properties": {
+          "caveat": {
+            "title": "Caveat",
+            "type": "string"
+          },
+          "compared": {
+            "title": "Compared",
+            "type": "integer"
+          },
+          "frequency": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "title": "Frequency",
+            "type": "string"
+          },
+          "insufficient": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Insufficient",
+            "type": "array"
+          },
+          "least": {
+            "items": {
+              "$ref": "#/components/schemas/MarketLink"
+            },
+            "title": "Least",
+            "type": "array"
+          },
+          "method": {
+            "default": "atlas-market-sensitivity-v0.1",
+            "title": "Method",
+            "type": "string"
+          },
+          "most": {
+            "items": {
+              "$ref": "#/components/schemas/MarketLink"
+            },
+            "title": "Most",
+            "type": "array"
+          },
+          "personal_use": {
+            "default": true,
+            "title": "Personal Use",
+            "type": "boolean"
+          },
+          "relationship_class": {
+            "$ref": "#/components/schemas/RelationshipClass",
+            "default": "STATISTICAL"
+          },
+          "series_id": {
+            "format": "uuid",
+            "title": "Series Id",
+            "type": "string"
+          },
+          "series_name": {
+            "title": "Series Name",
+            "type": "string"
+          },
+          "transformation": {
+            "title": "Transformation",
+            "type": "string"
+          },
+          "window_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window End"
+          },
+          "window_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Start"
+          }
+        },
+        "required": [
+          "series_id",
+          "series_name",
+          "frequency",
+          "window_start",
+          "window_end",
+          "most",
+          "least",
+          "compared",
+          "insufficient",
+          "transformation",
+          "caveat"
+        ],
+        "title": "MarketSensitivity",
         "type": "object"
       },
       "MeOut": {
@@ -7446,6 +7649,50 @@
         "summary": "Series Impact",
         "tags": [
           "impact"
+        ]
+      }
+    },
+    "/api/v1/series/{series_id}/markets": {
+      "get": {
+        "description": "World markets that have moved most and least with this series. Operator-only: the\nmarket data is personal-use (migration 0013) and never reaches customers or API keys.",
+        "operationId": "world_markets_api_v1_series__series_id__markets_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "series_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Series Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_MarketSensitivity_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "World Markets",
+        "tags": [
+          "data"
         ]
       }
     },

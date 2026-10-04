@@ -35,6 +35,9 @@ class LicenceSpec(_Strict):
     attribution: str | None = None
     reviewed_on: date | None = None
     reviewer: str | None = None
+    # Data the product owner may look at for their own analysis but no customer may see
+    # (migration 0013): visible only to an operator's own browser session.
+    personal_use: bool = False
     notes: str = ""
 
 

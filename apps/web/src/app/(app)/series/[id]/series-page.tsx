@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { TimeChart } from "@/components/charts/time-chart";
 import { CsvButton } from "@/components/csv-button";
 import { WatchButton } from "@/components/watch-button";
+import { WorldMarkets } from "@/components/world-markets";
 import { MovesWith } from "@/components/moves-with";
 import { ResourceView } from "@/components/resource-view";
 import { SignalTable } from "@/components/signal-table";
@@ -66,6 +67,7 @@ function Body({ s, meta }: { s: Schemas["SeriesSummary"]; meta: Schemas["DataMet
           <Panel title="Moves with">
             <MovesWith seriesId={s.id} />
           </Panel>
+          <WorldMarkets seriesId={s.id} />
           <section aria-label="Flagged on this series" className="space-y-2">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-faint">Most recent flag (last 12 months)</h2>
             <ResourceView resource={signals} rows={3}>

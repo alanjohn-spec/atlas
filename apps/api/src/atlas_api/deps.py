@@ -124,6 +124,10 @@ async def _resolve(request: Request, db: AsyncSession) -> tuple[Principal, Activ
         principal, active = await principals.from_session(
             db, token, ttl_days=settings.session_ttl_days
         )
+        if principal.is_operator:
+            # Personal-use data (0013) is for the owner's own eyes: an operator's browser
+            # session only. API keys and MCP never set this, whoever owns them.
+            await db.execute(text("SELECT set_config('atlas.personal_data', 'on', true)"))
         result = (principal, active)
     request.state.principal = result
     return result

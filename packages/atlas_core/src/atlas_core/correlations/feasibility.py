@@ -145,6 +145,8 @@ async def load_series(
                   LEFT JOIN licence_records l ON l.id = d.licence_id
                   JOIN metrics m ON m.id = x.metric_id
                  WHERE NOT d.is_demo AND x.frequency IN ('daily', 'weekly', 'monthly')
+                   -- Personal-use data (0013) never enters the published scan.
+                   AND NOT coalesce(l.personal_use, false)
                  ORDER BY x.dataset_id, x.source_key
                 """
             )
