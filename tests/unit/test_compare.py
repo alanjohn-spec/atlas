@@ -8,10 +8,13 @@ from __future__ import annotations
 import uuid
 from datetime import date
 
+import numpy as np
 import pytest
 
-from atlas_core.compare import rebase
+from atlas_core.compare import co_move, rebase
+from atlas_core.correlations.engine import SeriesInput
 from atlas_core.pipelines.reads import SeriesSummary
+from atlas_core.relationships.wording import RelationshipClass, overstates
 
 
 def _summary(name: str, frequency: str = "daily") -> SeriesSummary:
@@ -67,3 +70,62 @@ def test_zero_or_negative_base_and_empty_series_say_why() -> None:
     assert "-37.63" in out[0].reason
     assert out[0].points == []
     assert out[1].status == "no_data"
+
+
+def _walk(returns: list[float], name: str, kind: str = "price") -> SeriesInput:
+    from datetime import timedelta
+
+    days: list[date] = []
+    d = date(2023, 1, 2)
+    while len(days) < len(returns):
+        if d.weekday() < 5:
+            days.append(d)
+        d += timedelta(days=1)
+    level = 100 * np.exp(np.cumsum(returns))
+    return SeriesInput(
+        key=name,
+        name=name,
+        frequency="daily",
+        kind=kind,
+        aggregation="last" if kind == "index" else "mean",
+        points=[(day, float(v)) for day, v in zip(days, level, strict=True)],
+    )
+
+
+def test_co_movement_measures_the_opposite_move_in_percent() -> None:
+    rng = np.random.default_rng(5)
+    oil = rng.normal(0, 0.02, 700)
+    equity = -0.1 * oil + rng.normal(0, 0.001, 700)  # about -1% per +10% oil
+    got = co_move(
+        _walk(list(oil), "Oil"),
+        _walk(list(equity), "Equity", "index"),
+        start=date(2023, 1, 2),
+        other_id=uuid.uuid4(),
+    )
+    assert got.status == "ok"
+    assert got.frequency == "weekly"
+    assert got.r_pearson is not None
+    assert got.r_pearson < -0.6
+    assert got.clear is True
+    assert got.per_10pct == pytest.approx(-1.0, abs=0.3)
+    assert got.when_up is not None
+    assert got.when_down is not None
+    assert got.when_up.reference_avg_pct > 5
+    assert got.when_up.other_avg_pct < 0
+    assert got.when_down.other_avg_pct > 0
+    assert got.sentence is not None
+    assert "moved opposite to Oil" in got.sentence
+    assert not overstates(got.sentence, RelationshipClass.STATISTICAL)
+
+
+def test_co_movement_refuses_a_thin_overlap_and_says_why() -> None:
+    rng = np.random.default_rng(1)
+    got = co_move(
+        _walk(list(rng.normal(0, 0.01, 60)), "A"),
+        _walk(list(rng.normal(0, 0.01, 60)), "B"),
+        start=date(2023, 1, 2),
+        other_id=uuid.uuid4(),
+    )
+    assert got.status == "insufficient"
+    assert got.reason is not None
+    assert "longer period" in got.reason

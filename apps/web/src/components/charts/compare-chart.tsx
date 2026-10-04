@@ -42,7 +42,14 @@ const n = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: Math
 /** Several series on ONE axis, each rebased to 100 at a common start (ADR-0003: never two
  * y-axes). Thin lines, a reference line at 100, a name at the end of each line, and a crosshair
  * tooltip with each series' index and its stored value in its own unit. */
-export function CompareChart({ lines, baseLabel, log = false }: { lines: CompareLine[]; baseLabel: string; log?: boolean }) {
+export function CompareChart({ lines, baseLabel, log = false, mode = "pct" }: {
+  lines: CompareLine[];
+  baseLabel: string;
+  log?: boolean;
+  /** "pct": axis and tooltip read as % change since the start (index 120 = +20%). */
+  mode?: "pct" | "index";
+}) {
+  const shown = (v: number) => (mode === "pct" ? `${v >= 100 ? "+" : "−"}${Math.abs(v - 100).toFixed(Math.abs(v - 100) >= 100 ? 0 : 1)}%` : n(v));
   const el = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!el.current) return;
@@ -90,7 +97,7 @@ export function CompareChart({ lines, baseLabel, log = false }: { lines: Compare
                 rows
                   .map(
                     ({ l, p }) =>
-                      `<div style="display:flex;gap:12px;justify-content:space-between"><span>${dot(colors[l.id])}${l.name}</span><span style="font-variant-numeric:tabular-nums"><b>${n(p[1])}</b> <span style="color:${text}">· ${n(p[2])} ${l.unit}${p[0] !== day ? ` (${p[0]})` : ""}</span></span></div>`,
+                      `<div style="display:flex;gap:12px;justify-content:space-between"><span>${dot(colors[l.id])}${l.name}</span><span style="font-variant-numeric:tabular-nums"><b>${shown(p[1])}</b> <span style="color:${text}">· ${n(p[2])} ${l.unit}${p[0] !== day ? ` (${p[0]})` : ""}</span></span></div>`,
                   )
                   .join("")
               );
@@ -110,9 +117,9 @@ export function CompareChart({ lines, baseLabel, log = false }: { lines: Compare
             scale: true,
             // A log axis otherwise snaps to whole powers of ten (10 to 10,000), wasting height.
             ...(log ? { min: (v: { min: number }) => v.min * 0.9, max: (v: { max: number }) => v.max * 1.1 } : {}),
-            name: `Index (${baseLabel} = 100)${log ? ", log scale" : ""}`,
+            name: `${mode === "pct" ? `% change since ${baseLabel}` : `Index (${baseLabel} = 100)`}${log ? ", log scale" : ""}`,
             nameTextStyle: { color: text, fontSize: 11, align: "left" },
-            axisLabel: { color: text, fontSize: 11, formatter: (v: number) => n(v), showMinLabel: !log, showMaxLabel: !log },
+            axisLabel: { color: text, fontSize: 11, formatter: (v: number) => shown(v), showMinLabel: !log, showMaxLabel: !log },
             splitLine: { lineStyle: { color: grid } },
           },
           labelLayout: { moveOverlap: "shiftY" },
@@ -165,7 +172,8 @@ export function CompareChart({ lines, baseLabel, log = false }: { lines: Compare
       media.removeEventListener("change", draw);
       chart.dispose();
     };
-  }, [lines, baseLabel, log]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `shown` follows `mode`
+  }, [lines, baseLabel, log, mode]);
   return (
     <div
       ref={el}

@@ -568,6 +568,163 @@
         "title": "Cluster",
         "type": "object"
       },
+      "CoMovement": {
+        "description": "How one series moved with the reference over the comparison window. STATISTICAL only:\nthe sentence comes from the wording policy, never \"impact\" or \"causes\".",
+        "properties": {
+          "ci_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High"
+          },
+          "ci_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low"
+          },
+          "clear": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clear"
+          },
+          "frequency": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "title": "Frequency",
+            "type": "string"
+          },
+          "n": {
+            "default": 0,
+            "title": "N",
+            "type": "integer"
+          },
+          "n_effective": {
+            "default": 0.0,
+            "title": "N Effective",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "per_10pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per 10Pct"
+          },
+          "r_pearson": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R Pearson"
+          },
+          "r_spearman": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R Spearman"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "sentence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sentence"
+          },
+          "series_id": {
+            "format": "uuid",
+            "title": "Series Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "insufficient"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "when_down": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TailMove"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "when_up": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TailMove"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "series_id",
+          "name",
+          "status",
+          "frequency"
+        ],
+        "title": "CoMovement",
+        "type": "object"
+      },
       "CommodityInfo": {
         "properties": {
           "canonical_unit": {
@@ -779,6 +936,19 @@
             "title": "Basis",
             "type": "string"
           },
+          "co_movement": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CoMovement"
+            },
+            "title": "Co Movement",
+            "type": "array"
+          },
+          "co_movement_method": {
+            "default": "",
+            "title": "Co Movement Method",
+            "type": "string"
+          },
           "end": {
             "anyOf": [
               {
@@ -790,6 +960,18 @@
               }
             ],
             "title": "End"
+          },
+          "reference_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Id"
           },
           "series": {
             "items": {
@@ -5246,6 +5428,30 @@
         "title": "Status",
         "type": "string"
       },
+      "TailMove": {
+        "description": "What the other series did in the reference's biggest moves of one direction.",
+        "properties": {
+          "other_avg_pct": {
+            "title": "Other Avg Pct",
+            "type": "number"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "reference_avg_pct": {
+            "title": "Reference Avg Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "periods",
+          "reference_avg_pct",
+          "other_avg_pct"
+        ],
+        "title": "TailMove",
+        "type": "object"
+      },
       "ToolCallLog": {
         "properties": {
           "args": {
@@ -6407,7 +6613,7 @@
     },
     "/api/v1/compare": {
       "get": {
-        "description": "Several series on one axis: each rebased to 100 at a common start.",
+        "description": "Several series on one axis, each rebased to 100 at a common start, and how each moved\nwith the reference series (the first, unless `reference` names another).",
         "operationId": "compare_api_v1_compare_get",
         "parameters": [
           {
@@ -6457,6 +6663,23 @@
                 }
               ],
               "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reference",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reference"
             }
           }
         ],

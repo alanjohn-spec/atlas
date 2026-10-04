@@ -72,13 +72,15 @@ function Body({ all }: { all: Summary[] }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const chosen = parse(params.get("ids"));
+  const reference = params.get("ref") ?? undefined;
   const range = (RANGES.some((r) => r.value === params.get("range")) ? params.get("range") : "5y") as Range;
   const byId = useMemo(() => Object.fromEntries(all.map((s) => [s.id, s])), [all]);
 
-  const go = (next: { id: string; slot: number }[], nextRange: Range = range) => {
+  const go = (next: { id: string; slot: number }[], nextRange: Range = range, nextRef: string | undefined = reference) => {
     const q = new URLSearchParams();
     if (next.length) q.set("ids", next.map((c) => `${c.id}~${c.slot}`).join(","));
     q.set("range", nextRange);
+    if (nextRef && next.some((c) => c.id === nextRef)) q.set("ref", nextRef);
     router.replace(`${pathname}?${q.toString()}`, { scroll: false });
   };
   const add = (id: string) => {
@@ -131,7 +133,13 @@ function Body({ all }: { all: Summary[] }) {
             ))}
           </div>
           {chosen.length ? (
-            <Result key={`${chosen.map((c) => c.id).join(",")}|${range}`} chosen={chosen} from={fromDate(range)} />
+            <Result
+              key={`${chosen.map((c) => c.id).join(",")}|${range}|${reference ?? ""}`}
+              chosen={chosen}
+              from={fromDate(range)}
+              reference={reference}
+              onReference={(id) => go(chosen, range, id)}
+            />
           ) : (
             <EmptyState title="Pick two or more series" className="py-10">
               Choose series on the left, or start from one of the sets above.
@@ -185,9 +193,17 @@ function Picker({ all, chosen, onAdd }: { all: Summary[]; chosen: string[]; onAd
   );
 }
 
-function Result({ chosen, from }: { chosen: { id: string; slot: number }[]; from: string | undefined }) {
+function Result({ chosen, from, reference, onReference }: {
+  chosen: { id: string; slot: number }[];
+  from: string | undefined;
+  reference: string | undefined;
+  onReference: (id: string) => void;
+}) {
   const [picked, setScale] = useState<"linear" | "log" | null>(null);
-  const data = useResource(() => api.GET("/api/v1/compare", { params: { query: { ids: chosen.map((c) => c.id), from } } }));
+  const [show, setShow] = useState<"pct" | "index">("pct");
+  const data = useResource(() =>
+    api.GET("/api/v1/compare", { params: { query: { ids: chosen.map((c) => c.id), from, reference } } }),
+  );
   return (
     <ResourceView resource={data} rows={6}>
       {(e) => {
@@ -212,18 +228,31 @@ function Result({ chosen, from }: { chosen: { id: string; slot: number }[]; from
             <Panel
               title={d.start ? `Change since ${formatDate(d.start)}` : "Comparison"}
               aside={
-                <Segmented
-                  label="Scale"
-                  options={[
-                    { value: "linear", label: "Linear" },
-                    { value: "log", label: "Log" },
-                  ]}
-                  value={scale}
-                  onChange={setScale}
-                />
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Segmented
+                    label="Show"
+                    options={[
+                      { value: "pct", label: "% change" },
+                      { value: "index", label: "Index" },
+                    ]}
+                    value={show}
+                    onChange={setShow}
+                  />
+                  <Segmented
+                    label="Scale"
+                    options={[
+                      { value: "linear", label: "Linear" },
+                      { value: "log", label: "Log" },
+                    ]}
+                    value={scale}
+                    onChange={setScale}
+                  />
+                </div>
               }
             >
-              {lines.length ? <CompareChart lines={lines} baseLabel={d.start ? formatDate(d.start) : "start"} log={scale === "log"} /> : null}
+              {lines.length ? (
+                <CompareChart lines={lines} baseLabel={d.start ? formatDate(d.start) : "start"} log={scale === "log"} mode={show} />
+              ) : null}
               {wide && picked === null ? <p className="mt-2 text-xs text-faint">Shown on a log scale because one series moved far enough to flatten the others on a linear one; equal distances are equal percentage moves.</p> : null}
               {skipped.map((s) => (
                 <p key={s.series.id} className="mt-2 text-sm text-warn">
@@ -233,6 +262,9 @@ function Result({ chosen, from }: { chosen: { id: string; slot: number }[]; from
               <p className="mt-2 text-xs text-faint">{d.basis}</p>
               {e.meta.is_demo ? <p className="mt-1 text-xs text-faint">Includes DEMO data, which is illustrative only.</p> : null}
             </Panel>
+            {ok.length >= 2 && d.reference_id ? (
+              <MovedTogether d={d} slot={slot} onReference={onReference} />
+            ) : null}
             <Panel title="Values">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -288,3 +320,104 @@ function Result({ chosen, from }: { chosen: { id: string; slot: number }[]; from
 }
 
 const num = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: Math.abs(v) >= 100 ? 1 : 2 });
+
+const pct = (v: number, digits = 1) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(digits)}%`;
+
+/** How each series moved with a reference (the first, or the one picked): correlation with its
+ * interval, the average move per +10% of the reference, and what it did in the reference's
+ * biggest up and down periods. Statistical only; the sentences come from the API. */
+function MovedTogether({ d, slot, onReference }: {
+  d: Schemas["Comparison"];
+  slot: Record<string, number>;
+  onReference: (id: string) => void;
+}) {
+  const ok = d.series.filter((s) => s.status === "ok");
+  const ref = ok.find((s) => s.series.id === d.reference_id)!;
+  const refName = ref.series.name;
+  const swatch = (id: string) => (
+    <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: `var(--series-${slot[id] ?? 1}, ${SLOT_FALLBACK[(slot[id] ?? 1) - 1]})` }} />
+  );
+  return (
+    <Panel
+      title="How they moved together"
+      aside={
+        <label className="flex items-center gap-2 text-xs text-muted">
+          Compared with
+          <select
+            value={d.reference_id ?? ""}
+            onChange={(ev) => onReference(ev.target.value)}
+            className="h-7 max-w-[14rem] truncate rounded-control border border-border-control bg-surface px-2 text-sm text-text"
+          >
+            {ok.map((s) => (
+              <option key={s.series.id} value={s.series.id}>
+                {s.series.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      }
+    >
+      <ul className="divide-y divide-border">
+        {d.co_movement.map((m) => {
+          const unit = m.frequency === "monthly" ? "month" : "week";
+          return (
+            <li key={m.series_id} className="py-3 first:pt-0 last:pb-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <span className="flex min-w-0 items-center gap-2 font-medium text-text">
+                  {swatch(m.series_id)}
+                  <span className="truncate">{m.name}</span>
+                </span>
+                {m.status === "ok" ? (
+                  <span className="num text-sm text-muted">
+                    r = {m.r_pearson! >= 0 ? "+" : "−"}
+                    {Math.abs(m.r_pearson!).toFixed(2)}
+                    <span className="text-faint">
+                      {" "}
+                      (95%: {m.ci_low!.toFixed(2)} to {m.ci_high!.toFixed(2)}) · {m.n} {unit}s
+                    </span>
+                  </span>
+                ) : null}
+              </div>
+              {m.status !== "ok" ? (
+                <p className="mt-1 text-sm text-faint">{m.reason}</p>
+              ) : (
+                <>
+                  <p className="mt-1 text-sm text-muted">{m.sentence}</p>
+                  {m.per_10pct != null ? (
+                    <dl className="mt-2 grid gap-2 sm:grid-cols-3">
+                      <Fact label={`Per +10% ${unit} in ${refName}`}>
+                        {pct(m.per_10pct)} <span className="text-faint">on average</span>
+                      </Fact>
+                      {m.when_up ? (
+                        <Fact label={`${refName}'s ${m.when_up.periods} biggest up ${unit}s (avg ${pct(m.when_up.reference_avg_pct)})`}>
+                          {pct(m.when_up.other_avg_pct, 2)} <span className="text-faint">avg</span>
+                        </Fact>
+                      ) : null}
+                      {m.when_down ? (
+                        <Fact label={`${refName}'s ${m.when_down.periods} biggest down ${unit}s (avg ${pct(m.when_down.reference_avg_pct)})`}>
+                          {pct(m.when_down.other_avg_pct, 2)} <span className="text-faint">avg</span>
+                        </Fact>
+                      ) : null}
+                    </dl>
+                  ) : (
+                    <p className="mt-1 text-xs text-faint">Average % moves are shown only when both are prices or indices.</p>
+                  )}
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 text-xs text-faint">{d.co_movement_method} A statistical association in past data; it does not show that one causes the other, and it may not hold in future.</p>
+    </Panel>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-control bg-surface-2 px-2.5 py-2">
+      <dt className="text-xs text-faint">{label}</dt>
+      <dd className="num mt-0.5 text-base text-text">{children}</dd>
+    </div>
+  );
+}

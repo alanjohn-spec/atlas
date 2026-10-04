@@ -360,7 +360,8 @@ export interface paths {
         };
         /**
          * Compare
-         * @description Several series on one axis: each rebased to 100 at a common start.
+         * @description Several series on one axis, each rebased to 100 at a common start, and how each moved
+         *     with the reference series (the first, unless `reference` names another).
          */
         get: operations["compare_api_v1_compare_get"];
         put?: never;
@@ -1342,6 +1343,58 @@ export interface components {
             /** Signals */
             signals: components["schemas"]["SignalCard"][];
         };
+        /**
+         * CoMovement
+         * @description How one series moved with the reference over the comparison window. STATISTICAL only:
+         *     the sentence comes from the wording policy, never "impact" or "causes".
+         */
+        CoMovement: {
+            /** Ci High */
+            ci_high?: number | null;
+            /** Ci Low */
+            ci_low?: number | null;
+            /** Clear */
+            clear?: boolean | null;
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "daily" | "weekly" | "monthly";
+            /**
+             * N
+             * @default 0
+             */
+            n: number;
+            /**
+             * N Effective
+             * @default 0
+             */
+            n_effective: number;
+            /** Name */
+            name: string;
+            /** Per 10Pct */
+            per_10pct?: number | null;
+            /** R Pearson */
+            r_pearson?: number | null;
+            /** R Spearman */
+            r_spearman?: number | null;
+            /** Reason */
+            reason?: string | null;
+            /** Sentence */
+            sentence?: string | null;
+            /**
+             * Series Id
+             * Format: uuid
+             */
+            series_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "insufficient";
+            when_down?: components["schemas"]["TailMove"] | null;
+            when_up?: components["schemas"]["TailMove"] | null;
+        };
         /** CommodityInfo */
         CommodityInfo: {
             /** Canonical Unit */
@@ -1412,8 +1465,20 @@ export interface components {
         Comparison: {
             /** Basis */
             basis: string;
+            /**
+             * Co Movement
+             * @default []
+             */
+            co_movement: components["schemas"]["CoMovement"][];
+            /**
+             * Co Movement Method
+             * @default
+             */
+            co_movement_method: string;
             /** End */
             end: string | null;
+            /** Reference Id */
+            reference_id?: string | null;
             /** Series */
             series: components["schemas"]["ComparedSeries"][];
             /** Start */
@@ -2989,6 +3054,18 @@ export interface components {
          * @enum {string}
          */
         Status: "fresh" | "late" | "stale" | "failed" | "never_loaded";
+        /**
+         * TailMove
+         * @description What the other series did in the reference's biggest moves of one direction.
+         */
+        TailMove: {
+            /** Other Avg Pct */
+            other_avg_pct: number;
+            /** Periods */
+            periods: number;
+            /** Reference Avg Pct */
+            reference_avg_pct: number;
+        };
         /** ToolCallLog */
         ToolCallLog: {
             /** Args */
@@ -3720,6 +3797,7 @@ export interface operations {
                 ids: string[];
                 from?: string | null;
                 to?: string | null;
+                reference?: string | null;
             };
             header?: never;
             path?: never;

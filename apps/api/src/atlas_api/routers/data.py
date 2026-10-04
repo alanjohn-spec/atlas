@@ -59,9 +59,11 @@ async def compare(
     ids: Annotated[list[UUID], Query(min_length=1, max_length=comparing.MAX_SERIES)],
     start: Annotated[date | None, Query(alias="from")] = None,
     end: Annotated[date | None, Query(alias="to")] = None,
+    reference: UUID | None = None,
 ) -> Envelope[comparing.Comparison]:
-    """Several series on one axis: each rebased to 100 at a common start."""
-    return await comparing.compare(db, ids, start=start, end=end)
+    """Several series on one axis, each rebased to 100 at a common start, and how each moved
+    with the reference series (the first, unless `reference` names another)."""
+    return await comparing.compare(db, ids, start=start, end=end, reference=reference)
 
 
 @router.get("/series/{series_id}/related")
