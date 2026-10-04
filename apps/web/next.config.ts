@@ -27,6 +27,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // scripts/share.sh builds a second copy (pointed at the shared API) into its own folder.
+  distDir: process.env.ATLAS_NEXT_DIST ?? ".next",
   // This app has its own lockfile; don't let Next infer a workspace root above the repo.
   turbopack: { root: process.cwd() },
   poweredByHeader: false,

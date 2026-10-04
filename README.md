@@ -110,3 +110,11 @@ infra/               Docker and database bootstrap
 ## Licence
 
 Proprietary. © 2026 Alan John. All rights reserved.
+
+## Sharing the running app (temporary link)
+
+`scripts/share.sh` opens a Cloudflare quick tunnel (`https://….trycloudflare.com`) to a
+separate, locked-down copy of ATLAS on ports 8101/3101: `ATLAS_ENV=staging`, developer login
+off, Secure cookies, a fresh session secret, Google sign-in for the allowlist only. Add the
+printed redirect URI to the Google OAuth client (the quick-tunnel URL changes each run).
+Requires `brew install cloudflared`. Ctrl-C stops it.
