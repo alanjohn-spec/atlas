@@ -33,7 +33,9 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    on the Explore map (operator-only), 84 daily series, 237,468 values; Hormuz verified against
    PortWatch (closure from 1 March 2026).
 2. PortWatch **disruptions** database as dated events on the map.
-3. PortWatch **port** daily tanker volumes for the main oil ports.
+3. PortWatch **ports**. **Done 2026-10-05 (positions and shares)**: 789 ports with at least 100
+   tanker calls (data/routes/ports.yaml, scripts/generate_ports.py), each with its share of its
+   country's seaborne imports and exports. Daily per-port volumes are still to load.
 4. **Global assets with owners** from Global Energy Monitor (refineries, terminals, pipelines,
    LNG), replacing the hand-entered 27.
 5. **JODI to every country it covers**; EIA international data for the countries JODI lacks
@@ -53,7 +55,11 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
 
 ### C. Routing
 11. `searoute` routing graph; route each origin-destination pair, record the chokepoints it uses,
-    and recompute with a chokepoint closed (added nautical miles and days).
+    and recompute with a chokepoint closed (added nautical miles and days). **Done 2026-10-05**:
+    atlas_core/routes/sea.py and GET /routes/sea. Vessel rules: a VLCC avoids Panama and (laden)
+    Suez. Checks: Ras Tanura->Ningbo 5,844 nm via Hormuz then Malacca; Malacca closed +625 nm via
+    Sunda; Ras Tanura->Kochi passes only Hormuz (no sea route if Hormuz closes); US Gulf->Ningbo
+    by VLCC round the Cape, about 50 days.
 12. Flows: EIA company-level imports (US), PPAC (India), UN Comtrade (needs a free key) elsewhere.
 
 ### D. Graph and engine

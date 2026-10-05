@@ -7,6 +7,7 @@ atlas seed reference     licences, sources, types, units, commodities, metrics
 atlas seed geography     Natural Earth countries and first-level divisions
 atlas seed facilities    real facilities with Wikidata locations (data/facilities/facilities.yaml)
 atlas seed chokepoints   IMF PortWatch maritime chokepoints (data/routes/chokepoints.yaml)
+atlas seed ports         IMF PortWatch oil and gas ports (data/routes/ports.yaml)
 atlas seed companies     listed companies on the causation paths (data/companies/companies.yaml)
 atlas seed causal        the curated causal rule set (data/causal/rules.yaml)
 atlas seed demo          the labelled DEMO facilities (data/demo/facilities.yaml)
@@ -38,6 +39,7 @@ from atlas_core.ontology.companies import load_companies, read_companies
 from atlas_core.ontology.demo import load_demo, load_demo_events, read_demo, read_events
 from atlas_core.ontology.facilities import load_facilities, read_facilities
 from atlas_core.ontology.geography import load_geography
+from atlas_core.ontology.ports import load_ports, read_ports
 from atlas_core.ontology.reference import load as load_reference
 from atlas_core.ontology.seed_reference import seed_reference
 from atlas_core.pipelines.framework.contracts import RunMode
@@ -57,6 +59,7 @@ DEMO_FILE = REPO / "data" / "demo" / "facilities.yaml"
 EVENTS_FILE = REPO / "data" / "demo" / "events.yaml"
 FACILITIES_FILE = REPO / "data" / "facilities" / "facilities.yaml"
 CHOKEPOINTS_FILE = REPO / "data" / "routes" / "chokepoints.yaml"
+PORTS_FILE = REPO / "data" / "routes" / "ports.yaml"
 COMPANIES_FILE = REPO / "data" / "companies" / "companies.yaml"
 
 
@@ -65,7 +68,16 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
         raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
     database = Database(settings.worker_database_url)
     steps = (
-        ["reference", "geography", "facilities", "chokepoints", "companies", "causal", "demo"]
+        [
+            "reference",
+            "geography",
+            "facilities",
+            "chokepoints",
+            "ports",
+            "companies",
+            "causal",
+            "demo",
+        ]
         if target == "all"
         else [target]
     )
@@ -81,6 +93,8 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     results[step] = await load_facilities(db, read_facilities(FACILITIES_FILE))
                 elif step == "chokepoints":
                     results[step] = await load_chokepoints(db, read_chokepoints(CHOKEPOINTS_FILE))
+                elif step == "ports":
+                    results[step] = await load_ports(db, read_ports(PORTS_FILE))
                 elif step == "companies":
                     results[step] = await load_companies(db, read_companies(COMPANIES_FILE))
                 elif step == "causal":
@@ -280,6 +294,7 @@ def main(argv: list[str] | None = None) -> int:
             "geography",
             "facilities",
             "chokepoints",
+            "ports",
             "companies",
             "causal",
             "demo",

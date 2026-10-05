@@ -821,6 +821,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/routes/sea": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sea Route
+         * @description The sea route between two places, the chokepoints it passes, and, with chokepoints
+         *     closed, the detour (added distance and days) or that no sea route avoids them.
+         */
+        get: operations["sea_route_api_v1_routes_sea_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/search": {
         parameters: {
             query?: never;
@@ -1784,6 +1805,11 @@ export interface components {
             data: components["schemas"]["MarketSensitivity"];
             meta: components["schemas"]["DataMeta"];
         };
+        /** Envelope[SeaRouteOut] */
+        Envelope_SeaRouteOut_: {
+            data: components["schemas"]["SeaRouteOut"];
+            meta: components["schemas"]["DataMeta"];
+        };
         /** Envelope[SeriesData] */
         Envelope_SeriesData_: {
             data: components["schemas"]["SeriesData"];
@@ -2097,6 +2123,20 @@ export interface components {
             target_id: string;
             /** Unit */
             unit?: string | null;
+        };
+        /** Leg */
+        Leg: {
+            /** Days */
+            days: number;
+            /** Distance Nm */
+            distance_nm: number;
+            /** Passages */
+            passages: components["schemas"]["Place"][];
+            /** Path */
+            path: [
+                number,
+                number
+            ][];
         };
         /** LicenceRow */
         LicenceRow: {
@@ -2534,6 +2574,18 @@ export interface components {
             /** Visible To Customers */
             visible_to_customers: boolean;
         };
+        /** Place */
+        Place: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Type */
+            type: string;
+        };
         /**
          * PlanEntitlements
          * @description Validated shape of `plans.entitlements`. `None` means unlimited.
@@ -2916,6 +2968,32 @@ export interface components {
             saved: boolean;
             /** Title */
             title?: string | null;
+        };
+        /** SeaRouteOut */
+        SeaRouteOut: {
+            /** Added Days */
+            added_days: number | null;
+            /** Added Nm */
+            added_nm: number | null;
+            /** Affected */
+            affected: boolean;
+            /** Closed */
+            closed: components["schemas"]["Place"][];
+            destination: components["schemas"]["Place"];
+            /** Knots */
+            knots: number;
+            normal: components["schemas"]["Leg"] | null;
+            /** Note */
+            note: string;
+            origin: components["schemas"]["Place"];
+            rerouted: components["schemas"]["Leg"] | null;
+            /**
+             * Vessel
+             * @enum {string}
+             */
+            vessel: "vlcc" | "suezmax" | "aframax" | "product_tanker" | "lng_carrier";
+            /** Vessel Name */
+            vessel_name: string;
         };
         /** Segment */
         Segment: {
@@ -4723,6 +4801,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    sea_route_api_v1_routes_sea_get: {
+        parameters: {
+            query: {
+                /** @description Port or other place entity id */
+                from: string;
+                /** @description Port or other place entity id */
+                to: string;
+                /** @description Chokepoint entity ids to close */
+                closed?: string[] | null;
+                vessel?: "vlcc" | "suezmax" | "aframax" | "product_tanker" | "lng_carrier";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_SeaRouteOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

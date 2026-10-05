@@ -1842,6 +1842,22 @@
         "title": "Envelope[MarketSensitivity]",
         "type": "object"
       },
+      "Envelope_SeaRouteOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SeaRouteOut"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[SeaRouteOut]",
+        "type": "object"
+      },
       "Envelope_SeriesData_": {
         "properties": {
           "data": {
@@ -2696,6 +2712,50 @@
           "detail"
         ],
         "title": "ItemOut",
+        "type": "object"
+      },
+      "Leg": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "number"
+          },
+          "distance_nm": {
+            "title": "Distance Nm",
+            "type": "number"
+          },
+          "passages": {
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "title": "Passages",
+            "type": "array"
+          },
+          "path": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Path",
+            "type": "array"
+          }
+        },
+        "required": [
+          "distance_nm",
+          "days",
+          "passages",
+          "path"
+        ],
+        "title": "Leg",
         "type": "object"
       },
       "LicenceRow": {
@@ -3957,6 +4017,30 @@
         "title": "PipelineAdminRow",
         "type": "object"
       },
+      "Place": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type"
+        ],
+        "title": "Place",
+        "type": "object"
+      },
       "PlanEntitlements": {
         "additionalProperties": false,
         "description": "Validated shape of `plans.entitlements`. `None` means unlimited.",
@@ -4997,6 +5081,108 @@
           "saved"
         ],
         "title": "SaveBody",
+        "type": "object"
+      },
+      "SeaRouteOut": {
+        "properties": {
+          "added_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added Days"
+          },
+          "added_nm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added Nm"
+          },
+          "affected": {
+            "title": "Affected",
+            "type": "boolean"
+          },
+          "closed": {
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "title": "Closed",
+            "type": "array"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "knots": {
+            "title": "Knots",
+            "type": "number"
+          },
+          "normal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Leg"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "rerouted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Leg"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vessel": {
+            "enum": [
+              "vlcc",
+              "suezmax",
+              "aframax",
+              "product_tanker",
+              "lng_carrier"
+            ],
+            "title": "Vessel",
+            "type": "string"
+          },
+          "vessel_name": {
+            "title": "Vessel Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "vessel",
+          "vessel_name",
+          "knots",
+          "closed",
+          "normal",
+          "rerouted",
+          "affected",
+          "added_nm",
+          "added_days",
+          "note"
+        ],
+        "title": "SeaRouteOut",
         "type": "object"
       },
       "Segment": {
@@ -8157,6 +8343,104 @@
         "summary": "Ready",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/routes/sea": {
+      "get": {
+        "description": "The sea route between two places, the chokepoints it passes, and, with chokepoints\nclosed, the detour (added distance and days) or that no sea route avoids them.",
+        "operationId": "sea_route_api_v1_routes_sea_get",
+        "parameters": [
+          {
+            "description": "Port or other place entity id",
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "description": "Port or other place entity id",
+              "format": "uuid",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Port or other place entity id",
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "description": "Port or other place entity id",
+              "format": "uuid",
+              "title": "To",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Chokepoint entity ids to close",
+            "in": "query",
+            "name": "closed",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 6,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chokepoint entity ids to close",
+              "title": "Closed"
+            }
+          },
+          {
+            "in": "query",
+            "name": "vessel",
+            "required": false,
+            "schema": {
+              "default": "vlcc",
+              "enum": [
+                "vlcc",
+                "suezmax",
+                "aframax",
+                "product_tanker",
+                "lng_carrier"
+              ],
+              "title": "Vessel",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SeaRouteOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sea Route",
+        "tags": [
+          "world"
         ]
       }
     },

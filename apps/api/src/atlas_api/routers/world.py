@@ -21,6 +21,8 @@ from atlas_core.ontology import service
 from atlas_core.ontology.service import EntityDetail, EntityHit, MapLayer, NearbyHit
 from atlas_core.ontology.units import registry
 from atlas_core.provenance import Envelope
+from atlas_core.routes import service as routes
+from atlas_core.routes.sea import VesselClass
 
 router = APIRouter(tags=["world"])
 DataRead = Annotated[Principal, Depends(requires(Permission.DATA_READ))]
@@ -117,6 +119,22 @@ async def map_countries(
 ) -> Envelope[country_measures.CountryMeasure]:
     """A country data layer: one value per country for a measure, year and span."""
     return await country_measures.country_measure(db, measure, years=years, year=year)
+
+
+@router.get("/routes/sea")
+async def sea_route(
+    db: DB,
+    _: DataRead,
+    origin: Annotated[UUID, Query(alias="from", description="Port or other place entity id")],
+    destination: Annotated[UUID, Query(alias="to", description="Port or other place entity id")],
+    closed: Annotated[
+        list[UUID] | None, Query(description="Chokepoint entity ids to close", max_length=6)
+    ] = None,
+    vessel: VesselClass = "vlcc",
+) -> Envelope[routes.SeaRouteOut]:
+    """The sea route between two places, the chokepoints it passes, and, with chokepoints
+    closed, the detour (added distance and days) or that no sea route avoids them."""
+    return await routes.sea_route(db, origin, destination, closed=closed or [], vessel=vessel)
 
 
 @router.get("/map/layers")
