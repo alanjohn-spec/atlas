@@ -15,6 +15,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable
 from datetime import date, datetime
 from typing import Any, Literal
@@ -110,19 +111,39 @@ class SeriesImpact(_Out):
 
 
 async def seed(db: AsyncSession, rules: RuleSet) -> dict[str, int]:
+    unbound: list[str] = []
     for n in rules.nodes:
+        entity_id = None
+        if n.entity is not None:
+            entity_id = await db.scalar(
+                text("SELECT entity_id FROM entity_external_ids WHERE scheme = :s AND value = :v"),
+                {"s": n.entity.scheme, "v": n.entity.value},
+            )
+            if entity_id is None:
+                unbound.append(n.id)  # the entity's dataset is not loaded here; link later
         await db.execute(
             text(
                 """
                 INSERT INTO causal_nodes (id, name, kind, country, metric_ids, commodity_keys,
-                  description)
-                VALUES (:id, :name, :kind, :country, :metrics, :commodities, :description)
+                  description, entity_id)
+                VALUES (:id, :name, :kind, :country, :metrics, :commodities, :description,
+                  :entity_id)
                 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, kind = EXCLUDED.kind,
                   country = EXCLUDED.country, metric_ids = EXCLUDED.metric_ids,
-                  commodity_keys = EXCLUDED.commodity_keys, description = EXCLUDED.description
+                  commodity_keys = EXCLUDED.commodity_keys, description = EXCLUDED.description,
+                  entity_id = EXCLUDED.entity_id
                 """
             ),
-            {**n.model_dump(), "metrics": n.metrics, "commodities": n.commodities},
+            {
+                "id": n.id,
+                "name": n.name,
+                "kind": n.kind,
+                "country": n.country,
+                "description": n.description,
+                "metrics": n.metrics,
+                "commodities": n.commodities,
+                "entity_id": entity_id,
+            },
         )
     for ev in rules.evidence:
         await db.execute(
@@ -149,16 +170,17 @@ async def seed(db: AsyncSession, rules: RuleSet) -> dict[str, int]:
                 """
                 INSERT INTO causal_edges (id, from_node, to_node, relationship_class, sign,
                   lag_days_min, lag_days_max, strength, scope, confidence, methodology,
-                  valid_from, valid_to, rules_version)
+                  valid_from, valid_to, rules_version, edge_type, params)
                 VALUES (:id, :f, :t, :cls, :sign, :lo, :hi, :strength, :scope, :conf, :method,
-                  :vf, :vt, :version)
+                  :vf, :vt, :version, :etype, CAST(:params AS jsonb))
                 ON CONFLICT (id) DO UPDATE SET from_node = EXCLUDED.from_node,
                   to_node = EXCLUDED.to_node, relationship_class = EXCLUDED.relationship_class,
                   sign = EXCLUDED.sign, lag_days_min = EXCLUDED.lag_days_min,
                   lag_days_max = EXCLUDED.lag_days_max, strength = EXCLUDED.strength,
                   scope = EXCLUDED.scope, confidence = EXCLUDED.confidence,
                   methodology = EXCLUDED.methodology, valid_from = EXCLUDED.valid_from,
-                  valid_to = EXCLUDED.valid_to, rules_version = EXCLUDED.rules_version
+                  valid_to = EXCLUDED.valid_to, rules_version = EXCLUDED.rules_version,
+                  edge_type = EXCLUDED.edge_type, params = EXCLUDED.params
                 """
             ),
             {
@@ -176,6 +198,8 @@ async def seed(db: AsyncSession, rules: RuleSet) -> dict[str, int]:
                 "vf": e.valid_from,
                 "vt": e.valid_to,
                 "version": rules.version,
+                "etype": e.type,
+                "params": json.dumps({k: v.model_dump() for k, v in e.params.items()}),
             },
         )
         await db.execute(text("DELETE FROM causal_edge_evidence WHERE edge_id = :e"), {"e": e.id})
@@ -200,7 +224,12 @@ async def seed(db: AsyncSession, rules: RuleSet) -> dict[str, int]:
         ),
         {"k": [ev.id for ev in rules.evidence]},
     )
-    return {"nodes": len(rules.nodes), "edges": len(rules.edges), "evidence": len(rules.evidence)}
+    return {
+        "nodes": len(rules.nodes),
+        "edges": len(rules.edges),
+        "evidence": len(rules.evidence),
+        "nodes_without_entity": len(unbound),
+    }
 
 
 async def record_checks(db: AsyncSession, checks: Iterable[QuoteCheck]) -> None:

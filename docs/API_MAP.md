@@ -92,6 +92,7 @@ and only rows from visible sources are returned.
 | Method and path | Permission | Notes |
 |---|---|---|
 | `GET /signals?region=both\|us\|in&commodity=all\|crude\|products\|gas&range=7d\|30d\|90d\|1y&limit=` | `data:read` | Ranked by severity × metric importance × recency × confidence; latest signal per series; related signals grouped into clusters |
+| `GET /impact/scenario?closed=&closure=&brent=&observed_loss=` | `data:read` | A chokepoint closure (`hormuz`, `bab_el_mandeb`) propagated through the published, cited edges: oil lost, world crude price, India retail diesel (gated) and Kerala exposures, each a 10th-90th percentile range from 2,000 draws, with the edges and evidence used. `closure` 0-1; `brent` the starting price (latest real EIA Brent if unset, never DEMO); `observed_loss` replays a past event with the loss that happened. 422 for closures the engine has no supply model for. |
 | `GET /impact/graph` | `data:read` | Curated factors and published (evidenced) edges with class, sign, lag, wording, evidence and last quote check |
 | `GET /impact/nodes/{id}/chains?direction=downstream\|upstream&depth=` | `data:read` | Ordered chains, depth ≤ 3, cycle-protected |
 | `GET /series/{id}/impact` | `data:read` | The series' factors, what it may affect and what may drive it |

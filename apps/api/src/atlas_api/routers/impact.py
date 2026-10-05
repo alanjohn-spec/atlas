@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, Query
 
 from atlas_api.deps import DB, requires
 from atlas_core.accounts.policy import Permission, Principal
-from atlas_core.causal import service
+from atlas_core.causal import scenario_service, service
 from atlas_core.causal.service import Chain, ImpactGraph, SeriesImpact
 
 router = APIRouter(tags=["impact"])
@@ -41,3 +41,31 @@ async def node_chains(
 async def series_impact(db: DB, _: DataRead, series_id: UUID) -> SeriesImpact:
     """What this series may affect, and what may be driving it, through curated edges only."""
     return await service.for_series(db, series_id)
+
+
+@router.get("/impact/scenario")
+async def impact_scenario(
+    db: DB,
+    _: DataRead,
+    closed: Annotated[
+        list[Literal["hormuz", "bab_el_mandeb"]],
+        Query(min_length=1, description="Chokepoints shut"),
+    ],
+    closure: Annotated[float, Query(gt=0, le=1, description="Share of normal flow stopped")] = 1.0,
+    brent: Annotated[
+        float | None, Query(gt=0, le=1000, description="Starting Brent, $/b; latest if unset")
+    ] = None,
+    observed_loss: Annotated[
+        float | None, Query(ge=0, le=50, description="Replay: the loss that happened, million b/d")
+    ] = None,
+) -> scenario_service.ScenarioOut:
+    """A chokepoint closure propagated through the curated, cited edges: oil lost, the world
+    price, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile
+    range with the edges and evidence it used. Statistical links are never used."""
+    return await scenario_service.scenario(
+        db,
+        closed=list(closed),
+        closure_share=closure,
+        base_brent_usd=brent,
+        observed_loss_mbd=observed_loss,
+    )

@@ -525,6 +525,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/impact/scenario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Impact Scenario
+         * @description A chokepoint closure propagated through the curated, cited edges: oil lost, the world
+         *     price, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile
+         *     range with the edges and evidence it used. Statistical links are never used.
+         */
+        get: operations["impact_scenario_api_v1_impact_scenario_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/investigations": {
         parameters: {
             query?: never;
@@ -1999,6 +2021,19 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** EvidenceRef */
+        EvidenceRef: {
+            /** Id */
+            id: string;
+            /** Last Check Ok */
+            last_check_ok: boolean | null;
+            /** Publisher */
+            publisher: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2738,6 +2773,20 @@ export interface components {
             /** Job Id */
             job_id: number;
         };
+        /**
+         * Range
+         * @description 10th, 50th and 90th percentiles of the draws.
+         */
+        Range: {
+            /** P10 */
+            p10: number;
+            /** P50 */
+            p50: number;
+            /** P90 */
+            p90: number;
+            /** Unit */
+            unit: string;
+        };
         /** RelatedSeries */
         RelatedSeries: {
             /** Alignment */
@@ -3010,6 +3059,27 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** ScenarioOut */
+        ScenarioOut: {
+            /** Base Brent Date */
+            base_brent_date: string | null;
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceRef"][];
+            result: components["schemas"]["ScenarioResult"];
+        };
+        /** ScenarioResult */
+        ScenarioResult: {
+            /** Assumptions */
+            assumptions: string[];
+            /** Base Brent Usd */
+            base_brent_usd: number;
+            /** Closed */
+            closed: string[];
+            /** Closure Share */
+            closure_share: number;
+            /** Steps */
+            steps: components["schemas"]["Step"][];
+        };
         /** SeaRouteOut */
         SeaRouteOut: {
             /** Added Days */
@@ -3249,6 +3319,33 @@ export interface components {
          * @enum {string}
          */
         Status: "fresh" | "late" | "stale" | "failed" | "never_loaded";
+        /**
+         * Step
+         * @description One stage's result, with the edges and evidence it used.
+         */
+        Step: {
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
+            /** Edges */
+            edges: string[];
+            /** Evidence */
+            evidence: string[];
+            /** Explanation */
+            explanation: string;
+            /** Label */
+            label: string;
+            /** Node */
+            node: string;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "physical" | "market" | "exposure" | "consumer";
+            value: components["schemas"]["Range"] | null;
+        };
         /**
          * TailMove
          * @description What the other series did in the reference's biggest moves of one direction.
@@ -4255,6 +4352,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Chain"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    impact_scenario_api_v1_impact_scenario_get: {
+        parameters: {
+            query: {
+                /** @description Chokepoints shut */
+                closed: ("hormuz" | "bab_el_mandeb")[];
+                /** @description Share of normal flow stopped */
+                closure?: number;
+                /** @description Starting Brent, $/b; latest if unset */
+                brent?: number | null;
+                /** @description Replay: the loss that happened, million b/d */
+                observed_loss?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioOut"];
                 };
             };
             /** @description Validation Error */

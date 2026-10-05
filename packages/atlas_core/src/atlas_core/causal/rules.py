@@ -34,11 +34,52 @@ class Evidence(_Strict):
     quotes: list[str] = Field(min_length=1)
 
 
+NodeKind = Literal[
+    "price", "stock", "flow", "concept", "event", "place", "asset", "company", "consumer", "gate"
+]
+EdgeType = Literal[
+    "influences",
+    "supplies",
+    "transits",
+    "stores",
+    "prices_into",
+    "gated_by",
+    "exposes",
+    "substitutes_for",
+    "grade_compatible",
+]
+
+
+class EntityRef(_Strict):
+    """The map entity a node stands for, by external id (e.g. portwatch chokepoint6)."""
+
+    scheme: str
+    value: str
+
+
+class Param(_Strict):
+    """A magnitude the propagation engine uses, as a range from a cited source. `low` and `high`
+    are the plausible bounds, not a confidence interval unless the note says so."""
+
+    low: float
+    high: float
+    unit: str  # e.g. "ratio", "% per 1% of world supply", "days", "mb/d", "share"
+    evidence: str  # evidence id the range comes from
+    note: str = ""
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Param:
+        if self.low > self.high:
+            raise ValueError("a range needs low <= high")
+        return self
+
+
 class Node(_Strict):
     id: str
     name: str
-    kind: Literal["price", "stock", "flow", "concept", "event"]
+    kind: NodeKind
     country: str | None = None
+    entity: EntityRef | None = None
     metrics: list[str] = Field(default_factory=list)
     commodities: list[str] = Field(default_factory=list)  # limit to these commodity keys
     description: str | None = None
@@ -56,6 +97,8 @@ class Edge(_Strict):
     confidence: Confidence
     methodology: str
     evidence: list[str] = Field(min_length=1)  # no evidence, no edge
+    type: EdgeType = "influences"
+    params: dict[str, Param] = Field(default_factory=dict)
     valid_from: date | None = None
     valid_to: date | None = None
 
@@ -98,6 +141,9 @@ class RuleSet(_Strict):
             missing = [x for x in e.evidence if x not in evidence]
             if missing:
                 raise ValueError(f"{e.id}: unknown evidence {missing}")
+            for name, p in e.params.items():
+                if p.evidence not in e.evidence:
+                    raise ValueError(f"{e.id}: parameter {name} cites evidence the edge does not")
             if (e.from_, e.to) in pairs:
                 raise ValueError(f"{e.id}: a second edge between the same two nodes")
             pairs.add((e.from_, e.to))

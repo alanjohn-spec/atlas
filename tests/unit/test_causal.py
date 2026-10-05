@@ -28,7 +28,9 @@ def raw() -> dict[str, Any]:
 
 
 def test_the_shipped_rule_set_is_within_the_spec() -> None:
-    assert 30 <= len(RULES.edges) <= 50
+    # The first spec asked for 30-50 curated links; the causation-map plan (docs/CAUSATION_PLAN.md)
+    # grows the graph slice by slice. The cap stays, so a bulk import cannot slip in uncurated.
+    assert 30 <= len(RULES.edges) <= 200
     assert all(e.evidence for e in RULES.edges)
     assert {e.cls for e in RULES.edges} <= {
         RelationshipClass.DOCUMENTED_CAUSAL,

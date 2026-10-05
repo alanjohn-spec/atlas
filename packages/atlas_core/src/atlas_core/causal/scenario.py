@@ -1,0 +1,283 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+"""Staged propagation of a chokepoint closure (causation-map plan, increment D15).
+
+Every magnitude comes from a cited parameter on a curated edge (data/causal/rules.yaml), as a
+range; the engine draws from those ranges many times and reports the 10th, 50th and 90th
+percentiles, never a single number. Stages, in order:
+
+1. Physical: oil that cannot leave = flow through the closed chokepoint x closure share, less
+   what the bypass pipelines can carry (less again if the bypass's own exit is closed).
+2. Market: the world price rises by the lost share of world supply divided by (supply elasticity
+   minus demand elasticity): both are small in the short run (Fed IFDP 1173). Inventories and
+   strategic stocks are not modelled yet, so this is the price before buffers.
+3. Exposure: the crude move reaches retail diesel through a pass-through range (IMF WP/16/254);
+   where a gate (managed retail prices) applies, the result is shown both ways: passed to the
+   pump, or held by the oil companies and the budget.
+4. Consumers: cost exposure as an elasticity (fuel share of operating cost) where the edge has
+   one; direction only (from the edge signs) where it does not.
+
+Physical shortage and price-only effects stay separate: a place whose own supply route is
+closed is flagged, which a price can never show."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from typing import Literal
+
+import numpy as np
+from pydantic import BaseModel, ConfigDict
+
+BARREL_LITRES = 158.987  # US oil barrel = 42 US gallons = 158.987 litres (definition)
+DRAWS = 2000
+
+MARKET = (
+    "Lost share of world supply divided by (supply elasticity - demand elasticity). "
+    "From ${base:.0f}/b that is ${low:.0f} to ${high:.0f}/b."
+)
+DIESEL = (
+    "Crude's rise in cents per litre times the pass-through range. India's public-sector oil "
+    "companies decide when to move pump prices, so the same amount may instead sit on their "
+    "margins or the budget for months."
+)
+FISHING = (
+    "Fuel's share of operating cost, from about 12% (small motorised boats) to about 75% "
+    "(mechanised); Kerala does not subsidise fishing diesel."
+)
+REMITTANCES = (
+    "With Hormuz shut, Gulf exporters cannot sell their oil even at a higher price; four in "
+    "five Kerala emigrants work in the Gulf and remittances are 23% of the state's output. A "
+    "closure elsewhere (e.g. Malacca) would raise Gulf revenue instead."
+)
+RUBBER = (
+    "Dearer oil makes synthetic rubber dearer, so natural rubber gains where the two "
+    "substitute (a weak, hypothesised link)."
+)
+
+
+class Param(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    low: float
+    high: float
+    unit: str
+    evidence: str
+    note: str = ""
+
+
+class Range(BaseModel):
+    """10th, 50th and 90th percentiles of the draws."""
+
+    model_config = ConfigDict(frozen=True)
+    p10: float
+    p50: float
+    p90: float
+    unit: str
+
+    @classmethod
+    def of(cls, draws: np.ndarray, unit: str, digits: int = 1) -> Range:
+        lo, mid, hi = np.percentile(draws, [10, 50, 90])
+        return cls(
+            p10=round(float(lo), digits),
+            p50=round(float(mid), digits),
+            p90=round(float(hi), digits),
+            unit=unit,
+        )
+
+
+class Step(BaseModel):
+    """One stage's result, with the edges and evidence it used."""
+
+    model_config = ConfigDict(frozen=True)
+    stage: Literal["physical", "market", "exposure", "consumer"]
+    node: str
+    label: str
+    value: Range | None  # None: direction only
+    direction: Literal["up", "down"]
+    edges: list[str]
+    evidence: list[str]
+    explanation: str
+
+
+class ScenarioResult(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    closed: list[str]
+    closure_share: float
+    base_brent_usd: float
+    steps: list[Step]
+    assumptions: list[str]
+
+
+@dataclass(frozen=True)
+class Edges:
+    """The parameters the engine reads, by edge id then parameter name."""
+
+    params: Mapping[str, Mapping[str, Param]]
+    evidence: Mapping[str, list[str]]
+
+    def get(self, edge: str, name: str) -> Param:
+        try:
+            return self.params[edge][name]
+        except KeyError as exc:
+            raise ValueError(f"the rule set has no parameter {name} on edge {edge}") from exc
+
+
+def _draw(rng: np.random.Generator, p: Param) -> np.ndarray:
+    return rng.uniform(p.low, p.high, DRAWS) if p.high > p.low else np.full(DRAWS, p.low)
+
+
+def run(
+    edges: Edges,
+    *,
+    closed: list[str],
+    closure_share: float = 1.0,
+    base_brent_usd: float,
+    observed_loss_mbd: float | None = None,
+    seed: int = 7,
+) -> ScenarioResult:
+    """Propagate closing `closed` chokepoint nodes (hormuz, bab_el_mandeb) by `closure_share`
+    (1 = fully shut). `observed_loss_mbd` replaces the physical stage with a measured loss
+    (a replay of a past event). Deterministic for a given seed."""
+    if not 0 < closure_share <= 1:
+        raise ValueError("closure_share must be in (0, 1]")
+    unknown = set(closed) - {"hormuz", "bab_el_mandeb"}
+    if unknown:
+        raise ValueError(f"the engine has no supply model for {sorted(unknown)} yet")
+    rng = np.random.default_rng(seed)
+    ev: Callable[[str], list[str]] = lambda e: list(edges.evidence.get(e, []))  # noqa: E731
+    steps: list[Step] = []
+    assumptions: list[str] = [
+        "Inventories and strategic stock releases are not modelled: prices are before buffers.",
+        "The bypass carries anywhere from none to all of its spare capacity, with equal odds.",
+    ]
+
+    # 1. Physical
+    flow = _draw(rng, edges.get("hormuz-to-gulf-exports", "flow_mbd"))
+    spare = _draw(rng, edges.get("bypass-to-gulf-exports", "spare_capacity_mbd"))
+    used = ["hormuz-to-gulf-exports", "bypass-to-gulf-exports", "gulf-exports-to-world-supply"]
+    if "bab_el_mandeb" in closed:
+        lost_share = _draw(rng, edges.get("bab-el-mandeb-to-bypass", "yanbu_exports_lost"))
+        spare = spare * (1 - lost_share * closure_share)
+        used.append("bab-el-mandeb-to-bypass")
+    lost = np.clip(flow * closure_share - spare, 0, None) if "hormuz" in closed else np.zeros(DRAWS)
+    physical_note = (
+        "Hormuz flow times the closure share, less what the Saudi and UAE pipelines can carry "
+        "around it"
+        + (
+            ", with the Red Sea exit for that bypass also under attack"
+            if "bab_el_mandeb" in closed
+            else ""
+        )
+        + "."
+    )
+    if observed_loss_mbd is not None:  # a replay: the loss that happened, not the model's
+        physical_note = "The loss that happened (EIA's estimate of shut-in Gulf production)."
+        lost = np.full(DRAWS, observed_loss_mbd)
+        used = ["gulf-exports-to-world-supply"]
+        assumptions.append(f"Replay: the observed loss of {observed_loss_mbd} million b/d is used.")
+    # EIA puts 20 million b/d at about 20% of world consumption: world ~100 million b/d.
+    world = flow / 0.20
+    share = lost / world
+    steps.append(
+        Step(
+            stage="physical",
+            node="world_oil_supply",
+            label="Oil that cannot reach the market",
+            value=Range.of(lost, "million b/d"),
+            direction="down",
+            edges=used,
+            evidence=sorted({x for e in used for x in ev(e)}),
+            explanation=physical_note,
+        )
+    )
+
+    # 2. Market
+    eta_s = _draw(rng, edges.get("world-supply-to-crude", "supply_elasticity"))
+    eta_d = _draw(rng, edges.get("world-supply-to-crude", "demand_elasticity"))
+    rise = share / (eta_s - eta_d) * 100  # % change in the crude price
+    steps.append(
+        Step(
+            stage="market",
+            node="crude_benchmarks",
+            label="World crude price (Brent)",
+            value=Range.of(rise, "%"),
+            direction="up",
+            edges=["world-supply-to-crude"],
+            evidence=ev("world-supply-to-crude"),
+            explanation=MARKET.format(
+                base=base_brent_usd,
+                low=base_brent_usd * (1 + np.percentile(rise, 10) / 100),
+                high=base_brent_usd * (1 + np.percentile(rise, 90) / 100),
+            ),
+        )
+    )
+
+    # 3. Exposure: crude -> India diesel, gated
+    crude_cents_litre = base_brent_usd * rise / 100 * 100 / BARREL_LITRES
+    pass_through = _draw(rng, edges.get("crude-to-india-diesel", "pass_through"))
+    diesel = crude_cents_litre * pass_through
+    steps.append(
+        Step(
+            stage="exposure",
+            node="india_diesel_price",
+            label="India retail diesel, if passed to the pump",
+            value=Range.of(diesel, "US cents per litre"),
+            direction="up",
+            edges=["crude-to-india-diesel", "india-gate-to-diesel"],
+            evidence=sorted(set(ev("crude-to-india-diesel")) | set(ev("india-gate-to-diesel"))),
+            explanation=DIESEL,
+        )
+    )
+
+    # 4. Consumers
+    fuel_share = _draw(rng, edges.get("india-diesel-to-kerala-fishing", "fuel_cost_share"))
+    steps.append(
+        Step(
+            stage="consumer",
+            node="kerala_fishing",
+            label="Kerala fishing boats: operating cost per 10% rise in diesel",
+            value=Range.of(fuel_share * 10, "%"),
+            direction="up",
+            edges=["india-diesel-to-kerala-fishing"],
+            evidence=ev("india-diesel-to-kerala-fishing"),
+            explanation=FISHING,
+        )
+    )
+    if "hormuz" in closed:
+        steps.append(
+            Step(
+                stage="consumer",
+                node="kerala_remittances",
+                label="Remittances to Kerala",
+                value=None,
+                direction="down",
+                edges=["gulf-exports-to-gulf-economies", "gulf-economies-to-kerala-remittances"],
+                evidence=sorted(
+                    set(ev("gulf-exports-to-gulf-economies"))
+                    | set(ev("gulf-economies-to-kerala-remittances"))
+                ),
+                explanation=REMITTANCES,
+            )
+        )
+    steps.append(
+        Step(
+            stage="consumer",
+            node="kerala_rubber_growers",
+            label="Kerala rubber growers",
+            value=None,
+            direction="up",
+            edges=["crude-to-natural-rubber", "rubber-demand-to-kerala-growers"],
+            evidence=sorted(
+                set(ev("crude-to-natural-rubber")) | set(ev("rubber-demand-to-kerala-growers"))
+            ),
+            explanation=RUBBER,
+        )
+    )
+    return ScenarioResult(
+        closed=sorted(closed),
+        closure_share=closure_share,
+        base_brent_usd=round(base_brent_usd, 2),
+        steps=steps,
+        assumptions=assumptions,
+    )

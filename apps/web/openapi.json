@@ -2367,6 +2367,46 @@
         "title": "EvidenceOut",
         "type": "object"
       },
+      "EvidenceRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "last_check_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Check Ok"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "publisher",
+          "url",
+          "last_check_ok"
+        ],
+        "title": "EvidenceRef",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -4402,6 +4442,35 @@
         "title": "Queued",
         "type": "object"
       },
+      "Range": {
+        "description": "10th, 50th and 90th percentiles of the draws.",
+        "properties": {
+          "p10": {
+            "title": "P10",
+            "type": "number"
+          },
+          "p50": {
+            "title": "P50",
+            "type": "number"
+          },
+          "p90": {
+            "title": "P90",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "p10",
+          "p50",
+          "p90",
+          "unit"
+        ],
+        "title": "Range",
+        "type": "object"
+      },
       "RelatedSeries": {
         "properties": {
           "alignment": {
@@ -5135,6 +5204,81 @@
         "title": "SaveBody",
         "type": "object"
       },
+      "ScenarioOut": {
+        "properties": {
+          "base_brent_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Brent Date"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRef"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ScenarioResult"
+          }
+        },
+        "required": [
+          "result",
+          "base_brent_date",
+          "evidence"
+        ],
+        "title": "ScenarioOut",
+        "type": "object"
+      },
+      "ScenarioResult": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "base_brent_usd": {
+            "title": "Base Brent Usd",
+            "type": "number"
+          },
+          "closed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Closed",
+            "type": "array"
+          },
+          "closure_share": {
+            "title": "Closure Share",
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "closed",
+          "closure_share",
+          "base_brent_usd",
+          "steps",
+          "assumptions"
+        ],
+        "title": "ScenarioResult",
+        "type": "object"
+      },
       "SeaRouteOut": {
         "properties": {
           "added_days": {
@@ -5864,6 +6008,77 @@
         ],
         "title": "Status",
         "type": "string"
+      },
+      "Step": {
+        "description": "One stage's result, with the edges and evidence it used.",
+        "properties": {
+          "direction": {
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "edges": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "node": {
+            "title": "Node",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "physical",
+              "market",
+              "exposure",
+              "consumer"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "stage",
+          "node",
+          "label",
+          "value",
+          "direction",
+          "edges",
+          "evidence",
+          "explanation"
+        ],
+        "title": "Step",
+        "type": "object"
       },
       "TailMove": {
         "description": "What the other series did in the reference's biggest moves of one direction.",
@@ -7574,6 +7789,113 @@
           }
         },
         "summary": "Node Chains",
+        "tags": [
+          "impact"
+        ]
+      }
+    },
+    "/api/v1/impact/scenario": {
+      "get": {
+        "description": "A chokepoint closure propagated through the curated, cited edges: oil lost, the world\nprice, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile\nrange with the edges and evidence it used. Statistical links are never used.",
+        "operationId": "impact_scenario_api_v1_impact_scenario_get",
+        "parameters": [
+          {
+            "description": "Chokepoints shut",
+            "in": "query",
+            "name": "closed",
+            "required": true,
+            "schema": {
+              "description": "Chokepoints shut",
+              "items": {
+                "enum": [
+                  "hormuz",
+                  "bab_el_mandeb"
+                ],
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Closed",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Share of normal flow stopped",
+            "in": "query",
+            "name": "closure",
+            "required": false,
+            "schema": {
+              "default": 1.0,
+              "description": "Share of normal flow stopped",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "title": "Closure",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Starting Brent, $/b; latest if unset",
+            "in": "query",
+            "name": "brent",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Starting Brent, $/b; latest if unset",
+              "title": "Brent"
+            }
+          },
+          {
+            "description": "Replay: the loss that happened, million b/d",
+            "in": "query",
+            "name": "observed_loss",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 50,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Replay: the loss that happened, million b/d",
+              "title": "Observed Loss"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Impact Scenario",
         "tags": [
           "impact"
         ]

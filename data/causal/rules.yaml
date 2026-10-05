@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-03.1
+version: 2026-10-06.1
 
 evidence:
   - id: eia-gasoline-factors
@@ -130,6 +130,78 @@ evidence:
 # Nodes are the factors chains run through. `metrics` (and `country`) bind a node to the series
 # ATLAS has for it, so a chain can show current data and signals; a node without metrics is a
 # concept ATLAS has no data for yet (shown as such).
+  # ---- causation-map slice (2026-10-06): chokepoints, the world price, India's gate, Kerala
+  - id: eia-hormuz-2025
+    title: Amid regional conflict, the Strait of Hormuz remains critical oil chokepoint (Today in Energy)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/todayinenergy/detail.php?id=65504
+    accessed: 2026-10-06
+    quotes:
+      - "In 2024, oil flow through the strait averaged 20 million barrels per day (b/d), or the equivalent of about 20% of global petroleum liquids consumption."
+      - "The pipelines do not typically operate at full capacity, and we estimate that about 2.6 million b/d of capacity from the Saudi and UAE pipelines could be available to bypass the Strait of Hormuz in the event of a supply disruption."
+      - "We estimate that 84% of the crude oil and condensate and 83% of the liquefied natural gas that moved through the Strait of Hormuz went to Asian markets in 2024."
+      - "China, India, Japan, and South Korea were the top destinations for crude oil moving through the Strait of Hormuz to Asia, accounting for a combined 69% of all Hormuz crude oil and condensate flows in 2024."
+  - id: eia-steo-2026-09
+    title: Short-Term Energy Outlook, September 2026 (archived edition)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/outlooks/steo/archives/sep26.pdf
+    accessed: 2026-10-06
+    quotes:
+      - "Global crude oil prices rose in August as total exports out of the Middle East remained constrained, leading to more oil production shut-ins in the region."
+      - "In addition, attacks on Saudi Arabia’s oil exports through the Bab el-Mandeb strait, a major world oil transit chokepoint, reduced oil exports departing from Saudi Arabia’s Yanbu port on the Red Sea, a route which bypasses the Strait of Hormuz."
+      - "In August, exports out of Yanbu were down by about half from July, according to estimates from Vortexa."
+      - "We assess that crude oil production shut-ins averaged 6.7 million barrels per day (b/d) in August, up from 5.0 million b/d in July."
+  - id: eia-press-2026-07
+    title: EIA increases global oil production forecast after the opening of the Strait of Hormuz (press release, 7 July 2026)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/pressroom/releases/press590.php
+    accessed: 2026-10-06
+    quotes:
+      - "Shipping traffic through the Strait of Hormuz has increased following the June 18 memorandum of understanding (MOU) between the United States and Iran to end a months-long conflict and reopen the strait."
+      - "The Brent crude oil spot price averaged $85 per barrel (b) in June, down $22/b from May and $32/b from the April 2026 peak."
+  - id: fed-ifdp-1173
+    title: Oil Price Elasticities and Oil Price Fluctuations (International Finance Discussion Papers 1173)
+    publisher: Board of Governors of the Federal Reserve System (Caldara, Cavallo and Iacoviello)
+    url: https://www.federalreserve.gov/econresdata/ifdp/2016/files/ifdp1173.pdf
+    accessed: 2026-10-06
+    quotes:
+      - "Using our identiﬁcation scheme, the short-run oil supply elasticity is about 0.1 and the oil demand elasticity is about −0.1."
+      - "For instance, when we impose a smaller oil supply elasticity, say 0 .02, the resulting demand elasticity is −0.4, a value which is in the tail of the estimates in the literature."
+  - id: imf-wp-16-254
+    title: "Dynamic Fuel Price Pass-Through: Evidence from a New Global Retail Fuel Price Database (WP/16/254)"
+    publisher: International Monetary Fund
+    url: https://www.imf.org/external/pubs/ft/wp/2016/wp16254.pdf
+    accessed: 2026-10-06
+    quotes:
+      - "The impulse response functions suggest that on average, a one cent increase in crude oil pr ices per liter translates into a 1.2 cent increase in the retail gasoline price at peak level six months after the shock."
+      - "However, the estimates vary significantly across country groups, ranging from about 0.5 cent in MENA countries to two cents in advanced economies ."
+  - id: iisd-fisheries-fuel-2022
+    title: Fuel Subsidies to Marine Fisheries in India (policy brief, July 2022)
+    publisher: International Institute for Sustainable Development
+    url: https://www.iisd.org/system/files/2022-07/fuel-subsidies-marine-fisheries-india.pdf
+    accessed: 2026-10-06
+    quotes:
+      - "For example, a recent study in Andhra Pradesh found fuel costs to be approximately 75% of total fishing operating costs for mechanized vessels and between 12% and 33% for motorized vessels (Raju & Ghosh et al., 2022)."
+      - "For example, the state government of Kerala does not provide any subsidy to diesel despite a relatively large number of mechanized fishing vessels."
+      - "India formally deregulated diesel prices in October 2014, which marked the end of a 2-year process of price reform."
+  - id: kerala-migration-survey-2023
+    title: Kerala Migration Survey 2023 report
+    publisher: International Institute of Migration and Development (IIMAD)
+    url: https://iimad.org/wp-content/uploads/2024/06/KMS-2023-Report.pdf
+    accessed: 2026-10-06
+    quotes:
+      - "However, there has been a decline in the number of emigrants choosing GCC countries from 89.2 per cent in 2018 to 80.5 per cent in 2023."
+      - "Total remittances reached Rs 216,893 crores in 2023 from Rs 85,092 crores in 2018, marking a 154.9 per cent increase."
+      - "The share of remittances, as a per cent of Net State Domestic Product (NSDP), has seen an increase to 23.2 per cent in 2023 from 13.5 per cent in 2018."
+  - id: halcyon-nr-sr
+    title: "Natural Rubber vs Synthetic Rubber: the price relationship and demand switchability"
+    publisher: Halcyon Agri
+    url: https://www.halcyonagri.com/en/natural-rubber-vs-synthetic-rubber-the-price-relationship-and-demand-switchability/
+    accessed: 2026-10-06
+    quotes:
+      - "Yes, the two polymers are competitive and substitutable to a degree."
+      - "We can’t ignore the relationship with crude, as BD feed stocks are typically Naphtha, a crude oil derivative, the price fluctuations in the crude oil market are one main factor."
+
 nodes:
   - {id: crude_benchmarks, name: Crude oil benchmark prices, kind: price, metrics: [crude_spot_price, crude_monthly_average_price], commodities: [brent, wti, dubai], description: "Brent, WTI and Dubai."}
   - {id: indian_basket, name: Indian crude basket price, kind: price, metrics: [crude_monthly_average_price], commodities: [indian_basket], description: "PPAC's monthly average of Brent Dated and Oman/Dubai, weighted by Indian refiners' imports."}
@@ -165,6 +237,19 @@ nodes:
   - {id: india_gas_production, name: India natural gas production, kind: flow, country: IN, metrics: [natural_gas_production_volume]}
   - {id: india_gas_consumption, name: India natural gas consumption, kind: flow, country: IN, metrics: [natural_gas_consumption_volume]}
 
+  # ---- causation-map slice
+  - {id: hormuz, name: Strait of Hormuz, kind: place, entity: {scheme: portwatch, value: chokepoint6}, description: "About 20 million b/d of oil in 2024; Gulf exports have no sea route around it."}
+  - {id: bab_el_mandeb, name: Bab el-Mandeb Strait, kind: place, entity: {scheme: portwatch, value: chokepoint4}, description: "Southern exit of the Red Sea; Saudi exports from Yanbu (the Hormuz bypass) pass it to reach Asia."}
+  - {id: hormuz_bypass, name: Hormuz bypass pipelines, kind: asset, description: "Saudi East-West pipeline to Yanbu on the Red Sea and the UAE's Habshan-Fujairah line."}
+  - {id: gulf_oil_exports, name: Persian Gulf oil exports, kind: flow, description: "Crude, condensate and products shipped from Saudi Arabia, Iraq, the UAE, Kuwait, Iran, Qatar and Bahrain."}
+  - {id: world_oil_supply, name: World oil supply, kind: flow, description: "Oil reaching the world market; a loss here is what moves the world price."}
+  - {id: gulf_economies, name: Gulf economies (GCC), kind: concept, description: "Incomes and jobs in the Gulf states, which depend on oil export revenue."}
+  - {id: india_retail_fuel_gate, name: India retail fuel pricing, kind: gate, country: IN, description: "Public-sector oil marketing companies set petrol and diesel prices; how much of a crude move reaches the pump depends on their decisions and on taxes."}
+  - {id: india_diesel_price, name: India retail diesel price, kind: price, country: IN}
+  - {id: kerala_fishing, name: Kerala mechanised fishing boats, kind: consumer, country: IN, entity: {scheme: iso3166_2, value: IN-KL}, description: "Trawlers and other mechanised boats, for which fuel is the largest operating cost."}
+  - {id: kerala_remittances, name: Remittances to Kerala, kind: flow, country: IN, entity: {scheme: iso3166_2, value: IN-KL}, description: "Money sent home by Kerala's emigrants, most of whom work in the Gulf."}
+  - {id: natural_rubber_demand, name: Demand for natural rubber, kind: concept, description: "Natural rubber competes with synthetic rubber, which is made from oil."}
+  - {id: kerala_rubber_growers, name: Kerala rubber growers, kind: consumer, country: IN, entity: {scheme: iso3166_2, value: IN-KL}}
 edges:
   # ---- prices: crude to products
   - {id: crude-to-us-gasoline, from: crude_benchmarks, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
@@ -259,3 +344,49 @@ edges:
      methodology: "By PPAC's definition: consumption = net production + LNG imports.", evidence: [ppac-gas-balance]}
   - {id: india-gas-production-to-consumption, from: india_gas_production, to: india_gas_consumption, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 0], strength: strong, scope: IN, confidence: high,
      methodology: "By PPAC's definition: consumption = net production + LNG imports.", evidence: [ppac-gas-balance]}
+  # ---- causation-map slice: chokepoint -> world supply -> price -> India's gate -> Kerala
+  - {id: hormuz-to-gulf-exports, from: hormuz, to: gulf_oil_exports, type: transits, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 7], strength: strong, scope: global, confidence: high,
+     methodology: "Gulf exports leave by sea through Hormuz; ships have no sea route around it. Closing it stops them except what the bypass pipelines carry.",
+     evidence: [eia-hormuz-2025, eia-steo-2026-09],
+     params: {flow_mbd: {low: 20, high: 20, unit: "million b/d", evidence: eia-hormuz-2025, note: "2024 average, crude and products"}}}
+  - {id: bypass-to-gulf-exports, from: hormuz_bypass, to: gulf_oil_exports, type: supplies, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 14], strength: moderate, scope: global, confidence: medium,
+     methodology: "Saudi and UAE pipelines can carry some crude around Hormuz to the Red Sea and Fujairah, up to their spare capacity.",
+     evidence: [eia-hormuz-2025],
+     params: {spare_capacity_mbd: {low: 0, high: 2.6, unit: "million b/d", evidence: eia-hormuz-2025, note: "EIA's estimate of unused capacity; 0 if the bypass is itself attacked"}}}
+  - {id: bab-el-mandeb-to-bypass, from: bab_el_mandeb, to: hormuz_bypass, type: transits, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: moderate, scope: global, confidence: high,
+     methodology: "Crude piped to Yanbu leaves by the Red Sea; Asia-bound cargoes pass Bab el-Mandeb. Attacks there in 2026 halved Yanbu's exports.",
+     evidence: [eia-steo-2026-09],
+     params: {yanbu_exports_lost: {low: 0.4, high: 0.6, unit: "share", evidence: eia-steo-2026-09, note: "down by about half, July to August 2026"}}}
+  - {id: gulf-exports-to-world-supply, from: gulf_oil_exports, to: world_oil_supply, type: supplies, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: global, confidence: high,
+     methodology: "Gulf exports are part of world supply; oil that cannot leave is shut in (EIA: 6.7 million b/d in August 2026).",
+     evidence: [eia-hormuz-2025, eia-steo-2026-09]}
+  - {id: world-supply-to-crude, from: world_oil_supply, to: crude_benchmarks, type: prices_into, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 30], strength: strong, scope: global, confidence: medium,
+     methodology: "With supply and demand both price-inelastic in the short run, the price rises by about the lost share divided by (supply elasticity minus demand elasticity). Inventories cushion it.",
+     evidence: [fed-ifdp-1173, eia-press-2026-07],
+     params: {supply_elasticity: {low: 0.02, high: 0.1, unit: "ratio", evidence: fed-ifdp-1173},
+              demand_elasticity: {low: -0.4, high: -0.1, unit: "ratio", evidence: fed-ifdp-1173}}}
+  - {id: gulf-exports-to-gulf-economies, from: gulf_oil_exports, to: gulf_economies, type: influences, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [30, 180], strength: moderate, scope: GCC, confidence: medium,
+     methodology: "Oil export revenue funds Gulf budgets and jobs; exports that cannot leave earn nothing, even at a higher price.",
+     evidence: [eia-steo-2026-09]}
+  - {id: crude-to-india-diesel, from: crude_benchmarks, to: india_diesel_price, type: prices_into, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 180], strength: moderate, scope: IN, confidence: medium,
+     methodology: "Retail fuel follows crude with a lag; pass-through is incomplete where prices are managed.",
+     evidence: [imf-wp-16-254, iisd-fisheries-fuel-2022],
+     params: {pass_through: {low: 0.5, high: 1.2, unit: "cents per cent of crude per litre", evidence: imf-wp-16-254, note: "1.2 on average at the six-month peak; about 0.5 where prices are managed"}}}
+  - {id: india-gate-to-diesel, from: india_retail_fuel_gate, to: india_diesel_price, type: gated_by, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [0, 365], strength: moderate, scope: IN, confidence: low,
+     methodology: "Diesel was deregulated in 2014, but the public-sector oil companies decide when to move prices; a crude spike can sit on their margins or the budget instead of at the pump.",
+     evidence: [iisd-fisheries-fuel-2022]}
+  - {id: india-diesel-to-kerala-fishing, from: india_diesel_price, to: kerala_fishing, type: exposes, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: Kerala, confidence: medium,
+     methodology: "Fuel is about three quarters of a mechanised boat's operating cost, and Kerala does not subsidise fishing diesel.",
+     evidence: [iisd-fisheries-fuel-2022],
+     params: {fuel_cost_share: {low: 0.12, high: 0.75, unit: "share of operating cost", evidence: iisd-fisheries-fuel-2022, note: "12-33% motorised, about 75% mechanised (Andhra Pradesh study)"}}}
+  - {id: gulf-economies-to-kerala-remittances, from: gulf_economies, to: kerala_remittances, type: exposes, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [30, 365], strength: moderate, scope: Kerala, confidence: medium,
+     methodology: "Four in five Kerala emigrants work in the Gulf, and remittances are almost a quarter of the state's output, so Gulf incomes reach Kerala households.",
+     evidence: [kerala-migration-survey-2023],
+     params: {gcc_share_of_emigrants: {low: 0.805, high: 0.805, unit: "share", evidence: kerala-migration-survey-2023},
+              remittances_share_of_nsdp: {low: 0.232, high: 0.232, unit: "share", evidence: kerala-migration-survey-2023}}}
+  - {id: crude-to-natural-rubber, from: crude_benchmarks, to: natural_rubber_demand, type: substitutes_for, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [30, 180], strength: weak, scope: global, confidence: low,
+     methodology: "Synthetic rubber is made from oil derivatives; dearer oil makes natural rubber the cheaper choice where the two can substitute.",
+     evidence: [halcyon-nr-sr]}
+  - {id: rubber-demand-to-kerala-growers, from: natural_rubber_demand, to: kerala_rubber_growers, type: exposes, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [30, 180], strength: weak, scope: Kerala, confidence: low,
+     methodology: "More demand for natural rubber supports the price growers receive.",
+     evidence: [halcyon-nr-sr]}

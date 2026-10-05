@@ -37,7 +37,10 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    tanker calls (data/routes/ports.yaml, scripts/generate_ports.py), each with its share of its
    country's seaborne imports and exports. Daily per-port volumes are still to load.
 4. **Global assets with owners** from Global Energy Monitor (refineries, terminals, pipelines,
-   LNG), replacing the hand-entered 27.
+   LNG), replacing the hand-entered 27. **Blocked 2026-10-06**: GEM's oil tracker is pipelines
+   only and its downloads need a request form (the owner's step); Wikidata has only 255 operating
+   refineries with locations (none in China, Saudi Arabia or South Korea); OpenStreetMap's
+   Overpass servers timed out twice. Retry Overpass, or the owner requests the GEM files.
 5. **JODI to every country it covers**; EIA international data for the countries JODI lacks
    (UAE, Iraq, Iran, Russia, Brazil and others). **Done 2026-10-06**: JODI 71 countries, 328
    series (scripts/generate_jodi_config.py; Brunei's exports left out for negative values);
@@ -73,13 +76,24 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
 
 ### D. Graph and engine
 13. Typed edges (supplies, transits, stores, prices_into, gated_by, exposes, substitutes_for,
-    grade_compatible) with parameters and ranges, extending `causal_edges`.
+    grade_compatible) with parameters and ranges, extending `causal_edges`. **Done 2026-10-06**:
+    migration 0014 (edge_type, params, node entity links and new node kinds); 12 slice edges with
+    8 new evidence items (EIA Hormuz 2025, STEO Sep 2026 archive, EIA press 7 Jul 2026, Fed IFDP
+    1173, IMF WP/16/254, IISD fisheries 2022, Kerala Migration Survey 2023, Halcyon); every quote
+    re-read from its page: 49 of 49 found.
 14. Gates: India's managed retail prices, taxes, export restrictions.
 15. Staged propagation (physical -> market -> exposure -> scoring) with Monte Carlo ranges.
+    **Done 2026-10-06 for Hormuz and Bab el-Mandeb** (atlas_core/causal/scenario.py, GET
+    /impact/scenario, the Scenario panel on Impact). Malacca and other closures need their flows
+    first (C12). Not modelled yet: inventories and strategic releases (buffers), Tennessee.
 16. Views: Place -> upstream, Event -> one place (paths), Event -> everywhere (ranked by layer).
 
 ### E. Calibration and events
-17. Replays: Abqaiq 2019, Suez 2021, Russia 2022, Red Sea 2023-24, Hormuz 2026.
+17. Replays: Abqaiq 2019, Suez 2021, Russia 2022, Red Sea 2023-24, Hormuz 2026. **Hormuz 2026
+    started**: with EIA's estimated shut-ins as the loss and Feb 2026 Brent ($70.9) as the start,
+    the predicted Brent range contains what happened for Mar-Jun (+46%), Jul (+18%) and Aug
+    (+28%); September (+61%) falls outside: inventories had run down, which the engine does not
+    model yet. Kept as tests (tests/unit/test_scenario.py), including the miss.
 18. Event detection: PortWatch transit anomalies, GDELT watches, operator confirmation.
 
 ### F. Companies and consumers

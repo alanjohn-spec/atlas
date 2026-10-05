@@ -1,0 +1,195 @@
+// © 2026 Alan John. All rights reserved.
+// ATLAS — proprietary and confidential.
+// Unauthorized copying or distribution of this file is prohibited.
+"use client";
+
+import { useEffect, useState } from "react";
+import { Segmented } from "@/components/ui/segmented";
+import { Panel } from "@/components/ui/panel";
+import { api, messageOf, type Schemas } from "@/lib/api";
+
+type Closed = "hormuz" | "bab_el_mandeb";
+const CHOKEPOINTS: { id: Closed; label: string }[] = [
+  { id: "hormuz", label: "Strait of Hormuz" },
+  { id: "bab_el_mandeb", label: "Bab el-Mandeb (the Red Sea exit of the Hormuz bypass)" },
+];
+const BEFORE_CRISIS = 70.9; // EIA Brent spot, February 2026 average
+
+// What happened in 2026, for replays: EIA STEO September 2026 shut-ins; Brent from EIA spot.
+const REPLAYS = [
+  { value: "none", label: "No", loss: null, brent: null },
+  { value: "marjun", label: "Mar–Jun 2026", loss: 9.435, brent: 103.2 },
+  { value: "jul", label: "Jul 2026", loss: 4.98, brent: 83.8 },
+  { value: "aug", label: "Aug 2026", loss: 6.72, brent: 91.1 },
+] as const;
+type Replay = (typeof REPLAYS)[number]["value"];
+
+const fmt = (v: number, unit: string) => {
+  if (unit === "%") return `${v >= 0 ? "+" : ""}${v.toFixed(0)}%`;
+  if (unit === "million b/d") return `${v.toFixed(1)} million b/d`;
+  if (unit === "US cents per litre") return `${v.toFixed(0)}¢/litre`;
+  return `${v} ${unit}`;
+};
+
+function Stage({ step, cite }: { step: Schemas["Step"]; cite: (id: string) => number }) {
+  const v = step.value;
+  return (
+    <li className="border-t border-border py-3 first:border-t-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <p className="text-sm font-medium text-text">
+          {step.label}
+          <span className="ml-1 align-super text-[10px] text-faint">{step.evidence.map((e) => cite(e)).join(",")}</span>
+        </p>
+        {v && v.p10 === v.p90 ? (
+          <p className="num text-sm text-text">{fmt(v.p50, v.unit)}</p>
+        ) : v ? (
+          <p className="num text-sm text-text">
+            {fmt(v.p10, v.unit)} to {fmt(v.p90, v.unit)} <span className="text-muted">(middle {fmt(v.p50, v.unit)})</span>
+          </p>
+        ) : (
+          <p className="text-sm text-text">
+            {step.direction === "up" ? "↑ rises" : "↓ falls"} <span className="text-muted">(direction only: no cited size)</span>
+          </p>
+        )}
+      </div>
+      <p className="mt-0.5 text-xs text-muted">{step.explanation}</p>
+    </li>
+  );
+}
+
+/** "If a chokepoint closes, what happens, to whom, and how strongly?" The staged engine over
+ * the curated, cited links, as ranges; or a replay of 2026 with what actually happened. */
+export function ScenarioPanel() {
+  const [closed, setClosed] = useState<Closed[]>(["hormuz"]);
+  const [share, setShare] = useState<"0.25" | "0.5" | "0.75" | "1">("1");
+  const [start, setStart] = useState<"today" | "before">("before");
+  const [replay, setReplay] = useState<Replay>("none");
+  const [out, setOut] = useState<Schemas["ScenarioOut"] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const r = REPLAYS.find((x) => x.value === replay)!;
+  const query = JSON.stringify([closed, share, start, replay]);
+  useEffect(() => {
+    let live = true;
+    const [c, sh, st, rp] = JSON.parse(query) as [Closed[], string, string, Replay];
+    const rep = REPLAYS.find((x) => x.value === rp)!;
+    if (!c.length) {
+      Promise.resolve().then(() => live && setOut(null));
+      return () => {
+        live = false;
+      };
+    }
+    api
+      .GET("/api/v1/impact/scenario", {
+        params: {
+          query: {
+            closed: c,
+            closure: Number(sh),
+            ...(st === "before" || rep.loss !== null ? { brent: BEFORE_CRISIS } : {}),
+            ...(rep.loss !== null ? { observed_loss: rep.loss } : {}),
+          },
+        },
+      })
+      .then(({ data, error: err }) => {
+        if (!live) return;
+        setError(data ? null : messageOf(err));
+        setOut(data ?? null);
+      });
+    return () => {
+      live = false;
+    };
+  }, [query]);
+
+  const evidence = out?.evidence ?? [];
+  const cite = (id: string) => evidence.findIndex((e) => e.id === id) + 1;
+  const price = out?.result.steps.find((s) => s.stage === "market")?.value;
+  const actual = r.brent !== null ? (r.brent / BEFORE_CRISIS - 1) * 100 : null;
+
+  return (
+    <Panel title="Scenario: close a chokepoint">
+      <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+        <fieldset>
+          <legend className="mb-1 text-xs font-semibold uppercase tracking-wider text-faint">Close</legend>
+          {CHOKEPOINTS.map((c) => (
+            <label key={c.id} className="flex items-center gap-2 text-sm text-text">
+              <input
+                type="checkbox"
+                checked={closed.includes(c.id)}
+                onChange={(e) => setClosed((s) => (e.target.checked ? [...s, c.id] : s.filter((x) => x !== c.id)))}
+              />
+              {c.label}
+            </label>
+          ))}
+        </fieldset>
+        <Segmented
+          label="How much is stopped"
+          options={[
+            { value: "0.25", label: "25%" },
+            { value: "0.5", label: "50%" },
+            { value: "0.75", label: "75%" },
+            { value: "1", label: "All" },
+          ]}
+          value={share}
+          onChange={setShare}
+        />
+        <Segmented
+          label="Start from"
+          options={[
+            { value: "before", label: `Before the 2026 crisis ($${BEFORE_CRISIS})` },
+            { value: "today", label: "Today's Brent" },
+          ]}
+          value={replay === "none" ? start : "before"}
+          onChange={setStart}
+        />
+        <Segmented
+          label="Replay 2026 (use the loss that happened)"
+          options={REPLAYS.map((x) => ({ value: x.value, label: x.label }))}
+          value={replay}
+          onChange={setReplay}
+        />
+      </div>
+
+      {error ? <p className="mt-3 text-sm text-muted">{error}</p> : null}
+      {!closed.length ? <p className="mt-3 text-sm text-muted">Pick a chokepoint to close.</p> : null}
+      {out ? (
+        <>
+          <p className="mt-3 text-xs text-faint">
+            Starting from Brent ${out.result.base_brent_usd.toFixed(2)}
+            {out.base_brent_date ? ` (EIA, ${out.base_brent_date}; today's price already includes the current disruption)` : ""}. Ranges are the 10th to 90th percentiles of 2,000 draws across the cited ranges.
+          </p>
+          {actual !== null && price ? (
+            <p className="mt-2 rounded-control bg-surface-2 px-3 py-2 text-sm text-text" role="status">
+              What happened: Brent averaged ${r.brent} ({fmt(actual, "%")} on February). The engine predicted {fmt(price.p10, "%")} to {fmt(price.p90, "%")}:{" "}
+              <strong>{actual >= price.p10 && actual <= price.p90 ? "inside the range" : "outside the range"}</strong>.
+            </p>
+          ) : null}
+          <ol className="mt-2">
+            {out.result.steps.map((s) => (
+              <Stage key={s.node} step={s} cite={cite} />
+            ))}
+          </ol>
+          <div className="mt-2 border-t border-border pt-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-faint">Assumptions</p>
+            <ul className="mt-1 list-disc pl-5 text-xs text-muted">
+              {out.result.assumptions.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
+              <li>Late in a long closure, inventories run down and prices rise more than this: the replay of September 2026 (+61%) falls outside the range.</li>
+            </ul>
+            <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-faint">Sources</p>
+            <ol className="mt-1 list-decimal pl-5 text-xs text-muted">
+              {evidence.map((e) => (
+                <li key={e.id}>
+                  <a href={e.url} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
+                    {e.title}
+                  </a>{" "}
+                  ({e.publisher}){e.last_check_ok === false ? " — quote not found at last check" : ""}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </>
+      ) : null}
+    </Panel>
+  );
+}

@@ -9,6 +9,7 @@ import { useMemo } from "react";
 import { EgoGraph } from "@/components/charts/ego-graph";
 import { ImpactChains } from "@/components/impact-chains";
 import { ResourceView } from "@/components/resource-view";
+import { ScenarioPanel } from "@/components/scenario-panel";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
@@ -18,8 +19,9 @@ import { useResource } from "@/lib/use-resource";
 const GROUPS: [string, (n: Schemas["NodeOut"]) => boolean][] = [
   ["United States", (n) => n.country === "US"],
   ["India", (n) => n.country === "IN"],
+  ["Chokepoints and routes", (n) => n.kind === "place" || n.kind === "asset"],
   ["Global prices", (n) => n.country === null && n.kind === "price"],
-  ["Events and costs (no data yet)", (n) => n.country === null && n.kind !== "price"],
+  ["Events, flows and costs", (n) => n.country === null && !["price", "place", "asset"].includes(n.kind)],
 ];
 
 /** "Why, and what does it affect?" — the curated causal graph, one factor at a time. */
@@ -44,6 +46,9 @@ function Body({ g }: { g: Schemas["ImpactGraph"] }) {
         question="Why, and what does it affect?"
         subtitle={`${g.edges.length} curated links between ${g.nodes.length} factors, each with cited evidence (rules ${g.rules_version ?? "—"}). Statistical co-movement never appears here.`}
       />
+      <div className="mb-5">
+        <ScenarioPanel />
+      </div>
       <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
         <nav aria-label="Factors" className="space-y-4">
           {GROUPS.map(([label, test]) => (
