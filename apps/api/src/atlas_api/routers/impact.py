@@ -37,6 +37,13 @@ async def node_chains(
     return await service.for_node(db, node_id, direction, depth)
 
 
+@router.get("/impact/entities/{entity_id}")
+async def entity_impact(db: DB, _: DataRead, entity_id: UUID) -> SeriesImpact:
+    """The curated causal factors tied to a place on the map, what may drive them and what they
+    may affect. Empty when the place has none (or is not visible to you)."""
+    return await service.for_entity(db, entity_id)
+
+
 @router.get("/series/{series_id}/impact")
 async def series_impact(db: DB, _: DataRead, series_id: UUID) -> SeriesImpact:
     """What this series may affect, and what may be driving it, through curated edges only."""

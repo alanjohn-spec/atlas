@@ -7711,6 +7711,50 @@
         ]
       }
     },
+    "/api/v1/impact/entities/{entity_id}": {
+      "get": {
+        "description": "The curated causal factors tied to a place on the map, what may drive them and what they\nmay affect. Empty when the place has none (or is not visible to you).",
+        "operationId": "entity_impact_api_v1_impact_entities__entity_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesImpact"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Entity Impact",
+        "tags": [
+          "impact"
+        ]
+      }
+    },
     "/api/v1/impact/graph": {
       "get": {
         "operationId": "impact_graph_api_v1_impact_graph_get",

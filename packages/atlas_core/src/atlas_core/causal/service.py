@@ -31,6 +31,7 @@ from atlas_core.errors import NotFoundError
 from atlas_core.relationships.wording import Confidence, RelationshipClass, phrase_for
 
 MAX_DEPTH = 3
+PLACE_DEPTH = 6  # a place's view follows the full chokepoint -> consumer path
 CONFIDENCE_RANK = {"high": 3, "medium": 2, "low": 1}
 
 
@@ -398,7 +399,7 @@ def chains(
 ) -> list[Chain]:
     """Every simple path of 1..depth edges from `start`, keeping maximal ones (a path that only
     extends to a longer listed one is dropped), ranked by weakest confidence then soonest."""
-    depth = max(1, min(depth, MAX_DEPTH))
+    depth = max(1, min(depth, PLACE_DEPTH))
     names = {n.id: n.name for n in g.nodes}
     nxt: dict[str, list[EdgeOut]] = {}
     for e in g.edges:
@@ -462,6 +463,62 @@ async def for_series(db: AsyncSession, series_id: UUID) -> SeriesImpact:
         down += chains(g, n.id, direction="downstream", depth=MAX_DEPTH, limit=8)
         up += chains(g, n.id, direction="upstream", depth=2, limit=6)
     return SeriesImpact(nodes=mine, downstream=down, upstream=up)
+
+
+async def for_entity(db: AsyncSession, entity_id: UUID) -> SeriesImpact:
+    """Place -> upstream, and what it affects: the causal factors tied to a map entity (a
+    chokepoint, state or company by its own link; a country by its factors' country code), with
+    the chains that lead to them and from them. Only visible entities are looked up."""
+    found = (
+        await db.execute(
+            text(
+                """
+                SELECT e.type_id, iso.value AS iso2 FROM entities e
+                  JOIN sources_visible s ON s.id = e.source_id
+                  LEFT JOIN entity_external_ids iso ON iso.entity_id = e.id
+                       AND iso.scheme = 'iso3166_1_alpha2'
+                 WHERE e.id = :id
+                """
+            ),
+            {"id": entity_id},
+        )
+    ).first()
+    if found is None:
+        return SeriesImpact(nodes=[], downstream=[], upstream=[])
+    linked = set(
+        (
+            await db.execute(
+                text("SELECT id FROM causal_nodes WHERE entity_id = :id"), {"id": entity_id}
+            )
+        ).scalars()
+    )
+    g = await graph(db)
+    mine = [
+        n
+        for n in g.nodes
+        if n.id in linked or (found.type_id == "country" and found.iso2 and n.country == found.iso2)
+    ]
+    down: list[Chain] = []
+    up: list[Chain] = []
+    for n in mine:
+        down += chains(g, n.id, direction="downstream", depth=PLACE_DEPTH, limit=6)
+        up += chains(g, n.id, direction="upstream", depth=PLACE_DEPTH, limit=12)
+    kinds = {n.id: n.kind for n in g.nodes}
+    # Chains that start at a chokepoint or event first: they answer "what is this exposed to".
+    up.sort(key=lambda c: kinds.get(c.node_ids[0]) not in ("place", "event"))
+    return SeriesImpact(nodes=mine, downstream=_unique(down)[:12], upstream=_unique(up)[:12])
+
+
+def _unique(chains_: list[Chain]) -> list[Chain]:
+    """Drop a chain already listed (two linked factors can share one)."""
+    seen: set[tuple[str, ...]] = set()
+    out: list[Chain] = []
+    for c in chains_:
+        key = tuple(c.edge_ids)
+        if key not in seen:
+            seen.add(key)
+            out.append(c)
+    return out
 
 
 # ---------------------------------------------------------------------------- candidates

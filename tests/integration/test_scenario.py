@@ -60,3 +60,37 @@ async def test_scenario_refuses_what_it_cannot_model(app: FastAPI, rules_seeded:
     assert malacca.status_code == 422
     nothing = await viewer.get("/api/v1/impact/scenario", params={"closed": "hormuz"})
     assert nothing.status_code == 404  # no Brent loaded in this database to start from
+
+
+async def test_a_place_shows_the_chains_through_it(
+    app: FastAPI, test_database: ScratchDatabase, rules_seeded: None
+) -> None:
+    from shapely.geometry import Point
+
+    from atlas_core.ontology.entities_write import EntityWrite, upsert_entity
+
+    database = Database(test_database.worker_url)
+    async with database.sessions() as db, db.begin():
+        hormuz = await upsert_entity(
+            db,
+            EntityWrite(
+                source_id="imf_portwatch",
+                natural_key="chokepoint6",
+                type_id="chokepoint",
+                name="Strait of Hormuz",
+                geometry=Point(56.86, 26.3),
+                external_ids=[("portwatch", "chokepoint6")],
+            ),
+        )
+        await causal.seed(db, load_rules())  # links the hormuz node to the entity
+    await database.dispose()
+
+    operator = await sign_in(app, "ops@acme-atlas.com")
+    body = (await operator.get(f"/api/v1/impact/entities/{hormuz}")).json()
+    assert [n["id"] for n in body["nodes"]] == ["hormuz"]
+    reached = {n for c in body["downstream"] for n in c["node_ids"]}
+    assert {"gulf_oil_exports", "world_oil_supply", "crude_benchmarks"} <= reached
+
+    member = await sign_in(app, "places-member@bolt-atlas.com")
+    hidden = (await member.get(f"/api/v1/impact/entities/{hormuz}")).json()
+    assert hidden["nodes"] == []  # a personal-use place is invisible to customers

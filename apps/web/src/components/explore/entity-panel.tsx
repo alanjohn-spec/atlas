@@ -6,6 +6,7 @@
 import { ExternalLink, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { ImpactChains } from "@/components/impact-chains";
 import { ResourceView } from "@/components/resource-view";
 import { DemoBadge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import { useResource } from "@/lib/use-resource";
 
 type Detail = Schemas["EntityDetail"];
 type Meta = Schemas["DataMeta"];
-type Tab = "data" | "overview" | "connections" | "sources";
+type Tab = "data" | "why" | "overview" | "connections" | "sources";
 
 /** Side panel for one entity (Part 2). Tabs with nothing in them are hidden; Activity and
  * Impact appear once the entity has series (Slice 5) and causal links (Slice 7). */
@@ -37,6 +38,7 @@ function Body({ detail, meta, onClose, onPick }: { detail: Detail; meta: Meta; o
   const [tab, setTab] = useState<Tab>("data");
   const tabs: { id: Tab; label: string }[] = [
     { id: "data", label: "Data" },
+    { id: "why", label: "Why" },
     { id: "overview", label: "Overview" },
     { id: "connections", label: "Connections" },
     { id: "sources", label: "Sources" },
@@ -76,6 +78,7 @@ function Body({ detail, meta, onClose, onPick }: { detail: Detail; meta: Meta; o
 
       <div role="tabpanel" className="pt-4">
         {tab === "data" ? <PlaceData id={detail.id} /> : null}
+        {tab === "why" ? <Why id={detail.id} /> : null}
         {tab === "overview" ? <Overview detail={detail} /> : null}
         {tab === "connections" ? <Connections detail={detail} onPick={onPick} /> : null}
         {tab === "sources" ? <Sources meta={meta} detail={detail} /> : null}
@@ -337,3 +340,35 @@ function PopulationChange({ series }: { series: Schemas["SeriesSummary"] }) {
     </ResourceView>
   );
 }
+
+/** Place -> upstream, and what it affects: the curated, cited chains through this place's
+ * causal factors (chokepoints first). Statistical links never appear here. */
+function Why({ id }: { id: string }) {
+  const impact = useResource(() => api.GET("/api/v1/impact/entities/{entity_id}", { params: { path: { entity_id: id } } }));
+  const graph = useResource(() => api.GET("/api/v1/impact/graph"));
+  const names = graph.state === "ready" ? Object.fromEntries(graph.data.nodes.map((n) => [n.id, n.name])) : {};
+  return (
+    <ResourceView resource={impact} rows={3}>
+      {(d) =>
+        d.nodes.length === 0 ? (
+          <p className="text-sm text-muted">No curated causal links reach this place yet.</p>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-xs text-faint">
+              Factors here: {d.nodes.map((n) => n.name).join(", ")}. Each link cites its evidence; solid is documented, dashed a hypothesis.
+            </p>
+            <section>
+              <h3 className="mb-1 text-xs font-semibold uppercase tracking-wider text-faint">What it is exposed to</h3>
+              <ImpactChains chains={d.upstream} names={names} empty="Nothing upstream in the curated graph." show={6} />
+            </section>
+            <section>
+              <h3 className="mb-1 text-xs font-semibold uppercase tracking-wider text-faint">What it may affect</h3>
+              <ImpactChains chains={d.downstream} names={names} empty="Nothing downstream in the curated graph." show={6} />
+            </section>
+          </div>
+        )
+      }
+    </ResourceView>
+  );
+}
+

@@ -15,7 +15,14 @@ import yaml
 from pydantic import ValidationError
 
 from atlas_core.causal.rules import RULES_FILE, RuleSet, load_rules
-from atlas_core.causal.service import EdgeOut, ImpactGraph, NodeOut, _edge_out, chains
+from atlas_core.causal.service import (
+    PLACE_DEPTH,
+    EdgeOut,
+    ImpactGraph,
+    NodeOut,
+    _edge_out,
+    chains,
+)
 from atlas_core.ontology.reference import load as load_reference
 from atlas_core.relationships.wording import Confidence, RelationshipClass, overstates
 
@@ -125,7 +132,11 @@ def test_traversal_stops_at_depth_and_never_loops() -> None:
     )
     found = chains(g, "a", depth=3)
     assert [c.node_ids for c in found] == [["a", "b", "c", "d"]]  # the cycle back to a is cut
-    assert all(len(c.steps) <= 3 for c in chains(g, "a", depth=10))
+    # The hard ceiling is PLACE_DEPTH (a place's view follows a whole chokepoint-to-consumer
+    # path); the general views ask for MAX_DEPTH and the API caps the parameter there.
+    deep = chains(g, "a", depth=10)
+    assert all(len(c.steps) <= PLACE_DEPTH for c in deep)
+    assert [c.node_ids for c in deep] == [["a", "b", "c", "d", "e"]]
     up = chains(g, "e", direction="upstream", depth=2)
     assert [c.node_ids for c in up] == [["c", "d", "e"]]
     assert up[0].summary == "C → D → E"

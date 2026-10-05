@@ -97,6 +97,10 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     2026 US diesel rose 1.35-1.46 cents per cent of Brent as refining margins widened, above the
     normal-times 1.0-1.2; the range was widened to 1.5 and a test holds it to the observed move.
 16. Views: Place -> upstream, Event -> one place (paths), Event -> everywhere (ranked by layer).
+    **Place -> upstream done 2026-10-06**: a "Why" tab in the map's side panel (GET
+    /impact/entities/{id}) lists what a place is exposed to (chains from chokepoints and events
+    first, up to 6 links) and what it may affect. Kerala: Hormuz, Bab el-Mandeb and Gulf hurricanes
+    through India's diesel to its fishing boats; Hormuz through Gulf exports to the world price.
 
 ### E. Calibration and events
 17. Replays: Abqaiq 2019, Suez 2021, Russia 2022, Red Sea 2023-24, Hormuz 2026. **Hormuz 2026
