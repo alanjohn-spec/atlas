@@ -32,6 +32,7 @@ units:
   - {id: Bcf_d, name: billion cubic feet per day, dimension: gas_volume_rate, symbol: Bcf/d}
   - {id: usd_bbl, name: US dollars per barrel, dimension: price_volume, symbol: $/bbl}
   - {id: usd_gal, name: US dollars per gallon, dimension: price_volume, symbol: $/gal}
+  - {id: usd_l, name: US dollars per litre, dimension: price_volume, symbol: $/L}
   - {id: usd_mmbtu, name: US dollars per MMBtu, dimension: price_energy, symbol: $/MMBtu}
   - {id: eur_mwh, name: euros per megawatt hour, dimension: price_energy_eur, symbol: €/MWh}
   - {id: usd_share, name: US dollars per share, dimension: price_share, symbol: $/share}
@@ -65,6 +66,7 @@ conversions:
   - {from: Mbbl_d, to: bbl_d, factor: 1000000, citation: "SI prefix (definition)"}
   - {from: Bcf_d, to: MMcf_d, factor: 1000, citation: "SI prefix (definition)"}
   - {from: usd_gal, to: usd_bbl, factor: 42, citation: "42 US gallons per barrel (definition)"}
+  - {from: usd_l, to: usd_gal, factor: 3.785411784, citation: "US gallon = 3.785411784 L (NIST, exact)"}
   - {from: usd_oz_t, to: usd_t, factor: 32150.7465686280, citation: "1 t = 1/0.0000311034768 troy ounces (NIST, exact)"}
 
   # Commodity-specific and approximate. Grades differ; these are the published averages.

@@ -655,3 +655,38 @@ async def test_http_errors_never_carry_the_query_string() -> None:
         await client.get("https://api.example.org/v2/data/", params={"api_key": "SECRET-KEY"})
     assert "SECRET-KEY" not in str(caught.value)
     assert "api.example.org/v2/data/" in str(caught.value)
+
+
+def test_world_bank_fuel_prices_reads_national_rows_and_dates_months_on_the_first() -> None:
+    from atlas_core.pipelines.adapters.commodities.world_bank_fuel import (
+        WorldBankFuelPricesAdapter,
+    )
+
+    book = openpyxl.Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet.title = "Diesel USD"
+    sheet.append(
+        ["Diesel", "Country", "Country Code", "Original Units", "Converted Units", "Default MAP",
+         datetime(2020, 12, 3), datetime(2022, 6, 1)]
+    )  # fmt: skip
+    sheet.append(["India - Delhi", "India", "IND", "INR/liter", "USD/litre", 1, 1.001, 1.148])
+    sheet.append(["India - Mumbai", "India", "IND", "INR/liter", "USD/litre", 0, 1.05, 1.2])
+    sheet.append(["Germany", "Germany", "DEU", "EUR/liter", "USD/litre", 1, 1.336, None])
+    buf = io.BytesIO()
+    book.save(buf)
+    cfg = load_config(CONFIG_DIR / "world_bank_fuel_prices.yaml")
+    adapter = WorldBankFuelPricesAdapter(cfg, {}, http(lambda _: httpx.Response(200)))
+    payload = RawPayload(
+        content=buf.getvalue(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        source_url="https://example.org/Global_Fuel_Prices_Database.xlsx",
+        retrieved_at=datetime.now(UTC),
+        label="Global_Fuel_Prices_Database.xlsx",
+    )
+    rows = [r for rec in adapter.parse(payload) for r in adapter.to_canonical(rec)]
+    india = {r.period_start: r.value for r in rows if r.source_series_key == "Diesel USD|IND"}
+    assert india == {date(2020, 12, 1): 1.001, date(2022, 6, 1): 1.148}  # Delhi, not Mumbai
+    germany = [r for r in rows if r.source_series_key == "Diesel USD|DEU"]
+    assert [r.period_start for r in germany] == [date(2020, 12, 1)]  # a blank month is a gap
+    assert germany[0].period_end == date(2020, 12, 31)

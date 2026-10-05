@@ -1,0 +1,427 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Retail diesel by country from the World Bank Global Fuel Prices Database (ODbL), monthly in
+# US dollars a litre: the national ("Default MAP") series for each of 136 countries, from
+# December 2015 to the database's last update (April 2025 at 2026-10-06). Used to measure how
+# much of a crude move each country's pump price actually passed on.
+id: world_bank_fuel_prices
+name: Retail diesel prices by country (World Bank)
+adapter: atlas_core.pipelines.adapters.commodities.world_bank_fuel:WorldBankFuelPricesAdapter
+source: world_bank_fuel_prices
+licence: world-bank-odbl
+country: null
+cadence: monthly
+frequency: monthly
+schedule: "0 6 28 * *"
+freshness: {expected_every_days: 31, late_after_days: 120, stale_after_days: 730}
+series:
+  - {source_key: "Diesel USD|DZA", metric: retail_diesel_price, name: "Algeria retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "DZA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|AGO", metric: retail_diesel_price, name: "Angola retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "AGO"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|ARG", metric: retail_diesel_price, name: "Argentina retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "ARG"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|ABW", metric: retail_diesel_price, name: "Aruba retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "ABW"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|AUS", metric: retail_diesel_price, name: "Australia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "AUS"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|AUT", metric: retail_diesel_price, name: "Austria retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "AUT"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|AZE", metric: retail_diesel_price, name: "Azerbaijan retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "AZE"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|BHR", metric: retail_diesel_price, name: "Bahrain retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "BHR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|BGD", metric: retail_diesel_price, name: "Bangladesh retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "BGD"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|BRB", metric: retail_diesel_price, name: "Barbados retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "BRB"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|BEL", metric: retail_diesel_price, name: "Belgium retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "BEL"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|BLZ", metric: retail_diesel_price, name: "Belize retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "BLZ"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|BEN", metric: retail_diesel_price, name: "Benin retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "BEN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|BOL", metric: retail_diesel_price, name: "Bolivia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "BOL"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|BIH", metric: retail_diesel_price, name: "Bosnia and Herzegovina retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "BIH"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|BWA", metric: retail_diesel_price, name: "Botswana retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "BWA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|BRA", metric: retail_diesel_price, name: "Brazil retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "BRA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|BGR", metric: retail_diesel_price, name: "Bulgaria retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "BGR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|BFA", metric: retail_diesel_price, name: "Burkina Faso retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "BFA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|CPV", metric: retail_diesel_price, name: "Cabo Verde retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "CPV"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|KHM", metric: retail_diesel_price, name: "Cambodia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "KHM"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|CMR", metric: retail_diesel_price, name: "Cameroon retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "CMR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|CAN", metric: retail_diesel_price, name: "Canada retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "CAN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|CYM", metric: retail_diesel_price, name: "Cayman Islands retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "CYM"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|CAF", metric: retail_diesel_price, name: "Central African Republic retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "CAF"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|CHL", metric: retail_diesel_price, name: "Chile retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "CHL"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|CHN", metric: retail_diesel_price, name: "China retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "CHN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|COL", metric: retail_diesel_price, name: "Colombia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "COL"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|COD", metric: retail_diesel_price, name: "Congo, Dem. Rep. retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "COD"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|COG", metric: retail_diesel_price, name: "Congo, Rep. retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "COG"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|CRI", metric: retail_diesel_price, name: "Costa Rica retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "CRI"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|CIV", metric: retail_diesel_price, name: "Cote d'Ivoire retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "CIV"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|HRV", metric: retail_diesel_price, name: "Croatia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "HRV"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|CYP", metric: retail_diesel_price, name: "Cyprus retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "CYP"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|CZE", metric: retail_diesel_price, name: "Czech Republic retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "CZE"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|DNK", metric: retail_diesel_price, name: "Denmark retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "DNK"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|DOM", metric: retail_diesel_price, name: "Dominican Republic retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "DOM"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|ECU", metric: retail_diesel_price, name: "Ecuador retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "ECU"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|EGY", metric: retail_diesel_price, name: "Egypt, Arab Rep. retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "EGY"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|SLV", metric: retail_diesel_price, name: "El Salvador retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "SLV"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|GNQ", metric: retail_diesel_price, name: "Equatorial Guinea retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "GNQ"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|EST", metric: retail_diesel_price, name: "Estonia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "EST"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|ETH", metric: retail_diesel_price, name: "Ethiopia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "ETH"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|FJI", metric: retail_diesel_price, name: "Fiji retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "FJI"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|FIN", metric: retail_diesel_price, name: "Finland retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "FIN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|FRA", metric: retail_diesel_price, name: "France retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "FRA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|GAB", metric: retail_diesel_price, name: "Gabon retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "GAB"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|GMB", metric: retail_diesel_price, name: "Gambia, The retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "GMB"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|DEU", metric: retail_diesel_price, name: "Germany retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "DEU"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|GHA", metric: retail_diesel_price, name: "Ghana retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "GHA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|GRC", metric: retail_diesel_price, name: "Greece retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "GRC"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|GRL", metric: retail_diesel_price, name: "Greenland retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "GRL"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|GRD", metric: retail_diesel_price, name: "Grenada retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "GRD"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|GTM", metric: retail_diesel_price, name: "Guatemala retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "GTM"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|HND", metric: retail_diesel_price, name: "Honduras retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "HND"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|HUN", metric: retail_diesel_price, name: "Hungary retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "HUN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|IND", metric: retail_diesel_price, name: "India retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "IND"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|IDN", metric: retail_diesel_price, name: "Indonesia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "IDN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|IRN", metric: retail_diesel_price, name: "Iran, Islamic Rep. retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "IRN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|IRL", metric: retail_diesel_price, name: "Ireland retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "IRL"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|ISR", metric: retail_diesel_price, name: "Israel retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "ISR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|ITA", metric: retail_diesel_price, name: "Italy retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "ITA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|JAM", metric: retail_diesel_price, name: "Jamaica retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "JAM"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|JOR", metric: retail_diesel_price, name: "Jordan retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "JOR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|KAZ", metric: retail_diesel_price, name: "Kazakhstan retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "KAZ"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|KEN", metric: retail_diesel_price, name: "Kenya retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "KEN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|KOR", metric: retail_diesel_price, name: "Korea, Rep. retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "KOR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|KGZ", metric: retail_diesel_price, name: "Kyrgyz Republic retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "KGZ"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|LAO", metric: retail_diesel_price, name: "Lao, PDR retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "LAO"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|LVA", metric: retail_diesel_price, name: "Latvia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "LVA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|LBN", metric: retail_diesel_price, name: "Lebanon retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "LBN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|LSO", metric: retail_diesel_price, name: "Lesotho retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "LSO"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|LBR", metric: retail_diesel_price, name: "Liberia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "LBR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|LTU", metric: retail_diesel_price, name: "Lithuania retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "LTU"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|LUX", metric: retail_diesel_price, name: "Luxembourg retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "LUX"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MDG", metric: retail_diesel_price, name: "Madagascar retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MDG"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MWI", metric: retail_diesel_price, name: "Malawi retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MWI"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MYS", metric: retail_diesel_price, name: "Malaysia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MYS"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MDV", metric: retail_diesel_price, name: "Maldives retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MDV"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MLI", metric: retail_diesel_price, name: "Mali retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MLI"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MLT", metric: retail_diesel_price, name: "Malta retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MLT"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MRT", metric: retail_diesel_price, name: "Mauritania retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MRT"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MUS", metric: retail_diesel_price, name: "Mauritius retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MUS"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MEX", metric: retail_diesel_price, name: "Mexico retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MEX"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MNG", metric: retail_diesel_price, name: "Mongolia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MNG"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MOZ", metric: retail_diesel_price, name: "Mozambique retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MOZ"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MMR", metric: retail_diesel_price, name: "Myanmar retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MMR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|NAM", metric: retail_diesel_price, name: "Namibia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "NAM"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|NPL", metric: retail_diesel_price, name: "Nepal retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "NPL"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|NLD", metric: retail_diesel_price, name: "Netherlands retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "NLD"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|NZL", metric: retail_diesel_price, name: "New Zealand retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "NZL"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|NIC", metric: retail_diesel_price, name: "Nicaragua retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "NIC"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|NER", metric: retail_diesel_price, name: "Niger retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "NER"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|NGA", metric: retail_diesel_price, name: "Nigeria retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "NGA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|MKD", metric: retail_diesel_price, name: "North Macedonia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "MKD"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|NOR", metric: retail_diesel_price, name: "Norway retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "NOR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|OMN", metric: retail_diesel_price, name: "Oman retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "OMN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|PAK", metric: retail_diesel_price, name: "Pakistan retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "PAK"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|PAN", metric: retail_diesel_price, name: "Panama retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "PAN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|PNG", metric: retail_diesel_price, name: "Papua New Guinea retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "PNG"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|PER", metric: retail_diesel_price, name: "Peru retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "PER"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|PHL", metric: retail_diesel_price, name: "Philippines retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "PHL"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|POL", metric: retail_diesel_price, name: "Poland retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "POL"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|PRT", metric: retail_diesel_price, name: "Portugal retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "PRT"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|QAT", metric: retail_diesel_price, name: "Qatar retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "QAT"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|ROU", metric: retail_diesel_price, name: "Romania retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "ROU"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|RUS", metric: retail_diesel_price, name: "Russian Federation retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "RUS"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|SAU", metric: retail_diesel_price, name: "Saudi Arabia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "SAU"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|SEN", metric: retail_diesel_price, name: "Senegal retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "SEN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|SRB", metric: retail_diesel_price, name: "Serbia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "SRB"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|SLE", metric: retail_diesel_price, name: "Sierra Leone retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "SLE"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|SVK", metric: retail_diesel_price, name: "Slovakia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "SVK"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|SVN", metric: retail_diesel_price, name: "Slovenia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "SVN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|ZAF", metric: retail_diesel_price, name: "South Africa retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "ZAF"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|ESP", metric: retail_diesel_price, name: "Spain retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "ESP"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|LKA", metric: retail_diesel_price, name: "Sri Lanka retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "LKA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|SWE", metric: retail_diesel_price, name: "Sweden retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "SWE"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|SYR", metric: retail_diesel_price, name: "Syrian Arab Republic retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "SYR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|TZA", metric: retail_diesel_price, name: "Tanzania, United Rep. retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "TZA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|THA", metric: retail_diesel_price, name: "Thailand retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "THA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|TGO", metric: retail_diesel_price, name: "Togo retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "TGO"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|TUN", metric: retail_diesel_price, name: "Tunisia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "TUN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|TUR", metric: retail_diesel_price, name: "Turkey retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "TUR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|UGA", metric: retail_diesel_price, name: "Uganda retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "UGA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|UKR", metric: retail_diesel_price, name: "Ukraine retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "UKR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|ARE", metric: retail_diesel_price, name: "United Arab Emirates retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "ARE"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|GBR", metric: retail_diesel_price, name: "United Kingdom retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "GBR"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|USA", metric: retail_diesel_price, name: "United States retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "USA"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|URY", metric: retail_diesel_price, name: "Uruguay retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "URY"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|UZB", metric: retail_diesel_price, name: "Uzbekistan retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "UZB"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|VUT", metric: retail_diesel_price, name: "Vanuatu retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "VUT"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|VEN", metric: retail_diesel_price, name: "Venezuela, RB retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "VEN"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|VNM", metric: retail_diesel_price, name: "Viet Nam retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "VNM"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|PSE", metric: retail_diesel_price, name: "West Bank and Gaza retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "PSE"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|ZMB", metric: retail_diesel_price, name: "Zambia retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "ZMB"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+  - {source_key: "Diesel USD|ZWE", metric: retail_diesel_price, name: "Zimbabwe retail diesel (World Bank)",
+     entity: {scheme: iso3166_1_alpha3, value: "ZWE"}, original_unit: usd_l,
+     price: {price_type: average, venue_or_benchmark: "Retail pump price, national series", currency: USD}}
+quality: {min_value: 0, max_null_rate: 0.5, spike_sigma: 12}

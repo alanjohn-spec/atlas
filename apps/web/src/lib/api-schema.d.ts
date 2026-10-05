@@ -1626,13 +1626,18 @@ export interface components {
         };
         /** CountryMeasure */
         CountryMeasure: {
+            /**
+             * Center
+             * @default 0
+             */
+            center: number;
             /** Label */
             label: string;
             /**
              * Measure
              * @enum {string}
              */
-            measure: "data_series" | "population" | "population_change" | "population_growth" | "net_migration_rate" | "crude_production_change" | "crude_imports_change" | "crude_exports_change" | "refinery_intake_change";
+            measure: "data_series" | "population" | "population_change" | "population_growth" | "net_migration_rate" | "crude_production_change" | "crude_imports_change" | "crude_exports_change" | "refinery_intake_change" | "diesel_pass_through";
             /** Note */
             note: string;
             /**
@@ -4561,7 +4566,7 @@ export interface operations {
     map_countries_api_v1_map_countries_get: {
         parameters: {
             query?: {
-                measure?: "data_series" | "population" | "population_change" | "population_growth" | "net_migration_rate" | "crude_production_change" | "crude_imports_change" | "crude_exports_change" | "refinery_intake_change";
+                measure?: "data_series" | "population" | "population_change" | "population_growth" | "net_migration_rate" | "crude_production_change" | "crude_imports_change" | "crude_exports_change" | "refinery_intake_change" | "diesel_pass_through";
                 /** @description Span for changes: 1, 3, 5, 10, 20 or 40 */
                 years?: number;
                 /** @description End year; each country's latest if unset */

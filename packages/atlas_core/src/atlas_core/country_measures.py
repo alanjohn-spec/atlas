@@ -12,6 +12,7 @@ years with all twelve months; a year in progress is never compared with a full o
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import date
 from typing import Literal
 from uuid import UUID
 
@@ -32,6 +33,7 @@ Measure = Literal[
     "crude_imports_change",
     "crude_exports_change",
     "refinery_intake_change",
+    "diesel_pass_through",
 ]
 SPANS = (1, 3, 5, 10, 20, 40)
 
@@ -81,6 +83,7 @@ class CountryMeasure(BaseModel):
     year_min: int | None  # the range of end years this measure can show
     year_max: int | None
     scale: Literal["sequential", "diverging"]
+    center: float = 0.0  # the diverging midpoint (1 for a pass-through: crude passed on in full)
     note: str
     values: list[CountryValue]
 
@@ -168,7 +171,9 @@ def migration(
     return first, total, total / base * 1000
 
 
-async def _sources(db: AsyncSession, metric: str | None) -> list[SourceRef]:
+async def _sources(
+    db: AsyncSession, metric: str | None, *, countries_only: bool = True
+) -> list[SourceRef]:
     rows = (
         await db.execute(
             text(
@@ -177,10 +182,11 @@ async def _sources(db: AsyncSession, metric: str | None) -> list[SourceRef]:
                 "JOIN datasets_visible d ON d.id = x.dataset_id "
                 "JOIN data_sources s ON s.id = d.source_id "
                 "LEFT JOIN licence_records l ON l.id = d.licence_id "
-                "JOIN entities e ON e.id = x.entity_id AND e.type_id = 'country' "
-                "WHERE (CAST(:metric AS text) IS NULL OR x.metric_id = :metric)"
+                "JOIN entities e ON e.id = x.entity_id "
+                "AND (e.type_id = 'country' OR NOT CAST(:countries AS boolean)) "
+                "WHERE (CAST(:metric AS text) IS NULL OR x.metric_id = :metric) AND NOT s.is_demo"
             ),
-            {"metric": metric},
+            {"metric": metric, "countries": countries_only},
         )
     ).all()
     return [
@@ -212,6 +218,8 @@ async def country_measure(
 ) -> Envelope[CountryMeasure]:
     if years not in SPANS:
         raise InvalidInputError(f"years must be one of {', '.join(map(str, SPANS))}.")
+    if measure == "diesel_pass_through":
+        return await _pass_through(db)
     if measure == "data_series":
         rows = (
             await db.execute(
@@ -337,4 +345,98 @@ async def country_measure(
         values=values,
     )
     refs = await _sources(db, metric) + (await _sources(db, fallback) if fallback else [])
+    return Envelope(data=result, meta=DataMeta.of(refs, None))
+
+
+# The 2020-22 oil rise: Brent from its December 2020 average to its June 2022 peak month.
+EPISODE = (date(2020, 12, 1), date(2022, 6, 1))
+BARREL_LITRES = 158.987  # US oil barrel = 42 US gallons (definition)
+
+
+async def _pass_through(db: AsyncSession) -> Envelope[CountryMeasure]:
+    """How many US cents a litre of pump diesel rose per cent of crude, over the 2020-22 oil rise.
+    Both in US dollars, so a currency that fell against the dollar shows as lower pass-through
+    (the local price may still have risen). Computed from stored series; nothing is fitted."""
+    brent = (
+        await db.execute(
+            text(
+                """
+                SELECT date_trunc('month', o.period_start)::date AS m, avg(o.value) AS v
+                  FROM series x JOIN datasets_visible d ON d.id = x.dataset_id
+                  JOIN data_sources s ON s.id = d.source_id AND NOT s.is_demo
+                  JOIN entity_external_ids k ON k.entity_id = x.entity_id
+                       AND k.scheme = 'atlas_commodity' AND k.value = 'brent'
+                  JOIN observations_current o ON o.series_id = x.id
+                 WHERE x.metric_id = 'crude_spot_price'
+                   AND date_trunc('month', o.period_start)::date = ANY(:months)
+                 GROUP BY 1
+                """
+            ),
+            {"months": list(EPISODE)},
+        )
+    ).all()
+    crude = {r.m: float(r.v) for r in brent}
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT x.entity_id, e.name, o.period_start, o.value
+                  FROM series x JOIN datasets_visible d ON d.id = x.dataset_id
+                  JOIN entities e ON e.id = x.entity_id AND e.type_id = 'country'
+                  JOIN observations_current o ON o.series_id = x.id
+                 WHERE x.metric_id = 'retail_diesel_price' AND o.period_start = ANY(:months)
+                """
+            ),
+            {"months": list(EPISODE)},
+        )
+    ).all()
+    values: list[CountryValue] = []
+    if len(crude) == 2:
+        d_crude = (crude[EPISODE[1]] - crude[EPISODE[0]]) / BARREL_LITRES  # USD a litre
+        by: dict[UUID, dict[date, float]] = defaultdict(dict)
+        names: dict[UUID, str] = {}
+        for r in rows:
+            by[r.entity_id][r.period_start] = float(r.value)
+            names[r.entity_id] = r.name
+        for eid, p in by.items():
+            if EPISODE[0] in p and EPISODE[1] in p:
+                values.append(
+                    CountryValue(
+                        entity_id=eid,
+                        name=names[eid],
+                        value=(p[EPISODE[1]] - p[EPISODE[0]]) / d_crude,
+                        year=EPISODE[1].year,
+                        from_year=EPISODE[0].year,
+                        from_value=p[EPISODE[0]],
+                        to_value=p[EPISODE[1]],
+                        unit="usd_l",
+                    )
+                )
+    note = (
+        "Cents a litre that pump diesel rose per cent of crude, December 2020 to June 2022 "
+        + (
+            f"(Brent ${crude[EPISODE[0]]:.0f} to ${crude[EPISODE[1]]:.0f} a barrel). "
+            if len(crude) == 2
+            else ". "
+        )
+        + "About 1 passes crude on in full; below 1 means prices were held down (subsidies, "
+        "managed prices, tax cuts) or the currency fell; above 1 means margins or taxes rose too. "
+        "In US dollars, from the World Bank Global Fuel Prices Database."
+    )
+    result = CountryMeasure(
+        measure="diesel_pass_through",
+        label="Diesel pass-through, 2020-22 oil rise",
+        unit="cents per cent of crude",
+        years=None,
+        year=EPISODE[1].year,
+        year_min=None,
+        year_max=None,
+        scale="diverging",
+        center=1.0,
+        note=note,
+        values=values,
+    )
+    refs = await _sources(db, "retail_diesel_price") + await _sources(
+        db, "crude_spot_price", countries_only=False
+    )
     return Envelope(data=result, meta=DataMeta.of(refs, None))

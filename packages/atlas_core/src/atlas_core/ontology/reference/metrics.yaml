@@ -859,3 +859,16 @@
   good_direction: neutral
   importance: 4
   commodity: crude_oil
+- id: retail_diesel_price
+  name: Retail diesel price
+  description: Monthly retail price of diesel at the pump, in US dollars a litre (national average or the capital where that is all that is published).
+  domain: energy
+  kind: price
+  unit: usd_l
+  frequency: monthly
+  aggregation: mean
+  geography_level: country
+  methodology: "World Bank Global Fuel Prices Database: official prices where they are regulated, survey averages where they are not, converted to US dollars at the month's exchange rate, so local-currency moves show up too."
+  good_direction: neutral
+  importance: 4
+  commodity: diesel

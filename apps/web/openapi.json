@@ -1088,6 +1088,11 @@
       },
       "CountryMeasure": {
         "properties": {
+          "center": {
+            "default": 0.0,
+            "title": "Center",
+            "type": "number"
+          },
           "label": {
             "title": "Label",
             "type": "string"
@@ -1102,7 +1107,8 @@
               "crude_production_change",
               "crude_imports_change",
               "crude_exports_change",
-              "refinery_intake_change"
+              "refinery_intake_change",
+              "diesel_pass_through"
             ],
             "title": "Measure",
             "type": "string"
@@ -8141,7 +8147,8 @@
                 "crude_production_change",
                 "crude_imports_change",
                 "crude_exports_change",
-                "refinery_intake_change"
+                "refinery_intake_change",
+                "diesel_pass_through"
               ],
               "title": "Measure",
               "type": "string"

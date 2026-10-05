@@ -94,6 +94,7 @@ export function Explore() {
   const [span, setSpan] = useState<Span>(5);
   const [year, setYear] = useState<number | null>(null);
   const [layerData, setLayerData] = useState<Partial<Record<CountryLayer, Schemas["CountryMeasure"]>>>({});
+  const [layerSources, setLayerSources] = useState<Partial<Record<CountryLayer, string[]>>>({});
   const query = JSON.stringify([checked, span, year]);
   useEffect(() => {
     let live = true;
@@ -102,13 +103,18 @@ export function Explore() {
       layers.map((measure) =>
         api
           .GET("/api/v1/map/countries", { params: { query: { measure, years, ...(end ? { year: end } : {}) } } })
-          .then(({ data }) => [measure, data?.data] as const),
+          .then(({ data }) => [measure, data?.data, data?.meta.sources.map((x) => x.name) ?? []] as const),
       ),
     ).then((pairs) => {
       if (!live) return;
       const next: Partial<Record<CountryLayer, Schemas["CountryMeasure"]>> = {};
-      for (const [m, d] of pairs) if (d) next[m] = d;
+      const named: Partial<Record<CountryLayer, string[]>> = {};
+      for (const [m, d, src] of pairs) {
+        if (d) next[m] = d;
+        named[m] = src;
+      }
       setLayerData(next);
+      setLayerSources(named);
     });
     return () => {
       live = false;
@@ -331,7 +337,7 @@ export function Explore() {
           </ul>
           <p className="mt-1.5 text-xs text-faint">{shadeData.note}</p>
           <p className="mt-0.5 text-xs text-faint">
-            {shadeData.values.length} countries · {meta(shadeData)}
+            {shadeData.values.length} countries · {(layerSources[shadeData.measure] ?? []).join(", ") || "—"}
           </p>
         </figure>
       ) : null}
@@ -364,9 +370,3 @@ export function Explore() {
   );
 }
 
-function meta(m: Schemas["CountryMeasure"]): string {
-  if (m.measure === "data_series") return "all ATLAS sources";
-  return m.measure.startsWith("crude") || m.measure.startsWith("refinery")
-    ? "JODI Oil World Database"
-    : "World Bank WDI (CC BY 4.0)";
-}

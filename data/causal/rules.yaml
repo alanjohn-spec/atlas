@@ -225,6 +225,15 @@ evidence:
       - "The industry’s average cost of operating a truck in 2024 was $2.260 per mile, a 0.4 percent decline compared with the previous year."
       - "However, when lower fuel costs are excluded, marginal costs rose 3.6 percent to $1.779 per mile – the highest costs ever recorded by ATRI for non-fuel operating costs."
 
+  - id: wb-global-fuel-prices
+    title: Global Fuel Prices Database (workbook, monthly retail fuel prices December 2015 to April 2025)
+    publisher: World Bank
+    url: https://datacatalogfiles.worldbank.org/ddh-published/0066829/DR0095290/Global_Fuel_Prices_Database.xlsx
+    accessed: 2026-10-06
+    quotes:
+      - "For countries that regulate fuel prices, the author manually collected monthly price announcements from the websites or social media of petroleum agencies, ministry of finance, ministry of energy, and statistical offices."
+      - "For countries with deregulated prices that conduct regular fuel price surveys, the author manually collected the published monthly average prices for the country and if available for several major cities in the country."
+
 nodes:
   - {id: crude_benchmarks, name: Crude oil benchmark prices, kind: price, metrics: [crude_spot_price, crude_monthly_average_price], commodities: [brent, wti, dubai], description: "Brent, WTI and Dubai."}
   - {id: indian_basket, name: Indian crude basket price, kind: price, metrics: [crude_monthly_average_price], commodities: [indian_basket], description: "PPAC's monthly average of Brent Dated and Oman/Dubai, weighted by Indian refiners' imports."}
@@ -282,8 +291,8 @@ edges:
   - {id: crude-to-us-gasoline, from: crude_benchmarks, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
      methodology: "Crude oil is the largest cost component of gasoline (about half of the retail price, 2016-2025).", evidence: [eia-gasoline-factors]}
   - {id: crude-to-us-diesel, from: crude_benchmarks, to: us_diesel_price, type: prices_into, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
-     methodology: "Crude oil is the largest cost component of diesel (about 51% of the retail price, 2004-2025). In a supply shock refining margins widen too, so products rise by more than crude.", evidence: [eia-diesel-factors, imf-wp-16-254, eia-press-2026-07],
-     params: {pass_through: {low: 1.0, high: 1.5, unit: "cents per cent of crude per litre", evidence: imf-wp-16-254, note: "1.0-1.2 in normal times: US fuel taxes are per gallon (no VAT), and 1.2 is the IMF average. Calibrated on the 2026 closure: Feb to Apr 2026 US Gulf Coast diesel rose 1.46 and NY Harbor 1.35 cents per cent of Brent (EIA spot), with refiners' margins elevated (EIA, July 2026); hence 1.5 at the top."}}}
+     methodology: "Crude oil is the largest cost component of diesel (about 51% of the retail price, 2004-2025). In a supply shock refining margins widen too, so products rise by more than crude.", evidence: [eia-diesel-factors, imf-wp-16-254, eia-press-2026-07, wb-global-fuel-prices],
+     params: {pass_through: {low: 1.0, high: 1.9, unit: "cents per cent of crude per litre", evidence: wb-global-fuel-prices, note: "1.0-1.2 in normal times: US fuel taxes are per gallon (no VAT), and 1.2 is the IMF average. In shocks margins widen: retail diesel rose 1.82 cents per cent of crude over the 2020-22 rise, when diesel itself was short (World Bank database), and wholesale diesel 1.35-1.46 in Feb-Apr 2026 (EIA spot, refiners' margins elevated per EIA). Hence 1.9 at the top."}}}
   - {id: crude-to-us-jet, from: crude_benchmarks, to: us_jet_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: medium,
      methodology: "Jet fuel is a refined product of crude oil; as for gasoline and diesel, crude is its main input cost.", evidence: [eia-refining-outputs]}
   - {id: crude-to-us-propane, from: crude_benchmarks, to: us_propane_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 60], strength: moderate, scope: US, confidence: medium,
@@ -398,8 +407,8 @@ edges:
      evidence: [eia-steo-2026-09]}
   - {id: crude-to-india-diesel, from: crude_benchmarks, to: india_diesel_price, type: prices_into, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 180], strength: moderate, scope: IN, confidence: medium,
      methodology: "Retail fuel follows crude with a lag; pass-through is incomplete where prices are managed.",
-     evidence: [imf-wp-16-254, iisd-fisheries-fuel-2022],
-     params: {pass_through: {low: 0.5, high: 1.2, unit: "cents per cent of crude per litre", evidence: imf-wp-16-254, note: "1.2 on average at the six-month peak; about 0.5 where prices are managed"}}}
+     evidence: [imf-wp-16-254, iisd-fisheries-fuel-2022, wb-global-fuel-prices],
+     params: {pass_through: {low: 0.3, high: 1.2, unit: "cents per cent of crude per litre", evidence: wb-global-fuel-prices, note: "Measured 0.32 for India over the 2020-22 oil rise (Delhi diesel $1.00 to $1.15 a litre while Brent went $50 to $123; World Bank Global Fuel Prices Database, in US dollars): the gate held prices down. 1.2 is the IMF average (WP/16/254) if a rise is passed on in full."}}}
   - {id: india-gate-to-diesel, from: india_retail_fuel_gate, to: india_diesel_price, type: gated_by, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [0, 365], strength: moderate, scope: IN, confidence: low,
      methodology: "Diesel was deregulated in 2014, but the public-sector oil companies decide when to move prices; a crude spike can sit on their margins or the budget instead of at the pump.",
      evidence: [iisd-fisheries-fuel-2022]}

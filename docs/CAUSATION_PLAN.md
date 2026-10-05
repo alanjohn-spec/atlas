@@ -61,7 +61,11 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    computed from stored series at query time, not stored as a series.
 8. GIE AGSI+/ALSI EU gas storage and LNG (needs a free key from the owner).
 9. Fujairah and Singapore weekly product stocks (terms check first).
-10. World Bank Global Fuel Prices DB (retail prices, 2015-2025).
+10. World Bank Global Fuel Prices DB (retail prices, 2015-2025). **Done 2026-10-06 (diesel)**:
+    134 countries monthly in US dollars a litre (ODbL); a "Diesel pass-through (2020-22)" map
+    layer measures cents of pump diesel per cent of crude over Dec 2020 -> Jun 2022. India 0.32
+    (the gate held), Saudi Arabia 0.06, Malaysia 0.02, China 1.10, US 1.82, Germany 1.77. These
+    recalibrated the engine: India 0.3-1.2 (was 0.5-1.2), US 1.0-1.9 (was 1.0-1.5).
 
 ### C. Routing
 11. `searoute` routing graph; route each origin-destination pair, record the chokepoints it uses,

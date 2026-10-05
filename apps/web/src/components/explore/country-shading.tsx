@@ -30,6 +30,7 @@ export const COUNTRY_LAYERS: { group: string; items: { value: CountryLayer; labe
       { value: "net_migration_rate", label: "Net migration (per 1,000)", usesSpan: true },
     ],
   },
+  { group: "Prices", items: [{ value: "diesel_pass_through", label: "Diesel pass-through (2020-22)", usesSpan: false }] },
   { group: "Coverage", items: [{ value: "data_series", label: "Data in ATLAS", usesSpan: false }] },
 ];
 export const LAYER_LABEL = Object.fromEntries(COUNTRY_LAYERS.flatMap((g) => g.items.map((i) => [i.value, i.label]))) as Record<
@@ -95,9 +96,10 @@ export function shade(m: Schemas["CountryMeasure"], dark: boolean): Shading {
     }));
     return { colours, legend };
   }
-  const unit = m.unit === "per 1,000" ? "" : "%";
-  const neg = m.values.filter((v) => v.value < 0).map((v) => -v.value).sort((a, b) => a - b);
-  const pos = m.values.filter((v) => v.value > 0).map((v) => v.value).sort((a, b) => a - b);
+  const unit = m.unit === "per 1,000" ? "" : m.unit === "%" ? "%" : "";
+  const c = m.center ?? 0; // values are shaded as distance from the midpoint
+  const neg = m.values.filter((v) => v.value < c).map((v) => c - v.value).sort((a, b) => a - b);
+  const pos = m.values.filter((v) => v.value > c).map((v) => v.value - c).sort((a, b) => a - b);
   const side = (vals: number[]) => {
     const top = Math.max(quantile(vals, 0.95), 1e-9);
     return { near: 0.1 * top, cuts: [0.25, 0.5, 0.75].map((q) => q * top) };
@@ -105,11 +107,11 @@ export function shade(m: Schemas["CountryMeasure"], dark: boolean): Shading {
   const down = side(neg);
   const up = side(pos);
   for (const v of m.values) {
-    const s = v.value < 0 ? down : up;
-    const a = Math.abs(v.value);
-    colours[v.entity_id] = a <= s.near ? ramp.neutral : (v.value < 0 ? ramp.down : ramp.up)[s.cuts.filter((c) => a > c).length];
+    const s = v.value < c ? down : up;
+    const a = Math.abs(v.value - c);
+    colours[v.entity_id] = a <= s.near ? ramp.neutral : (v.value < c ? ramp.down : ramp.up)[s.cuts.filter((k) => a > k).length];
   }
-  const f = (x: number) => signed(x, unit);
+  const f = (x: number) => (c ? (x + c).toFixed(2) : signed(x, unit));
   const legend: LegendStep[] = [];
   if (neg.length) {
     legend.push(
@@ -119,7 +121,7 @@ export function shade(m: Schemas["CountryMeasure"], dark: boolean): Shading {
       { colour: ramp.down[0], label: `${f(-down.cuts[0])} to ${f(-down.near)}` },
     );
   }
-  legend.push({ colour: ramp.neutral, label: "about no change" });
+  legend.push({ colour: ramp.neutral, label: c ? `about ${c}` : "about no change" });
   if (pos.length) {
     legend.push(
       { colour: ramp.up[0], label: `${f(up.near)} to ${f(up.cuts[0])}` },
@@ -137,6 +139,8 @@ const years = (v: Schemas["CountryValue"]) => (v.from_year && v.from_year !== v.
 export function describe(m: Schemas["CountryMeasure"], v: Schemas["CountryValue"] | undefined): string {
   if (!v) return "no data";
   if (m.measure === "data_series") return `${v.value} series`;
+  if (m.measure === "diesel_pass_through")
+    return `${v.value.toFixed(2)} · diesel $${(v.from_value ?? 0).toFixed(2)}/L (Dec ${v.from_year}) → $${(v.to_value ?? 0).toFixed(2)}/L (Jun ${v.year})`;
   if (m.measure === "population") return `${compact(v.value)} (${v.year})`;
   if (m.measure === "net_migration_rate") {
     const people = v.to_value ?? 0;
