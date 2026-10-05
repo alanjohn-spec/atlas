@@ -85,7 +85,12 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
 15. Staged propagation (physical -> market -> exposure -> scoring) with Monte Carlo ranges.
     **Done 2026-10-06 for Hormuz and Bab el-Mandeb** (atlas_core/causal/scenario.py, GET
     /impact/scenario, the Scenario panel on Impact). Malacca and other closures need their flows
-    first (C12). Not modelled yet: inventories and strategic releases (buffers), Tennessee.
+    first (C12). Not modelled yet: inventories and strategic releases (buffers).
+    **US and Tennessee added 2026-10-06**: crude -> US diesel (pass-through 1.0-1.5), Tennessee
+    trucking (fuel about 21% of cost, ATRI, national average as an estimate) and the Memphis air
+    hub (FedEx 10-K: unhedged jet fuel, surcharge about two weeks behind). Calibration: in Feb-Apr
+    2026 US diesel rose 1.35-1.46 cents per cent of Brent as refining margins widened, above the
+    normal-times 1.0-1.2; the range was widened to 1.5 and a test holds it to the observed move.
 16. Views: Place -> upstream, Event -> one place (paths), Event -> everywhere (ranked by layer).
 
 ### E. Calibration and events

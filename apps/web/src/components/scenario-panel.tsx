@@ -25,9 +25,10 @@ const REPLAYS = [
 type Replay = (typeof REPLAYS)[number]["value"];
 
 const fmt = (v: number, unit: string) => {
-  if (unit === "%") return `${v >= 0 ? "+" : ""}${v.toFixed(0)}%`;
+  if (unit === "%") return `${v >= 0 ? "+" : ""}${v.toFixed(Math.abs(v) < 10 ? 1 : 0)}%`;
   if (unit === "million b/d") return `${v.toFixed(1)} million b/d`;
   if (unit === "US cents per litre") return `${v.toFixed(0)}¢/litre`;
+  if (unit === "US cents per gallon") return `${v.toFixed(0)}¢/gal`;
   return `${v} ${unit}`;
 };
 
@@ -163,11 +164,18 @@ export function ScenarioPanel() {
               <strong>{actual >= price.p10 && actual <= price.p90 ? "inside the range" : "outside the range"}</strong>.
             </p>
           ) : null}
-          <ol className="mt-2">
-            {out.result.steps.map((s) => (
-              <Stage key={s.node} step={s} cite={cite} />
-            ))}
-          </ol>
+          {(["World", "India and Kerala", "US and Tennessee"] as const).map((place) => (
+            <section key={place} className="mt-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">{place}</h3>
+              <ol>
+                {out.result.steps
+                  .filter((s) => s.place === place)
+                  .map((s) => (
+                    <Stage key={s.node} step={s} cite={cite} />
+                  ))}
+              </ol>
+            </section>
+          ))}
           <div className="mt-2 border-t border-border pt-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-faint">Assumptions</p>
             <ul className="mt-1 list-disc pl-5 text-xs text-muted">

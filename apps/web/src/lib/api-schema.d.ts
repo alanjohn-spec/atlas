@@ -3340,6 +3340,11 @@ export interface components {
             /** Node */
             node: string;
             /**
+             * Place
+             * @enum {string}
+             */
+            place: "World" | "India and Kerala" | "US and Tennessee";
+            /**
              * Stage
              * @enum {string}
              */

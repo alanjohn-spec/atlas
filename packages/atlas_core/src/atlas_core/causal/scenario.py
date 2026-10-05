@@ -31,6 +31,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict
 
 BARREL_LITRES = 158.987  # US oil barrel = 42 US gallons = 158.987 litres (definition)
+GALLON_LITRES = 3.785411784  # US gallon (NIST, exact)
 DRAWS = 2000
 
 MARKET = (
@@ -50,6 +51,18 @@ REMITTANCES = (
     "With Hormuz shut, Gulf exporters cannot sell their oil even at a higher price; four in "
     "five Kerala emigrants work in the Gulf and remittances are 23% of the state's output. A "
     "closure elsewhere (e.g. Malacca) would raise Gulf revenue instead."
+)
+US_DIESEL = (
+    "Crude's rise in cents times the pass-through range for the US, where pump prices move "
+    "freely; per gallon."
+)
+TRUCKING = (
+    "Fuel's share of a truck's operating cost (about 21% nationally in 2024, ATRI), applied to "
+    "Tennessee as an estimate."
+)
+MEMPHIS = (
+    "FedEx buys jet fuel unhedged, so its cost rises at once; its fuel surcharge passes most of "
+    "the rise to shippers about two weeks later."
 )
 RUBBER = (
     "Dearer oil makes synthetic rubber dearer, so natural rubber gains where the two "
@@ -91,6 +104,7 @@ class Step(BaseModel):
 
     model_config = ConfigDict(frozen=True)
     stage: Literal["physical", "market", "exposure", "consumer"]
+    place: Literal["World", "India and Kerala", "US and Tennessee"]
     node: str
     label: str
     value: Range | None  # None: direction only
@@ -182,6 +196,7 @@ def run(
     steps.append(
         Step(
             stage="physical",
+            place="World",
             node="world_oil_supply",
             label="Oil that cannot reach the market",
             value=Range.of(lost, "million b/d"),
@@ -199,6 +214,7 @@ def run(
     steps.append(
         Step(
             stage="market",
+            place="World",
             node="crude_benchmarks",
             label="World crude price (Brent)",
             value=Range.of(rise, "%"),
@@ -220,6 +236,7 @@ def run(
     steps.append(
         Step(
             stage="exposure",
+            place="India and Kerala",
             node="india_diesel_price",
             label="India retail diesel, if passed to the pump",
             value=Range.of(diesel, "US cents per litre"),
@@ -235,6 +252,7 @@ def run(
     steps.append(
         Step(
             stage="consumer",
+            place="India and Kerala",
             node="kerala_fishing",
             label="Kerala fishing boats: operating cost per 10% rise in diesel",
             value=Range.of(fuel_share * 10, "%"),
@@ -248,6 +266,7 @@ def run(
         steps.append(
             Step(
                 stage="consumer",
+                place="India and Kerala",
                 node="kerala_remittances",
                 label="Remittances to Kerala",
                 value=None,
@@ -263,6 +282,7 @@ def run(
     steps.append(
         Step(
             stage="consumer",
+            place="India and Kerala",
             node="kerala_rubber_growers",
             label="Kerala rubber growers",
             value=None,
@@ -272,6 +292,49 @@ def run(
                 set(ev("crude-to-natural-rubber")) | set(ev("rubber-demand-to-kerala-growers"))
             ),
             explanation=RUBBER,
+        )
+    )
+    # US and Tennessee: free pump prices, then road freight and the Memphis air hub
+    us_pass = _draw(rng, edges.get("crude-to-us-diesel", "pass_through"))
+    us_diesel = crude_cents_litre * us_pass * GALLON_LITRES
+    steps.append(
+        Step(
+            stage="exposure",
+            place="US and Tennessee",
+            node="us_diesel_price",
+            label="US diesel",
+            value=Range.of(us_diesel, "US cents per gallon"),
+            direction="up",
+            edges=["crude-to-us-diesel"],
+            evidence=ev("crude-to-us-diesel"),
+            explanation=US_DIESEL,
+        )
+    )
+    trucking = _draw(rng, edges.get("us-diesel-to-tennessee-trucking", "fuel_cost_share"))
+    steps.append(
+        Step(
+            stage="consumer",
+            place="US and Tennessee",
+            node="tennessee_trucking",
+            label="Tennessee trucking: operating cost per 10% rise in diesel",
+            value=Range.of(trucking * 10, "%"),
+            direction="up",
+            edges=["us-diesel-to-tennessee-trucking"],
+            evidence=ev("us-diesel-to-tennessee-trucking"),
+            explanation=TRUCKING,
+        )
+    )
+    steps.append(
+        Step(
+            stage="consumer",
+            place="US and Tennessee",
+            node="memphis_air_cargo",
+            label="Memphis air cargo (FedEx) fuel cost, passed on in about two weeks",
+            value=None,
+            direction="up",
+            edges=["crude-to-us-jet", "us-jet-to-memphis-cargo"],
+            evidence=sorted(set(ev("crude-to-us-jet")) | set(ev("us-jet-to-memphis-cargo"))),
+            explanation=MEMPHIS,
         )
     )
     return ScenarioResult(

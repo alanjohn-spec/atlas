@@ -159,6 +159,7 @@ evidence:
     quotes:
       - "Shipping traffic through the Strait of Hormuz has increased following the June 18 memorandum of understanding (MOU) between the United States and Iran to end a months-long conflict and reopen the strait."
       - "The Brent crude oil spot price averaged $85 per barrel (b) in June, down $22/b from May and $32/b from the April 2026 peak."
+      - "Although tight gasoline inventories keep refiners’ margins elevated in the near term, we expect rebuilding stocks and the end of the summer demand season to narrow those margins and push prices even lower to about $3.40/gal in 4Q26, with the annual average falling below $3.10/gal in 2027."
   - id: fed-ifdp-1173
     title: Oil Price Elasticities and Oil Price Fluctuations (International Finance Discussion Papers 1173)
     publisher: Board of Governors of the Federal Reserve System (Caldara, Cavallo and Iacoviello)
@@ -201,6 +202,26 @@ evidence:
     quotes:
       - "Yes, the two polymers are competitive and substitutable to a degree."
       - "We can’t ignore the relationship with crude, as BD feed stocks are typically Naphtha, a crude oil derivative, the price fluctuations in the crude oil market are one main factor."
+
+  # ---- causation-map slice, US side: Tennessee
+  - id: fedex-10k-2026
+    title: FedEx Corporation annual report on Form 10-K, fiscal year ended May 31, 2026
+    publisher: FedEx Corporation (SEC EDGAR)
+    url: https://www.sec.gov/Archives/edgar/data/1048911/000104891126000105/fdx-20260531.htm
+    accessed: 2026-10-06
+    quotes:
+      - "Domestic’s largest sorting facility, located in Memphis, Tennessee, serves as the center of our multiple hub-and-spoke system and worldwide air network."
+      - "The fuel surcharge is based on a weekly fuel price from roughly two weeks prior to the week in which it is assessed."
+      - "We do not have any jet fuel hedging contracts."
+      - "During 2026, higher fuel prices positively affected yields through increased fuel surcharges and negatively affected fuel expenses."
+  - id: atri-costs-2025
+    title: New ATRI Report Shows Trucking Profitability Severely Squeezed by High Costs, Low Rates (July 2025)
+    publisher: American Transportation Research Institute
+    url: https://truckingresearch.org/2025/07/new-atri-report-shows-trucking-profitability-severly-squeezed-by-high-costs-low-rates/
+    accessed: 2026-10-06
+    quotes:
+      - "The industry’s average cost of operating a truck in 2024 was $2.260 per mile, a 0.4 percent decline compared with the previous year."
+      - "However, when lower fuel costs are excluded, marginal costs rose 3.6 percent to $1.779 per mile – the highest costs ever recorded by ATRI for non-fuel operating costs."
 
 nodes:
   - {id: crude_benchmarks, name: Crude oil benchmark prices, kind: price, metrics: [crude_spot_price, crude_monthly_average_price], commodities: [brent, wti, dubai], description: "Brent, WTI and Dubai."}
@@ -251,12 +272,15 @@ nodes:
   - {id: natural_rubber_demand, name: Demand for natural rubber, kind: concept, description: "Natural rubber competes with synthetic rubber, which is made from oil."}
   - {id: natural_rubber_price, name: Natural rubber price, kind: price, metrics: [commodity_price_per_kg], commodities: [natural_rubber], description: "RSS3 and TSR20, World Bank monthly averages."}
   - {id: kerala_rubber_growers, name: Kerala rubber growers, kind: consumer, country: IN, entity: {scheme: iso3166_2, value: IN-KL}}
+  - {id: memphis_air_cargo, name: Memphis air cargo hub (FedEx), kind: consumer, country: US, entity: {scheme: iso3166_2, value: US-TN}, description: "FedEx's largest sorting facility and the centre of its air network; jet fuel is its main fuel."}
+  - {id: tennessee_trucking, name: Tennessee trucking, kind: consumer, country: US, entity: {scheme: iso3166_2, value: US-TN}, description: "Road freight on the state's interstate corridors; diesel is a large share of its cost."}
 edges:
   # ---- prices: crude to products
   - {id: crude-to-us-gasoline, from: crude_benchmarks, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
      methodology: "Crude oil is the largest cost component of gasoline (about half of the retail price, 2016-2025).", evidence: [eia-gasoline-factors]}
-  - {id: crude-to-us-diesel, from: crude_benchmarks, to: us_diesel_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
-     methodology: "Crude oil is the largest cost component of diesel (about 51% of the retail price, 2004-2025).", evidence: [eia-diesel-factors]}
+  - {id: crude-to-us-diesel, from: crude_benchmarks, to: us_diesel_price, type: prices_into, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
+     methodology: "Crude oil is the largest cost component of diesel (about 51% of the retail price, 2004-2025). In a supply shock refining margins widen too, so products rise by more than crude.", evidence: [eia-diesel-factors, imf-wp-16-254, eia-press-2026-07],
+     params: {pass_through: {low: 1.0, high: 1.5, unit: "cents per cent of crude per litre", evidence: imf-wp-16-254, note: "1.0-1.2 in normal times: US fuel taxes are per gallon (no VAT), and 1.2 is the IMF average. Calibrated on the 2026 closure: Feb to Apr 2026 US Gulf Coast diesel rose 1.46 and NY Harbor 1.35 cents per cent of Brent (EIA spot), with refiners' margins elevated (EIA, July 2026); hence 1.5 at the top."}}}
   - {id: crude-to-us-jet, from: crude_benchmarks, to: us_jet_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: medium,
      methodology: "Jet fuel is a refined product of crude oil; as for gasoline and diesel, crude is its main input cost.", evidence: [eia-refining-outputs]}
   - {id: crude-to-us-propane, from: crude_benchmarks, to: us_propane_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 60], strength: moderate, scope: US, confidence: medium,
@@ -394,3 +418,12 @@ edges:
   - {id: rubber-demand-to-kerala-growers, from: natural_rubber_price, to: kerala_rubber_growers, type: exposes, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [30, 180], strength: weak, scope: Kerala, confidence: low,
      methodology: "Growers sell at the market price for natural rubber.",
      evidence: [halcyon-nr-sr]}
+  # ---- causation-map slice, US side: Tennessee
+  - {id: us-jet-to-memphis-cargo, from: us_jet_price, to: memphis_air_cargo, type: exposes, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 14], strength: moderate, scope: "Memphis, Tennessee", confidence: high,
+     methodology: "FedEx buys jet fuel unhedged; its fuel surcharge follows the price about two weeks later, so customers pay most of a rise after a short lag.",
+     evidence: [fedex-10k-2026],
+     params: {surcharge_lag_days: {low: 14, high: 14, unit: "days", evidence: fedex-10k-2026, note: "roughly two weeks"}}}
+  - {id: us-diesel-to-tennessee-trucking, from: us_diesel_price, to: tennessee_trucking, type: exposes, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: moderate, scope: Tennessee, confidence: medium,
+     methodology: "Fuel was $0.481 of the $2.260 average cost per truck-mile in 2024 (about 21%). National average applied to Tennessee: an estimate.",
+     evidence: [atri-costs-2025],
+     params: {fuel_cost_share: {low: 0.19, high: 0.23, unit: "share of operating cost", evidence: atri-costs-2025, note: "21.3% in 2024 nationally; shifts with the diesel price"}}}

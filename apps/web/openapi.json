@@ -6046,6 +6046,15 @@
             "title": "Node",
             "type": "string"
           },
+          "place": {
+            "enum": [
+              "World",
+              "India and Kerala",
+              "US and Tennessee"
+            ],
+            "title": "Place",
+            "type": "string"
+          },
           "stage": {
             "enum": [
               "physical",
@@ -6069,6 +6078,7 @@
         },
         "required": [
           "stage",
+          "place",
           "node",
           "label",
           "value",

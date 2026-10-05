@@ -93,3 +93,29 @@ def test_replay_misses_september_when_inventories_ran_down() -> None:
     )
     assert price is not None
     assert price.p90 < (114.1 / BRENT_FEB_2026 - 1) * 100
+
+
+def test_the_us_side_reaches_tennessee_trucking_and_memphis() -> None:
+    steps = {s.node: s for s in run(edges(), closed=["hormuz"], base_brent_usd=80).steps}
+    assert steps["us_diesel_price"].place == "US and Tennessee"
+    diesel = steps["us_diesel_price"].value
+    assert diesel is not None
+    assert diesel.unit == "US cents per gallon"
+    trucking = steps["tennessee_trucking"].value
+    assert trucking is not None
+    assert 1.9 <= trucking.p10 <= trucking.p90 <= 2.3  # fuel ~21% of cost: ~2% per 10% diesel
+    assert steps["memphis_air_cargo"].value is None  # direction only
+    assert "fedex-10k-2026" in steps["memphis_air_cargo"].evidence
+
+
+@pytest.mark.parametrize(
+    ("hub", "feb", "apr"),
+    [("US Gulf Coast ULSD", 2.302, 3.915), ("NY Harbor ULSD", 2.501, 3.988)],
+)
+def test_us_pass_through_contains_the_2026_diesel_move(hub: str, feb: float, apr: float) -> None:
+    """EIA spot averages, Feb -> Apr 2026: Brent $70.89 -> $117.29 a barrel (+110.5 cents a gallon).
+    Diesel rose more than crude as refining margins widened; the cited range must contain it."""
+    p = edges().get("crude-to-us-diesel", "pass_through")
+    crude_cents_gal = (117.288 - 70.887) * 100 / 42
+    ratio = (apr - feb) * 100 / crude_cents_gal
+    assert p.low <= ratio <= p.high, hub
