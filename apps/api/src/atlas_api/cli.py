@@ -13,6 +13,7 @@ atlas seed causal        the curated causal rule set (data/causal/rules.yaml)
 atlas seed demo          the labelled DEMO facilities (data/demo/facilities.yaml)
 atlas seed all           all of them, in order
 atlas causal verify      check every evidence quote is still at its URL (network)
+atlas events sync        PortWatch disruptions and ATLAS's chokepoint transit-drop check
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+import httpx
 from sqlalchemy import text
 
 from atlas_core.causal import service as causal
@@ -42,6 +44,7 @@ from atlas_core.ontology.geography import load_geography
 from atlas_core.ontology.ports import load_ports, read_ports
 from atlas_core.ontology.reference import load as load_reference
 from atlas_core.ontology.seed_reference import seed_reference
+from atlas_core.pipelines.adapters._base import USER_AGENT
 from atlas_core.pipelines.framework.contracts import RunMode
 from atlas_core.pipelines.framework.cron import matches
 from atlas_core.pipelines.service import (
@@ -51,6 +54,7 @@ from atlas_core.pipelines.service import (
     process_next_job,
     sync_all,
 )
+from atlas_core.routes import disruptions
 from atlas_core.signals import service as signals
 from atlas_core.watchlists import service as watchlists
 
@@ -222,6 +226,23 @@ async def _alerts(settings: Settings) -> watchlists.EvaluationReport:
 
 
 EVIDENCE_SCHEDULE = "0 4 * * 1"  # weekly: are the cited quotes still at their URLs?
+EVENTS_SCHEDULE = "30 17 * * 2,3"  # after PortWatch's Tuesday update (and its catch-up)
+
+
+async def _events(settings: Settings) -> dict[str, int]:
+    """PortWatch's disruptions, then ATLAS's transit-drop check on the loaded transit series."""
+    if not settings.worker_database_url:
+        raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
+    async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}) as client:
+        found = await disruptions.fetch_disruptions(client)
+    database = Database(settings.worker_database_url)
+    try:
+        async with database.sessions() as db, db.begin():
+            drops = await disruptions.detect_transit_drops(db)
+            stored = await disruptions.store(db, found + drops)
+    finally:
+        await database.dispose()
+    return {"portwatch_disruptions": len(found), "transit_drops": len(drops), **stored}
 
 
 async def _verify_evidence(settings: Settings) -> str:
@@ -270,6 +291,8 @@ async def _worker(settings: Settings, poll_seconds: float) -> None:
                     logging.getLogger("atlas.worker").info(
                         "evidence: %s", await _verify_evidence(settings)
                     )
+                if matches(EVENTS_SCHEDULE, now):
+                    logging.getLogger("atlas.worker").info("events: %s", await _events(settings))
                 if matches(RELATIONSHIPS_SCHEDULE, now):
                     logging.getLogger("atlas.worker").info(
                         "relationships: %s", await _relationships(settings)
@@ -318,6 +341,8 @@ def main(argv: list[str] | None = None) -> int:
     alerts_cmd.add_argument("action", choices=["evaluate"])
     causal_cmd = commands.add_parser("causal", help="the curated causal graph")
     causal_cmd.add_argument("action", choices=["verify"])
+    events_cmd = commands.add_parser("events", help="disruption events at ports and chokepoints")
+    events_cmd.add_argument("action", choices=["sync"])
     worker = commands.add_parser("worker", help="process queued and scheduled pipeline runs")
     worker.add_argument("--poll-seconds", type=float, default=5.0)
     args = parser.parse_args(argv)
@@ -346,6 +371,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "causal":
         print(asyncio.run(_verify_evidence(settings)))
+        return 0
+    if args.command == "events":
+        print(json.dumps(asyncio.run(_events(settings))))
         return 0
     if args.command == "worker":
         asyncio.run(_worker(settings, args.poll_seconds))

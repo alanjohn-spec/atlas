@@ -50,7 +50,8 @@ async def list_events(db: AsyncSession, *, region: str, range_: str) -> Envelope
                          WHERE e.id = ANY(ev.entity_ids)) AS countries
                   FROM events ev JOIN sources_visible s ON s.id = ev.source_id
                   LEFT JOIN licence_records l ON l.id = s.licence_id
-                 WHERE coalesce(ev.ends_on, ev.starts_on) >= :since
+                 -- No end date means it is still going on, so it is in every recent window.
+                 WHERE ev.ends_on IS NULL OR ev.ends_on >= :since
                  ORDER BY ev.starts_on DESC
                 """
             ),

@@ -32,7 +32,10 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    daily transits and tanker capacity per chokepoint from 2019. **Done 2026-10-05**: 28 chokepoints
    on the Explore map (operator-only), 84 daily series, 237,468 values; Hormuz verified against
    PortWatch (closure from 1 March 2026).
-2. PortWatch **disruptions** database as dated events on the map.
+2. PortWatch **disruptions** database as dated events on the map. **Done 2026-10-06**: 132
+   PortWatch events (storms, earthquakes, HORMUZ-26, RED SEA TENSIONS) linked to their ports and
+   chokepoints; `atlas events sync`, run by the worker after PortWatch's Tuesday update. Events
+   with no end date now count as ongoing (they used to drop out of recent windows).
 3. PortWatch **ports**. **Done 2026-10-05 (positions and shares)**: 789 ports with at least 100
    tanker calls (data/routes/ports.yaml, scripts/generate_ports.py), each with its share of its
    country's seaborne imports and exports. Daily per-port volumes are still to load.
@@ -102,6 +105,10 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     (+28%); September (+61%) falls outside: inventories had run down, which the engine does not
     model yet. Kept as tests (tests/unit/test_scenario.py), including the miss.
 18. Event detection: PortWatch transit anomalies, GDELT watches, operator confirmation.
+    **Transit check done 2026-10-06**: a chokepoint is flagged when its 7-day tanker traffic is
+    below half its normal (median 7-day mean over the prior year, frozen when the drop starts).
+    It found Hormuz from 4 Mar 2026 (3% of normal) and Kerch from 28 Jun 2026 (0%). GDELT
+    watches and operator confirmation are still to do.
 
 ### F. Companies and consumers
 19. GEM owners -> companies; SEC XBRL fuel expense; curated Indian/Asian names.
