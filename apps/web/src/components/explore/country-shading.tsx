@@ -143,6 +143,10 @@ export function describe(m: Schemas["CountryMeasure"], v: Schemas["CountryValue"
     return `${signed(v.value, "")} per 1,000 · ${people >= 0 ? "+" : "−"}${compact(Math.abs(people))} people (${years(v)})`;
   }
   if (m.measure === "population_growth") return `${signed(v.value, "%")} a year${v.from_year !== v.year ? " on average" : ""} (${years(v)})`;
+  if (v.unit === "kbbl_d") {
+    const rate = (x: number | null | undefined) => `${Math.round(x ?? 0).toLocaleString()} kb/d`;
+    return `${signed(v.value, "%")} · ${rate(v.from_value)} (${v.from_year}) → ${rate(v.to_value)} (${v.year}), EIA`;
+  }
   const unit = v.unit === "persons" ? "" : ` ${v.unit ?? ""}`;
   return `${signed(v.value, "%")} · ${compact(v.from_value ?? 0)}${unit} (${v.from_year}) → ${compact(v.to_value ?? 0)}${unit} (${v.year})`;
 }

@@ -46,6 +46,11 @@ LAYERS: dict[str, tuple[str, str, str]] = {
     "crude_exports_change": ("crude_exports_volume", "Crude oil exports change", "change"),
     "refinery_intake_change": ("refinery_intake_volume", "Refinery crude intake change", "change"),
 }
+# Where JODI has no quantities for a country, these fill in: measure -> monthly-rate metric whose
+# complete calendar years are averaged (EIA international, for Russia, Iraq, Iran, the UAE...).
+# A change in the average daily rate is the same % as the change in the year's total.
+FALLBACK = {"crude_production_change": "crude_production_monthly_rate"}
+MONTHLY_RATES = {"crude_production_monthly_rate"}
 MONTHLY = {
     "crude_production_volume",
     "crude_imports_volume",
@@ -117,6 +122,8 @@ async def yearly(db: AsyncSession, metric: str) -> dict[UUID, tuple[str, dict[in
     for eid, per_year in by.items():
         if metric in MONTHLY:
             ys = {y: sum(v) for y, v in per_year.items() if len(v) == 12}
+        elif metric in MONTHLY_RATES:
+            ys = {y: sum(v) / 12 for y, v in per_year.items() if len(v) == 12}
         else:
             ys = {y: v[-1] for y, v in per_year.items()}
         if ys:
@@ -232,6 +239,10 @@ async def country_measure(
 
     metric, label, kind = LAYERS[measure]
     data = await yearly(db, metric)
+    fallback = FALLBACK.get(measure)
+    if fallback:
+        for eid, found in (await yearly(db, fallback)).items():
+            data.setdefault(eid, found)
     all_years = sorted({y for _, ys, _ in data.values() for y in ys})
     pops = await yearly(db, "population_total") if kind == "migration" else {}
     values: list[CountryValue] = []
@@ -304,6 +315,12 @@ async def country_measure(
             if metric in MONTHLY
             else "."
         )
+        + (
+            " JODI where the country reports to it; EIA international estimates for the rest "
+            "(Russia, Iraq, Iran, the UAE, Brazil and others), compared as yearly average rates."
+            if fallback
+            else ""
+        )
     )
     result = CountryMeasure(
         measure=measure,
@@ -319,4 +336,5 @@ async def country_measure(
         note=note,
         values=values,
     )
-    return Envelope(data=result, meta=DataMeta.of(await _sources(db, metric), None))
+    refs = await _sources(db, metric) + (await _sources(db, fallback) if fallback else [])
+    return Envelope(data=result, meta=DataMeta.of(refs, None))

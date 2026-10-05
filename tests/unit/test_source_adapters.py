@@ -615,3 +615,41 @@ def test_every_share_price_series_has_its_company() -> None:
     bound = {s.entity.value for s in cfg.series if s.entity.scheme == "ticker"}
     assert len(bound) == 6
     assert bound <= tickers
+
+
+async def test_eia_international_reads_monthly_rates_and_keeps_the_key_out() -> None:
+    from atlas_core.pipelines.adapters.energy.eia_international import EiaInternationalAdapter
+
+    body = (FIXTURES / "eia_international_irq_are_2026h1.json").read_bytes()
+    cfg = load_config(CONFIG_DIR / "eia_world_crude_production.yaml")
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, content=body)
+
+    adapter = EiaInternationalAdapter(cfg, {"eia_api_key": "SECRET-KEY"}, http(handler))
+    payloads = [
+        p async for p in adapter.extract(Window(start=date(2026, 1, 1), end=date(2026, 6, 30)))
+    ]
+    # One request names every configured country; the key goes to EIA but into no stored URL.
+    countries = seen[0].url.params.get_list("facets[countryRegionId][]")
+    assert {"IRQ", "ARE", "RUS"} <= set(countries)
+    assert seen[0].url.params["api_key"] == "SECRET-KEY"
+    assert all("SECRET-KEY" not in p.source_url for p in payloads)
+    rows = [r for p in payloads for rec in adapter.parse(p) for r in adapter.to_canonical(rec)]
+    iraq = {r.period_start: r.value for r in rows if r.source_series_key == "IRQ.57.1.TBPD"}
+    # Iraq's output in the 2026 Hormuz closure: 4,461 kb/d in February, 1,620 in March.
+    assert iraq[date(2026, 2, 1)] == 4461
+    assert iraq[date(2026, 3, 1)] == 1620
+    march = next(r for r in rows if r.period_start == date(2026, 3, 1))
+    assert march.period_end == date(2026, 3, 31)
+    assert march.original_unit == "kbbl_d"
+
+
+async def test_http_errors_never_carry_the_query_string() -> None:
+    client = http(lambda _: httpx.Response(403), attempts=1)
+    with pytest.raises(httpx.HTTPStatusError) as caught:
+        await client.get("https://api.example.org/v2/data/", params={"api_key": "SECRET-KEY"})
+    assert "SECRET-KEY" not in str(caught.value)
+    assert "api.example.org/v2/data/" in str(caught.value)

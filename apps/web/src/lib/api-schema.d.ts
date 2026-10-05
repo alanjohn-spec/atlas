@@ -2284,6 +2284,8 @@ export interface components {
         MapLayer: {
             /** Count */
             count: number;
+            /** Demo Count */
+            demo_count: number;
             /** Geometry Kind */
             geometry_kind: string;
             /** Id */

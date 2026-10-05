@@ -1,0 +1,97 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Monthly crude oil production (including lease condensate) from EIA international energy
+# statistics, for the producers JODI lacks: every country EIA shows above 10 thousand barrels a
+# day in 2024 that reports no crude quantities to JODI (38 countries, chosen 2026-10-06).
+# Public domain. The country map uses JODI first and these where JODI has nothing.
+id: eia_world_crude_production
+name: EIA crude oil production, countries outside JODI
+adapter: atlas_core.pipelines.adapters.energy.eia_international:EiaInternationalAdapter
+source: eia
+licence: eia-public-domain
+country: null
+cadence: monthly
+frequency: monthly
+schedule: "30 5 25 * *"
+freshness: {expected_every_days: 31, late_after_days: 75, stale_after_days: 120}
+options:
+  first_year: 2015
+series:
+  - {source_key: "AGO.57.1.TBPD", metric: crude_production_monthly_rate, name: "Angola crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "AGO"}, original_unit: kbbl_d}
+  - {source_key: "ARG.57.1.TBPD", metric: crude_production_monthly_rate, name: "Argentina crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "ARG"}, original_unit: kbbl_d}
+  - {source_key: "BLR.57.1.TBPD", metric: crude_production_monthly_rate, name: "Belarus crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "BLR"}, original_unit: kbbl_d}
+  - {source_key: "BRA.57.1.TBPD", metric: crude_production_monthly_rate, name: "Brazil crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "BRA"}, original_unit: kbbl_d}
+  - {source_key: "CMR.57.1.TBPD", metric: crude_production_monthly_rate, name: "Cameroon crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "CMR"}, original_unit: kbbl_d}
+  - {source_key: "TCD.57.1.TBPD", metric: crude_production_monthly_rate, name: "Chad crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "TCD"}, original_unit: kbbl_d}
+  - {source_key: "COL.57.1.TBPD", metric: crude_production_monthly_rate, name: "Colombia crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "COL"}, original_unit: kbbl_d}
+  - {source_key: "COG.57.1.TBPD", metric: crude_production_monthly_rate, name: "Congo-Brazzaville crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "COG"}, original_unit: kbbl_d}
+  - {source_key: "COD.57.1.TBPD", metric: crude_production_monthly_rate, name: "Congo-Kinshasa crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "COD"}, original_unit: kbbl_d}
+  - {source_key: "CIV.57.1.TBPD", metric: crude_production_monthly_rate, name: "Cote d'Ivoire crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "CIV"}, original_unit: kbbl_d}
+  - {source_key: "CUB.57.1.TBPD", metric: crude_production_monthly_rate, name: "Cuba crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "CUB"}, original_unit: kbbl_d}
+  - {source_key: "ECU.57.1.TBPD", metric: crude_production_monthly_rate, name: "Ecuador crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "ECU"}, original_unit: kbbl_d}
+  - {source_key: "GNQ.57.1.TBPD", metric: crude_production_monthly_rate, name: "Equatorial Guinea crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "GNQ"}, original_unit: kbbl_d}
+  - {source_key: "GAB.57.1.TBPD", metric: crude_production_monthly_rate, name: "Gabon crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "GAB"}, original_unit: kbbl_d}
+  - {source_key: "GHA.57.1.TBPD", metric: crude_production_monthly_rate, name: "Ghana crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "GHA"}, original_unit: kbbl_d}
+  - {source_key: "GUY.57.1.TBPD", metric: crude_production_monthly_rate, name: "Guyana crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "GUY"}, original_unit: kbbl_d}
+  - {source_key: "IRN.57.1.TBPD", metric: crude_production_monthly_rate, name: "Iran crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "IRN"}, original_unit: kbbl_d}
+  - {source_key: "IRQ.57.1.TBPD", metric: crude_production_monthly_rate, name: "Iraq crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "IRQ"}, original_unit: kbbl_d}
+  - {source_key: "ISR.57.1.TBPD", metric: crude_production_monthly_rate, name: "Israel crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "ISR"}, original_unit: kbbl_d}
+  - {source_key: "LBY.57.1.TBPD", metric: crude_production_monthly_rate, name: "Libya crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "LBY"}, original_unit: kbbl_d}
+  - {source_key: "MNG.57.1.TBPD", metric: crude_production_monthly_rate, name: "Mongolia crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "MNG"}, original_unit: kbbl_d}
+  - {source_key: "NER.57.1.TBPD", metric: crude_production_monthly_rate, name: "Niger crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "NER"}, original_unit: kbbl_d}
+  - {source_key: "OMN.57.1.TBPD", metric: crude_production_monthly_rate, name: "Oman crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "OMN"}, original_unit: kbbl_d}
+  - {source_key: "PAK.57.1.TBPD", metric: crude_production_monthly_rate, name: "Pakistan crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "PAK"}, original_unit: kbbl_d}
+  - {source_key: "QAT.57.1.TBPD", metric: crude_production_monthly_rate, name: "Qatar crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "QAT"}, original_unit: kbbl_d}
+  - {source_key: "RUS.57.1.TBPD", metric: crude_production_monthly_rate, name: "Russia crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "RUS"}, original_unit: kbbl_d}
+  - {source_key: "SEN.57.1.TBPD", metric: crude_production_monthly_rate, name: "Senegal crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "SEN"}, original_unit: kbbl_d}
+  - {source_key: "SSD.57.1.TBPD", metric: crude_production_monthly_rate, name: "South Sudan crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "SSD"}, original_unit: kbbl_d}
+  - {source_key: "SDN.57.1.TBPD", metric: crude_production_monthly_rate, name: "Sudan crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "SDN"}, original_unit: kbbl_d}
+  - {source_key: "SUR.57.1.TBPD", metric: crude_production_monthly_rate, name: "Suriname crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "SUR"}, original_unit: kbbl_d}
+  - {source_key: "SYR.57.1.TBPD", metric: crude_production_monthly_rate, name: "Syria crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "SYR"}, original_unit: kbbl_d}
+  - {source_key: "TTO.57.1.TBPD", metric: crude_production_monthly_rate, name: "Trinidad and Tobago crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "TTO"}, original_unit: kbbl_d}
+  - {source_key: "TKM.57.1.TBPD", metric: crude_production_monthly_rate, name: "Turkmenistan crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "TKM"}, original_unit: kbbl_d}
+  - {source_key: "UKR.57.1.TBPD", metric: crude_production_monthly_rate, name: "Ukraine crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "UKR"}, original_unit: kbbl_d}
+  - {source_key: "ARE.57.1.TBPD", metric: crude_production_monthly_rate, name: "United Arab Emirates crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "ARE"}, original_unit: kbbl_d}
+  - {source_key: "UZB.57.1.TBPD", metric: crude_production_monthly_rate, name: "Uzbekistan crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "UZB"}, original_unit: kbbl_d}
+  - {source_key: "VNM.57.1.TBPD", metric: crude_production_monthly_rate, name: "Vietnam crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "VNM"}, original_unit: kbbl_d}
+  - {source_key: "YEM.57.1.TBPD", metric: crude_production_monthly_rate, name: "Yemen crude oil production (EIA)",
+     entity: {scheme: iso3166_1_alpha3, value: "YEM"}, original_unit: kbbl_d}
+quality: {min_value: 0, max_null_rate: 0.2, spike_sigma: 10}

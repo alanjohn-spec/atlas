@@ -39,7 +39,11 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
 4. **Global assets with owners** from Global Energy Monitor (refineries, terminals, pipelines,
    LNG), replacing the hand-entered 27.
 5. **JODI to every country it covers**; EIA international data for the countries JODI lacks
-   (UAE, Iraq, Iran, Russia, Brazil and others).
+   (UAE, Iraq, Iran, Russia, Brazil and others). **Done 2026-10-06**: JODI 71 countries, 328
+   series (scripts/generate_jodi_config.py; Brunei's exports left out for negative values);
+   EIA monthly production for 38 more producers (eia_world_crude_production). The production
+   change layer covers 80 countries. EIA shows the Hormuz closure: Iraq 4,461 kb/d (Feb 2026)
+   to 1,320 (May); UAE 4,032 to 2,150 (Mar), back to 4,170 in June (Habshan-Fujairah bypass).
 
 ### B. Market data (free, personal use)
 6. Yahoo futures: TTF, Brent, RBOB, heating oil; tanker and LNG shipowners as the freight proxy

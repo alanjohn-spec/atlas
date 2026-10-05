@@ -13,11 +13,13 @@ from __future__ import annotations
 import asyncio
 import random
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
 import httpx
+
+Params = Mapping[str, str] | tuple[tuple[str, str], ...]
 
 RETRYABLE = {408, 425, 429, 500, 502, 503, 504}
 
@@ -54,7 +56,9 @@ class SourceHttp:
         else:
             await asyncio.sleep(seconds)
 
-    async def get(self, url: str, *, params: dict[str, str] | None = None) -> httpx.Response:
+    async def get(self, url: str, *, params: Params | None = None) -> httpx.Response:
+        """GET with query parameters: a mapping, or a tuple of (key, value) pairs when a key
+        repeats."""
         return await self._request("GET", url, params=params)
 
     async def post(self, url: str, *, data: dict[str, str]) -> httpx.Response:
@@ -66,7 +70,7 @@ class SourceHttp:
         method: str,
         url: str,
         *,
-        params: dict[str, str] | None = None,
+        params: Params | None = None,
         data: dict[str, str] | None = None,
     ) -> httpx.Response:
         host = urlsplit(url).netloc
@@ -96,7 +100,13 @@ class SourceHttp:
                     if response.is_success:
                         state.consecutive_failures = 0
                         return response
-                    response.raise_for_status()
+                    # Not httpx's raise_for_status(): its message carries the full URL, query
+                    # string and any API key in it, into run reports and logs.
+                    raise httpx.HTTPStatusError(
+                        f"{response.status_code} from {host}{urlsplit(url).path}",
+                        request=response.request,
+                        response=response,
+                    )
                 last_error = httpx.HTTPStatusError(
                     f"{response.status_code} from {host}",
                     request=response.request,

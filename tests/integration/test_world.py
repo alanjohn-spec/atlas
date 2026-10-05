@@ -209,6 +209,7 @@ async def test_map_layers_count_only_visible_rows_and_flag_demo(viewer: Actor) -
     layers = {lay["id"]: lay for lay in (await viewer.get("/api/v1/map/layers")).json()["data"]}
     assert layers["refinery"]["count"] == 2
     assert layers["refinery"]["is_demo"] is True
+    assert 0 < layers["refinery"]["demo_count"] <= layers["refinery"]["count"]
     assert {"port", "refinery", "pipeline"} <= set(layers)  # other modules may add more types
 
 

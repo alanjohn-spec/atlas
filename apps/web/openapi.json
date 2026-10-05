@@ -3139,6 +3139,10 @@
             "title": "Count",
             "type": "integer"
           },
+          "demo_count": {
+            "title": "Demo Count",
+            "type": "integer"
+          },
           "geometry_kind": {
             "title": "Geometry Kind",
             "type": "string"
@@ -3161,7 +3165,8 @@
           "name",
           "geometry_kind",
           "count",
-          "is_demo"
+          "is_demo",
+          "demo_count"
         ],
         "title": "MapLayer",
         "type": "object"

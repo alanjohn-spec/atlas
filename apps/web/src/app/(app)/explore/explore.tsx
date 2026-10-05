@@ -212,7 +212,7 @@ export function Explore() {
                     <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: palette?.types[l.id] }} />
                     <span className="flex-1">{l.name}</span>
                     <span className="text-sm text-faint">{l.count}</span>
-                    {l.is_demo ? <DemoBadge /> : null}
+                    {l.is_demo && l.demo_count === l.count ? <DemoBadge /> : null}
                   </label>
                 </li>
               ))}
@@ -224,7 +224,13 @@ export function Explore() {
               </li>
             </ul>
             {layerList.some((l) => l.is_demo) ? (
-              <p className="mt-3 text-sm text-faint">DEMO layers use approximate locations for trying the product. They are not for analysis.</p>
+              <p className="mt-3 text-sm text-faint">
+                DEMO places use approximate locations for trying the product. They are not for analysis.
+                {layerList
+                  .filter((l) => l.is_demo && l.demo_count < l.count)
+                  .map((l) => ` ${l.name} include ${l.demo_count} DEMO.`)
+                  .join("")}
+              </p>
             ) : null}
             <div className="mt-3 border-t border-border pt-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-faint">Country data</p>

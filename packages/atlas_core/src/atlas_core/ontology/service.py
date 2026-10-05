@@ -88,7 +88,8 @@ class MapLayer(_Out):
     name: str
     geometry_kind: str
     count: int
-    is_demo: bool
+    is_demo: bool  # the layer includes DEMO places
+    demo_count: int  # how many of `count` are DEMO
 
 
 def _hit(row: Any) -> EntityHit:
@@ -378,6 +379,7 @@ async def map_layers(db: AsyncSession) -> Envelope[list[MapLayer]]:
             geometry_kind=r.geometry_kind,
             count=r.n + (prior.count if prior else 0),
             is_demo=r.any_demo or bool(prior and prior.is_demo),
+            demo_count=(r.n if r.any_demo else 0) + (prior.demo_count if prior else 0),
         )
     return _envelope(list(layers.values()), rows)
 

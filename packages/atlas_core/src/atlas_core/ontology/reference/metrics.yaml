@@ -846,3 +846,16 @@
   methodology: "Closing price as published, in US dollars, not adjusted for dividends."
   good_direction: neutral
   importance: 2
+- id: crude_production_monthly_rate
+  name: Crude oil production (monthly, daily rate)
+  description: Crude oil including lease condensate produced in the month, as an average daily rate.
+  domain: energy
+  kind: physical_flow
+  unit: kbbl_d
+  frequency: monthly
+  aggregation: mean
+  geography_level: country
+  methodology: "Monthly average of daily production as estimated by the source (EIA international energy statistics). Recent months are estimates the source revises."
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
