@@ -769,3 +769,80 @@
   methodology: "IMF PortWatch count of AIS transits across the chokepoint's boundary, all commercial vessel types."
   good_direction: neutral
   importance: 3
+- id: crude_futures_price
+  name: Crude oil futures price
+  description: "Front-month crude oil futures price (WTI on NYMEX, Brent on ICE)."
+  domain: commodities
+  kind: price
+  unit: usd_bbl
+  frequency: daily
+  aggregation: last
+  geography_level: global
+  methodology: "Daily close of the continuous front-month futures contract (the nearest delivery month, rolled at expiry), as published by the market-data source. A roll can show as a small jump."
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
+- id: gasoline_futures_price
+  name: Gasoline futures price
+  description: "Front-month NYMEX RBOB gasoline futures price (New York Harbor delivery)."
+  domain: commodities
+  kind: price
+  unit: usd_gal
+  frequency: daily
+  aggregation: last
+  geography_level: global
+  methodology: "Daily close of the continuous front-month futures contract (the nearest delivery month, rolled at expiry), as published by the market-data source. A roll can show as a small jump."
+  good_direction: neutral
+  importance: 3
+  commodity: gasoline
+- id: diesel_futures_price
+  name: Diesel (heating oil) futures price
+  description: "Front-month NYMEX NY Harbor ULSD futures price (the contract still called heating oil)."
+  domain: commodities
+  kind: price
+  unit: usd_gal
+  frequency: daily
+  aggregation: last
+  geography_level: global
+  methodology: "Daily close of the continuous front-month futures contract (the nearest delivery month, rolled at expiry), as published by the market-data source. A roll can show as a small jump."
+  good_direction: neutral
+  importance: 3
+  commodity: diesel
+- id: natural_gas_futures_price
+  name: US natural gas futures price
+  description: "Front-month NYMEX Henry Hub natural gas futures price."
+  domain: commodities
+  kind: price
+  unit: usd_mmbtu
+  frequency: daily
+  aggregation: last
+  geography_level: global
+  methodology: "Daily close of the continuous front-month futures contract (the nearest delivery month, rolled at expiry), as published by the market-data source. A roll can show as a small jump."
+  good_direction: neutral
+  importance: 3
+  commodity: natural_gas
+- id: european_gas_futures_price
+  name: European gas futures price (TTF)
+  description: "Front-month Dutch TTF natural gas futures price, the European gas benchmark, in euros per megawatt hour."
+  domain: commodities
+  kind: price
+  unit: eur_mwh
+  frequency: daily
+  aggregation: last
+  geography_level: global
+  methodology: "Daily close of the continuous front-month futures contract (the nearest delivery month, rolled at expiry), as published by the market-data source. A roll can show as a small jump."
+  good_direction: neutral
+  importance: 4
+  commodity: natural_gas_europe
+- id: company_share_price
+  name: Share price
+  description: "Daily closing share price of a listed company."
+  domain: markets
+  kind: price
+  unit: usd_share
+  frequency: daily
+  aggregation: last
+  geography_level: company
+  methodology: "Closing price as published, in US dollars, not adjusted for dividends."
+  good_direction: neutral
+  importance: 2

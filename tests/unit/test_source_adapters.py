@@ -602,3 +602,16 @@ def test_chokepoints_file_is_consistent_with_the_portwatch_config() -> None:
     cfg = load_config(CONFIG_DIR / "portwatch_chokepoints.yaml")
     bound = {s.entity.value for s in cfg.series}
     assert bound == {c.portwatch for c in data.chokepoints}  # every series has its chokepoint
+
+
+def test_every_share_price_series_has_its_company() -> None:
+    from atlas_core.ontology.companies import read_companies
+
+    repo = Path(__file__).resolve().parents[2]
+    tickers = {
+        c.ticker for c in read_companies(repo / "data" / "companies" / "companies.yaml").companies
+    }
+    cfg = load_config(CONFIG_DIR / "yahoo_energy_markets.yaml")
+    bound = {s.entity.value for s in cfg.series if s.entity.scheme == "ticker"}
+    assert len(bound) == 6
+    assert bound <= tickers

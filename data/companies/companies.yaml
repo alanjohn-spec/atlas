@@ -1,0 +1,23 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+#
+# Listed companies on the causation paths (increment F19 starts here). Identity only: name,
+# headquarters country, listing and what the company does in the energy chain. Price series
+# attach through the `ticker` external id. `role` is the company's place on the paths.
+# Shipowners first: their share prices are the free daily stand-in for tanker freight rates,
+# which are paid data (Baltic Exchange).
+
+companies:
+  - {key: frontline, name: Frontline plc, country: CY, ticker: FRO, exchange: NYSE, role: crude_tanker_owner,
+     note: "VLCC, Suezmax and Aframax crude tankers"}
+  - {key: dht, name: DHT Holdings, country: BM, ticker: DHT, exchange: NYSE, role: crude_tanker_owner,
+     note: "VLCC crude tankers"}
+  - {key: international_seaways, name: International Seaways, country: US, ticker: INSW, exchange: NYSE,
+     role: crude_tanker_owner, note: "Crude and product tankers"}
+  - {key: teekay_tankers, name: Teekay Tankers, country: BM, ticker: TNK, exchange: NYSE, role: crude_tanker_owner,
+     note: "Suezmax and Aframax crude tankers"}
+  - {key: scorpio_tankers, name: Scorpio Tankers, country: MC, ticker: STNG, exchange: NYSE,
+     role: product_tanker_owner, note: "Product tankers (gasoline, diesel, jet fuel)"}
+  - {key: flex_lng, name: FLEX LNG, country: BM, ticker: FLNG, exchange: NYSE, role: lng_carrier_owner,
+     note: "LNG carriers"}

@@ -1,0 +1,54 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Energy futures and shipowner shares for the owner's personal analysis only (licence
+# yahoo-personal-use, migration 0013). Front-month continuous futures: WTI, Brent, RBOB gasoline,
+# ULSD (heating oil), Henry Hub and Dutch TTF gas. Shipowner shares stand in for tanker freight
+# rates, which are paid data. Checked on 2026-10-05: no JKM (Asian LNG) on this source.
+id: yahoo_energy_markets
+name: Energy futures and shipowner shares (personal use)
+adapter: atlas_core.pipelines.adapters.markets.yahoo:YahooChartAdapter
+source: yahoo_finance
+licence: yahoo-personal-use
+country: null
+cadence: daily
+frequency: daily
+schedule: "45 23 * * 1-5"
+freshness: {expected_every_days: 1, late_after_days: 4, stale_after_days: 10}
+series:
+  - {source_key: "CL=F", metric: crude_futures_price, name: "WTI crude futures (NYMEX, front month)",
+     entity: {scheme: atlas_commodity, value: wti}, original_unit: usd_bbl,
+     price: {price_type: futures_settlement, venue_or_benchmark: "NYMEX WTI, continuous front month", currency: USD}}
+  - {source_key: "BZ=F", metric: crude_futures_price, name: "Brent crude futures (ICE, front month)",
+     entity: {scheme: atlas_commodity, value: brent}, original_unit: usd_bbl,
+     price: {price_type: futures_settlement, venue_or_benchmark: "ICE Brent, continuous front month", currency: USD}}
+  - {source_key: "RB=F", metric: gasoline_futures_price, name: "RBOB gasoline futures (NYMEX, front month)",
+     entity: {scheme: atlas_commodity, value: gasoline}, original_unit: usd_gal,
+     price: {price_type: futures_settlement, venue_or_benchmark: "NYMEX RBOB NY Harbor, continuous front month", currency: USD}}
+  - {source_key: "HO=F", metric: diesel_futures_price, name: "ULSD / heating oil futures (NYMEX, front month)",
+     entity: {scheme: atlas_commodity, value: diesel}, original_unit: usd_gal,
+     price: {price_type: futures_settlement, venue_or_benchmark: "NYMEX NY Harbor ULSD, continuous front month", currency: USD}}
+  - {source_key: "NG=F", metric: natural_gas_futures_price, name: "Henry Hub natural gas futures (NYMEX, front month)",
+     entity: {scheme: atlas_commodity, value: natural_gas}, original_unit: usd_mmbtu,
+     price: {price_type: futures_settlement, venue_or_benchmark: "NYMEX Henry Hub, continuous front month", currency: USD}}
+  - {source_key: "TTF=F", metric: european_gas_futures_price, name: "Dutch TTF gas futures (front month)",
+     entity: {scheme: atlas_commodity, value: natural_gas_europe}, original_unit: eur_mwh,
+     price: {price_type: futures_settlement, venue_or_benchmark: "Dutch TTF, continuous front month", currency: EUR}}
+  - {source_key: "FRO", metric: company_share_price, name: "Frontline (crude tankers) share price",
+     entity: {scheme: ticker, value: "FRO"}, original_unit: usd_share,
+     price: {price_type: spot, venue_or_benchmark: "NYSE close", currency: USD}}
+  - {source_key: "DHT", metric: company_share_price, name: "DHT Holdings (VLCCs) share price",
+     entity: {scheme: ticker, value: "DHT"}, original_unit: usd_share,
+     price: {price_type: spot, venue_or_benchmark: "NYSE close", currency: USD}}
+  - {source_key: "INSW", metric: company_share_price, name: "International Seaways (tankers) share price",
+     entity: {scheme: ticker, value: "INSW"}, original_unit: usd_share,
+     price: {price_type: spot, venue_or_benchmark: "NYSE close", currency: USD}}
+  - {source_key: "TNK", metric: company_share_price, name: "Teekay Tankers share price",
+     entity: {scheme: ticker, value: "TNK"}, original_unit: usd_share,
+     price: {price_type: spot, venue_or_benchmark: "NYSE close", currency: USD}}
+  - {source_key: "STNG", metric: company_share_price, name: "Scorpio Tankers (product tankers) share price",
+     entity: {scheme: ticker, value: "STNG"}, original_unit: usd_share,
+     price: {price_type: spot, venue_or_benchmark: "NYSE close", currency: USD}}
+  - {source_key: "FLNG", metric: company_share_price, name: "FLEX LNG (LNG carriers) share price",
+     entity: {scheme: ticker, value: "FLNG"}, original_unit: usd_share,
+     price: {price_type: spot, venue_or_benchmark: "NYSE close", currency: USD}}

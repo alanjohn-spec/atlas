@@ -41,8 +41,12 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
 
 ### B. Market data (free, personal use)
 6. Yahoo futures: TTF, Brent, RBOB, heating oil; tanker and LNG shipowners as the freight proxy
-   (Frontline, DHT, International Seaways, Teekay Tankers, Scorpio, FLEX LNG).
-7. Derived 3-2-1 crack spread (computed, with the formula shown).
+   (Frontline, DHT, International Seaways, Teekay Tankers, Scorpio, FLEX LNG). **Done 2026-10-05**:
+   12 series from 2016, plus Henry Hub futures; companies seeded from data/companies/companies.yaml.
+   Observed: Dated Brent (EIA, physical) $119.97 vs Brent futures $105.28 on 28 Sep 2026, a physical
+   shortage premium; the engine should use this spread as a stress signal.
+7. Derived 3-2-1 crack spread (computed, with the formula shown). Moved to the engine (D15): it is
+   computed from stored series at query time, not stored as a series.
 8. GIE AGSI+/ALSI EU gas storage and LNG (needs a free key from the owner).
 9. Fujairah and Singapore weekly product stocks (terms check first).
 10. World Bank Global Fuel Prices DB (retail prices, 2015-2025).
