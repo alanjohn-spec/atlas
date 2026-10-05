@@ -7881,6 +7881,20 @@
               "description": "Replay: the loss that happened, million b/d",
               "title": "Observed Loss"
             }
+          },
+          {
+            "description": "How long the closure lasts",
+            "in": "query",
+            "name": "months",
+            "required": false,
+            "schema": {
+              "default": 1.0,
+              "description": "How long the closure lasts",
+              "exclusiveMinimum": 0,
+              "maximum": 24,
+              "title": "Months",
+              "type": "number"
+            }
           }
         ],
         "responses": {

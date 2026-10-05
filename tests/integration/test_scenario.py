@@ -50,7 +50,7 @@ async def test_scenario_replays_an_observed_loss(app: FastAPI, rules_seeded: Non
             params={"closed": "hormuz", "brent": 70.9, "observed_loss": 6.72},
         )
     ).json()
-    lost = body["result"]["steps"][0]["value"]
+    lost = next(s for s in body["result"]["steps"] if s["node"] == "world_oil_supply")["value"]
     assert lost["p10"] == lost["p90"] == 6.7
 
 

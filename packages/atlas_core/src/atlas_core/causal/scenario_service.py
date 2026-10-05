@@ -83,6 +83,7 @@ async def scenario(
     closure_share: float,
     base_brent_usd: float | None,
     observed_loss_mbd: float | None,
+    months: float = 1.0,
 ) -> ScenarioOut:
     edges = await _edges(db)
     brent, as_of = (base_brent_usd, None) if base_brent_usd else await _latest_brent(db)
@@ -93,6 +94,7 @@ async def scenario(
             closure_share=closure_share,
             base_brent_usd=brent,
             observed_loss_mbd=observed_loss_mbd,
+            months=months,
         )
     except ValueError as exc:
         raise InvalidInputError(str(exc)) from exc

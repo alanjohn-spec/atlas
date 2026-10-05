@@ -4381,6 +4381,8 @@ export interface operations {
                 brent?: number | null;
                 /** @description Replay: the loss that happened, million b/d */
                 observed_loss?: number | null;
+                /** @description How long the closure lasts */
+                months?: number;
             };
             header?: never;
             path?: never;

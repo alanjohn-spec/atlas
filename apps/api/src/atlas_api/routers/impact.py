@@ -58,6 +58,7 @@ async def impact_scenario(
     observed_loss: Annotated[
         float | None, Query(ge=0, le=50, description="Replay: the loss that happened, million b/d")
     ] = None,
+    months: Annotated[float, Query(gt=0, le=24, description="How long the closure lasts")] = 1.0,
 ) -> scenario_service.ScenarioOut:
     """A chokepoint closure propagated through the curated, cited edges: oil lost, the world
     price, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile
@@ -68,4 +69,5 @@ async def impact_scenario(
         closure_share=closure,
         base_brent_usd=brent,
         observed_loss_mbd=observed_loss,
+        months=months,
     )

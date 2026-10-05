@@ -26,25 +26,35 @@ def edges() -> Edges:
 
 def test_every_stage_cites_its_edges_and_evidence() -> None:
     result = run(edges(), closed=["hormuz"], base_brent_usd=BRENT_FEB_2026)
-    stages = [s.stage for s in result.steps]
-    assert stages[:3] == ["physical", "market", "exposure"]
+    order = ["physical", "market", "exposure", "consumer"]
+    for place in {s.place for s in result.steps}:
+        ranks = [order.index(s.stage) for s in result.steps if s.place == place]
+        assert ranks == sorted(ranks), place  # each place reads cause before effect
     assert all(s.edges and s.evidence for s in result.steps)
-    lost = result.steps[0].value
+    lost = result.step("world_oil_supply").value
     assert lost is not None
     # 20 million b/d less up to 2.6 of bypass: between 17.4 and 20.
     assert 17.4 <= lost.p10 <= lost.p50 <= lost.p90 <= 20
 
 
 def test_a_full_closure_is_a_range_not_a_number() -> None:
-    price = run(edges(), closed=["hormuz"], base_brent_usd=BRENT_FEB_2026).steps[1].value
+    price = (
+        run(edges(), closed=["hormuz"], base_brent_usd=BRENT_FEB_2026)
+        .step("crude_benchmarks")
+        .value
+    )
     assert price is not None
     assert price.p10 < price.p50 < price.p90
     assert price.unit == "%"
 
 
 def test_closing_the_bypass_exit_too_loses_more_oil() -> None:
-    hormuz = run(edges(), closed=["hormuz"], base_brent_usd=80).steps[0].value
-    both = run(edges(), closed=["hormuz", "bab_el_mandeb"], base_brent_usd=80).steps[0].value
+    hormuz = run(edges(), closed=["hormuz"], base_brent_usd=80).step("world_oil_supply").value
+    both = (
+        run(edges(), closed=["hormuz", "bab_el_mandeb"], base_brent_usd=80)
+        .step("world_oil_supply")
+        .value
+    )
     assert hormuz is not None
     assert both is not None
     assert both.p50 > hormuz.p50
@@ -74,12 +84,27 @@ def test_replay_of_the_2026_closure_contains_the_observed_price(
         run(
             edges(), closed=["hormuz"], base_brent_usd=BRENT_FEB_2026, observed_loss_mbd=shut_in_mbd
         )
-        .steps[1]
+        .step("crude_benchmarks")
         .value
     )
     assert price is not None
     actual = (brent_usd / BRENT_FEB_2026 - 1) * 100
     assert price.p10 <= actual <= price.p90, period
+
+
+def test_a_long_closure_warns_that_inventories_have_run_down() -> None:
+    def warned(months: float) -> bool:
+        res = run(
+            edges(),
+            closed=["hormuz"],
+            base_brent_usd=BRENT_FEB_2026,
+            observed_loss_mbd=6.5,
+            months=months,
+        )
+        return any("expect the price above" in a for a in res.assumptions)
+
+    assert not warned(1)
+    assert warned(7)  # Mar-Sep 2026: about 400 million barrels drawn, when the replay misses
 
 
 def test_replay_misses_september_when_inventories_ran_down() -> None:
@@ -88,7 +113,7 @@ def test_replay_misses_september_when_inventories_ran_down() -> None:
     cumulative-inventory term yet, so it under-predicts late in a long closure."""
     price = (
         run(edges(), closed=["hormuz"], base_brent_usd=BRENT_FEB_2026, observed_loss_mbd=6.23)
-        .steps[1]
+        .step("crude_benchmarks")
         .value
     )
     assert price is not None

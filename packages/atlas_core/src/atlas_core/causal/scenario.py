@@ -64,6 +64,15 @@ MEMPHIS = (
     "FedEx buys jet fuel unhedged, so its cost rises at once; its fuel surcharge passes most of "
     "the rise to shippers about two weeks later."
 )
+STOCKS = (
+    "Inventories meet part of the loss (about 40-50% in 2026; the rest came from demand "
+    "falling and other supply), for the months chosen."
+)
+DEPLETED = (
+    "Inventories drawn pass about {mb:.0f} million barrels: in 2026 that is when Brent rose above "
+    "what the loss alone explains (+61% in September against this engine's range). Low "
+    "inventories make the same disruption move prices more: expect the price above this range."
+)
 RUBBER = (
     "Dearer oil makes synthetic rubber dearer, so natural rubber gains where the two "
     "substitute (a weak, hypothesised link)."
@@ -122,6 +131,9 @@ class ScenarioResult(BaseModel):
     steps: list[Step]
     assumptions: list[str]
 
+    def step(self, node: str) -> Step:
+        return next(s for s in self.steps if s.node == node)
+
 
 @dataclass(frozen=True)
 class Edges:
@@ -148,6 +160,7 @@ def run(
     closure_share: float = 1.0,
     base_brent_usd: float,
     observed_loss_mbd: float | None = None,
+    months: float = 1.0,
     seed: int = 7,
 ) -> ScenarioResult:
     """Propagate closing `closed` chokepoint nodes (hormuz, bab_el_mandeb) by `closure_share`
@@ -155,6 +168,8 @@ def run(
     (a replay of a past event). Deterministic for a given seed."""
     if not 0 < closure_share <= 1:
         raise ValueError("closure_share must be in (0, 1]")
+    if not 0 < months <= 24:
+        raise ValueError("months must be in (0, 24]")
     unknown = set(closed) - {"hormuz", "bab_el_mandeb"}
     if unknown:
         raise ValueError(f"the engine has no supply model for {sorted(unknown)} yet")
@@ -162,7 +177,8 @@ def run(
     ev: Callable[[str], list[str]] = lambda e: list(edges.evidence.get(e, []))  # noqa: E731
     steps: list[Step] = []
     assumptions: list[str] = [
-        "Inventories and strategic stock releases are not modelled: prices are before buffers.",
+        "Prices come from the flow loss alone; inventories are reported, and a warning appears "
+        "once they run as low as they did by September 2026.",
         "The bypass carries anywhere from none to all of its spare capacity, with equal odds.",
     ]
 
@@ -206,6 +222,26 @@ def run(
             explanation=physical_note,
         )
     )
+
+    # Buffers: what the closure draws from stocks over its duration
+    stock_share = _draw(rng, edges.get("world-supply-to-inventories", "inventory_share_of_loss"))
+    drawn = lost * stock_share * months * 30.4
+    steps.append(
+        Step(
+            stage="physical",
+            place="World",
+            node="global_oil_inventories",
+            label=f"Inventories drawn over {months:g} month{'s' if months != 1 else ''}",
+            value=Range.of(drawn, "million barrels", 0),
+            direction="down",
+            edges=["world-supply-to-inventories"],
+            evidence=ev("world-supply-to-inventories"),
+            explanation=STOCKS,
+        )
+    )
+    depletion = edges.get("world-supply-to-inventories", "depletion_mb").low
+    if float(np.percentile(drawn, 50)) >= depletion:
+        assumptions.append(DEPLETED.format(mb=depletion))
 
     # 2. Market
     eta_s = _draw(rng, edges.get("world-supply-to-crude", "supply_elasticity"))

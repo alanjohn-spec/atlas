@@ -151,6 +151,8 @@ evidence:
       - "In addition, attacks on Saudi Arabia’s oil exports through the Bab el-Mandeb strait, a major world oil transit chokepoint, reduced oil exports departing from Saudi Arabia’s Yanbu port on the Red Sea, a route which bypasses the Strait of Hormuz."
       - "In August, exports out of Yanbu were down by about half from July, according to estimates from Vortexa."
       - "We assess that crude oil production shut-ins averaged 6.7 million barrels per day (b/d) in August, up from 5.0 million b/d in July."
+      - "We estimate that global oil inventories fell by an average of 3.9 million b/d in 2Q26 and that they will fall by an additional 3.0 million b/d on average in 3Q26 and 1.7 million b/d on average in 4Q26."
+      - "Prices remain elevated in response to falling global oil inventories, which we estimate have decreased by 400 million barrels so far this year."
   - id: eia-press-2026-07
     title: EIA increases global oil production forecast after the opening of the Strait of Hormuz (press release, 7 July 2026)
     publisher: U.S. Energy Information Administration
@@ -264,6 +266,7 @@ nodes:
   - {id: hormuz_bypass, name: Hormuz bypass pipelines, kind: asset, description: "Saudi East-West pipeline to Yanbu on the Red Sea and the UAE's Habshan-Fujairah line."}
   - {id: gulf_oil_exports, name: Persian Gulf oil exports, kind: flow, description: "Crude, condensate and products shipped from Saudi Arabia, Iraq, the UAE, Kuwait, Iran, Qatar and Bahrain."}
   - {id: world_oil_supply, name: World oil supply, kind: flow, description: "Oil reaching the world market; a loss here is what moves the world price."}
+  - {id: global_oil_inventories, name: Global oil inventories, kind: stock, description: "Commercial and strategic stocks worldwide: the buffer that absorbs part of a supply loss, until it runs low."}
   - {id: gulf_economies, name: Gulf economies (GCC), kind: concept, description: "Incomes and jobs in the Gulf states, which depend on oil export revenue."}
   - {id: india_retail_fuel_gate, name: India retail fuel pricing, kind: gate, country: IN, description: "Public-sector oil marketing companies set petrol and diesel prices; how much of a crude move reaches the pump depends on their decisions and on taxes."}
   - {id: india_diesel_price, name: India retail diesel price, kind: price, country: IN}
@@ -427,3 +430,11 @@ edges:
      methodology: "Fuel was $0.481 of the $2.260 average cost per truck-mile in 2024 (about 21%). National average applied to Tennessee: an estimate.",
      evidence: [atri-costs-2025],
      params: {fuel_cost_share: {low: 0.19, high: 0.23, unit: "share of operating cost", evidence: atri-costs-2025, note: "21.3% in 2024 nationally; shifts with the diesel price"}}}
+  - {id: world-supply-to-inventories, from: world_oil_supply, to: global_oil_inventories, type: stores, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: global, confidence: medium,
+     methodology: "Part of a supply loss is met from stocks; the rest by demand falling and other supply. In 2Q26 inventories fell 3.9 million b/d while about 9.4 million b/d was shut in.",
+     evidence: [eia-steo-2026-09],
+     params: {inventory_share_of_loss: {low: 0.4, high: 0.5, unit: "share", evidence: eia-steo-2026-09, note: "3.9 of about 9.4 million b/d in 2Q26 (41%); about 3.0 of 6-6.7 in 3Q26 (45-50%)"},
+              depletion_mb: {low: 400, high: 400, unit: "million barrels", evidence: eia-steo-2026-09, note: "drawn by September 2026, when Brent rose above what the loss alone explains"}}}
+  - {id: inventories-to-crude, from: global_oil_inventories, to: crude_benchmarks, type: prices_into, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 90], strength: moderate, scope: global, confidence: medium,
+     methodology: "Low inventories make the price react more to the same disruption.",
+     evidence: [eia-oil-prices, eia-steo-2026-09]}

@@ -27,6 +27,7 @@ type Replay = (typeof REPLAYS)[number]["value"];
 const fmt = (v: number, unit: string) => {
   if (unit === "%") return `${v >= 0 ? "+" : ""}${v.toFixed(Math.abs(v) < 10 ? 1 : 0)}%`;
   if (unit === "million b/d") return `${v.toFixed(1)} million b/d`;
+  if (unit === "million barrels") return `${v.toFixed(0)} million barrels`;
   if (unit === "US cents per litre") return `${v.toFixed(0)}¢/litre`;
   if (unit === "US cents per gallon") return `${v.toFixed(0)}¢/gal`;
   return `${v} ${unit}`;
@@ -65,14 +66,15 @@ export function ScenarioPanel() {
   const [share, setShare] = useState<"0.25" | "0.5" | "0.75" | "1">("1");
   const [start, setStart] = useState<"today" | "before">("before");
   const [replay, setReplay] = useState<Replay>("none");
+  const [months, setMonths] = useState<"1" | "3" | "6" | "12">("1");
   const [out, setOut] = useState<Schemas["ScenarioOut"] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const r = REPLAYS.find((x) => x.value === replay)!;
-  const query = JSON.stringify([closed, share, start, replay]);
+  const query = JSON.stringify([closed, share, start, replay, months]);
   useEffect(() => {
     let live = true;
-    const [c, sh, st, rp] = JSON.parse(query) as [Closed[], string, string, Replay];
+    const [c, sh, st, rp, mo] = JSON.parse(query) as [Closed[], string, string, Replay, string];
     const rep = REPLAYS.find((x) => x.value === rp)!;
     if (!c.length) {
       Promise.resolve().then(() => live && setOut(null));
@@ -86,6 +88,7 @@ export function ScenarioPanel() {
           query: {
             closed: c,
             closure: Number(sh),
+            months: Number(mo),
             ...(st === "before" || rep.loss !== null ? { brent: BEFORE_CRISIS } : {}),
             ...(rep.loss !== null ? { observed_loss: rep.loss } : {}),
           },
@@ -132,6 +135,17 @@ export function ScenarioPanel() {
           ]}
           value={share}
           onChange={setShare}
+        />
+        <Segmented
+          label="For how long"
+          options={[
+            { value: "1", label: "1 month" },
+            { value: "3", label: "3" },
+            { value: "6", label: "6" },
+            { value: "12", label: "12" },
+          ]}
+          value={months}
+          onChange={setMonths}
         />
         <Segmented
           label="Start from"
@@ -182,7 +196,6 @@ export function ScenarioPanel() {
               {out.result.assumptions.map((a) => (
                 <li key={a}>{a}</li>
               ))}
-              <li>Late in a long closure, inventories run down and prices rise more than this: the replay of September 2026 (+61%) falls outside the range.</li>
             </ul>
             <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-faint">Sources</p>
             <ol className="mt-1 list-decimal pl-5 text-xs text-muted">
