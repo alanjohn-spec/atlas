@@ -138,6 +138,29 @@ def change(
     return first, last, years[first], years[last], (years[last] / years[first] - 1) * 100
 
 
+def average(years: dict[int, float], span: int, end: int) -> float | None:
+    """Mean of the yearly values over the `span` years ending at `end` (all must be present)."""
+    window = range(end - span + 1, end + 1)
+    if any(y not in years for y in window):
+        return None
+    return sum(years[y] for y in window) / span
+
+
+def migration(
+    moves: dict[int, float], pops: dict[int, float], span: int, end: int
+) -> tuple[int, float, float] | None:
+    """(first year, net people moving in over the `span` years ending at `end`, that total per
+    1,000 people living there the year before the first year). None when a year is missing."""
+    first = end - span + 1
+    if any(y not in moves for y in range(first, end + 1)):
+        return None
+    base = pops.get(first - 1) or pops.get(first)
+    if not base:
+        return None
+    total = sum(moves[y] for y in range(first, end + 1))
+    return first, total, total / base * 1000
+
+
 async def _sources(db: AsyncSession, metric: str | None) -> list[SourceRef]:
     rows = (
         await db.execute(
@@ -169,9 +192,10 @@ async def _sources(db: AsyncSession, metric: str | None) -> list[SourceRef]:
 
 NOTES = {
     "level": "Midyear population.",
-    "rate": "Annual population growth (% a year).",
-    "migration": "People moving in minus people moving out in the year, per 1,000 residents. "
-    "UN estimates, revised with each World Population Prospects.",
+    "rate": "Annual population growth (% a year), averaged over the years chosen.",
+    "migration": "People moving in minus people moving out over the years chosen, per 1,000 "
+    "people living there at the start. UN estimates, revised with each World Population "
+    "Prospects.",
 }
 UNITS = {"level": "people", "rate": "% a year", "migration": "per 1,000", "change": "%"}
 
@@ -233,22 +257,46 @@ async def country_measure(
         if y not in ys:
             continue
         if kind == "migration":
-            pop = pops.get(eid, ("", {}, ""))[1].get(y)
-            if pop:
+            got_m = migration(ys, pops.get(eid, ("", {}, ""))[1], years, y)
+            if got_m:
+                first, people, per_1000 = got_m
                 values.append(
                     CountryValue(
                         entity_id=eid,
                         name=name,
-                        value=ys[y] / pop * 1000,
+                        value=per_1000,
                         year=y,
-                        to_value=ys[y],
+                        from_year=first,
+                        to_value=people,
                         unit="persons",
+                    )
+                )
+            continue
+        if kind == "rate":
+            avg = average(ys, years, y)
+            if avg is not None:
+                values.append(
+                    CountryValue(
+                        entity_id=eid,
+                        name=name,
+                        value=avg,
+                        year=y,
+                        from_year=y - years + 1,
+                        unit=unit,
                     )
                 )
             continue
         values.append(CountryValue(entity_id=eid, name=name, value=ys[y], year=y, unit=unit))
 
     is_change = kind == "change"
+    spanned = kind in ("change", "rate", "migration")
+    suffix = (
+        f" over {years} years"
+        if is_change
+        else ""
+        if not spanned
+        else (f", {years}-year {'average' if kind == 'rate' else 'total'}" if years > 1 else "")
+    )
     note = NOTES.get(kind) or (
         f"Change over {years} years to the chosen year"
         + (
@@ -259,11 +307,13 @@ async def country_measure(
     )
     result = CountryMeasure(
         measure=measure,
-        label=label + (f" over {years} years" if is_change else ""),
+        label=label + suffix,
         unit=UNITS[kind],
-        years=years if is_change else None,
+        years=years if spanned else None,
         year=year,
-        year_min=(all_years[0] + (years if is_change else 0)) if all_years else None,
+        year_min=(all_years[0] + (years if is_change else years - 1 if spanned else 0))
+        if all_years
+        else None,
         year_max=all_years[-1] if all_years else None,
         scale="sequential" if kind == "level" else "diverging",
         note=note,

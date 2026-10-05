@@ -121,7 +121,8 @@ export function Explore() {
     }
     return out;
   }, [layerData]);
-  const usesSpan = COUNTRY_LAYERS.some((g) => g.items.some((i) => i.usesSpan && checked.includes(i.value)));
+  const spanLayers = new Set(COUNTRY_LAYERS.flatMap((g) => g.items.filter((i) => i.usesSpan).map((i) => i.value)));
+  const usesSpan = checked.some((m) => spanLayers.has(m));
   const loaded = checked.map((m) => layerData[m]).filter((d): d is Schemas["CountryMeasure"] => Boolean(d));
   const yMin = Math.min(...loaded.map((d) => d.year_min ?? 9999));
   const yMax = Math.max(...loaded.map((d) => d.year_max ?? 0));
@@ -246,7 +247,7 @@ export function Explore() {
         <div className="pointer-events-auto absolute bottom-10 left-1/2 z-10 flex max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-panel border border-border bg-surface/95 px-3 py-2 shadow-[var(--shadow-1)] backdrop-blur sm:bottom-4">
           {usesSpan ? (
             <Segmented
-              label="Change over"
+              label="Over"
               options={SPANS.map((y) => ({ value: String(y) as `${Span}`, label: `${y}Y` }))}
               value={String(span) as `${Span}`}
               onChange={(v) => setSpan(Number(v) as Span)}
@@ -266,6 +267,9 @@ export function Explore() {
               />
               <span className="num w-12 text-text">{year ?? "latest"}</span>
             </label>
+          ) : null}
+          {usesSpan && active && !spanLayers.has(active) ? (
+            <span className="text-xs text-faint">The span doesn&apos;t apply to {LAYER_LABEL[active]}.</span>
           ) : null}
           {year !== null ? (
             <button type="button" onClick={() => setYear(null)} className="text-xs text-accent underline underline-offset-2">

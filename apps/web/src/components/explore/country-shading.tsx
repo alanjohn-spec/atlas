@@ -26,8 +26,8 @@ export const COUNTRY_LAYERS: { group: string; items: { value: CountryLayer; labe
     items: [
       { value: "population", label: "Population", usesSpan: false },
       { value: "population_change", label: "Population change", usesSpan: true },
-      { value: "population_growth", label: "Population growth (% a year)", usesSpan: false },
-      { value: "net_migration_rate", label: "Net migration (per 1,000)", usesSpan: false },
+      { value: "population_growth", label: "Population growth (% a year)", usesSpan: true },
+      { value: "net_migration_rate", label: "Net migration (per 1,000)", usesSpan: true },
     ],
   },
   { group: "Coverage", items: [{ value: "data_series", label: "Data in ATLAS", usesSpan: false }] },
@@ -131,6 +131,8 @@ export function shade(m: Schemas["CountryMeasure"], dark: boolean): Shading {
   return { colours, legend };
 }
 
+const years = (v: Schemas["CountryValue"]) => (v.from_year && v.from_year !== v.year ? `${v.from_year}–${v.year}` : `${v.year}`);
+
 /** One country's value under a layer, for the hover readout. */
 export function describe(m: Schemas["CountryMeasure"], v: Schemas["CountryValue"] | undefined): string {
   if (!v) return "no data";
@@ -138,9 +140,9 @@ export function describe(m: Schemas["CountryMeasure"], v: Schemas["CountryValue"
   if (m.measure === "population") return `${compact(v.value)} (${v.year})`;
   if (m.measure === "net_migration_rate") {
     const people = v.to_value ?? 0;
-    return `${signed(v.value, "")} per 1,000 · ${people >= 0 ? "+" : "−"}${compact(Math.abs(people))} people (${v.year})`;
+    return `${signed(v.value, "")} per 1,000 · ${people >= 0 ? "+" : "−"}${compact(Math.abs(people))} people (${years(v)})`;
   }
-  if (m.measure === "population_growth") return `${signed(v.value, "%")} a year (${v.year})`;
+  if (m.measure === "population_growth") return `${signed(v.value, "%")} a year${v.from_year !== v.year ? " on average" : ""} (${years(v)})`;
   const unit = v.unit === "persons" ? "" : ` ${v.unit ?? ""}`;
   return `${signed(v.value, "%")} · ${compact(v.from_value ?? 0)}${unit} (${v.from_year}) → ${compact(v.to_value ?? 0)}${unit} (${v.year})`;
 }

@@ -145,3 +145,24 @@ def test_country_change_compares_the_chosen_span_and_end_year() -> None:
     assert five[4] == pytest.approx(5.556, abs=1e-3)
     assert change(years, 3, None) is None  # 2022 missing: no comparison, not a guess
     assert change(years, 1, 2030) is None
+
+
+def test_country_growth_and_migration_use_the_span() -> None:
+    from atlas_core.country_measures import average, migration
+
+    growth = {2021: 1.0, 2022: 2.0, 2023: 3.0}
+    assert average(growth, 1, 2023) == 3.0
+    assert average(growth, 3, 2023) == pytest.approx(2.0)
+    assert average(growth, 5, 2023) is None  # 2019-2020 missing: no average, not a guess
+
+    moves = {2021: 100.0, 2022: -40.0, 2023: 60.0}
+    pops = {2020: 10_000.0, 2022: 12_000.0}
+    three = migration(moves, pops, 3, 2023)
+    assert three is not None
+    assert three[:2] == (2021, 120.0)
+    assert three[2] == pytest.approx(12.0)  # per 1,000 of the 2020 population
+    one = migration(moves, pops, 1, 2023)
+    assert one is not None
+    assert one[:2] == (2023, 60.0)
+    assert one[2] == pytest.approx(5.0)
+    assert migration(moves, pops, 5, 2023) is None
