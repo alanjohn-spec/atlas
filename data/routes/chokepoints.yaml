@@ -1,0 +1,40 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+#
+# Maritime chokepoints: the 28 IMF PortWatch monitors (positions from its chokepoints database,
+# read 2026-10-05; licence imf-portwatch-personal-use, so operator-only for now).
+# `portwatch` binds the daily transit series; `searoute` is the passage name the routing library
+# can close (increment C11); `kind` is strait, canal or cape (a route around a continent).
+# `bypasses` lists the sea alternatives a ship can take if this passage is closed; pipeline
+# bypasses (Saudi East-West, UAE Habshan-Fujairah) arrive with the GEM asset data (A4).
+
+chokepoints:
+  - {key: chokepoint1, name: "Suez Canal", kind: canal, lat: 30.5933, lon: 32.4369, portwatch: chokepoint1, searoute: suez, bypasses: [chokepoint7]}
+  - {key: chokepoint2, name: "Panama Canal", kind: canal, lat: 9.1205, lon: -79.7672, portwatch: chokepoint2, searoute: panama, bypasses: [chokepoint21]}
+  - {key: chokepoint3, name: "Bosporus Strait", kind: strait, lat: 41.1693, lon: 29.0915, portwatch: chokepoint3, searoute: bosporus}
+  - {key: chokepoint4, name: "Bab el-Mandeb Strait", kind: strait, lat: 12.7886, lon: 43.3495, portwatch: chokepoint4, searoute: babalmandab, bypasses: [chokepoint7]}
+  - {key: chokepoint5, name: "Malacca Strait", kind: strait, lat: 1.5170, lon: 102.6651, portwatch: chokepoint5, searoute: malacca, bypasses: [chokepoint19, chokepoint15, chokepoint20]}
+  - {key: chokepoint6, name: "Strait of Hormuz", kind: strait, lat: 26.2969, lon: 56.8598, portwatch: chokepoint6, searoute: ormuz}
+  - {key: chokepoint7, name: "Cape of Good Hope", kind: cape, lat: -34.9273, lon: 20.8827, portwatch: chokepoint7, searoute: south_africa}
+  - {key: chokepoint8, name: "Gibraltar Strait", kind: strait, lat: 35.9423, lon: -5.7549, portwatch: chokepoint8, searoute: gibraltar}
+  - {key: chokepoint9, name: "Dover Strait", kind: strait, lat: 51.0302, lon: 1.5058, portwatch: chokepoint9}
+  - {key: chokepoint10, name: "Oresund Strait", kind: strait, lat: 55.5078, lon: 12.8508, portwatch: chokepoint10}
+  - {key: chokepoint11, name: "Taiwan Strait", kind: strait, lat: 24.7235, lon: 119.8314, portwatch: chokepoint11}
+  - {key: chokepoint12, name: "Korea Strait", kind: strait, lat: 34.1308, lon: 129.2092, portwatch: chokepoint12}
+  - {key: chokepoint13, name: "Tsugaru Strait", kind: strait, lat: 41.3280, lon: 140.3533, portwatch: chokepoint13}
+  - {key: chokepoint14, name: "Luzon Strait", kind: strait, lat: 20.4889, lon: 121.3523, portwatch: chokepoint14}
+  - {key: chokepoint15, name: "Lombok Strait", kind: strait, lat: -8.4191, lon: 115.8014, portwatch: chokepoint15, bypasses: [chokepoint5, chokepoint19]}
+  - {key: chokepoint16, name: "Ombai Strait", kind: strait, lat: -8.3985, lon: 125.0910, portwatch: chokepoint16}
+  - {key: chokepoint17, name: "Bohai Strait", kind: strait, lat: 38.3730, lon: 120.9000, portwatch: chokepoint17}
+  - {key: chokepoint18, name: "Torres Strait", kind: strait, lat: -9.8625, lon: 142.2475, portwatch: chokepoint18}
+  - {key: chokepoint19, name: "Sunda Strait", kind: strait, lat: -5.9668, lon: 105.7752, portwatch: chokepoint19, searoute: sunda, bypasses: [chokepoint5, chokepoint15]}
+  - {key: chokepoint20, name: "Makassar Strait", kind: strait, lat: 0.3523, lon: 119.2571, portwatch: chokepoint20}
+  - {key: chokepoint21, name: "Magellan Strait", kind: strait, lat: -52.6403, lon: -69.5948, portwatch: chokepoint21, searoute: chili}
+  - {key: chokepoint22, name: "Yucatan Channel", kind: strait, lat: 21.8153, lon: -85.6473, portwatch: chokepoint22}
+  - {key: chokepoint23, name: "Windward Passage", kind: strait, lat: 19.9862, lon: -73.6975, portwatch: chokepoint23}
+  - {key: chokepoint24, name: "Mona Passage", kind: strait, lat: 18.4487, lon: -67.7114, portwatch: chokepoint24}
+  - {key: chokepoint25, name: "Balabac Strait", kind: strait, lat: 7.4136, lon: 117.1146, portwatch: chokepoint25}
+  - {key: chokepoint26, name: "Bering Strait", kind: strait, lat: 65.9665, lon: -165.5498, portwatch: chokepoint26}
+  - {key: chokepoint27, name: "Mindoro Strait", kind: strait, lat: 12.4683, lon: 120.4034, portwatch: chokepoint27}
+  - {key: chokepoint28, name: "Kerch Strait", kind: strait, lat: 45.2668, lon: 36.5439, portwatch: chokepoint28}

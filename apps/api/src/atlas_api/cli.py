@@ -6,6 +6,7 @@
 atlas seed reference     licences, sources, types, units, commodities, metrics
 atlas seed geography     Natural Earth countries and first-level divisions
 atlas seed facilities    real facilities with Wikidata locations (data/facilities/facilities.yaml)
+atlas seed chokepoints   IMF PortWatch maritime chokepoints (data/routes/chokepoints.yaml)
 atlas seed causal        the curated causal rule set (data/causal/rules.yaml)
 atlas seed demo          the labelled DEMO facilities (data/demo/facilities.yaml)
 atlas seed all           all of them, in order
@@ -31,6 +32,7 @@ from atlas_core.causal.rules import load_rules
 from atlas_core.config import Settings
 from atlas_core.correlations import feasibility
 from atlas_core.db.engine import Database
+from atlas_core.ontology.chokepoints import load_chokepoints, read_chokepoints
 from atlas_core.ontology.demo import load_demo, load_demo_events, read_demo, read_events
 from atlas_core.ontology.facilities import load_facilities, read_facilities
 from atlas_core.ontology.geography import load_geography
@@ -52,6 +54,7 @@ REPO = Path(__file__).resolve().parents[4]
 DEMO_FILE = REPO / "data" / "demo" / "facilities.yaml"
 EVENTS_FILE = REPO / "data" / "demo" / "events.yaml"
 FACILITIES_FILE = REPO / "data" / "facilities" / "facilities.yaml"
+CHOKEPOINTS_FILE = REPO / "data" / "routes" / "chokepoints.yaml"
 
 
 async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
@@ -59,7 +62,9 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
         raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
     database = Database(settings.worker_database_url)
     steps = (
-        ["reference", "geography", "facilities", "causal", "demo"] if target == "all" else [target]
+        ["reference", "geography", "facilities", "chokepoints", "causal", "demo"]
+        if target == "all"
+        else [target]
     )
     results: dict[str, dict[str, int]] = {}
     try:
@@ -71,6 +76,8 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     results[step] = await load_geography(db, settings.cache_dir)
                 elif step == "facilities":
                     results[step] = await load_facilities(db, read_facilities(FACILITIES_FILE))
+                elif step == "chokepoints":
+                    results[step] = await load_chokepoints(db, read_chokepoints(CHOKEPOINTS_FILE))
                 elif step == "causal":
                     results[step] = await causal.seed(db, load_rules())
                 else:
@@ -262,7 +269,8 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     seed = commands.add_parser("seed", help="load reference, geography or demo data")
     seed.add_argument(
-        "target", choices=["reference", "geography", "facilities", "causal", "demo", "all"]
+        "target",
+        choices=["reference", "geography", "facilities", "chokepoints", "causal", "demo", "all"],
     )
     pipeline = commands.add_parser("pipeline", help="run or inspect dataset pipelines")
     pipeline.add_argument("action", choices=["list", "run", "backfill", "reprocess"])

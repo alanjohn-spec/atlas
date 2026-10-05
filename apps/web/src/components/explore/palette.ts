@@ -28,7 +28,7 @@ export function readPalette(): MapPalette {
     text: token("--text") || "#1c1917",
     halo: token("--surface") || "#ffffff",
     types: dark
-      ? { refinery: "#e879f9", port: "#22d3ee", storage_hub: "#a3e635", pipeline: "#a8a29e" }
-      : { refinery: "#a21caf", port: "#0e7490", storage_hub: "#4d7c0f", pipeline: "#78716c" },
+      ? { refinery: "#e879f9", port: "#22d3ee", storage_hub: "#a3e635", pipeline: "#a8a29e", chokepoint: "#fde047" }
+      : { refinery: "#a21caf", port: "#0e7490", storage_hub: "#4d7c0f", pipeline: "#78716c", chokepoint: "#eab308" },
   };
 }

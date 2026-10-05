@@ -1,0 +1,186 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# IMF PortWatch daily chokepoint transits, 2019 onwards, for the owner's personal use (licence
+# imf-portwatch-personal-use). Three series per chokepoint: tanker transits, the tankers'
+# estimated cargo in tonnes, and all ship transits. PortWatch publishes on Tuesdays; the latest
+# weeks are preliminary and are re-read on every run (options.revision_days).
+id: portwatch_chokepoints
+name: Chokepoint transits (IMF PortWatch, personal use)
+adapter: atlas_core.pipelines.adapters.shipping.portwatch:PortWatchChokepointAdapter
+source: imf_portwatch
+licence: imf-portwatch-personal-use
+country: null
+cadence: weekly
+frequency: daily
+schedule: "0 16 * * 2,3"
+freshness: {expected_every_days: 7, late_after_days: 12, stale_after_days: 21}
+series:
+  - {source_key: "chokepoint1.n_tanker", metric: chokepoint_tanker_transits, name: "Suez Canal: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint1"}, original_unit: vessels}
+  - {source_key: "chokepoint1.capacity_tanker", metric: chokepoint_tanker_volume, name: "Suez Canal: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint1"}, original_unit: t}
+  - {source_key: "chokepoint1.n_total", metric: chokepoint_vessel_transits, name: "Suez Canal: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint1"}, original_unit: vessels}
+  - {source_key: "chokepoint2.n_tanker", metric: chokepoint_tanker_transits, name: "Panama Canal: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint2"}, original_unit: vessels}
+  - {source_key: "chokepoint2.capacity_tanker", metric: chokepoint_tanker_volume, name: "Panama Canal: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint2"}, original_unit: t}
+  - {source_key: "chokepoint2.n_total", metric: chokepoint_vessel_transits, name: "Panama Canal: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint2"}, original_unit: vessels}
+  - {source_key: "chokepoint3.n_tanker", metric: chokepoint_tanker_transits, name: "Bosporus Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint3"}, original_unit: vessels}
+  - {source_key: "chokepoint3.capacity_tanker", metric: chokepoint_tanker_volume, name: "Bosporus Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint3"}, original_unit: t}
+  - {source_key: "chokepoint3.n_total", metric: chokepoint_vessel_transits, name: "Bosporus Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint3"}, original_unit: vessels}
+  - {source_key: "chokepoint4.n_tanker", metric: chokepoint_tanker_transits, name: "Bab el-Mandeb Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint4"}, original_unit: vessels}
+  - {source_key: "chokepoint4.capacity_tanker", metric: chokepoint_tanker_volume, name: "Bab el-Mandeb Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint4"}, original_unit: t}
+  - {source_key: "chokepoint4.n_total", metric: chokepoint_vessel_transits, name: "Bab el-Mandeb Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint4"}, original_unit: vessels}
+  - {source_key: "chokepoint5.n_tanker", metric: chokepoint_tanker_transits, name: "Malacca Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint5"}, original_unit: vessels}
+  - {source_key: "chokepoint5.capacity_tanker", metric: chokepoint_tanker_volume, name: "Malacca Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint5"}, original_unit: t}
+  - {source_key: "chokepoint5.n_total", metric: chokepoint_vessel_transits, name: "Malacca Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint5"}, original_unit: vessels}
+  - {source_key: "chokepoint6.n_tanker", metric: chokepoint_tanker_transits, name: "Strait of Hormuz: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint6"}, original_unit: vessels}
+  - {source_key: "chokepoint6.capacity_tanker", metric: chokepoint_tanker_volume, name: "Strait of Hormuz: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint6"}, original_unit: t}
+  - {source_key: "chokepoint6.n_total", metric: chokepoint_vessel_transits, name: "Strait of Hormuz: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint6"}, original_unit: vessels}
+  - {source_key: "chokepoint7.n_tanker", metric: chokepoint_tanker_transits, name: "Cape of Good Hope: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint7"}, original_unit: vessels}
+  - {source_key: "chokepoint7.capacity_tanker", metric: chokepoint_tanker_volume, name: "Cape of Good Hope: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint7"}, original_unit: t}
+  - {source_key: "chokepoint7.n_total", metric: chokepoint_vessel_transits, name: "Cape of Good Hope: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint7"}, original_unit: vessels}
+  - {source_key: "chokepoint8.n_tanker", metric: chokepoint_tanker_transits, name: "Gibraltar Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint8"}, original_unit: vessels}
+  - {source_key: "chokepoint8.capacity_tanker", metric: chokepoint_tanker_volume, name: "Gibraltar Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint8"}, original_unit: t}
+  - {source_key: "chokepoint8.n_total", metric: chokepoint_vessel_transits, name: "Gibraltar Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint8"}, original_unit: vessels}
+  - {source_key: "chokepoint9.n_tanker", metric: chokepoint_tanker_transits, name: "Dover Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint9"}, original_unit: vessels}
+  - {source_key: "chokepoint9.capacity_tanker", metric: chokepoint_tanker_volume, name: "Dover Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint9"}, original_unit: t}
+  - {source_key: "chokepoint9.n_total", metric: chokepoint_vessel_transits, name: "Dover Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint9"}, original_unit: vessels}
+  - {source_key: "chokepoint10.n_tanker", metric: chokepoint_tanker_transits, name: "Oresund Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint10"}, original_unit: vessels}
+  - {source_key: "chokepoint10.capacity_tanker", metric: chokepoint_tanker_volume, name: "Oresund Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint10"}, original_unit: t}
+  - {source_key: "chokepoint10.n_total", metric: chokepoint_vessel_transits, name: "Oresund Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint10"}, original_unit: vessels}
+  - {source_key: "chokepoint11.n_tanker", metric: chokepoint_tanker_transits, name: "Taiwan Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint11"}, original_unit: vessels}
+  - {source_key: "chokepoint11.capacity_tanker", metric: chokepoint_tanker_volume, name: "Taiwan Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint11"}, original_unit: t}
+  - {source_key: "chokepoint11.n_total", metric: chokepoint_vessel_transits, name: "Taiwan Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint11"}, original_unit: vessels}
+  - {source_key: "chokepoint12.n_tanker", metric: chokepoint_tanker_transits, name: "Korea Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint12"}, original_unit: vessels}
+  - {source_key: "chokepoint12.capacity_tanker", metric: chokepoint_tanker_volume, name: "Korea Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint12"}, original_unit: t}
+  - {source_key: "chokepoint12.n_total", metric: chokepoint_vessel_transits, name: "Korea Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint12"}, original_unit: vessels}
+  - {source_key: "chokepoint13.n_tanker", metric: chokepoint_tanker_transits, name: "Tsugaru Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint13"}, original_unit: vessels}
+  - {source_key: "chokepoint13.capacity_tanker", metric: chokepoint_tanker_volume, name: "Tsugaru Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint13"}, original_unit: t}
+  - {source_key: "chokepoint13.n_total", metric: chokepoint_vessel_transits, name: "Tsugaru Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint13"}, original_unit: vessels}
+  - {source_key: "chokepoint14.n_tanker", metric: chokepoint_tanker_transits, name: "Luzon Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint14"}, original_unit: vessels}
+  - {source_key: "chokepoint14.capacity_tanker", metric: chokepoint_tanker_volume, name: "Luzon Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint14"}, original_unit: t}
+  - {source_key: "chokepoint14.n_total", metric: chokepoint_vessel_transits, name: "Luzon Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint14"}, original_unit: vessels}
+  - {source_key: "chokepoint15.n_tanker", metric: chokepoint_tanker_transits, name: "Lombok Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint15"}, original_unit: vessels}
+  - {source_key: "chokepoint15.capacity_tanker", metric: chokepoint_tanker_volume, name: "Lombok Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint15"}, original_unit: t}
+  - {source_key: "chokepoint15.n_total", metric: chokepoint_vessel_transits, name: "Lombok Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint15"}, original_unit: vessels}
+  - {source_key: "chokepoint16.n_tanker", metric: chokepoint_tanker_transits, name: "Ombai Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint16"}, original_unit: vessels}
+  - {source_key: "chokepoint16.capacity_tanker", metric: chokepoint_tanker_volume, name: "Ombai Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint16"}, original_unit: t}
+  - {source_key: "chokepoint16.n_total", metric: chokepoint_vessel_transits, name: "Ombai Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint16"}, original_unit: vessels}
+  - {source_key: "chokepoint17.n_tanker", metric: chokepoint_tanker_transits, name: "Bohai Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint17"}, original_unit: vessels}
+  - {source_key: "chokepoint17.capacity_tanker", metric: chokepoint_tanker_volume, name: "Bohai Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint17"}, original_unit: t}
+  - {source_key: "chokepoint17.n_total", metric: chokepoint_vessel_transits, name: "Bohai Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint17"}, original_unit: vessels}
+  - {source_key: "chokepoint18.n_tanker", metric: chokepoint_tanker_transits, name: "Torres Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint18"}, original_unit: vessels}
+  - {source_key: "chokepoint18.capacity_tanker", metric: chokepoint_tanker_volume, name: "Torres Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint18"}, original_unit: t}
+  - {source_key: "chokepoint18.n_total", metric: chokepoint_vessel_transits, name: "Torres Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint18"}, original_unit: vessels}
+  - {source_key: "chokepoint19.n_tanker", metric: chokepoint_tanker_transits, name: "Sunda Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint19"}, original_unit: vessels}
+  - {source_key: "chokepoint19.capacity_tanker", metric: chokepoint_tanker_volume, name: "Sunda Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint19"}, original_unit: t}
+  - {source_key: "chokepoint19.n_total", metric: chokepoint_vessel_transits, name: "Sunda Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint19"}, original_unit: vessels}
+  - {source_key: "chokepoint20.n_tanker", metric: chokepoint_tanker_transits, name: "Makassar Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint20"}, original_unit: vessels}
+  - {source_key: "chokepoint20.capacity_tanker", metric: chokepoint_tanker_volume, name: "Makassar Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint20"}, original_unit: t}
+  - {source_key: "chokepoint20.n_total", metric: chokepoint_vessel_transits, name: "Makassar Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint20"}, original_unit: vessels}
+  - {source_key: "chokepoint21.n_tanker", metric: chokepoint_tanker_transits, name: "Magellan Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint21"}, original_unit: vessels}
+  - {source_key: "chokepoint21.capacity_tanker", metric: chokepoint_tanker_volume, name: "Magellan Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint21"}, original_unit: t}
+  - {source_key: "chokepoint21.n_total", metric: chokepoint_vessel_transits, name: "Magellan Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint21"}, original_unit: vessels}
+  - {source_key: "chokepoint22.n_tanker", metric: chokepoint_tanker_transits, name: "Yucatan Channel: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint22"}, original_unit: vessels}
+  - {source_key: "chokepoint22.capacity_tanker", metric: chokepoint_tanker_volume, name: "Yucatan Channel: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint22"}, original_unit: t}
+  - {source_key: "chokepoint22.n_total", metric: chokepoint_vessel_transits, name: "Yucatan Channel: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint22"}, original_unit: vessels}
+  - {source_key: "chokepoint23.n_tanker", metric: chokepoint_tanker_transits, name: "Windward Passage: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint23"}, original_unit: vessels}
+  - {source_key: "chokepoint23.capacity_tanker", metric: chokepoint_tanker_volume, name: "Windward Passage: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint23"}, original_unit: t}
+  - {source_key: "chokepoint23.n_total", metric: chokepoint_vessel_transits, name: "Windward Passage: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint23"}, original_unit: vessels}
+  - {source_key: "chokepoint24.n_tanker", metric: chokepoint_tanker_transits, name: "Mona Passage: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint24"}, original_unit: vessels}
+  - {source_key: "chokepoint24.capacity_tanker", metric: chokepoint_tanker_volume, name: "Mona Passage: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint24"}, original_unit: t}
+  - {source_key: "chokepoint24.n_total", metric: chokepoint_vessel_transits, name: "Mona Passage: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint24"}, original_unit: vessels}
+  - {source_key: "chokepoint25.n_tanker", metric: chokepoint_tanker_transits, name: "Balabac Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint25"}, original_unit: vessels}
+  - {source_key: "chokepoint25.capacity_tanker", metric: chokepoint_tanker_volume, name: "Balabac Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint25"}, original_unit: t}
+  - {source_key: "chokepoint25.n_total", metric: chokepoint_vessel_transits, name: "Balabac Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint25"}, original_unit: vessels}
+  - {source_key: "chokepoint26.n_tanker", metric: chokepoint_tanker_transits, name: "Bering Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint26"}, original_unit: vessels}
+  - {source_key: "chokepoint26.capacity_tanker", metric: chokepoint_tanker_volume, name: "Bering Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint26"}, original_unit: t}
+  - {source_key: "chokepoint26.n_total", metric: chokepoint_vessel_transits, name: "Bering Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint26"}, original_unit: vessels}
+  - {source_key: "chokepoint27.n_tanker", metric: chokepoint_tanker_transits, name: "Mindoro Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint27"}, original_unit: vessels}
+  - {source_key: "chokepoint27.capacity_tanker", metric: chokepoint_tanker_volume, name: "Mindoro Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint27"}, original_unit: t}
+  - {source_key: "chokepoint27.n_total", metric: chokepoint_vessel_transits, name: "Mindoro Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint27"}, original_unit: vessels}
+  - {source_key: "chokepoint28.n_tanker", metric: chokepoint_tanker_transits, name: "Kerch Strait: tanker transits",
+     entity: {scheme: portwatch, value: "chokepoint28"}, original_unit: vessels}
+  - {source_key: "chokepoint28.capacity_tanker", metric: chokepoint_tanker_volume, name: "Kerch Strait: tanker cargo",
+     entity: {scheme: portwatch, value: "chokepoint28"}, original_unit: t}
+  - {source_key: "chokepoint28.n_total", metric: chokepoint_vessel_transits, name: "Kerch Strait: all ship transits",
+     entity: {scheme: portwatch, value: "chokepoint28"}, original_unit: vessels}

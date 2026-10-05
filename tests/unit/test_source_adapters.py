@@ -23,6 +23,7 @@ from atlas_core.pipelines.adapters.energy.ppac import PpacTableAdapter, normalis
 from atlas_core.pipelines.adapters.macro.fred import FredSeriesAdapter
 from atlas_core.pipelines.adapters.markets.yahoo import YahooChartAdapter
 from atlas_core.pipelines.adapters.rates.us_treasury import TreasuryYieldCurveAdapter
+from atlas_core.pipelines.adapters.shipping.portwatch import PortWatchChokepointAdapter
 from atlas_core.pipelines.framework.contracts import CanonicalRow, RawPayload, Window
 from atlas_core.pipelines.framework.dataset_config import CONFIG_DIR, load_config
 from atlas_core.pipelines.framework.http import SourceHttp, SourceUnavailableError
@@ -537,3 +538,67 @@ def test_iso_codes_go_to_the_country_not_a_territory_sharing_them() -> None:
         {"ADM0_A3": "SOL", "ISO_A2_EH": "-99", "ISO_A3_EH": "-99"},
     ]
     assert iso_owners(records) == {"AU": "AUS", "FR": "FRA", "XK": "KOS"}
+
+
+async def test_portwatch_pages_through_the_feature_service_and_rereads_recent_weeks() -> None:
+    body = json.loads((FIXTURES / "portwatch_hormuz_malacca_2026-03.json").read_bytes())
+    features = body["features"]
+    pages = [
+        {**body, "features": features[:7], "exceededTransferLimit": True},
+        {**body, "features": features[7:]},
+    ]
+    cfg = load_config(CONFIG_DIR / "portwatch_chokepoints.yaml")
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json=pages[len(seen) - 1])
+
+    adapter = PortWatchChokepointAdapter(cfg, {}, http(handler))
+    rows = await rows_from(adapter, Window(start=date(2026, 3, 3), end=date(2026, 3, 3)))
+    # Two pages, the second asked for from row 1,000; recent weeks are re-read (revisions).
+    assert [r.url.params["resultOffset"] for r in seen] == ["0", "1000"]
+    assert "date >= DATE '2026-01-20'" in seen[0].url.params["where"]
+    assert "'chokepoint6'" in seen[0].url.params["where"]
+    hormuz = {
+        r.period_start: r.value for r in rows if r.source_series_key == "chokepoint6.n_tanker"
+    }
+    # The closure in the data: 36 tankers on 28 Feb 2026, 5 on 1 Mar, 1 on 2 Mar.
+    assert hormuz[date(2026, 2, 28)] == 36
+    assert hormuz[date(2026, 3, 1)] == 5
+    assert hormuz[date(2026, 3, 2)] == 1
+    cargo = [r for r in rows if r.source_series_key == "chokepoint6.capacity_tanker"]
+    assert cargo[0].original_unit == "t"
+    assert {r.source_series_key.split(".")[1] for r in rows} == {
+        "n_tanker",
+        "capacity_tanker",
+        "n_total",
+    }
+    assert len(rows) == 12 * 3
+
+
+def test_portwatch_fails_loudly_on_an_error_payload() -> None:
+    cfg = load_config(CONFIG_DIR / "portwatch_chokepoints.yaml")
+    adapter = PortWatchChokepointAdapter(cfg, {}, http(lambda _: httpx.Response(200)))
+    payload = RawPayload(
+        content=b'{"error": {"code": 400, "message": "Invalid query"}}',
+        content_type="application/json",
+        source_url="https://example.org",
+        retrieved_at=datetime.now(UTC),
+        label="rows 0-999",
+    )
+    with pytest.raises(ValueError, match="PortWatch returned an error"):
+        list(adapter.parse(payload))
+
+
+def test_chokepoints_file_is_consistent_with_the_portwatch_config() -> None:
+    from atlas_core.ontology.chokepoints import read_chokepoints
+
+    repo = Path(__file__).resolve().parents[2]
+    data = read_chokepoints(repo / "data" / "routes" / "chokepoints.yaml")
+    assert len(data.chokepoints) == 28
+    hormuz = next(c for c in data.chokepoints if c.name == "Strait of Hormuz")
+    assert hormuz.searoute == "ormuz"
+    cfg = load_config(CONFIG_DIR / "portwatch_chokepoints.yaml")
+    bound = {s.entity.value for s in cfg.series}
+    assert bound == {c.portwatch for c in data.chokepoints}  # every series has its chokepoint

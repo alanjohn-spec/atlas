@@ -142,6 +142,21 @@ licences:
     notes: >-
       Wikidata's structured data is CC0: no conditions on commercial use or redistribution.
       Used only for facility coordinates; each facility records the item it came from.
+  - id: imf-portwatch-personal-use
+    name: IMF PortWatch data (owner's personal, non-commercial use)
+    url: https://www.imf.org/external/terms.htm
+    tier: C
+    commercial_use: false
+    display: false
+    derived_use: false
+    redistribution: false
+    attribution: "Source: IMF PortWatch (portwatch.imf.org), based on AIS data"
+    reviewed_on: 2026-10-05
+    reviewer: Alan John (product owner)
+    personal_use: true
+    notes: >-
+      Published under the IMF's website terms, which allow personal, non-commercial use.
+      Shown only to the operator until commercial terms are agreed with the IMF.
   - id: yahoo-personal-use
     name: Yahoo Finance market data (owner's personal use only)
     url: https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html
@@ -227,6 +242,12 @@ sources:
     homepage_url: https://finance.yahoo.com/
     licence: yahoo-personal-use
     description: Daily closes of world equity indices and Gulf country ETFs, for the owner's personal analysis only.
+  - id: imf_portwatch
+    name: IMF PortWatch
+    publisher: International Monetary Fund
+    homepage_url: https://portwatch.imf.org/
+    licence: imf-portwatch-personal-use
+    description: Daily ship transits and estimated cargo through 28 maritime chokepoints, and port activity, from AIS ship-position data (2019 onwards, updated weekly).
   - id: world_bank_wdi
     name: World Bank World Development Indicators
     publisher: World Bank

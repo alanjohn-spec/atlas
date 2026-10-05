@@ -733,3 +733,39 @@
   methodology: "As published (WDI SP.URB.TOTL.IN.ZS); national definitions of urban differ."
   good_direction: neutral
   importance: 2
+- id: chokepoint_tanker_transits
+  name: Tanker transits
+  description: Number of tankers (crude, products, chemicals, LPG and LNG) passing through a chokepoint in the day.
+  domain: shipping
+  kind: activity
+  unit: vessels
+  frequency: daily
+  aggregation: sum
+  geography_level: chokepoint
+  methodology: "IMF PortWatch: ships' AIS position signals (satellite and land receivers) crossing the chokepoint's boundary, counted by vessel type. Published weekly; recent days are preliminary."
+  good_direction: neutral
+  importance: 4
+- id: chokepoint_tanker_volume
+  name: Tanker cargo through a chokepoint
+  description: Estimated cargo carried by tankers through a chokepoint in the day, in metric tonnes.
+  domain: shipping
+  kind: physical_flow
+  unit: t
+  frequency: daily
+  aggregation: sum
+  geography_level: chokepoint
+  methodology: "IMF PortWatch estimate from each tanker's size and how deep it sits in the water (its draught), so a laden tanker counts more than one sailing empty. An estimate, not a customs figure."
+  good_direction: neutral
+  importance: 4
+- id: chokepoint_vessel_transits
+  name: All ship transits
+  description: Number of ships of every cargo type (tankers, container ships, bulk carriers, general cargo and car carriers) passing through a chokepoint in the day.
+  domain: shipping
+  kind: activity
+  unit: vessels
+  frequency: daily
+  aggregation: sum
+  geography_level: chokepoint
+  methodology: "IMF PortWatch count of AIS transits across the chokepoint's boundary, all commercial vessel types."
+  good_direction: neutral
+  importance: 3

@@ -1,0 +1,71 @@
+# Causation map: build plan
+
+Turns the client proposal (ATLAS_Causation_Map_Proposal.docx, Oct 2026) into increments.
+Context: personal use for now, so free sources under non-commercial terms are fine. Each one
+gets a licence record with `personal_use: true` (migration 0013) so it stays visible to the
+operator only, and a commercial licence is the switch if ATLAS is ever sold.
+
+Every increment ends green on all gates, is verified with real values, and updates this file.
+
+## Decisions (from the research of 2026-10-05)
+
+| Question | Picked | Why |
+|---|---|---|
+| Propagation maths | Staged model on the cited links, magnitudes from published ranges, run as a Monte Carlo over the ranges | Explainable and cited; a fitted VAR is the black box the proposal rejects |
+| Price response to lost supply | Literature range: ~5-15% per 1% of world supply lost (Caldara, Cavallo & Iacoviello, Fed IFDP 1173), after buffers, scaled by expected duration | Abqaiq 2019: ~6% of supply out, Brent +15% for under two weeks |
+| Retail pass-through | Measured per country from the World Bank Global Fuel Prices DB; IMF WP/16/254 (about 1.2x, peak at ~6 months) as the prior | Managed-price countries (India, Gulf) differ, and the data shows by how much |
+| Routes | Country-pair flows (Comtrade, JODI) x per-port tanker volumes (PortWatch), routed with `searoute` (Apache-2.0), which can block Hormuz, Malacca, Bab el-Mandeb, Suez, Sunda, Gibraltar, Bosporus, Panama and the Cape. Exact data overrides where it exists: EIA company-level imports (US), PPAC (India) | Covers every country; exact where possible |
+| Scoring | Rank within a layer only, as a share of normal (% of supply, % cost, days of cover), with native units beside it. Physical shortage is a separate flag from price-only effects | Barrels, dollars and people can't share one ranking |
+| Companies | GEM ownership (CC BY 4.0) for asset owners; SEC XBRL fuel expense for US fuel users; hand-curated for 30-50 Indian/Asian names | Automatic where possible |
+| Local depth | US states (EIA SEDS) and Indian states (PPAC); everywhere else national, labelled estimated | Real data only where it exists |
+| Replays | Score whether the observed move fell inside the predicted range at about the predicted lag, measured against the pre-event normal | Exact-number error is false precision |
+| Event detection | PortWatch transit drops (computed) + GDELT keyword watches + NOAA, UKMTO and JWC changes; the operator confirms | Free; hours, not seconds |
+| First slice | Malacca vs Hormuz -> India/Kerala and US/Tennessee, replayed against Red Sea 2023-24 and Hormuz 2026 | The proposal's own example; touches every layer once |
+
+The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about 50 a day
+(2025) to about 1 a day from March 2026. This is the main calibration case, not a hypothetical.
+
+## Increments
+
+### A. Physical layer (free data)
+1. **Chokepoints** as map entities (28 from PortWatch, with oil-relevant bypasses) and PortWatch
+   daily transits and tanker capacity per chokepoint from 2019. **Done 2026-10-05**: 28 chokepoints
+   on the Explore map (operator-only), 84 daily series, 237,468 values; Hormuz verified against
+   PortWatch (closure from 1 March 2026).
+2. PortWatch **disruptions** database as dated events on the map.
+3. PortWatch **port** daily tanker volumes for the main oil ports.
+4. **Global assets with owners** from Global Energy Monitor (refineries, terminals, pipelines,
+   LNG), replacing the hand-entered 27.
+5. **JODI to every country it covers**; EIA international data for the countries JODI lacks
+   (UAE, Iraq, Iran, Russia, Brazil and others).
+
+### B. Market data (free, personal use)
+6. Yahoo futures: TTF, Brent, RBOB, heating oil; tanker and LNG shipowners as the freight proxy
+   (Frontline, DHT, International Seaways, Teekay Tankers, Scorpio, FLEX LNG).
+7. Derived 3-2-1 crack spread (computed, with the formula shown).
+8. GIE AGSI+/ALSI EU gas storage and LNG (needs a free key from the owner).
+9. Fujairah and Singapore weekly product stocks (terms check first).
+10. World Bank Global Fuel Prices DB (retail prices, 2015-2025).
+
+### C. Routing
+11. `searoute` routing graph; route each origin-destination pair, record the chokepoints it uses,
+    and recompute with a chokepoint closed (added nautical miles and days).
+12. Flows: EIA company-level imports (US), PPAC (India), UN Comtrade (needs a free key) elsewhere.
+
+### D. Graph and engine
+13. Typed edges (supplies, transits, stores, prices_into, gated_by, exposes, substitutes_for,
+    grade_compatible) with parameters and ranges, extending `causal_edges`.
+14. Gates: India's managed retail prices, taxes, export restrictions.
+15. Staged propagation (physical -> market -> exposure -> scoring) with Monte Carlo ranges.
+16. Views: Place -> upstream, Event -> one place (paths), Event -> everywhere (ranked by layer).
+
+### E. Calibration and events
+17. Replays: Abqaiq 2019, Suez 2021, Russia 2022, Red Sea 2023-24, Hormuz 2026.
+18. Event detection: PortWatch transit anomalies, GDELT watches, operator confirmation.
+
+### F. Companies and consumers
+19. GEM owners -> companies; SEC XBRL fuel expense; curated Indian/Asian names.
+20. US states (SEDS) and Indian states (PPAC); Kerala specials (fishing, remittances, rubber).
+
+## Keys the owner registers (free)
+UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

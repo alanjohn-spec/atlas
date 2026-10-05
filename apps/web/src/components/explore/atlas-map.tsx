@@ -12,7 +12,7 @@ export type MapFeature = { id: string; name: string; type: string; is_demo: bool
 export type Bounds = [number, number, number, number];
 export type Selection = { id: string; location: [number, number] | null } | null;
 
-export const FACILITY_LAYERS = ["pipeline", "storage_hub", "port", "refinery"] as const;
+export const FACILITY_LAYERS = ["pipeline", "storage_hub", "port", "refinery", "chokepoint"] as const;
 export const FRAMES: Record<"world" | "both" | "us" | "in", Bounds> = {
   // Every inhabited continent (Antarctica and the far Arctic left out of the frame).
   world: [-168, -50, 178, 72],
@@ -81,6 +81,16 @@ function style(p: MapPalette): StyleSpecification {
           "circle-stroke-width": 1.5,
         },
       })),
+      // Chokepoints: larger, with a ring, so a passage reads differently from a plant.
+      {
+        id: "chokepoint", type: "circle", source: "chokepoint", "source-layer": "chokepoint",
+        paint: {
+          "circle-color": p.types.chokepoint,
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 4.5, 6, 8, 10, 11] as unknown as number,
+          "circle-stroke-color": p.text,
+          "circle-stroke-width": 1.5,
+        },
+      },
       {
         id: "selected-point", type: "circle", source: "selection",
         paint: { "circle-radius": 13, "circle-opacity": 0, "circle-stroke-color": p.text, "circle-stroke-width": 2 },
