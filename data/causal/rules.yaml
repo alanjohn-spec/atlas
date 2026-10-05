@@ -249,6 +249,7 @@ nodes:
   - {id: kerala_fishing, name: Kerala mechanised fishing boats, kind: consumer, country: IN, entity: {scheme: iso3166_2, value: IN-KL}, description: "Trawlers and other mechanised boats, for which fuel is the largest operating cost."}
   - {id: kerala_remittances, name: Remittances to Kerala, kind: flow, country: IN, entity: {scheme: iso3166_2, value: IN-KL}, description: "Money sent home by Kerala's emigrants, most of whom work in the Gulf."}
   - {id: natural_rubber_demand, name: Demand for natural rubber, kind: concept, description: "Natural rubber competes with synthetic rubber, which is made from oil."}
+  - {id: natural_rubber_price, name: Natural rubber price, kind: price, metrics: [commodity_price_per_kg], commodities: [natural_rubber], description: "RSS3 and TSR20, World Bank monthly averages."}
   - {id: kerala_rubber_growers, name: Kerala rubber growers, kind: consumer, country: IN, entity: {scheme: iso3166_2, value: IN-KL}}
 edges:
   # ---- prices: crude to products
@@ -387,6 +388,9 @@ edges:
   - {id: crude-to-natural-rubber, from: crude_benchmarks, to: natural_rubber_demand, type: substitutes_for, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [30, 180], strength: weak, scope: global, confidence: low,
      methodology: "Synthetic rubber is made from oil derivatives; dearer oil makes natural rubber the cheaper choice where the two can substitute.",
      evidence: [halcyon-nr-sr]}
-  - {id: rubber-demand-to-kerala-growers, from: natural_rubber_demand, to: kerala_rubber_growers, type: exposes, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [30, 180], strength: weak, scope: Kerala, confidence: low,
-     methodology: "More demand for natural rubber supports the price growers receive.",
+  - {id: rubber-demand-to-price, from: natural_rubber_demand, to: natural_rubber_price, type: prices_into, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [0, 90], strength: weak, scope: global, confidence: low,
+     methodology: "Where the two polymers substitute, more demand for natural rubber supports its price.",
+     evidence: [halcyon-nr-sr]}
+  - {id: rubber-demand-to-kerala-growers, from: natural_rubber_price, to: kerala_rubber_growers, type: exposes, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [30, 180], strength: weak, scope: Kerala, confidence: low,
+     methodology: "Growers sell at the market price for natural rubber.",
      evidence: [halcyon-nr-sr]}

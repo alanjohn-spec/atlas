@@ -90,6 +90,12 @@ series:
   - {source_key: "Cocoa", metric: commodity_price_per_kg, name: "Cocoa, monthly average (World Bank)",
      entity: {scheme: atlas_commodity, value: cocoa}, original_unit: usd_kg,
      price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Cocoa", currency: USD}}
+  - {source_key: "Rubber, RSS3", metric: commodity_price_per_kg, name: "Natural rubber, RSS3, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: natural_rubber}, original_unit: usd_kg,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Rubber, RSS3 (ribbed smoked sheet, Singapore)", currency: USD}}
+  - {source_key: "Rubber, TSR20 **", metric: commodity_price_per_kg, name: "Natural rubber, TSR20, monthly average (World Bank)",
+     entity: {scheme: atlas_commodity, value: natural_rubber}, original_unit: usd_kg,
+     price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Rubber, TSR20 (technically specified, Singapore)", currency: USD}}
   - {source_key: "Cotton, A Index", metric: commodity_price_per_kg, name: "Cotton, A Index, monthly average (World Bank)",
      entity: {scheme: atlas_commodity, value: cotton}, original_unit: usd_kg,
      price: {price_type: average, venue_or_benchmark: "World Bank Pink Sheet: Cotton, A Index", currency: USD}}

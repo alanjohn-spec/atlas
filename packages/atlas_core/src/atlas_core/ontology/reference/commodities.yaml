@@ -51,5 +51,6 @@
 - {key: coffee, name: Coffee, class: agriculture, unit: t, aliases: [arabica]}
 - {key: cocoa, name: Cocoa, class: agriculture, unit: t, aliases: [cocoa beans]}
 - {key: cotton, name: Cotton, class: agriculture, unit: t, aliases: []}
+- {key: natural_rubber, name: Natural rubber, class: agriculture, unit: t, aliases: [rubber, RSS3, TSR20]}
 - {key: urea, name: Urea, class: fertilizer, unit: t, aliases: [nitrogen fertilizer]}
 - {key: dap, name: DAP fertilizer, class: fertilizer, unit: t, aliases: [diammonium phosphate, DAP]}
