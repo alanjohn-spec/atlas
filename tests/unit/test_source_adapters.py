@@ -141,6 +141,8 @@ def pink_sheet_xlsx() -> bytes:
         "Coffee, Arabica",
         "Cocoa",
         "Cotton, A Index",
+        "Rubber, TSR20 **",
+        "Rubber, RSS3",
         "Urea",
         "DAP",
     ]
