@@ -3,10 +3,11 @@
 // Unauthorized copying or distribution of this file is prohibited.
 "use client";
 
-import { Layers } from "lucide-react";
+import { Layers, Route } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { AtlasMap, FRAMES, type Bounds, type MapFeature, type Selection } from "@/components/explore/atlas-map";
+import { AtlasMap, FRAMES, type Bounds, type MapFeature, type RouteDrawing, type Selection } from "@/components/explore/atlas-map";
+import { RoutePanel } from "@/components/explore/route-panel";
 import { COUNTRY_LAYERS, LAYER_LABEL, SPANS, describe, shade, type CountryLayer, type Span } from "@/components/explore/country-shading";
 import { EntityPanel } from "@/components/explore/entity-panel";
 import { useTheme } from "@/components/theme";
@@ -34,6 +35,9 @@ export function Explore() {
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [showStates, setShowStates] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
+  // The sea-route tool (operator-only data: shown when the chokepoint layer is visible to you).
+  const [routeOpen, setRouteOpen] = useState(false);
+  const [routeDrawing, setRouteDrawing] = useState<RouteDrawing>(null);
   const [region, setRegion] = useState<"world" | "both" | "us" | "in">("world");
   const [frame, setFrame] = useState<Bounds | null>(null);
   const [hover, setHover] = useState<(MapFeature & { x: number; y: number }) | null>(null);
@@ -140,6 +144,7 @@ export function Explore() {
         onSelect={(f) => select(f?.id ?? null)}
         onHover={setHover}
         shade={shading?.colours ?? null}
+        route={routeOpen ? routeDrawing : null}
       />
 
       <div className="pointer-events-none absolute left-4 top-4 flex max-w-[calc(100%-2rem)] flex-col items-start gap-2">
@@ -161,13 +166,31 @@ export function Explore() {
             type="button"
             aria-expanded={panelOpen}
             aria-controls="layers-panel"
-            onClick={() => setPanelOpen((o) => !o)}
+            onClick={() => {
+              setPanelOpen((o) => !o);
+              setRouteOpen(false);
+            }}
             className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border-control bg-surface px-2.5 text-sm text-text hover:bg-surface-2"
           >
             <Layers size={14} aria-hidden /> Layers
           </button>
+          {layerList.some((l) => l.id === "chokepoint") ? (
+            <button
+              type="button"
+              aria-expanded={routeOpen}
+              aria-controls="route-title"
+              onClick={() => {
+                setRouteOpen((o) => !o);
+                setPanelOpen(false);
+              }}
+              className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border-control bg-surface px-2.5 text-sm text-text hover:bg-surface-2"
+            >
+              <Route size={14} aria-hidden /> Sea route
+            </button>
+          ) : null}
         </div>
-        {panelOpen ? (
+        {routeOpen ? <RoutePanel onDraw={setRouteDrawing} /> : null}
+        {panelOpen && !routeOpen ? (
           <fieldset id="layers-panel" className="pointer-events-auto max-h-[calc(100dvh-12rem)] w-64 overflow-y-auto rounded-panel border border-border bg-surface p-3 shadow-[var(--shadow-1)]">
             <legend className="sr-only">Map layers</legend>
             <ul className="space-y-2">

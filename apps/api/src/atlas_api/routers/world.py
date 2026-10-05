@@ -137,6 +137,12 @@ async def sea_route(
     return await routes.sea_route(db, origin, destination, closed=closed or [], vessel=vessel)
 
 
+@router.get("/routes/chokepoints")
+async def route_chokepoints(db: DB, _: DataRead) -> Envelope[list[routes.ClosableChokepoint]]:
+    """The chokepoints /routes/sea can close (empty for anyone who cannot see them)."""
+    return await routes.closable_chokepoints(db)
+
+
 @router.get("/map/layers")
 async def map_layers(db: DB, _: DataRead) -> Envelope[list[MapLayer]]:
     return await service.map_layers(db)

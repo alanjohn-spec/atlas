@@ -59,7 +59,12 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     atlas_core/routes/sea.py and GET /routes/sea. Vessel rules: a VLCC avoids Panama and (laden)
     Suez. Checks: Ras Tanura->Ningbo 5,844 nm via Hormuz then Malacca; Malacca closed +625 nm via
     Sunda; Ras Tanura->Kochi passes only Hormuz (no sea route if Hormuz closes); US Gulf->Ningbo
-    by VLCC round the Cape, about 50 days.
+    by VLCC round the Cape, about 50 days. Explore has a "Sea route" tool (operator-only): pick
+    two ports or an example voyage, close chokepoints, and see the normal path, the detour and
+    its added distance and days, or "no sea route avoids it". GET /routes/chokepoints lists the
+    closable ones.
+    Known issue: the Ports layer mixes 789 PortWatch ports with 14 DEMO ports and still shows
+    the DEMO badge; fix with A3's per-port volumes.
 12. Flows: EIA company-level imports (US), PPAC (India), UN Comtrade (needs a free key) elsewhere.
 
 ### D. Graph and engine

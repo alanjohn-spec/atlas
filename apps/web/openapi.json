@@ -522,6 +522,40 @@
         "title": "Citation",
         "type": "object"
       },
+      "ClosableChokepoint": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "lon",
+          "lat"
+        ],
+        "title": "ClosableChokepoint",
+        "type": "object"
+      },
       "Cluster": {
         "properties": {
           "headline": {
@@ -1906,6 +1940,26 @@
         "title": "Envelope[SignalDetail]",
         "type": "object"
       },
+      "Envelope_list_ClosableChokepoint__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ClosableChokepoint"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[list[ClosableChokepoint]]",
+        "type": "object"
+      },
       "Envelope_list_Cluster__": {
         "properties": {
           "data": {
@@ -2733,16 +2787,9 @@
           },
           "path": {
             "items": {
-              "maxItems": 2,
-              "minItems": 2,
-              "prefixItems": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "number"
-                }
-              ],
+              "items": {
+                "type": "number"
+              },
               "type": "array"
             },
             "title": "Path",
@@ -8343,6 +8390,28 @@
         "summary": "Ready",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/routes/chokepoints": {
+      "get": {
+        "description": "The chokepoints /routes/sea can close (empty for anyone who cannot see them).",
+        "operationId": "route_chokepoints_api_v1_routes_chokepoints_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_ClosableChokepoint__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Route Chokepoints",
+        "tags": [
+          "world"
         ]
       }
     },

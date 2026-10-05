@@ -11,6 +11,13 @@ import { readPalette, type MapPalette } from "./palette";
 export type MapFeature = { id: string; name: string; type: string; is_demo: boolean };
 export type Bounds = [number, number, number, number];
 export type Selection = { id: string; location: [number, number] | null } | null;
+/** A sea route drawn on the map: the normal path, the detour around closed chokepoints, and
+ * the closed chokepoints themselves. Points are [lon, lat]. */
+export type RouteDrawing = {
+  normal: [number, number][] | null;
+  detour: [number, number][] | null;
+  closed: [number, number][];
+} | null;
 
 export const FACILITY_LAYERS = ["pipeline", "storage_hub", "port", "refinery", "chokepoint"] as const;
 export const FRAMES: Record<"world" | "both" | "us" | "in", Bounds> = {
@@ -42,6 +49,7 @@ function style(p: MapPalette): StyleSpecification {
       states: vector("states", 2),
       ...Object.fromEntries(FACILITY_LAYERS.map((l) => [l, vector(l)])),
       selection: { type: "geojson", data: EMPTY },
+      route: { type: "geojson", data: EMPTY },
     },
     layers: [
       { id: "water", type: "background", paint: { "background-color": p.water } },
@@ -91,6 +99,19 @@ function style(p: MapPalette): StyleSpecification {
           "circle-stroke-width": 1.5,
         },
       },
+      // Sea route: the normal path dashed and muted, the detour solid, closed chokepoints ringed.
+      {
+        id: "route-normal", type: "line", source: "route", filter: ["==", ["get", "kind"], "normal"],
+        paint: { "line-color": p.text, "line-opacity": 0.55, "line-width": 2, "line-dasharray": [2, 2] },
+      },
+      {
+        id: "route-detour", type: "line", source: "route", filter: ["==", ["get", "kind"], "detour"],
+        paint: { "line-color": p.route, "line-width": 3 },
+      },
+      {
+        id: "route-closed", type: "circle", source: "route", filter: ["==", ["get", "kind"], "closed"],
+        paint: { "circle-radius": 11, "circle-opacity": 0, "circle-stroke-color": p.text, "circle-stroke-width": 3 },
+      },
       {
         id: "selected-point", type: "circle", source: "selection",
         paint: { "circle-radius": 13, "circle-opacity": 0, "circle-stroke-color": p.text, "circle-stroke-width": 2 },
@@ -99,7 +120,37 @@ function style(p: MapPalette): StyleSpecification {
   };
 }
 
-export function AtlasMap({ visible, selection, frame, onSelect, onHover, shade = null }: {
+/** Longitudes made continuous, so a route across the date line does not streak across the map. */
+function unwrap(path: [number, number][]): [number, number][] {
+  const out: [number, number][] = [];
+  for (const [x, y] of path) {
+    const prev = out[out.length - 1];
+    let lon = x;
+    if (prev) while (lon - prev[0] > 180) lon -= 360;
+    if (prev) while (prev[0] - lon > 180) lon += 360;
+    out.push([lon, y]);
+  }
+  return out;
+}
+
+function routeFeatures(route: RouteDrawing): GeoJSON.FeatureCollection {
+  if (!route) return EMPTY;
+  const line = (kind: string, path: [number, number][]): GeoJSON.Feature => ({
+    type: "Feature",
+    properties: { kind },
+    geometry: { type: "LineString", coordinates: unwrap(path) },
+  });
+  return {
+    type: "FeatureCollection",
+    features: [
+      ...(route.normal ? [line("normal", route.normal)] : []),
+      ...(route.detour ? [line("detour", route.detour)] : []),
+      ...route.closed.map((c): GeoJSON.Feature => ({ type: "Feature", properties: { kind: "closed" }, geometry: { type: "Point", coordinates: c } })),
+    ],
+  };
+}
+
+export function AtlasMap({ visible, selection, frame, onSelect, onHover, shade = null, route = null }: {
   visible: Record<string, boolean>;
   selection: Selection;
   frame: Bounds | null;
@@ -107,12 +158,14 @@ export function AtlasMap({ visible, selection, frame, onSelect, onHover, shade =
   onHover: (f: (MapFeature & { x: number; y: number }) | null) => void;
   /** Country entity id -> fill colour; null for no shading. Hovering a country reports it. */
   shade?: Record<string, string> | null;
+  route?: RouteDrawing;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const [ready, setReady] = useState(false); // map is created asynchronously; effects wait for it
   const handlers = useRef({ onSelect, onHover });
   const shading = useRef(false);
+  const routeData = useRef<GeoJSON.FeatureCollection>(EMPTY);
   useEffect(() => {
     handlers.current = { onSelect, onHover };
     shading.current = shade !== null;
@@ -122,7 +175,13 @@ export function AtlasMap({ visible, selection, frame, onSelect, onHover, shade =
     let cancelled = false;
     let observer: MutationObserver | null = null;
     let media: MediaQueryList | null = null;
-    const restyle = () => map.current?.setStyle(style(readPalette()), { diff: true });
+    // A theme change rebuilds the style, which empties the route source: put the route back.
+    const restyle = () => {
+      const m = map.current;
+      if (!m) return;
+      m.setStyle(style(readPalette()), { diff: true });
+      m.once("idle", () => (m.getSource("route") as GeoJSONSource | undefined)?.setData(routeData.current));
+    };
     import("maplibre-gl").then(({ Map, setWorkerUrl }) => {
       if (cancelled || !container.current) return;
       setWorkerUrl("/maplibre/maplibre-gl-worker.mjs"); // see scripts/copy-maplibre-worker.mjs
@@ -191,6 +250,15 @@ export function AtlasMap({ visible, selection, frame, onSelect, onHover, shade =
     const m = map.current;
     if (frame && m && ready) m.fitBounds(frame, { padding: 64, maxZoom: 8, duration: 600 });
   }, [frame, ready]);
+
+  useEffect(() => {
+    const m = map.current;
+    routeData.current = routeFeatures(route);
+    if (!m || !ready) return;
+    const apply = () => (m.getSource("route") as GeoJSONSource | undefined)?.setData(routeData.current);
+    if (m.isStyleLoaded()) apply();
+    else m.once("idle", apply);
+  }, [route, ready]);
 
   useEffect(() => {
     const m = map.current;

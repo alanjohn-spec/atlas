@@ -821,6 +821,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/routes/chokepoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Route Chokepoints
+         * @description The chokepoints /routes/sea can close (empty for anyone who cannot see them).
+         */
+        get: operations["route_chokepoints_api_v1_routes_chokepoints_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/routes/sea": {
         parameters: {
             query?: never;
@@ -1373,6 +1393,22 @@ export interface components {
             /** N */
             n: number;
         };
+        /** ClosableChokepoint */
+        ClosableChokepoint: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Name */
+            name: string;
+        };
         /** Cluster */
         Cluster: {
             /** Headline */
@@ -1825,6 +1861,12 @@ export interface components {
             data: components["schemas"]["SignalDetail"];
             meta: components["schemas"]["DataMeta"];
         };
+        /** Envelope[list[ClosableChokepoint]] */
+        Envelope_list_ClosableChokepoint__: {
+            /** Data */
+            data: components["schemas"]["ClosableChokepoint"][];
+            meta: components["schemas"]["DataMeta"];
+        };
         /** Envelope[list[Cluster]] */
         Envelope_list_Cluster__: {
             /** Data */
@@ -2133,10 +2175,7 @@ export interface components {
             /** Passages */
             passages: components["schemas"]["Place"][];
             /** Path */
-            path: [
-                number,
-                number
-            ][];
+            path: number[][];
         };
         /** LicenceRow */
         LicenceRow: {
@@ -4801,6 +4840,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    route_chokepoints_api_v1_routes_chokepoints_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_ClosableChokepoint__"];
                 };
             };
         };

@@ -52,6 +52,8 @@ async def test_operator_routes_and_closes_chokepoints(
 ) -> None:
     operator = await sign_in(app, "ops@acme-atlas.com")
     assert operator.me["user"]["is_operator"] is True
+    listed = (await operator.get("/api/v1/routes/chokepoints")).json()["data"]
+    assert [c["name"] for c in listed] == ["Strait of Hormuz", "Malacca Strait", "Sunda Strait"]
     params = {"from": str(places["Ras Tanura"]), "to": str(places["Ningbo"])}
     normal = (await operator.get("/api/v1/routes/sea", params=params)).json()["data"]
     assert [p["name"] for p in normal["normal"]["passages"]] == [
@@ -103,3 +105,4 @@ async def test_customers_cannot_route_over_personal_use_places(
     member = await sign_in(app, "routes-member@bolt-atlas.com")
     params = {"from": str(places["Ras Tanura"]), "to": str(places["Ningbo"])}
     assert (await member.get("/api/v1/routes/sea", params=params)).status_code == 404
+    assert (await member.get("/api/v1/routes/chokepoints")).json()["data"] == []

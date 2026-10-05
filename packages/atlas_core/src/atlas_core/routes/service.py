@@ -38,7 +38,7 @@ class Leg(BaseModel):
     distance_nm: float
     days: float
     passages: list[Place]
-    path: list[tuple[float, float]]
+    path: list[list[float]]  # [lon, lat] points
 
 
 class SeaRouteOut(BaseModel):
@@ -109,23 +109,13 @@ async def sea_route(
             distance_nm=route.distance_nm,
             days=route.days,
             passages=[place(by_key[k]) for k in route.passages if k in by_key],
-            path=route.path,
+            path=[[x, y] for x, y in route.path],
         )
 
     o, d = rows[origin], rows[destination]
     effect = closure_effect(
         (o.lon, o.lat), (d.lon, d.lat), [rows[i].natural_key for i in closed], vessel=vessel
     )
-    sources = (
-        await db.execute(
-            text(
-                "SELECT s.id, s.name, s.publisher, coalesce(l.attribution, s.name) AS attribution, "
-                "l.url, l.tier, s.is_demo FROM sources_visible s "
-                "LEFT JOIN licence_records l ON l.id = s.licence_id WHERE s.id = ANY(:ids)"
-            ),
-            {"ids": await _source_ids(db, ids)},
-        )
-    ).all()
     out = SeaRouteOut(
         origin=place(o),
         destination=place(d),
@@ -140,7 +130,20 @@ async def sea_route(
         added_days=effect.added_days,
         note=NOTE,
     )
-    refs = [
+    refs = await _refs(db, await _source_ids(db, ids))
+    return Envelope(data=out, meta=DataMeta.of(refs, None))
+
+
+async def _refs(db: AsyncSession, source_ids: list[str]) -> list[SourceRef]:
+    rows = await db.execute(
+        text(
+            "SELECT s.id, s.name, s.publisher, coalesce(l.attribution, s.name) AS attribution, "
+            "l.url, l.tier, s.is_demo FROM sources_visible s "
+            "LEFT JOIN licence_records l ON l.id = s.licence_id WHERE s.id = ANY(:ids)"
+        ),
+        {"ids": source_ids},
+    )
+    return [
         SourceRef(
             id=r.id,
             name=r.name,
@@ -150,9 +153,8 @@ async def sea_route(
             tier=r.tier,
             is_demo=r.is_demo,
         )
-        for r in sources
+        for r in rows
     ]
-    return Envelope(data=out, meta=DataMeta.of(refs, None))
 
 
 async def _source_ids(db: AsyncSession, ids: list[UUID]) -> list[str]:
@@ -161,3 +163,36 @@ async def _source_ids(db: AsyncSession, ids: list[UUID]) -> list[str]:
         {"ids": [str(i) for i in ids]},
     )
     return [r.source_id for r in rows]
+
+
+class ClosableChokepoint(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    id: UUID
+    name: str
+    kind: str
+    lon: float
+    lat: float
+
+
+async def closable_chokepoints(db: AsyncSession) -> Envelope[list[ClosableChokepoint]]:
+    """The visible chokepoints the router can close, west to east."""
+    rows = (
+        await db.execute(
+            text(
+                "SELECT e.id, e.name, e.natural_key, e.metadata->>'kind' AS kind, "
+                "ST_X(e.label_point) AS lon, ST_Y(e.label_point) AS lat FROM entities e "
+                "JOIN sources_visible s ON s.id = e.source_id WHERE e.type_id = 'chokepoint'"
+            )
+        )
+    ).all()
+    keys = set(closable())
+    found = sorted(
+        (
+            ClosableChokepoint(id=r.id, name=r.name, kind=r.kind or "strait", lon=r.lon, lat=r.lat)
+            for r in rows
+            if r.natural_key in keys
+        ),
+        key=lambda c: c.lon,
+    )
+    refs = await _refs(db, await _source_ids(db, [c.id for c in found]))
+    return Envelope(data=found, meta=DataMeta.of(refs, None))
