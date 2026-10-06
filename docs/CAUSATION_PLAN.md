@@ -57,10 +57,17 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    under-construction oil and NGL pipelines with routes, owners and capacity (`atlas seed
    pipelines`). Hormuz bypasses: Saudi East-West 5.0 + 2.0 million b/d, UAE Habshan-Fujairah 1.8,
    SUMED 2.5. The Ownership Tracker is downloaded too (to link owners to companies, F19).
-   Refineries and LNG terminals still need GEM's other trackers. Earlier note: **Blocked**: GEM's oil tracker is pipelines
-   only and its downloads need a request form (the owner's step); Wikidata has only 255 operating
-   refineries with locations (none in China, Saudi Arabia or South Korea); OpenStreetMap's
-   Overpass servers timed out twice. Retry Overpass, or the owner requests the GEM files.
+   **Refineries from OpenStreetMap done 2026-10-06**: GEM does not track refineries at all (the
+   earlier note that they need "GEM's other trackers" was wrong), and its ownership tracker's
+   "Oil & Gas Plant" assets are gas power stations. `scripts/generate_osm_refineries.py` keeps
+   named `industrial=refinery` objects (ODbL), drops names that say tank, terminal, depot or
+   field (19), merges objects of one site (56) and skips the 23 Wikidata refineries already
+   loaded (16): 463 refineries, countries resolved spatially, 494 on the map with the Wikidata
+   and DEMO ones. Positions only: 34 carry a capacity as mappers tagged it. Coverage is
+   OpenStreetMap's: Jamnagar, Kochi, Ras Tanura, Port Arthur and Memphis are there; Ruwais,
+   Yeosu, SK Ulsan and Dangote were not. Next: US capacities from EIA's Refinery Capacity
+   Report (matched by city), and LNG terminals from GEM's Global Gas Infrastructure Tracker,
+   which the owner can request on GEM's download form.
 5. **JODI to every country it covers**; EIA international data for the countries JODI lacks
    (UAE, Iraq, Iran, Russia, Brazil and others). **Done 2026-10-06**: JODI 71 countries, 328
    series (scripts/generate_jodi_config.py; Brunei's exports left out for negative values);

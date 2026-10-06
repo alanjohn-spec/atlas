@@ -6,6 +6,7 @@
 atlas seed reference     licences, sources, types, units, commodities, metrics
 atlas seed geography     Natural Earth countries and first-level divisions
 atlas seed facilities    real facilities with Wikidata locations (data/facilities/facilities.yaml)
+  atlas seed refineries    refineries from OpenStreetMap (data/facilities/osm_refineries.yaml)
 atlas seed chokepoints   IMF PortWatch maritime chokepoints (data/routes/chokepoints.yaml)
 atlas seed ports         IMF PortWatch oil and gas ports (data/routes/ports.yaml)
 atlas seed pipelines     GEM oil and NGL pipelines (.data/gem/*.geojson, downloaded by the owner)
@@ -48,6 +49,7 @@ from atlas_core.ontology.facilities import load_facilities, read_facilities
 from atlas_core.ontology.gem_ownership import load_ownership
 from atlas_core.ontology.gem_pipelines import load_pipelines, read_pipelines
 from atlas_core.ontology.geography import load_geography
+from atlas_core.ontology.osm_refineries import load_osm_refineries, read_osm_refineries
 from atlas_core.ontology.ports import load_ports, read_ports
 from atlas_core.ontology.reference import load as load_reference
 from atlas_core.ontology.seed_reference import seed_reference
@@ -75,6 +77,7 @@ CHOKEPOINTS_FILE = REPO / "data" / "routes" / "chokepoints.yaml"
 PORTS_FILE = REPO / "data" / "routes" / "ports.yaml"
 GEM_DIR = REPO / ".data" / "gem"
 COMPANIES_FILE = REPO / "data" / "companies" / "companies.yaml"
+OSM_REFINERIES_FILE = REPO / "data" / "facilities" / "osm_refineries.yaml"
 FUEL_USERS_FILE = (
     REPO / "data" / "companies" / "fuel_users.yaml"
 )  # scripts/generate_sec_fuel_users.py
@@ -89,6 +92,7 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
             "reference",
             "geography",
             "facilities",
+            "refineries",
             "chokepoints",
             "ports",
             "pipelines",
@@ -124,6 +128,10 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     results[step] = await load_ownership(db, books[-1])
                 elif step == "ports":
                     results[step] = await load_ports(db, read_ports(PORTS_FILE))
+                elif step == "refineries":
+                    results[step] = await load_osm_refineries(
+                        db, read_osm_refineries(OSM_REFINERIES_FILE)
+                    )
                 elif step == "companies":
                     results[step] = await load_companies(db, read_companies(COMPANIES_FILE))
                     results["fuel_users"] = await load_companies(
@@ -414,6 +422,7 @@ def main(argv: list[str] | None = None) -> int:
             "reference",
             "geography",
             "facilities",
+            "refineries",
             "chokepoints",
             "ports",
             "pipelines",

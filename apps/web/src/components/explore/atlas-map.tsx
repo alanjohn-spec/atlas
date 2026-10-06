@@ -190,7 +190,7 @@ export function AtlasMap({ visible, selection, frame, onSelect, onHover, shade =
         style: style(readPalette()),
         bounds: FRAMES.world,
         renderWorldCopies: false,
-        attributionControl: { compact: true, customAttribution: "Made with Natural Earth" },
+        attributionControl: { compact: true, customAttribution: "Made with Natural Earth · Refineries © OpenStreetMap contributors (ODbL)" },
         dragRotate: false,
         pitchWithRotate: false,
       });

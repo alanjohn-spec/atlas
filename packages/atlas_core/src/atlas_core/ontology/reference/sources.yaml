@@ -157,6 +157,21 @@ licences:
     notes: >-
       Wikidata's structured data is CC0: no conditions on commercial use or redistribution.
       Used only for facility coordinates; each facility records the item it came from.
+  - id: osm-odbl
+    name: OpenStreetMap data (Open Database License 1.0)
+    url: https://www.openstreetmap.org/copyright
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: true
+    attribution: "© OpenStreetMap contributors"
+    reviewed_on: 2026-10-06
+    reviewer: Alan John (product owner)
+    notes: >-
+      Free to use, display and adapt with the credit "© OpenStreetMap contributors". A map or
+      product showing the data is a Produced Work (credit only); a redistributed adapted database
+      must itself be offered under the ODbL (share-alike).
   - id: world-bank-odbl
     name: World Bank datasets under the Open Database License (ODbL 1.0)
     url: https://opendatacommons.org/licenses/odbl/1-0/
@@ -388,6 +403,12 @@ sources:
     homepage_url: https://www.sec.gov/edgar
     licence: sec-public-domain
     description: Financial facts companies file with the SEC; ATLAS loads transport companies' reported fuel costs and revenue to size what a crude move does to their fuel bill.
+  - id: openstreetmap
+    name: OpenStreetMap
+    publisher: OpenStreetMap contributors
+    homepage_url: https://www.openstreetmap.org/
+    licence: osm-odbl
+    description: The open, community-mapped world map; ATLAS loads refinery positions (industrial=refinery) where Wikidata and official lists have none.
   - id: gie
     name: Gas Infrastructure Europe (AGSI+ and ALSI)
     publisher: Gas Infrastructure Europe
