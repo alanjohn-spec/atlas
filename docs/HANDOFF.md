@@ -61,6 +61,10 @@ Keys live only in `.env` (git-ignored): EIA, Comtrade (primary, secondary), GIE,
   the capacities it touches at the end (refineries: EIA then PPAC; facilities: PPAC).
 - Owner-downloaded files (GEM, EIA refcap, Census gazetteer, PPAC, EI) live in `.data/` (git-
   ignored); the generated YAML under `data/facilities/` is what is committed and loaded.
+- Refreshing the shared copy without a new tunnel address: build into a spare dist directory
+  (`ATLAS_NEXT_DIST=.next-shared-new`), stop :3101 and :8101, swap the directory in, start both
+  as `scripts/share.sh` does with the URL from `.cache/share/tunnel.log` (users sign in again: a
+  new session secret). Building into a new dist dir edits `apps/web/tsconfig.json`: revert it.
 - `curl` with `[]` in a URL needs `-g`. SQLAlchemy `text()` will not bind `:x::type`: use CAST.
 - SEC: one sign-flipped fact (Southwest 2007 fuel -$2.69bn) and BNSF's revenue tag holding another
   line are handled in code; check new filers for the same.
