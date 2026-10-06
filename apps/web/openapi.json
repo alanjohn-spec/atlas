@@ -9200,6 +9200,25 @@
               "description": "Event -> one place: a country or state from `places` in the reply",
               "title": "Place"
             }
+          },
+          {
+            "description": "Strategic reserves released: the US SPR, India's ISPRL caverns",
+            "in": "query",
+            "name": "release",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Strategic reserves released: the US SPR, India's ISPRL caverns",
+              "items": {
+                "enum": [
+                  "us_spr",
+                  "india_spr"
+                ],
+                "type": "string"
+              },
+              "title": "Release",
+              "type": "array"
+            }
           }
         ],
         "responses": {

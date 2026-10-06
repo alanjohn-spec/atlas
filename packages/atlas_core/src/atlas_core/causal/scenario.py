@@ -8,7 +8,8 @@ range; the engine draws from those ranges many times and reports the 10th, 50th 
 percentiles, never a single number. Stages, in order:
 
 1. Physical: oil that cannot leave = flow through the closed chokepoint x closure share, less
-   what the bypass pipelines can carry (less again if the bypass's own exit is closed).
+   what the bypass pipelines can carry (less again if the bypass's own exit is closed), less
+   OPEC spare capacity that can reach the market, less any strategic reserves released.
 2. Market: the world price rises by the lost share of world supply divided by (supply elasticity
    minus demand elasticity): both are small in the short run (Fed IFDP 1173). On top, drawn-down
    stocks add to it: a size fitted from EIA data (causal/stocks.py), labelled as fitted.
@@ -29,6 +30,8 @@ from typing import Literal
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict
+
+from atlas_core.ontology.ppac_refineries import BARRELS_PER_TONNE
 
 BARREL_LITRES = 158.987  # US oil barrel = 42 US gallons = 158.987 litres (definition)
 GALLON_LITRES = 3.785411784  # US gallon (NIST, exact)
@@ -78,6 +81,18 @@ SPARE = (
     "OPEC spare capacity that can reach the market replaces lost supply within 30 days: "
     "{spare:.1f} million b/d in the month the scenario starts{trapped}. The world price "
     "responds to the loss that remains."
+)
+RESERVES = (
+    "Government reserves released into the market, averaged over the closure. {part}. They "
+    "replace lost supply only while they last, and only what is still lost after spare capacity."
+)
+US_SPR = (
+    "{rate} million b/d (the fastest sustained draws EIA's weekly SPR stocks show), "
+    "starting {lead:.0f} days after the President decides, from {stock:.0f} million barrels held"
+)
+INDIA_SPR = (
+    "ISPRL's {low:.2f}-{high:.2f} million tonnes, assumed full and drawn evenly "
+    "over the closure (ISPRL publishes neither the fill level nor a drawdown rate: an upper bound)"
 )
 RUBBER = (
     "Dearer oil makes synthetic rubber dearer, so natural rubber gains where the two "
@@ -173,6 +188,15 @@ class Stocks:
 
 
 @dataclass(frozen=True)
+class Reserves:
+    """Strategic reserves released in the scenario. `us_spr_mb`: the SPR's latest stock in
+    million barrels (EIA weekly), or None when it is not released."""
+
+    us_spr_mb: float | None = None
+    india: bool = False
+
+
+@dataclass(frozen=True)
 class Edges:
     """The parameters the engine reads, by edge id then parameter name."""
 
@@ -202,6 +226,7 @@ def run(
     spare_mbd: float = 0.0,
     spare_behind_hormuz_mbd: float = 0.0,
     stocks: Stocks | None = None,
+    reserves: Reserves | None = None,
     seed: int = 7,
 ) -> ScenarioResult:
     """Propagate closing `closed` chokepoint nodes (hormuz, bab_el_mandeb) by `closure_share`
@@ -342,6 +367,47 @@ def run(
             )
         )
     lost = lost - offset
+
+    # Strategic reserves: released only when the scenario asks for them, the US SPR first.
+    if reserves is not None and (reserves.us_spr_mb or reserves.india):
+        days = months * 30.4
+        offers: list[tuple[str, str, str, np.ndarray, str]] = []
+        if reserves.us_spr_mb:
+            rate_p = edges.get("us-spr-to-world-supply", "release_mbd")
+            lead = edges.get("us-spr-to-world-supply", "lead_days").low
+            active = max(0.0, 1 - lead / days)  # no oil in the first `lead` days
+            rate = np.minimum(_draw(rng, rate_p) * active, reserves.us_spr_mb / days)
+            text = US_SPR.format(
+                rate=f"{rate_p.low:g}-{rate_p.high:g}", lead=lead, stock=reserves.us_spr_mb
+            )
+            offers.append(("us_spr", "US SPR released", "us-spr-to-world-supply", rate, text))
+        if reserves.india:
+            cap_p = edges.get("india-spr-to-world-supply", "capacity_mt")
+            rate = _draw(rng, cap_p) * BARRELS_PER_TONNE / days
+            text = INDIA_SPR.format(low=cap_p.low, high=cap_p.high)
+            offers.append(
+                ("india_spr", "India's caverns released", "india-spr-to-world-supply", rate, text)
+            )
+        for node, label, edge, rate, text in offers:
+            used_now = np.minimum(lost, rate)
+            steps.append(
+                Step(
+                    stage="physical",
+                    place="World",
+                    node=node,
+                    label=f"{label} (a day, on average)",
+                    value=Range.of(used_now, "million b/d", 2),
+                    direction="up",
+                    edges=[edge],
+                    evidence=ev(edge),
+                    explanation=RESERVES.format(part=text),
+                )
+            )
+            lost = lost - used_now
+        assumptions.append(
+            "Strategic reserves are released as chosen; an IEA collective action would add other "
+            "members' stocks, which ATLAS does not size."
+        )
     share = lost / world
 
     # Buffers: what the closure draws from stocks over its duration

@@ -25,6 +25,7 @@ from atlas_core.causal.scenario import (
     Edges,
     Param,
     Range,
+    Reserves,
     ScenarioResult,
     Step,
     Stocks,
@@ -489,6 +490,21 @@ async def _latest_brent(db: AsyncSession) -> tuple[float, date | None]:
     return float(row.value), row.period_start
 
 
+async def _spr_level(db: AsyncSession) -> float:
+    """The US SPR's latest weekly stock, million barrels (EIA)."""
+    found = await db.scalar(
+        text(
+            "SELECT o.value FROM series x JOIN datasets_visible d ON d.id = x.dataset_id "
+            "JOIN observations_current o ON o.series_id = x.id "
+            "WHERE x.metric_id = 'crude_stocks_spr' AND o.value IS NOT NULL "
+            "ORDER BY o.period_start DESC LIMIT 1"
+        )
+    )
+    if found is None:
+        raise InvalidInputError("No US SPR stock is loaded, so it cannot be released.")
+    return float(found) / 1000  # thousand barrels -> million
+
+
 async def scenario(
     db: AsyncSession,
     *,
@@ -499,6 +515,7 @@ async def scenario(
     months: float = 1.0,
     start_month: date | None = None,
     place: UUID | None = None,
+    release: list[str] | None = None,
 ) -> ScenarioOut:
     """`start_month`: start from that month's Brent average and OPEC spare capacity (e.g.
     February 2026, before the Hormuz closure); otherwise the latest of each, or `base_brent_usd`."""
@@ -527,6 +544,10 @@ async def scenario(
             spare_mbd=spare[0],
             spare_behind_hormuz_mbd=spare[1],
             stocks=stocks_for(fit_stocks(oecd, monthly_brent, withdrawals)),
+            reserves=Reserves(
+                us_spr_mb=await _spr_level(db) if "us_spr" in (release or []) else None,
+                india="india_spr" in (release or []),
+            ),
         )
     except ValueError as exc:
         raise InvalidInputError(str(exc)) from exc

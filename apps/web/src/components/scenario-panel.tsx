@@ -295,6 +295,12 @@ function Lng({ l }: { l: Schemas["LngView"] }) {
   );
 }
 
+type Release = "us_spr" | "india_spr";
+const RESERVES: { id: Release; label: string }[] = [
+  { id: "us_spr", label: "US Strategic Petroleum Reserve" },
+  { id: "india_spr", label: "India's strategic caverns (ISPRL)" },
+];
+
 /** "If a chokepoint closes, what happens, to whom, and how strongly?" The staged engine over
  * the curated, cited links, as ranges; or a replay of 2026 with what actually happened. */
 export function ScenarioPanel() {
@@ -304,14 +310,15 @@ export function ScenarioPanel() {
   const [replay, setReplay] = useState<Replay>("none");
   const [months, setMonths] = useState<"1" | "3" | "6" | "12">("1");
   const [place, setPlace] = useState<string>("");
+  const [release, setRelease] = useState<Release[]>([]);
   const [out, setOut] = useState<Schemas["ScenarioOut"] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const r = closed.includes("hormuz") ? REPLAYS.find((x) => x.value === replay)! : REPLAYS[0];
-  const query = JSON.stringify([closed, share, start, replay, months, place]);
+  const query = JSON.stringify([closed, share, start, replay, months, place, release]);
   useEffect(() => {
     let live = true;
-    const [c, sh, st, rp, mo, pl] = JSON.parse(query) as [Closed[], string, string, Replay, string, string];
+    const [c, sh, st, rp, mo, pl, rel] = JSON.parse(query) as [Closed[], string, string, Replay, string, string, Release[]];
     const rep = c.includes("hormuz") ? REPLAYS.find((x) => x.value === rp)! : REPLAYS[0];
     if (!c.length) {
       Promise.resolve().then(() => live && setOut(null));
@@ -329,6 +336,8 @@ export function ScenarioPanel() {
             ...(st === "before" || rep.loss !== null ? { start: "2026-02-01" } : {}),
             ...(rep.loss !== null ? { observed_loss: rep.loss } : {}),
             ...(pl ? { place: pl } : {}),
+            // A replay uses the loss that happened, which already includes any reserves released.
+            ...(rel.length && rep.loss === null ? { release: rel } : {}),
           },
         },
       })
@@ -394,6 +403,21 @@ export function ScenarioPanel() {
           value={replay === "none" ? start : "before"}
           onChange={setStart}
         />
+        {r.loss === null ? (
+          <fieldset>
+            <legend className="mb-1 text-xs font-semibold uppercase tracking-wider text-faint">Release reserves</legend>
+            {RESERVES.map((x) => (
+              <label key={x.id} className="flex items-center gap-2 text-sm text-text">
+                <input
+                  type="checkbox"
+                  checked={release.includes(x.id)}
+                  onChange={(e) => setRelease((s) => (e.target.checked ? [...s, x.id] : s.filter((v) => v !== x.id)))}
+                />
+                {x.label}
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
         {closed.includes("hormuz") ? (
           <Segmented
             label="Replay 2026 (use the loss that happened)"

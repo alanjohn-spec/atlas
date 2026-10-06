@@ -12,18 +12,18 @@ Before anything else, read `CLAUDE.md`, then `docs/HANDOFF.md` (state, how to ru
 history), `docs/COMPLETION_PLAN.md` (the plan to finish), and `docs/PROPOSAL_STATUS.md` (what is
 built and where to find it). `docs/CAUSATION_PLAN.md` is the detailed log with numbers.
 
-Then start **phase A** of the completion plan:
-1. Load GEM's gas pipelines (file already in `.data/gem`) like the oil pipelines.
-2. Refinery capacity: US from EIA's Refinery Capacity Report matched to the map's refineries;
-   India from PPAC; every country's total from EIA as the baseline.
-3. Days of cover per country from JODI stocks and consumption.
-4. Strategic reserves (US SPR, India ISPRL) as a release lever in the engine, with cited sizes.
+Phase A is done (2026-10-07; HANDOFF.md section 6 lists what it left open). Once I have
+reviewed it, start **phase B** of the completion plan:
+1. US and Indian states: fuel use by sector for every state (EIA SEDS; PPAC state-wise sales),
+   with the Kerala/Tennessee pattern as the template.
+2. A consumer template for every country: the eight endpoints in COMPLETION_PLAN.md row 6, each
+   weighted from data and labelled "estimated" where the weight is national.
 
 Rules (also in CLAUDE.md): work only in this repo; no Claude API key without asking me; personal-
 use data stays operator-only; every size cited or labelled as fitted; each increment checked in
 Chrome light and dark, docs updated in the same commit, pushed, and GitHub CI watched to green;
 keep `docs/HANDOFF.md`, `docs/PROPOSAL_STATUS.md` and `docs/CAUSATION_PLAN.md` current. Work
-autonomously, stop for my review at the end of phase A, and report honestly what was and was
+autonomously, stop for my review at the end of phase B, and report honestly what was and was
 not verified.
 
 Check first that the database container `atlas-db-1` and the worker are running (see HANDOFF.md

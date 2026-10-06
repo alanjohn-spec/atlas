@@ -1,6 +1,6 @@
 # ATLAS handoff (continuation brief)
 
-Last updated 2026-10-06 (end of the causation-map build sessions). Read this first, then
+Last updated 2026-10-07 (end of phase A of the completion plan). Read this first, then
 `docs/COMPLETION_PLAN.md` (what to build next), `docs/PROPOSAL_STATUS.md` (what is built against
 the client's proposal, and where to find it), `docs/CAUSATION_PLAN.md` (the detailed log of every
 increment, with numbers), `docs/SOURCES_AND_LICENCES.md` and `docs/API_MAP.md`.
@@ -36,7 +36,7 @@ a range, every link cited, misses against history kept and explained. Personal u
 | CI | `.github/workflows/ci.yml`: api (lint, mypy, migrations up/down/up, pytest, pip-audit), web (tsc, eslint, build, npm audit), secrets (gitleaks with `.gitleaks.toml` + `.gitleaksignore`) |
 | Push | `GIT_TERMINAL_PROMPT=0 timeout 90 git push -q` (gh credential helper) |
 | Browser checks | Playwright with system Chrome (`chromium.launch({ channel: 'chrome' })`), dev-login as the operator, `localStorage atlas-theme` = light/dark |
-| Evidence | `atlas causal verify` re-reads every cited quote from its URL: **75 of 75** found |
+| Evidence | `atlas causal verify` re-reads every cited quote from its URL: **79 of 79** found (2026-10-07) |
 
 Keys live only in `.env` (git-ignored): EIA, Comtrade (primary, secondary), GIE, aisstream
 (unused: no Gulf coverage), GFW. `Settings` rejects unknown `.env` keys: declare a new key in
@@ -98,13 +98,19 @@ Commits are on `main` (`git log`). In order:
     on the one Pipelines toggle, gas in orange. Refinery capacity: US from EIA (124 refineries,
     65 added at their town), India from PPAC (24), every country from the Energy Institute (72,
     operator only); a Refining capacity country layer. Days of oil cover for 56 countries from
-    JODI crude and products (new dataset jodi_world_products), a country layer.
+    JODI crude and products (new dataset jodi_world_products), a country layer. Strategic
+    reserves (US SPR, India's ISPRL caverns) as a release lever in the scenario engine.
 
 ## 6. Where things stand and what is next
 
 - All work committed and pushed; CI green; tree clean.
-- Next: **phase A** of `docs/COMPLETION_PLAN.md` (gas pipelines, refinery capacity, days of
-  cover, strategic reserves), then B to G, stopping for review after each phase.
+- **Phase A done 2026-10-07** (gas pipelines, refinery capacity, days of cover, strategic
+  reserves), waiting for the owner's review. Open from A: an IEA collective action is not sized;
+  EI's India refining capacity disagrees with PPAC's by about 8% (unexplained); whether each
+  country's JODI stocks include government stocks is unresolved (the US figure sits between
+  EIA's commercial and commercial-plus-SPR); days of cover is not yet an engine input.
+- Next: phase B (US and Indian states, the consumer template), then C to G, stopping for
+  review after each phase.
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
   hosting decision (fixed address); licensing and compliance before anything is sold; review the
   56 news spikes (Admin > News watches).

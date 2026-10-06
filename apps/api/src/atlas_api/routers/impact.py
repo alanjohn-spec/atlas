@@ -75,6 +75,10 @@ async def impact_scenario(
         UUID | None,
         Query(description="Event -> one place: a country or state from `places` in the reply"),
     ] = None,
+    release: Annotated[
+        list[Literal["us_spr", "india_spr"]],
+        Query(description="Strategic reserves released: the US SPR, India's ISPRL caverns"),
+    ] = [],  # noqa: B006 - FastAPI copies query defaults
 ) -> scenario_service.ScenarioOut:
     """A chokepoint closure propagated through the curated, cited edges: oil lost, the world
     price, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile
@@ -89,6 +93,7 @@ async def impact_scenario(
         months=months,
         start_month=start,
         place=place,
+        release=list(release),
     )
 
 

@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-06.2
+version: 2026-10-07.1
 
 evidence:
   - id: eia-gasoline-factors
@@ -86,6 +86,28 @@ evidence:
     accessed: 2026-10-03
     quotes:
       - "Historically , the President has authorized emergency releases from the SPR on four occasions."
+  - id: doe-spr-quick-facts
+    title: SPR Quick Facts
+    publisher: U.S. Department of Energy, Office of Cybersecurity, Energy Security, and Emergency Response
+    url: https://www.energy.gov/ceser/spr-quick-facts
+    accessed: 2026-10-07
+    quotes:
+      - "Maximum nominal drawdown capability - 4.4 million barrels per day"
+      - "Time for oil to enter U.S. market - 13 days from Presidential decision"
+  - id: eia-spr-weekly
+    title: Weekly U.S. Ending Stocks of Crude Oil in SPR
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WCSSTUS1&f=W
+    accessed: 2026-10-07
+    quotes:
+      - "Weekly U.S. Ending Stocks of Crude Oil in SPR (Thousand Barrels)"
+  - id: wiki-isprl
+    title: Indian Strategic Petroleum Reserves Limited
+    publisher: Wikipedia (citing ISPRL and the Ministry of Petroleum and Natural Gas)
+    url: https://en.wikipedia.org/wiki/Indian_Strategic_Petroleum_Reserves_Limited
+    accessed: 2026-10-07
+    quotes:
+      - "A total of 5.33 MMT (million metric tons) storage capacity was built at an investment of $600 million in the first phase."
   - id: bts-airline-fuel
     title: Airline Fuel Cost and Consumption (U.S. carriers)
     publisher: U.S. Bureau of Transportation Statistics
@@ -312,6 +334,7 @@ nodes:
   - {id: refining_margins, name: Refining margins, kind: concept, description: "Product prices minus the cost of crude (crack spreads). ATLAS does not compute them yet."}
   - {id: us_crude_stocks, name: US commercial crude stocks, kind: stock, country: US, metrics: [crude_stocks_commercial]}
   - {id: us_spr, name: US Strategic Petroleum Reserve, kind: stock, country: US, metrics: [crude_stocks_spr]}
+  - {id: india_spr, name: India's strategic crude reserve (ISPRL), kind: stock, country: IN, description: "Underground caverns at Visakhapatnam, Mangaluru and Padur, run by ISPRL; fill level not published."}
   - {id: us_refinery_runs, name: US refinery runs, kind: flow, country: US, metrics: [refinery_utilization, refinery_crude_input_rate]}
   - {id: us_crude_imports, name: US crude imports, kind: flow, country: US, metrics: [crude_imports_rate]}
   - {id: us_crude_exports, name: US crude exports, kind: flow, country: US, metrics: [crude_exports_rate]}
@@ -538,6 +561,15 @@ edges:
   - {id: transit-to-world-supply, from: oil_in_transit, to: world_oil_supply, type: stores, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 30], strength: moderate, scope: global, confidence: medium,
      methodology: "Oil held longer at sea is oil the market does not have yet: a one-off draw, like a short supply loss.",
      evidence: [eia-red-sea-2024]}
+  - {id: us-spr-to-world-supply, from: us_spr, to: world_oil_supply, type: supplies, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [13, 30], strength: moderate, scope: global, confidence: medium,
+     methodology: "An emergency SPR release adds crude to the market about 13 days after the President decides, at up to the reserve's drawdown capability, for as long as the reserve holds out.",
+     evidence: [doe-spr, doe-spr-quick-facts, eia-spr-weekly],
+     params: {release_mbd: {low: 0.8, high: 1.3, unit: "million b/d", evidence: eia-spr-weekly, note: "The fastest sustained draws EIA's weekly SPR stocks show, derived by ATLAS: 0.84 over 26 weeks (to April 2022) and 1.27 over 4 weeks (to April 2026). DOE's nominal maximum, 4.4, has never been reached in a release."},
+              lead_days: {low: 13, high: 13, unit: "days", evidence: doe-spr-quick-facts, note: "From the President's decision to oil entering the market."}}}
+  - {id: india-spr-to-world-supply, from: india_spr, to: world_oil_supply, type: supplies, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: weak, scope: IN, confidence: low,
+     methodology: "India's strategic caverns are a cushion during supply disruptions, on top of the oil companies' own stocks; crude reaches refineries by pipeline or coastal tanker. Released crude replaces crude India would otherwise buy, so it eases the world market by the same amount.",
+     evidence: [wiki-isprl],
+     params: {capacity_mt: {low: 5.03, high: 5.33, unit: "million tonnes", evidence: wiki-isprl, note: "5.33 Mt built at the three sites; ISPRL's own page (isprlindia.com/aboutus.asp, read 2026-10-07; its certificate chain fails strict checks, so ATLAS cannot re-read it) puts the strategic part at 5.03, the rest being HPCL's compartment. ISPRL publishes neither the fill level nor a drawdown rate: ATLAS assumes full and drawn evenly over the closure, an upper bound."}}}
   - {id: spare-to-world-supply, from: opec_spare_capacity, to: world_oil_supply, type: supplies, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: global, confidence: medium,
      methodology: "Spare capacity replaces lost supply within 30 days, if it can reach the market: the part behind a closed strait cannot. Amounts are EIA's monthly estimates (STEO).",
      evidence: [eia-spare-capacity]}

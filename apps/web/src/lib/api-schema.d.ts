@@ -4987,6 +4987,8 @@ export interface operations {
                 start?: string | null;
                 /** @description Event -> one place: a country or state from `places` in the reply */
                 place?: string | null;
+                /** @description Strategic reserves released: the US SPR, India's ISPRL caverns */
+                release?: ("us_spr" | "india_spr")[];
             };
             header?: never;
             path?: never;

@@ -115,6 +115,19 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    figure, about 670 million barrels, lies between EIA's commercial and commercial-plus-SPR
    stocks: unresolved). Exporters read long (Bahrain 252, Venezuela 324). Country layer "Days of
    oil cover"; the engine's use of it comes with the reserves lever (A4).
+   **Strategic reserves as a lever done 2026-10-07** (completion plan, phase A4): the scenario
+   takes `release` (US SPR, India's caverns); each is a step after spare capacity, releasing
+   only what is still lost. US SPR: 0.8-1.3 million b/d, the fastest sustained draws EIA's
+   weekly SPR stocks show (0.84 over 26 weeks to April 2022, 1.27 over 4 weeks to April 2026;
+   derived, not fitted); no oil for the first 13 days (DOE); never more than the latest stock
+   spread over the closure (284 million barrels on 19 Sep 2026); DOE's nominal 4.4 million b/d
+   is cited as a ceiling never reached. India: ISPRL's 5.03-5.33 Mt (5.03 strategic per ISPRL,
+   5.33 built per Wikipedia), assumed full and drawn evenly over the closure, an upper bound
+   (no fill level or rate is published). Hormuz from Feb 2026, 3 months: SPR 0.7-1.1 and India
+   0.4 million b/d; Brent +69-133% instead of +75-143%; one month: +48-102% instead of
+   +54-112%. Replays ignore the lever (their observed loss already includes the 2026 release).
+   Not sized: an IEA collective action (other members' stocks), stated as an assumption. The
+   days-of-cover layer (A3) is not yet an engine input. Evidence: 79 of 79 quotes verified.
 5. **JODI to every country it covers**; EIA international data for the countries JODI lacks
    (UAE, Iraq, Iran, Russia, Brazil and others). **Done 2026-10-06**: JODI 71 countries, 328
    series (scripts/generate_jodi_config.py; Brunei's exports left out for negative values);

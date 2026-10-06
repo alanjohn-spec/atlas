@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 from atlas_core.causal.rules import load_rules
-from atlas_core.causal.scenario import Edges, Param, Stocks, run
+from atlas_core.causal.scenario import Edges, Param, Reserves, Stocks, run
 
 BRENT_FEB_2026 = 70.9  # EIA Brent spot, February 2026 average (the month before the closure)
 
@@ -206,3 +206,57 @@ def test_a_companys_extra_fuel_bill_pairs_low_with_low() -> None:
 
     # $12bn a year of jet fuel, Brent +50% to +100%, crude 75-85% of the jet price.
     assert extra_bill(12_000, (50.0, 100.0), (0.75, 0.85)) == [375.0, 850.0]
+
+
+def test_released_reserves_cut_the_loss_and_the_price() -> None:
+    plain = run(edges(), closed=["hormuz"], base_brent_usd=BRENT_FEB_2026, months=3)
+    both = run(
+        edges(),
+        closed=["hormuz"],
+        base_brent_usd=BRENT_FEB_2026,
+        months=3,
+        reserves=Reserves(us_spr_mb=284, india=True),
+    )
+    us, india = both.step("us_spr").value, both.step("india_spr").value
+    assert us is not None
+    assert india is not None
+    # SPR 0.8-1.3 for the 78 of 91 days after its 13-day lead: about 0.69-1.11 million b/d.
+    assert 0.68 < us.p10 < us.p90 < 1.12
+    # ISPRL's 5.03-5.33 Mt (37-39 million barrels) over 91 days: about 0.41-0.43.
+    assert 0.40 < india.p10 < india.p90 < 0.44
+    assert both.step("us_spr").edges == ["us-spr-to-world-supply"]
+    assert both.step("india_spr").edges == ["india-spr-to-world-supply"]
+    up, down = plain.step("crude_benchmarks").value, both.step("crude_benchmarks").value
+    assert up is not None
+    assert down is not None
+    assert down.p50 < up.p50
+    assert not {"us_spr", "india_spr"} & {s.node for s in plain.steps}  # off unless chosen
+
+
+def test_the_spr_cannot_release_more_than_it_holds_or_before_its_lead_time() -> None:
+    one_week = (
+        run(
+            edges(),
+            closed=["hormuz"],
+            base_brent_usd=BRENT_FEB_2026,
+            months=0.25,  # about 7.6 days: shorter than the 13-day lead
+            reserves=Reserves(us_spr_mb=284),
+        )
+        .step("us_spr")
+        .value
+    )
+    assert one_week is not None
+    assert one_week.p90 == 0
+    nearly_empty = (
+        run(
+            edges(),
+            closed=["hormuz"],
+            base_brent_usd=BRENT_FEB_2026,
+            months=12,
+            reserves=Reserves(us_spr_mb=30),
+        )
+        .step("us_spr")
+        .value
+    )
+    assert nearly_empty is not None
+    assert nearly_empty.p90 == pytest.approx(30 / (12 * 30.4), abs=0.01)  # the stock, spread
