@@ -423,6 +423,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/entities/{entity_id}/ownership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Entity Ownership
+         * @description Who owns this asset, and what this owner owns (GEM ownership tracker, effective shares).
+         */
+        get: operations["entity_ownership_api_v1_entities__entity_id__ownership_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/entities/{entity_id}/within": {
         parameters: {
             query?: never;
@@ -1889,6 +1909,11 @@ export interface components {
             data: components["schemas"]["MarketSensitivity"];
             meta: components["schemas"]["DataMeta"];
         };
+        /** Envelope[Ownership] */
+        Envelope_Ownership_: {
+            data: components["schemas"]["Ownership"];
+            meta: components["schemas"]["DataMeta"];
+        };
         /** Envelope[SeaRouteOut] */
         Envelope_SeaRouteOut_: {
             data: components["schemas"]["SeaRouteOut"];
@@ -2648,6 +2673,31 @@ export interface components {
             auto_join_domain?: boolean | null;
             /** Name */
             name?: string | null;
+        };
+        /** Ownership */
+        Ownership: {
+            /** Owners */
+            owners: components["schemas"]["OwnershipLink"][];
+            /** Owns */
+            owns: components["schemas"]["OwnershipLink"][];
+        };
+        /** OwnershipLink */
+        OwnershipLink: {
+            /** Direct */
+            direct: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Path */
+            path: string | null;
+            /** Share */
+            share: number | null;
+            /** Type */
+            type: string;
         };
         /**
          * Permission
@@ -4222,6 +4272,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_list_NearbyHit__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    entity_ownership_api_v1_entities__entity_id__ownership_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_Ownership_"];
                 };
             };
             /** @description Validation Error */

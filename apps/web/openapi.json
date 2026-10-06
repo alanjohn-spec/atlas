@@ -1888,6 +1888,22 @@
         "title": "Envelope[MarketSensitivity]",
         "type": "object"
       },
+      "Envelope_Ownership_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Ownership"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[Ownership]",
+        "type": "object"
+      },
       "Envelope_SeaRouteOut_": {
         "properties": {
           "data": {
@@ -4017,6 +4033,83 @@
           }
         },
         "title": "OrganizationUpdate",
+        "type": "object"
+      },
+      "Ownership": {
+        "properties": {
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/OwnershipLink"
+            },
+            "title": "Owners",
+            "type": "array"
+          },
+          "owns": {
+            "items": {
+              "$ref": "#/components/schemas/OwnershipLink"
+            },
+            "title": "Owns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "owners",
+          "owns"
+        ],
+        "title": "Ownership",
+        "type": "object"
+      },
+      "OwnershipLink": {
+        "properties": {
+          "direct": {
+            "title": "Direct",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "share",
+          "direct",
+          "path"
+        ],
+        "title": "OwnershipLink",
         "type": "object"
       },
       "Permission": {
@@ -7536,6 +7629,50 @@
           }
         },
         "summary": "Nearby",
+        "tags": [
+          "world"
+        ]
+      }
+    },
+    "/api/v1/entities/{entity_id}/ownership": {
+      "get": {
+        "description": "Who owns this asset, and what this owner owns (GEM ownership tracker, effective shares).",
+        "operationId": "entity_ownership_api_v1_entities__entity_id__ownership_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Ownership_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Entity Ownership",
         "tags": [
           "world"
         ]

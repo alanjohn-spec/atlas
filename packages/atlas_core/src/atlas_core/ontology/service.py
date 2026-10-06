@@ -426,3 +426,89 @@ async def tile(db: AsyncSession, layer: str, z: int, x: int, y: int) -> bytes:
         {"z": z, "x": x, "y": y, "types": types, "layer": layer},
     )
     return bytes(data or b"")
+
+
+class OwnershipLink(_Out):
+    id: UUID  # the other entity
+    name: str
+    type: str
+    share: float | None  # effective share through the chain, percent; None when unknown
+    direct: bool  # owns it outright, not through another company
+    path: str | None
+
+
+class Ownership(_Out):
+    owners: list[OwnershipLink]  # who owns this entity
+    owns: list[OwnershipLink]  # what this entity owns
+
+
+async def ownership(db: AsyncSession, entity_id: UUID) -> Envelope[Ownership]:
+    """Owners of an asset and assets of an owner (GEM ownership tracker), largest share first.
+    Both ends are read through sources_visible."""
+
+    async def side(mine: str, other: str) -> list[OwnershipLink]:
+        rows = (
+            await db.execute(
+                text(
+                    f"""
+                    SELECT o.id, o.name, o.type_id, l.share, l.path
+                      FROM entity_links l
+                      JOIN entities o ON o.id = l.{other}
+                      JOIN sources_visible so ON so.id = o.source_id
+                      JOIN sources_visible sl ON sl.id = l.source_id
+                     WHERE l.{mine} = :id AND l.relation = 'owns'
+                     ORDER BY l.share DESC NULLS LAST, o.name
+                     LIMIT 200
+                    """  # noqa: S608 - column names are fixed literals; values are bound
+                ),
+                {"id": entity_id},
+            )
+        ).all()
+        return [
+            OwnershipLink(
+                id=r.id,
+                name=r.name,
+                type=r.type_id,
+                share=r.share,
+                direct=(r.path or "").count("->") == 1,
+                path=r.path,
+            )
+            for r in rows
+        ]
+
+    visible = await db.scalar(
+        text(
+            "SELECT 1 FROM entities e JOIN sources_visible s ON s.id = e.source_id WHERE e.id = :id"
+        ),
+        {"id": entity_id},
+    )
+    data = (
+        Ownership(
+            owners=await side("object_id", "subject_id"), owns=await side("subject_id", "object_id")
+        )
+        if visible
+        else Ownership(owners=[], owns=[])
+    )
+    refs = (
+        await db.execute(
+            text(
+                "SELECT s.id, s.name, s.publisher, coalesce(l.attribution, s.name) AS attribution, "
+                "l.url, l.tier, s.is_demo FROM sources_visible s "
+                "LEFT JOIN licence_records l ON l.id = s.licence_id "
+                "WHERE s.id = 'global_energy_monitor'"
+            )
+        )
+    ).all()
+    sources = [
+        SourceRef(
+            id=r.id,
+            name=r.name,
+            publisher=r.publisher,
+            attribution=r.attribution,
+            licence_url=r.url,
+            tier=r.tier,
+            is_demo=r.is_demo,
+        )
+        for r in refs
+    ]
+    return Envelope(data=data, meta=DataMeta.of(sources, None))

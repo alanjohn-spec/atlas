@@ -143,7 +143,13 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     watches and operator confirmation are still to do.
 
 ### F. Companies and consumers
-19. GEM owners -> companies; SEC XBRL fuel expense; curated Indian/Asian names.
+19. GEM owners -> companies; SEC XBRL fuel expense; curated Indian/Asian names. **GEM owners done
+    2026-10-06**: from the Global Energy Ownership Tracker, the owners of the loaded pipelines
+    with at least 1% effective share (or an unknown share) become companies with headquarters and
+    listed status: 575 companies, 5,863 `owns` links with share and chain (migration 0018,
+    entity_links; `atlas seed owners`). The map's Connections tab shows "Owned by" for an asset
+    and "Owns" for a company. GEM placeholders ("small shareholder(s)", "natural person(s)") are
+    left out. SEC fuel expense and curated names are still to do.
 20. US states (SEDS) and Indian states (PPAC); Kerala specials (fishing, remittances, rubber).
 
 ## Keys the owner registers (free)

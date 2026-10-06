@@ -83,6 +83,7 @@ CASES: tuple[Case, ...] = (
     Case("GET", f"{P}/search?q=jam", Permission.DATA_READ),
     Case("GET", f"{P}/entities/{{entity_id}}", Permission.DATA_READ),
     Case("GET", f"{P}/entities/{{entity_id}}/nearby", Permission.DATA_READ),
+    Case("GET", f"{P}/entities/{{entity_id}}/ownership", Permission.DATA_READ),
     Case("GET", f"{P}/entities/{{entity_id}}/within", Permission.DATA_READ),
     Case("GET", f"{P}/map/layers", Permission.DATA_READ),
     Case("GET", f"{P}/map/countries", Permission.DATA_READ),

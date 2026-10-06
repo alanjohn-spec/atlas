@@ -84,6 +84,12 @@ async def get_entity(db: DB, _: DataRead, entity_id: UUID) -> Envelope[EntityDet
     return await service.get_entity(db, entity_id)
 
 
+@router.get("/entities/{entity_id}/ownership")
+async def entity_ownership(db: DB, _: DataRead, entity_id: UUID) -> Envelope[service.Ownership]:
+    """Who owns this asset, and what this owner owns (GEM ownership tracker, effective shares)."""
+    return await service.ownership(db, entity_id)
+
+
 @router.get("/entities/{entity_id}/nearby")
 async def nearby(
     db: DB,

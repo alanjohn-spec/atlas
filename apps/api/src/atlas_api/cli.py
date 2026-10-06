@@ -9,6 +9,7 @@ atlas seed facilities    real facilities with Wikidata locations (data/facilitie
 atlas seed chokepoints   IMF PortWatch maritime chokepoints (data/routes/chokepoints.yaml)
 atlas seed ports         IMF PortWatch oil and gas ports (data/routes/ports.yaml)
 atlas seed pipelines     GEM oil and NGL pipelines (.data/gem/*.geojson, downloaded by the owner)
+atlas seed owners        GEM owners of the loaded pipelines (.data/gem ownership workbook)
 atlas seed companies     listed companies on the causation paths (data/companies/companies.yaml)
 atlas seed causal        the curated causal rule set (data/causal/rules.yaml)
 atlas seed demo          the labelled DEMO facilities (data/demo/facilities.yaml)
@@ -42,6 +43,7 @@ from atlas_core.ontology.chokepoints import load_chokepoints, read_chokepoints
 from atlas_core.ontology.companies import load_companies, read_companies
 from atlas_core.ontology.demo import load_demo, load_demo_events, read_demo, read_events
 from atlas_core.ontology.facilities import load_facilities, read_facilities
+from atlas_core.ontology.gem_ownership import load_ownership
 from atlas_core.ontology.gem_pipelines import load_pipelines, read_pipelines
 from atlas_core.ontology.geography import load_geography
 from atlas_core.ontology.ports import load_ports, read_ports
@@ -83,6 +85,7 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
             "chokepoints",
             "ports",
             "pipelines",
+            "owners",
             "companies",
             "causal",
             "demo",
@@ -107,6 +110,11 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     if not found:
                         raise SystemExit(f"No GEM pipelines GeoJSON in {GEM_DIR}")
                     results[step] = await load_pipelines(db, read_pipelines(found[-1]))
+                elif step == "owners":
+                    books = sorted(GEM_DIR.glob("Global-Energy-Ownership-Tracker-*.xlsx"))
+                    if not books:
+                        raise SystemExit(f"No GEM ownership workbook in {GEM_DIR}")
+                    results[step] = await load_ownership(db, books[-1])
                 elif step == "ports":
                     results[step] = await load_ports(db, read_ports(PORTS_FILE))
                 elif step == "companies":
@@ -345,6 +353,7 @@ def main(argv: list[str] | None = None) -> int:
             "chokepoints",
             "ports",
             "pipelines",
+            "owners",
             "companies",
             "causal",
             "demo",

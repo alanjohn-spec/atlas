@@ -164,7 +164,53 @@ const SCHEMES: Record<string, string> = {
   atlas_commodity: "Commodity key",
 };
 
+/** Owners of an asset, or what an owner owns (GEM ownership tracker), largest share first. */
+function OwnershipList({ id, onPick }: { id: string; onPick: (id: string) => void }) {
+  const data = useResource(() => api.GET("/api/v1/entities/{entity_id}/ownership", { params: { path: { entity_id: id } } }));
+  if (data.state !== "ready") return null;
+  const { owners, owns } = data.data.data;
+  if (!owners.length && !owns.length) return null;
+  const section = (title: string, rows: Schemas["OwnershipLink"][]) =>
+    rows.length ? (
+      <div>
+        <h3 className="mb-1 text-sm font-medium text-faint">{title}</h3>
+        <ul className="divide-y divide-border">
+          {rows.slice(0, 15).map((o) => (
+            <li key={o.id}>
+              <button type="button" onClick={() => onPick(o.id)} title={o.path ?? undefined} className="flex w-full items-start justify-between gap-3 py-1.5 text-left hover:text-accent">
+                <span className="min-w-0">
+                  <span className="block truncate text-base text-text">{o.name}</span>
+                  <span className="text-xs text-muted">{o.direct ? "direct" : "through other companies"}</span>
+                </span>
+                <span className="shrink-0 text-sm text-muted">{o.share === null ? "share unknown" : `${o.share.toFixed(o.share < 10 ? 1 : 0)}%`}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {rows.length > 15 ? <p className="mt-1 text-xs text-faint">and {rows.length - 15} more</p> : null}
+      </div>
+    ) : null;
+  return (
+    <div className="mb-4 space-y-3">
+      {section("Owned by", owners)}
+      {section("Owns", owns)}
+      <p className="text-xs text-faint">Effective share through the ownership chain. Global Energy Monitor, CC BY 4.0.</p>
+    </div>
+  );
+}
+
 function Connections({ detail, onPick }: { detail: Detail; onPick: (id: string) => void }) {
+  // An owner has no location, so there is nothing to search around: ownership only.
+  const placed = detail.geometry_kind === "polygon" || Boolean(detail.location);
+  return (
+    <>
+      <OwnershipList id={detail.id} onPick={onPick} />
+      {placed ? <Around detail={detail} onPick={onPick} /> : null}
+    </>
+  );
+}
+
+function Around({ detail, onPick }: { detail: Detail; onPick: (id: string) => void }) {
   const isArea = detail.geometry_kind === "polygon";
   const list = useResource(() =>
     isArea
