@@ -39,6 +39,7 @@ Measure = Literal[
     "via_bab_el_mandeb",
     "via_suez",
     "via_cape",
+    "gas_storage_vs_last_year",
 ]
 SPANS = (1, 3, 5, 10, 20, 40)
 
@@ -227,6 +228,8 @@ async def country_measure(
         return await _pass_through(db)
     if measure in VIA:
         return await _via(db, measure)
+    if measure == "gas_storage_vs_last_year":
+        return await _gas_storage(db)
     if measure == "data_series":
         rows = (
             await db.execute(
@@ -531,3 +534,61 @@ async def _via(db: AsyncSession, measure: Measure) -> Envelope[CountryMeasure]:
         for r in refs
     ]
     return Envelope(data=result, meta=DataMeta.of(sources, None))
+
+
+async def _gas_storage(db: AsyncSession) -> Envelope[CountryMeasure]:
+    """Each country's latest gas storage % full minus the same gas day a year earlier (GIE
+    AGSI+), in percentage points. Personal-use data, read through datasets_visible."""
+    rows = (
+        await db.execute(
+            text(
+                """
+                WITH latest AS (
+                  SELECT x.id, x.entity_id, max(o.period_start) AS day
+                    FROM series x JOIN datasets_visible d ON d.id = x.dataset_id
+                    JOIN observations_current o ON o.series_id = x.id
+                   WHERE x.metric_id = 'gas_storage_full'
+                   GROUP BY x.id, x.entity_id
+                )
+                SELECT e.id, e.name, l.day, now_.value AS now_v, ago.value AS ago_v
+                  FROM latest l JOIN entities e ON e.id = l.entity_id AND e.type_id = 'country'
+                  JOIN observations_current now_ ON now_.series_id = l.id
+                       AND now_.period_start = l.day
+                  JOIN observations_current ago ON ago.series_id = l.id
+                       AND ago.period_start = (l.day - interval '1 year')::date
+                """
+            )
+        )
+    ).all()
+    values = [
+        CountryValue(
+            entity_id=r.id,
+            name=r.name,
+            value=float(r.now_v) - float(r.ago_v),
+            year=r.day.year,
+            from_year=r.day.year - 1,
+            from_value=float(r.ago_v),
+            to_value=float(r.now_v),
+            unit="percent",
+        )
+        for r in rows
+    ]
+    day = max((r.day for r in rows), default=None)
+    result = CountryMeasure(
+        measure="gas_storage_vs_last_year",
+        label="Gas storage vs a year ago",
+        unit="points",
+        years=None,
+        year=day.year if day else None,
+        year_min=None,
+        year_max=None,
+        scale="diverging",
+        note=(
+            "Gas storage % full on the latest gas day"
+            + (f" ({day})" if day else "")
+            + " minus the same day a year earlier, in percentage points. Below zero: less gas "
+            "going into winter than last year. GIE AGSI+, as reported by storage operators."
+        ),
+        values=values,
+    )
+    return Envelope(data=result, meta=DataMeta.of(await _sources(db, "gas_storage_full"), None))

@@ -19,6 +19,8 @@ units:
   - {id: oz_t, name: troy ounces, dimension: mass, symbol: ozt}
   - {id: MMBtu, name: million British thermal units, dimension: energy, symbol: MMBtu}
   - {id: GJ, name: gigajoules, dimension: energy, symbol: GJ}
+  - {id: gwh, name: gigawatt hours, dimension: energy, symbol: GWh}
+  - {id: twh, name: terawatt hours, dimension: energy, symbol: TWh}
   - {id: cf, name: cubic feet, dimension: gas_volume, symbol: cf}
   - {id: Mcf, name: thousand cubic feet, dimension: gas_volume, symbol: Mcf}
   - {id: MMcf, name: million cubic feet, dimension: gas_volume, symbol: MMcf}
@@ -58,6 +60,8 @@ conversions:
   - {from: Mt, to: t, factor: 1000000, citation: "SI prefix (definition)"}
   - {from: oz_t, to: t, factor: 0.0000311034768, citation: "troy ounce = 31.1034768 g (NIST, exact)"}
   - {from: MMBtu, to: GJ, factor: 1.05505585262, citation: "IT Btu = 1055.05585262 J (ISO 31-4)"}
+  - {from: gwh, to: GJ, factor: 3600, citation: "1 Wh = 3600 J (definition)"}
+  - {from: twh, to: gwh, factor: 1000, citation: "SI prefix (definition)"}
   - {from: Mcf, to: cf, factor: 1000, citation: "SI prefix (definition)"}
   - {from: MMcf, to: cf, factor: 1000000, citation: "SI prefix (definition)"}
   - {from: Bcf, to: cf, factor: 1000000000, citation: "SI prefix (definition)"}

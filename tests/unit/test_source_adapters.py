@@ -733,3 +733,31 @@ def test_comtrade_fails_loudly_when_iso_codes_are_missing() -> None:
     )
     with pytest.raises(ValueError, match="no ISO codes"):
         list(adapter.parse(payload))
+
+
+async def test_gie_storage_sends_the_key_as_a_header_and_reads_each_field() -> None:
+    from atlas_core.pipelines.adapters.energy.gie import GieAdapter
+
+    body = (FIXTURES / "gie_agsi_de_2026-10.json").read_bytes()
+    full = load_config(CONFIG_DIR / "gie_gas_storage.yaml")
+    cfg = full.model_copy(
+        update={"series": [s for s in full.series if s.source_key.startswith("DE.")]}
+    )
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, content=body)
+
+    adapter = GieAdapter(cfg, {"gie_api_key": "SECRET-KEY"}, http(handler))
+    payloads = [
+        p async for p in adapter.extract(Window(start=date(2026, 10, 1), end=date(2026, 10, 4)))
+    ]
+    assert seen[0].headers["x-key"] == "SECRET-KEY"
+    assert "SECRET-KEY" not in str(seen[0].url)
+    assert seen[0].url.params["country"] == "DE"
+    rows = [r for p in payloads for rec in adapter.parse(p) for r in adapter.to_canonical(rec)]
+    full_pct = {r.period_start: r.value for r in rows if r.source_series_key == "DE.full"}
+    assert full_pct[date(2026, 10, 4)] == pytest.approx(59.04)  # Germany, 4 Oct 2026
+    twh = [r for r in rows if r.source_series_key == "DE.gasInStorage"]
+    assert twh[0].original_unit == "twh"

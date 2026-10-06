@@ -185,6 +185,20 @@ licences:
     notes: >-
       Each workbook's Copyright sheet: distributed under a Creative Commons Attribution 4.0
       International License. Downloaded by the owner through GEM's request form.
+  - id: gie-personal-use
+    name: GIE AGSI+ and ALSI transparency data (owner's personal use)
+    url: https://agsi.gie.eu/
+    tier: C
+    commercial_use: false
+    display: false
+    derived_use: false
+    redistribution: false
+    attribution: "Source: GIE AGSI+ / ALSI"
+    reviewed_on: 2026-10-06
+    reviewer: Alan John (product owner)
+    personal_use: true
+    notes: >-
+      Free API key. Operator-only until GIE's terms for reuse in a product are reviewed.
   - id: imf-portwatch-personal-use
     name: IMF PortWatch data (owner's personal, non-commercial use)
     url: https://www.imf.org/external/terms.htm
@@ -309,6 +323,12 @@ sources:
     homepage_url: https://globalenergymonitor.org/
     licence: gem-cc-by-4
     description: Asset-level trackers of energy infrastructure with owners; ATLAS loads oil and NGL pipelines (Global Oil Infrastructure Tracker) and ownership (Global Energy Ownership Tracker).
+  - id: gie
+    name: Gas Infrastructure Europe (AGSI+ and ALSI)
+    publisher: Gas Infrastructure Europe
+    homepage_url: https://agsi.gie.eu/
+    licence: gie-personal-use
+    description: Daily European gas storage (AGSI+) and LNG terminal (ALSI) inventories by country, as reported by operators.
   - id: world_bank_wdi
     name: World Bank World Development Indicators
     publisher: World Bank

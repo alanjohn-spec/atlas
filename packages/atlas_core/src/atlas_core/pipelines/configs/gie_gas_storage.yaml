@@ -1,0 +1,74 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# EU gas storage by country, daily from 2019 (GIE AGSI+, personal use until its reuse terms are
+# reviewed). % full and TWh in storage for the EU and the 13 largest storage countries.
+id: gie_gas_storage
+name: EU gas storage (GIE AGSI+, personal use)
+adapter: atlas_core.pipelines.adapters.energy.gie:GieAdapter
+source: gie
+licence: gie-personal-use
+country: null
+cadence: daily
+frequency: daily
+schedule: "0 20 * * *"
+freshness: {expected_every_days: 1, late_after_days: 4, stale_after_days: 10}
+options: {api: agsi}
+series:
+  - {source_key: "EU.full", metric: gas_storage_full, name: "European Union gas storage, % full (GIE)",
+     entity: {scheme: atlas_market, value: european_union}, original_unit: percent}
+  - {source_key: "EU.gasInStorage", metric: gas_storage_level, name: "European Union gas in storage (GIE)",
+     entity: {scheme: atlas_market, value: european_union}, original_unit: twh}
+  - {source_key: "DE.full", metric: gas_storage_full, name: "Germany gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "DE"}, original_unit: percent}
+  - {source_key: "DE.gasInStorage", metric: gas_storage_level, name: "Germany gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "DE"}, original_unit: twh}
+  - {source_key: "FR.full", metric: gas_storage_full, name: "France gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "FR"}, original_unit: percent}
+  - {source_key: "FR.gasInStorage", metric: gas_storage_level, name: "France gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "FR"}, original_unit: twh}
+  - {source_key: "IT.full", metric: gas_storage_full, name: "Italy gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "IT"}, original_unit: percent}
+  - {source_key: "IT.gasInStorage", metric: gas_storage_level, name: "Italy gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "IT"}, original_unit: twh}
+  - {source_key: "NL.full", metric: gas_storage_full, name: "Netherlands gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "NL"}, original_unit: percent}
+  - {source_key: "NL.gasInStorage", metric: gas_storage_level, name: "Netherlands gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "NL"}, original_unit: twh}
+  - {source_key: "AT.full", metric: gas_storage_full, name: "Austria gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "AT"}, original_unit: percent}
+  - {source_key: "AT.gasInStorage", metric: gas_storage_level, name: "Austria gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "AT"}, original_unit: twh}
+  - {source_key: "ES.full", metric: gas_storage_full, name: "Spain gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "ES"}, original_unit: percent}
+  - {source_key: "ES.gasInStorage", metric: gas_storage_level, name: "Spain gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "ES"}, original_unit: twh}
+  - {source_key: "PL.full", metric: gas_storage_full, name: "Poland gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "PL"}, original_unit: percent}
+  - {source_key: "PL.gasInStorage", metric: gas_storage_level, name: "Poland gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "PL"}, original_unit: twh}
+  - {source_key: "HU.full", metric: gas_storage_full, name: "Hungary gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "HU"}, original_unit: percent}
+  - {source_key: "HU.gasInStorage", metric: gas_storage_level, name: "Hungary gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "HU"}, original_unit: twh}
+  - {source_key: "CZ.full", metric: gas_storage_full, name: "Czechia gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "CZ"}, original_unit: percent}
+  - {source_key: "CZ.gasInStorage", metric: gas_storage_level, name: "Czechia gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "CZ"}, original_unit: twh}
+  - {source_key: "SK.full", metric: gas_storage_full, name: "Slovakia gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "SK"}, original_unit: percent}
+  - {source_key: "SK.gasInStorage", metric: gas_storage_level, name: "Slovakia gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "SK"}, original_unit: twh}
+  - {source_key: "BE.full", metric: gas_storage_full, name: "Belgium gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "BE"}, original_unit: percent}
+  - {source_key: "BE.gasInStorage", metric: gas_storage_level, name: "Belgium gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "BE"}, original_unit: twh}
+  - {source_key: "RO.full", metric: gas_storage_full, name: "Romania gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "RO"}, original_unit: percent}
+  - {source_key: "RO.gasInStorage", metric: gas_storage_level, name: "Romania gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "RO"}, original_unit: twh}
+  - {source_key: "BG.full", metric: gas_storage_full, name: "Bulgaria gas storage, % full (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "BG"}, original_unit: percent}
+  - {source_key: "BG.gasInStorage", metric: gas_storage_level, name: "Bulgaria gas in storage (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "BG"}, original_unit: twh}
+quality: {min_value: 0, max_null_rate: 0.5, spike_sigma: 15}

@@ -885,4 +885,55 @@
   good_direction: neutral
   importance: 3
   commodity: crude_oil
-
+- id: gas_storage_full
+  name: Gas storage, % full
+  description: "Gas in storage as a share of working gas capacity at the end of the gas day."
+  domain: energy
+  kind: stock
+  unit: percent
+  frequency: daily
+  aggregation: last
+  geography_level: country
+  methodology: "GIE AGSI+ (Aggregated Gas Storage Inventory), as reported by storage operators for each gas day; revised as operators correct their reports."
+  good_direction: neutral
+  importance: 4
+  commodity: natural_gas_europe
+- id: gas_storage_level
+  name: Gas in storage
+  description: "Working gas in storage at the end of the gas day, in terawatt hours."
+  domain: energy
+  kind: stock
+  unit: twh
+  frequency: daily
+  aggregation: last
+  geography_level: country
+  methodology: "GIE AGSI+ (Aggregated Gas Storage Inventory), as reported by storage operators for each gas day; revised as operators correct their reports."
+  good_direction: neutral
+  importance: 4
+  commodity: natural_gas_europe
+- id: lng_tank_inventory
+  name: LNG in terminal tanks
+  description: "LNG held in import terminal tanks at the end of the gas day, in gigawatt hours of gas."
+  domain: energy
+  kind: stock
+  unit: gwh
+  frequency: daily
+  aggregation: last
+  geography_level: country
+  methodology: "GIE ALSI (Aggregated LNG Storage Inventory), as reported by LNG terminal operators for each gas day."
+  good_direction: neutral
+  importance: 3
+  commodity: natural_gas_europe
+- id: lng_send_out
+  name: LNG send-out
+  description: "Gas sent out from LNG import terminals into the grid during the gas day, in gigawatt hours."
+  domain: energy
+  kind: physical_flow
+  unit: gwh
+  frequency: daily
+  aggregation: sum
+  geography_level: country
+  methodology: "GIE ALSI (Aggregated LNG Storage Inventory), as reported by LNG terminal operators for each gas day."
+  good_direction: neutral
+  importance: 3
+  commodity: natural_gas_europe

@@ -40,6 +40,7 @@ export const COUNTRY_LAYERS: { group: string; items: { value: CountryLayer; labe
       { value: "via_cape", label: "Cape of Good Hope", usesSpan: false },
     ],
   },
+  { group: "Gas", items: [{ value: "gas_storage_vs_last_year", label: "Gas storage vs a year ago", usesSpan: false }] },
   { group: "Prices", items: [{ value: "diesel_pass_through", label: "Diesel pass-through (2020-22)", usesSpan: false }] },
   { group: "Coverage", items: [{ value: "data_series", label: "Data in ATLAS", usesSpan: false }] },
 ];
@@ -149,6 +150,8 @@ const years = (v: Schemas["CountryValue"]) => (v.from_year && v.from_year !== v.
 export function describe(m: Schemas["CountryMeasure"], v: Schemas["CountryValue"] | undefined): string {
   if (!v) return "no data";
   if (m.measure === "data_series") return `${v.value} series`;
+  if (m.measure === "gas_storage_vs_last_year")
+    return `${signed(v.value, "")} points · ${(v.from_value ?? 0).toFixed(1)}% full a year ago → ${(v.to_value ?? 0).toFixed(1)}% (${v.year})`;
   if (m.measure.startsWith("via_"))
     return `${v.value.toFixed(0)}% of crude imports · ${Math.round(v.to_value ?? 0).toLocaleString()} kt (${v.from_year}–${v.year})`;
   if (m.measure === "diesel_pass_through")

@@ -1,0 +1,66 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# EU LNG import terminals by country, daily from 2019 (GIE ALSI, personal use): LNG in tanks and
+# send-out into the grid. The Hormuz closure cut Qatar's LNG; this shows what reached Europe.
+id: gie_lng_terminals
+name: EU LNG terminals (GIE ALSI, personal use)
+adapter: atlas_core.pipelines.adapters.energy.gie:GieAdapter
+source: gie
+licence: gie-personal-use
+country: null
+cadence: daily
+frequency: daily
+schedule: "15 20 * * *"
+freshness: {expected_every_days: 1, late_after_days: 4, stale_after_days: 10}
+options: {api: alsi}
+series:
+  - {source_key: "EU.inventory.gwh", metric: lng_tank_inventory, name: "European Union LNG in terminal tanks (GIE)",
+     entity: {scheme: atlas_market, value: european_union}, original_unit: gwh}
+  - {source_key: "EU.sendOut", metric: lng_send_out, name: "European Union LNG send-out (GIE)",
+     entity: {scheme: atlas_market, value: european_union}, original_unit: gwh}
+  - {source_key: "FR.inventory.gwh", metric: lng_tank_inventory, name: "France LNG in terminal tanks (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "FR"}, original_unit: gwh}
+  - {source_key: "FR.sendOut", metric: lng_send_out, name: "France LNG send-out (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "FR"}, original_unit: gwh}
+  - {source_key: "ES.inventory.gwh", metric: lng_tank_inventory, name: "Spain LNG in terminal tanks (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "ES"}, original_unit: gwh}
+  - {source_key: "ES.sendOut", metric: lng_send_out, name: "Spain LNG send-out (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "ES"}, original_unit: gwh}
+  - {source_key: "IT.inventory.gwh", metric: lng_tank_inventory, name: "Italy LNG in terminal tanks (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "IT"}, original_unit: gwh}
+  - {source_key: "IT.sendOut", metric: lng_send_out, name: "Italy LNG send-out (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "IT"}, original_unit: gwh}
+  - {source_key: "NL.inventory.gwh", metric: lng_tank_inventory, name: "Netherlands LNG in terminal tanks (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "NL"}, original_unit: gwh}
+  - {source_key: "NL.sendOut", metric: lng_send_out, name: "Netherlands LNG send-out (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "NL"}, original_unit: gwh}
+  - {source_key: "BE.inventory.gwh", metric: lng_tank_inventory, name: "Belgium LNG in terminal tanks (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "BE"}, original_unit: gwh}
+  - {source_key: "BE.sendOut", metric: lng_send_out, name: "Belgium LNG send-out (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "BE"}, original_unit: gwh}
+  - {source_key: "DE.inventory.gwh", metric: lng_tank_inventory, name: "Germany LNG in terminal tanks (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "DE"}, original_unit: gwh}
+  - {source_key: "DE.sendOut", metric: lng_send_out, name: "Germany LNG send-out (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "DE"}, original_unit: gwh}
+  - {source_key: "PL.inventory.gwh", metric: lng_tank_inventory, name: "Poland LNG in terminal tanks (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "PL"}, original_unit: gwh}
+  - {source_key: "PL.sendOut", metric: lng_send_out, name: "Poland LNG send-out (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "PL"}, original_unit: gwh}
+  - {source_key: "PT.inventory.gwh", metric: lng_tank_inventory, name: "Portugal LNG in terminal tanks (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "PT"}, original_unit: gwh}
+  - {source_key: "PT.sendOut", metric: lng_send_out, name: "Portugal LNG send-out (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "PT"}, original_unit: gwh}
+  - {source_key: "GR.inventory.gwh", metric: lng_tank_inventory, name: "Greece LNG in terminal tanks (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "GR"}, original_unit: gwh}
+  - {source_key: "GR.sendOut", metric: lng_send_out, name: "Greece LNG send-out (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "GR"}, original_unit: gwh}
+  - {source_key: "LT.inventory.gwh", metric: lng_tank_inventory, name: "Lithuania LNG in terminal tanks (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "LT"}, original_unit: gwh}
+  - {source_key: "LT.sendOut", metric: lng_send_out, name: "Lithuania LNG send-out (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "LT"}, original_unit: gwh}
+  - {source_key: "HR.inventory.gwh", metric: lng_tank_inventory, name: "Croatia LNG in terminal tanks (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "HR"}, original_unit: gwh}
+  - {source_key: "HR.sendOut", metric: lng_send_out, name: "Croatia LNG send-out (GIE)",
+     entity: {scheme: iso3166_1_alpha2, value: "HR"}, original_unit: gwh}
+quality: {min_value: 0, max_null_rate: 0.5, spike_sigma: 15}

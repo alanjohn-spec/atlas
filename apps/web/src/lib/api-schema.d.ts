@@ -1637,7 +1637,7 @@ export interface components {
              * Measure
              * @enum {string}
              */
-            measure: "data_series" | "population" | "population_change" | "population_growth" | "net_migration_rate" | "crude_production_change" | "crude_imports_change" | "crude_exports_change" | "refinery_intake_change" | "diesel_pass_through" | "via_hormuz" | "via_malacca" | "via_bab_el_mandeb" | "via_suez" | "via_cape";
+            measure: "data_series" | "population" | "population_change" | "population_growth" | "net_migration_rate" | "crude_production_change" | "crude_imports_change" | "crude_exports_change" | "refinery_intake_change" | "diesel_pass_through" | "via_hormuz" | "via_malacca" | "via_bab_el_mandeb" | "via_suez" | "via_cape" | "gas_storage_vs_last_year";
             /** Note */
             note: string;
             /**
@@ -4566,7 +4566,7 @@ export interface operations {
     map_countries_api_v1_map_countries_get: {
         parameters: {
             query?: {
-                measure?: "data_series" | "population" | "population_change" | "population_growth" | "net_migration_rate" | "crude_production_change" | "crude_imports_change" | "crude_exports_change" | "refinery_intake_change" | "diesel_pass_through" | "via_hormuz" | "via_malacca" | "via_bab_el_mandeb" | "via_suez" | "via_cape";
+                measure?: "data_series" | "population" | "population_change" | "population_growth" | "net_migration_rate" | "crude_production_change" | "crude_imports_change" | "crude_exports_change" | "refinery_intake_change" | "diesel_pass_through" | "via_hormuz" | "via_malacca" | "via_bab_el_mandeb" | "via_suez" | "via_cape" | "gas_storage_vs_last_year";
                 /** @description Span for changes: 1, 3, 5, 10, 20 or 40 */
                 years?: number;
                 /** @description End year; each country's latest if unset */

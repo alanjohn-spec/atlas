@@ -64,7 +64,12 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    shortage premium; the engine should use this spread as a stress signal.
 7. Derived 3-2-1 crack spread (computed, with the formula shown). Moved to the engine (D15): it is
    computed from stored series at query time, not stored as a series.
-8. GIE AGSI+/ALSI EU gas storage and LNG (needs a free key from the owner).
+8. GIE AGSI+/ALSI EU gas storage and LNG (needs a free key from the owner). **Done 2026-10-06**:
+   daily storage (% full, TWh) for the EU and 13 countries and LNG terminals (tank stock,
+   send-out) for the EU and 11 countries, from 2019 (personal use; key in the x-key header). EU
+   storage 72.7% full on 4 Oct 2026 against 82.6% a year earlier; EU LNG send-out fell from about
+   4,400 GWh a day (Feb-Mar) to 2,816 (Jul) as Qatar's LNG was stuck behind Hormuz. Map layer
+   "Gas storage vs a year ago": Belgium -30 points, Germany -17.
 9. Fujairah and Singapore weekly product stocks (terms check first).
 10. World Bank Global Fuel Prices DB (retail prices, 2015-2025). **Done 2026-10-06 (diesel)**:
     134 countries monthly in US dollars a litre (ODbL); a "Diesel pass-through (2020-22)" map

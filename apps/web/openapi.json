@@ -1113,7 +1113,8 @@
               "via_malacca",
               "via_bab_el_mandeb",
               "via_suez",
-              "via_cape"
+              "via_cape",
+              "gas_storage_vs_last_year"
             ],
             "title": "Measure",
             "type": "string"
@@ -8158,7 +8159,8 @@
                 "via_malacca",
                 "via_bab_el_mandeb",
                 "via_suez",
-                "via_cape"
+                "via_cape",
+                "gas_storage_vs_last_year"
               ],
               "title": "Measure",
               "type": "string"
