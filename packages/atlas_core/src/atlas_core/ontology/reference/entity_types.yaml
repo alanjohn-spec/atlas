@@ -13,6 +13,8 @@
 - {id: port, name: Port, plural: Ports, geometry_kind: point, map_layer: true, sort_order: 50,
    allowed_attributes: {handles: "list[str]"}}
 - {id: terminal, name: Terminal, plural: Terminals, geometry_kind: point, sort_order: 55}
+- {id: lng_terminal, name: LNG terminal, plural: LNG terminals, geometry_kind: point, map_layer: true, sort_order: 58,
+   description: "A terminal that liquefies gas for export or receives LNG and turns it back into gas for import (GEM Global Gas Infrastructure Tracker)."}
 - {id: refinery, name: Refinery, plural: Refineries, geometry_kind: point, map_layer: true, sort_order: 60,
    allowed_attributes: {operator: str}}
 - {id: storage_hub, name: Storage hub, plural: Storage hubs, geometry_kind: point, map_layer: true, sort_order: 70,

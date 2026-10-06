@@ -66,8 +66,14 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    and DEMO ones. Positions only: 34 carry a capacity as mappers tagged it. Coverage is
    OpenStreetMap's: Jamnagar, Kochi, Ras Tanura, Port Arthur and Memphis are there; Ruwais,
    Yeosu, SK Ulsan and Dangote were not. Next: US capacities from EIA's Refinery Capacity
-   Report (matched by city), and LNG terminals from GEM's Global Gas Infrastructure Tracker,
-   which the owner can request on GEM's download form.
+   Report (matched by city).
+   **LNG terminals done 2026-10-06**: the owner downloaded GEM's Global Gas Infrastructure
+   Tracker (CC BY 4.0; LNG terminals Sep 2025, gas pipelines Nov 2025, kept in .data/gem).
+   `atlas seed lng` groups 1,206 units into terminals with a unit operating or under
+   construction: 309 (257 operating, 52 under construction), capacity by status
+   in million tonnes a year; operating export capacity adds up to 501 Mt a year, about the world's
+   liquefaction capacity. Floating plants far offshore (Prelude, Ichthys, Coral South) take GEM's
+   country. Owners kept as GEM writes them. Gas pipelines are downloaded but not loaded yet.
 5. **JODI to every country it covers**; EIA international data for the countries JODI lacks
    (UAE, Iraq, Iran, Russia, Brazil and others). **Done 2026-10-06**: JODI 71 countries, 328
    series (scripts/generate_jodi_config.py; Brunei's exports left out for negative values);

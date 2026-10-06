@@ -7,6 +7,7 @@ atlas seed reference     licences, sources, types, units, commodities, metrics
 atlas seed geography     Natural Earth countries and first-level divisions
 atlas seed facilities    real facilities with Wikidata locations (data/facilities/facilities.yaml)
   atlas seed refineries    refineries from OpenStreetMap (data/facilities/osm_refineries.yaml)
+  atlas seed lng           LNG terminals from GEM's gas tracker (.data/gem/GEM-GGIT-LNG-*.xlsx)
 atlas seed chokepoints   IMF PortWatch maritime chokepoints (data/routes/chokepoints.yaml)
 atlas seed ports         IMF PortWatch oil and gas ports (data/routes/ports.yaml)
 atlas seed pipelines     GEM oil and NGL pipelines (.data/gem/*.geojson, downloaded by the owner)
@@ -46,6 +47,7 @@ from atlas_core.ontology.chokepoints import load_chokepoints, read_chokepoints
 from atlas_core.ontology.companies import load_companies, read_companies
 from atlas_core.ontology.demo import load_demo, load_demo_events, read_demo, read_events
 from atlas_core.ontology.facilities import load_facilities, read_facilities
+from atlas_core.ontology.gem_lng import load_lng_terminals
 from atlas_core.ontology.gem_ownership import load_ownership
 from atlas_core.ontology.gem_pipelines import load_pipelines, read_pipelines
 from atlas_core.ontology.geography import load_geography
@@ -93,6 +95,7 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
             "geography",
             "facilities",
             "refineries",
+            "lng",
             "chokepoints",
             "ports",
             "pipelines",
@@ -128,6 +131,11 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     results[step] = await load_ownership(db, books[-1])
                 elif step == "ports":
                     results[step] = await load_ports(db, read_ports(PORTS_FILE))
+                elif step == "lng":
+                    books = sorted(GEM_DIR.glob("GEM-GGIT-LNG-*.xlsx"))
+                    if not books:
+                        raise SystemExit(f"No GEM GGIT LNG workbook in {GEM_DIR}")
+                    results[step] = await load_lng_terminals(db, books[-1])
                 elif step == "refineries":
                     results[step] = await load_osm_refineries(
                         db, read_osm_refineries(OSM_REFINERIES_FILE)
@@ -423,6 +431,7 @@ def main(argv: list[str] | None = None) -> int:
             "geography",
             "facilities",
             "refineries",
+            "lng",
             "chokepoints",
             "ports",
             "pipelines",

@@ -19,7 +19,7 @@ export type RouteDrawing = {
   closed: [number, number][];
 } | null;
 
-export const FACILITY_LAYERS = ["pipeline", "storage_hub", "port", "refinery", "chokepoint"] as const;
+export const FACILITY_LAYERS = ["pipeline", "storage_hub", "port", "lng_terminal", "refinery", "chokepoint"] as const;
 export const FRAMES: Record<"world" | "both" | "us" | "in", Bounds> = {
   // Every inhabited continent (Antarctica and the far Arctic left out of the frame).
   world: [-168, -50, 178, 72],
@@ -27,7 +27,7 @@ export const FRAMES: Record<"world" | "both" | "us" | "in", Bounds> = {
   us: [-125, 24, -66, 50],
   in: [67, 6, 98, 36],
 };
-const POINT_LAYERS = ["storage_hub", "port", "refinery"] as const;
+const POINT_LAYERS = ["storage_hub", "port", "lng_terminal", "refinery"] as const;
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
 function vector(layer: string, minzoom = 0) {
@@ -190,7 +190,7 @@ export function AtlasMap({ visible, selection, frame, onSelect, onHover, shade =
         style: style(readPalette()),
         bounds: FRAMES.world,
         renderWorldCopies: false,
-        attributionControl: { compact: true, customAttribution: "Made with Natural Earth · Refineries © OpenStreetMap contributors (ODbL)" },
+        attributionControl: { compact: true, customAttribution: "Made with Natural Earth · Refineries © OpenStreetMap contributors (ODbL) · Pipelines and LNG terminals: Global Energy Monitor (CC BY 4.0)" },
         dragRotate: false,
         pitchWithRotate: false,
       });
