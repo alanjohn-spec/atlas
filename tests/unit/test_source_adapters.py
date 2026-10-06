@@ -887,3 +887,38 @@ def test_ppac_export_duty_refuses_a_changed_page() -> None:
 
     with pytest.raises(ValueError, match="layout changed"):
         rows("<html>maintenance</html>")
+
+
+def test_ei_statistical_review_reads_the_first_column_per_year_and_skips_gaps() -> None:
+    from atlas_core.pipelines.adapters.energy.ei_statistical_review import (
+        EiStatisticalReviewAdapter,
+    )
+
+    book = openpyxl.Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet.title = "Oil refinery - capacity"
+    sheet.append(["Oil: Refining Capacity", "Contents"])
+    # The last 2025 column is the growth rate EI prints beside the year: not a value.
+    sheet.append(["Thousand barrels daily*", 2023, 2024, 2025, 2025, "2015-25"])
+    sheet.append([])
+    sheet.append(["India", 5085.4, 5171.6, 4924.1, -0.048, 0.01])
+    sheet.append(["Curacao", 320, "n/a", 0, None, None])  # closed: zero is a value, n/a a gap
+    sheet.append(["Total World", 103050, 104033, 103756, 0, 0])
+    buf = io.BytesIO()
+    book.save(buf)
+    cfg = load_config(CONFIG_DIR / "ei_refining_capacity.yaml")
+    adapter = EiStatisticalReviewAdapter(cfg, {}, http(lambda _: httpx.Response(200)))
+    payload = RawPayload(
+        content=buf.getvalue(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        source_url="https://www.energyinst.org/statistical-review/resources-and-data-downloads",
+        retrieved_at=datetime.now(UTC),
+        label="EI-Stats-Review-ALL-data-2026.xlsx",
+    )
+    rows = [r for rec in adapter.parse(payload) for r in adapter.to_canonical(rec)]
+    india = {r.period_start.year: r.value for r in rows if r.source_series_key.endswith("|India")}
+    assert india == {2023: 5085.4, 2024: 5171.6, 2025: 4924.1}
+    curacao = {r.period_start.year: r.value for r in rows if "Curacao" in r.source_series_key}
+    assert curacao == {2023: 320, 2025: 0}
+    assert not [r for r in rows if "Total World" in r.source_series_key]  # not configured

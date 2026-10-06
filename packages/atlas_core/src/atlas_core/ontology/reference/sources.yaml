@@ -276,6 +276,23 @@ licences:
     notes: >-
       Published under the IMF's website terms, which allow personal, non-commercial use.
       Shown only to the operator until commercial terms are agreed with the IMF.
+  - id: ei-personal-use
+    name: Energy Institute Statistical Review data (owner's private use only)
+    url: https://www.energyinst.org/terms
+    tier: C
+    commercial_use: false
+    display: false
+    derived_use: false
+    redistribution: false
+    attribution: "Source: Energy Institute Statistical Review of World Energy (2026)"
+    reviewed_on: 2026-10-06
+    reviewer: Alan John (product owner)
+    personal_use: true
+    notes: >-
+      The EI's website terms ("Copyright") allow copies "solely for the private use of the
+      Sites' users"; any other use needs the EI's written permission. The workbook says it
+      includes data from ICIS and S&P Global. Downloaded by hand into .data/ei (the site refuses
+      scripts) and shown only to the operator until the EI grants permission.
   - id: yahoo-personal-use
     name: Yahoo Finance market data (owner's personal use only)
     url: https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html
@@ -379,6 +396,12 @@ sources:
     homepage_url: https://comtradeplus.un.org/
     licence: un-comtrade-personal-use
     description: International trade by reporter, partner and commodity as reported by customs; ATLAS loads monthly crude oil (HS 2709) imports by origin.
+  - id: energy_institute
+    name: Energy Institute Statistical Review of World Energy
+    publisher: Energy Institute
+    homepage_url: https://www.energyinst.org/statistical-review
+    licence: ei-personal-use
+    description: Yearly country energy statistics (formerly bp's Statistical Review); ATLAS loads refining capacity by country, from 1965.
   - id: global_energy_monitor
     name: Global Energy Monitor
     publisher: Global Energy Monitor

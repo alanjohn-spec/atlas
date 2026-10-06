@@ -85,6 +85,24 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    tracker's "Gas Pipeline Ownership" sheet: 2,406 of 2,772 gas segments have one; companies
    575 -> 1,235, `owns` links 5,863 -> 20,929. One map toggle (the layers panel keeps six): oil
    and NGL grey, gas in the LNG terminals' orange.
+   **Refinery capacity done 2026-10-07** (completion plan, phase A2). US: EIA's Refinery Capacity
+   Report 2026 (operable atmospheric crude distillation, barrels per calendar day, 1 January):
+   124 refineries, 18,160,493 b/cd, equal to EIA's published total. EIA gives company, state and
+   town, not a position, so each is placed at its town's Census gazetteer centroid and matched to
+   the nearest OpenStreetMap refinery within 25 km that shares a company or site word (or sits
+   within 3 km). Distance alone was tried first and was wrong in refinery towns (Ferndale's two
+   plants swapped; Carson onto Valero Wilmington); two closed OSM plants are excluded by hand.
+   59 matched (57 map refineries: Suncor Commerce City and HF Sinclair Tulsa report two sites
+   each), 65 added at their town and labelled approximate (Baytown, Beaumont, Baton Rouge,
+   Galveston Bay, Deer Park, Corpus Christi... are not in OpenStreetMap as refineries). Texas
+   6.13 million b/d. India: PPAC's installed capacity, 1 April 2026, 24 refineries, 267,116 kt a
+   year (equal to PPAC's total), barrels a day converted at 7.33 a tonne and rounded to the
+   thousand. Every country: EIA's API has no refining capacity (its international "capacity"
+   is electricity only), so the Energy Institute Statistical Review (year-end distillation
+   capacity, 72 countries, 1965-2025) is loaded as `ei_refining_capacity`, operator only (EI's
+   terms: private use). EI's US end-2025 figure (18,172) agrees with EIA; its India figure
+   (4,924 kb/d) is about 8% under PPAC's converted 5,360: kept as published, not reconciled.
+   Map: a "Refining capacity" country layer; a refinery's Overview shows capacity and source.
 5. **JODI to every country it covers**; EIA international data for the countries JODI lacks
    (UAE, Iraq, Iran, Russia, Brazil and others). **Done 2026-10-06**: JODI 71 countries, 328
    series (scripts/generate_jodi_config.py; Brunei's exports left out for negative values);

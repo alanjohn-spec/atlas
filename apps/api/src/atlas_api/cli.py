@@ -6,11 +6,13 @@
 atlas seed reference     licences, sources, types, units, commodities, metrics
 atlas seed geography     Natural Earth countries and first-level divisions
 atlas seed facilities    real facilities with Wikidata locations (data/facilities/facilities.yaml)
-  atlas seed refineries    refineries from OpenStreetMap (data/facilities/osm_refineries.yaml)
+  atlas seed refineries    refineries from OpenStreetMap (data/facilities/osm_refineries.yaml),
+                           then US capacities from EIA (data/facilities/eia_us_refineries.yaml)
+                           and India's from PPAC (data/facilities/ppac_refinery_capacity.yaml)
   atlas seed lng           LNG terminals from GEM's gas tracker (.data/gem/GEM-GGIT-LNG-*.xlsx)
 atlas seed chokepoints   IMF PortWatch maritime chokepoints (data/routes/chokepoints.yaml)
 atlas seed ports         IMF PortWatch oil and gas ports (data/routes/ports.yaml)
-atlas seed pipelines     GEM oil and NGL pipelines (.data/gem/*.geojson, downloaded by the owner)
+atlas seed pipelines     GEM oil, NGL and gas pipelines (.data/gem/*.geojson, owner-downloaded)
 atlas seed owners        GEM owners of the loaded pipelines (.data/gem ownership workbook)
 atlas seed companies     listed companies on the causation paths (data/companies/*.yaml)
 atlas seed causal        the curated causal rule set (data/causal/rules.yaml)
@@ -46,6 +48,7 @@ from atlas_core.db.engine import Database
 from atlas_core.ontology.chokepoints import load_chokepoints, read_chokepoints
 from atlas_core.ontology.companies import load_companies, read_companies
 from atlas_core.ontology.demo import load_demo, load_demo_events, read_demo, read_events
+from atlas_core.ontology.eia_refineries import load_eia_refineries, read_eia_refineries
 from atlas_core.ontology.facilities import load_facilities, read_facilities
 from atlas_core.ontology.gem_lng import load_lng_terminals
 from atlas_core.ontology.gem_ownership import load_ownership
@@ -53,6 +56,7 @@ from atlas_core.ontology.gem_pipelines import GAS_FUELS, load_pipelines, read_pi
 from atlas_core.ontology.geography import load_geography
 from atlas_core.ontology.osm_refineries import load_osm_refineries, read_osm_refineries
 from atlas_core.ontology.ports import load_ports, read_ports
+from atlas_core.ontology.ppac_refineries import load_ppac_capacity, read_ppac_capacity
 from atlas_core.ontology.reference import load as load_reference
 from atlas_core.ontology.seed_reference import seed_reference
 from atlas_core.pipelines.adapters._base import USER_AGENT
@@ -80,6 +84,8 @@ PORTS_FILE = REPO / "data" / "routes" / "ports.yaml"
 GEM_DIR = REPO / ".data" / "gem"
 COMPANIES_FILE = REPO / "data" / "companies" / "companies.yaml"
 OSM_REFINERIES_FILE = REPO / "data" / "facilities" / "osm_refineries.yaml"
+EIA_REFINERIES_FILE = REPO / "data" / "facilities" / "eia_us_refineries.yaml"
+PPAC_CAPACITY_FILE = REPO / "data" / "facilities" / "ppac_refinery_capacity.yaml"
 FUEL_USERS_FILE = (
     REPO / "data" / "companies" / "fuel_users.yaml"
 )  # scripts/generate_sec_fuel_users.py
@@ -117,6 +123,9 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     results[step] = await load_geography(db, settings.cache_dir)
                 elif step == "facilities":
                     results[step] = await load_facilities(db, read_facilities(FACILITIES_FILE))
+                    results["ppac_capacity"] = await load_ppac_capacity(
+                        db, read_ppac_capacity(PPAC_CAPACITY_FILE)
+                    )
                 elif step == "chokepoints":
                     results[step] = await load_chokepoints(db, read_chokepoints(CHOKEPOINTS_FILE))
                 elif step == "pipelines":
@@ -145,6 +154,12 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                 elif step == "refineries":
                     results[step] = await load_osm_refineries(
                         db, read_osm_refineries(OSM_REFINERIES_FILE)
+                    )
+                    results["eia_refineries"] = await load_eia_refineries(
+                        db, read_eia_refineries(EIA_REFINERIES_FILE)
+                    )
+                    results["ppac_capacity"] = await load_ppac_capacity(
+                        db, read_ppac_capacity(PPAC_CAPACITY_FILE)
                     )
                 elif step == "companies":
                     results[step] = await load_companies(db, read_companies(COMPANIES_FILE))

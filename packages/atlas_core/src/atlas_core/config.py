@@ -13,6 +13,8 @@ from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
+# Files the owner downloads by hand (sites that refuse scripts, or forms): never in git.
+DATA_DIR = _REPO_ROOT / ".data"
 _DEV_SECRET = "dev-only-insecure-session-secret-change-me-please"  # noqa: S105 - local default
 
 PUBLIC_EMAIL_DOMAINS = frozenset(

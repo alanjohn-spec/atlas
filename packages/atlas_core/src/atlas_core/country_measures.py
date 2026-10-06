@@ -33,6 +33,7 @@ Measure = Literal[
     "crude_imports_change",
     "crude_exports_change",
     "refinery_intake_change",
+    "refining_capacity",
     "diesel_pass_through",
     "via_hormuz",
     "via_malacca",
@@ -53,6 +54,7 @@ LAYERS: dict[str, tuple[str, str, str]] = {
     "crude_imports_change": ("crude_imports_volume", "Crude oil imports change", "change"),
     "crude_exports_change": ("crude_exports_volume", "Crude oil exports change", "change"),
     "refinery_intake_change": ("refinery_intake_volume", "Refinery crude intake change", "change"),
+    "refining_capacity": ("refining_capacity", "Refining capacity", "level"),
 }
 # Where JODI has no quantities for a country, these fill in: measure -> monthly-rate metric whose
 # complete calendar years are averaged (EIA international, for Russia, Iraq, Iran, the UAE...).
@@ -217,6 +219,13 @@ NOTES = {
     "Prospects.",
 }
 UNITS = {"level": "people", "rate": "% a year", "migration": "per 1,000", "change": "%"}
+# A level other than population says what it is and where it comes from.
+MEASURE_NOTES = {
+    "refining_capacity": "Crude distillation capacity at the end of the year, thousand barrels "
+    "a day (Energy Institute Statistical Review, which includes ICIS and S&P Global data; "
+    "operator only). What a country could refine, not what it did.",
+}
+MEASURE_UNITS = {"refining_capacity": "kb/d"}
 
 
 async def country_measure(
@@ -340,10 +349,11 @@ async def country_measure(
             else ""
         )
     )
+    note = MEASURE_NOTES.get(measure, note)
     result = CountryMeasure(
         measure=measure,
         label=label + suffix,
-        unit=UNITS[kind],
+        unit=MEASURE_UNITS.get(measure, UNITS[kind]),
         years=years if spanned else None,
         year=year,
         year_min=(all_years[0] + (years if is_change else years - 1 if spanned else 0))

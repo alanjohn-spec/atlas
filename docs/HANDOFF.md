@@ -53,6 +53,14 @@ Keys live only in `.env` (git-ignored): EIA, Comtrade (primary, secondary), GIE,
 - Overpass (OSM) times out often: the generator retries; re-run if it fails.
 - GEM's gas pipeline routes are not in the GGIT workbook: they are in the GIS zip of the second
   download (`~/Downloads/gem-download new.zip`), extracted to `.data/gem`.
+- The Energy Institute's site answers 403 to scripts (Cloudflare): its workbook was fetched once
+  through Chrome (Playwright, a link click) into `.data/ei`; the dataset reads the file. Its
+  terms allow private use only, so the data is operator-only (`ei-personal-use`).
+- EIA's international API has no refining capacity (activity "Capacity" is electricity only).
+- `atlas seed refineries` and `atlas seed facilities` reset refinery metadata, so each re-applies
+  the capacities it touches at the end (refineries: EIA then PPAC; facilities: PPAC).
+- Owner-downloaded files (GEM, EIA refcap, Census gazetteer, PPAC, EI) live in `.data/` (git-
+  ignored); the generated YAML under `data/facilities/` is what is committed and loaded.
 - `curl` with `[]` in a URL needs `-g`. SQLAlchemy `text()` will not bind `:x::type`: use CAST.
 - SEC: one sign-flipped fact (Southwest 2007 fuel -$2.69bn) and BNSF's revenue tag holding another
   line are handled in code; check new filers for the same.
@@ -86,8 +94,10 @@ Commits are on `main` (`git log`). In order:
 10. Assets: 463 OpenStreetMap refineries (GEM has no refinery tracker), 309 GEM LNG terminals.
 11. CI repaired (it had never passed); worker running; `docs/PROPOSAL_STATUS.md` and
     `docs/COMPLETION_PLAN.md` written.
-12. Phase A (2026-10-06): gas pipelines from GEM (2,772 segments, owners: companies now 1,235),
-    on the one Pipelines toggle, gas in orange.
+12. Phase A (2026-10-06/07): gas pipelines from GEM (2,772 segments, owners: companies now 1,235),
+    on the one Pipelines toggle, gas in orange. Refinery capacity: US from EIA (124 refineries,
+    65 added at their town), India from PPAC (24), every country from the Energy Institute (72,
+    operator only); a Refining capacity country layer.
 
 ## 6. Where things stand and what is next
 

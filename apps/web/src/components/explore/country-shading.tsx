@@ -19,6 +19,7 @@ export const COUNTRY_LAYERS: { group: string; items: { value: CountryLayer; labe
       { value: "crude_imports_change", label: "Crude imports change", usesSpan: true },
       { value: "crude_exports_change", label: "Crude exports change", usesSpan: true },
       { value: "refinery_intake_change", label: "Refinery intake change", usesSpan: true },
+      { value: "refining_capacity", label: "Refining capacity", usesSpan: false },
     ],
   },
   {
@@ -157,6 +158,7 @@ export function describe(m: Schemas["CountryMeasure"], v: Schemas["CountryValue"
   if (m.measure === "diesel_pass_through")
     return `${v.value.toFixed(2)} · diesel $${(v.from_value ?? 0).toFixed(2)}/L (Dec ${v.from_year}) → $${(v.to_value ?? 0).toFixed(2)}/L (Jun ${v.year})`;
   if (m.measure === "population") return `${compact(v.value)} (${v.year})`;
+  if (m.measure === "refining_capacity") return `${Math.round(v.value).toLocaleString()} kb/d at the end of ${v.year} (EI)`;
   if (m.measure === "net_migration_rate") {
     const people = v.to_value ?? 0;
     return `${signed(v.value, "")} per 1,000 · ${people >= 0 ? "+" : "−"}${compact(Math.abs(people))} people (${years(v)})`;

@@ -906,6 +906,19 @@
   methodology: "Closing price as published, in US dollars, not adjusted for dividends."
   good_direction: neutral
   importance: 2
+- id: refining_capacity
+  name: Crude refining capacity
+  description: Atmospheric crude distillation capacity at year end, on a calendar-day basis.
+  domain: energy
+  kind: stock
+  unit: kbbl_d
+  frequency: annual
+  aggregation: last
+  geography_level: country
+  methodology: "Energy Institute Statistical Review of World Energy: year-end atmospheric distillation capacity in thousand barrels per calendar day, including data from ICIS and S&P Global. Capacity, not throughput: what a country could refine, not what it did."
+  good_direction: neutral
+  importance: 3
+  commodity: crude_oil
 - id: crude_production_monthly_rate
   name: Crude oil production (monthly, daily rate)
   description: Crude oil including lease condensate produced in the month, as an average daily rate.
