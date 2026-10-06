@@ -108,6 +108,101 @@ function Everywhere({ e }: { e: Schemas["Everywhere"] }) {
   );
 }
 
+const WHAT: Record<string, string> = { crude: "Crude", lng: "LNG" };
+
+/** Event -> one place: pick any country (or a state the graph reaches) and see every way the
+ * closure gets there: physical flows, the price steps for it, and the curated paths. */
+function OnePlace({
+  places,
+  value,
+  onChange,
+  p,
+}: {
+  places: Schemas["PlaceOption"][];
+  value: string;
+  onChange: (v: string) => void;
+  p: Schemas["PlaceImpact"] | null;
+}) {
+  if (!places.length) return null;
+  return (
+    <section className="mt-4 border-t border-border pt-3" aria-labelledby="one-place-title">
+      <div className="flex flex-wrap items-center gap-3">
+        <h3 id="one-place-title" className="text-xs font-semibold uppercase tracking-wider text-faint">
+          Does it reach one place?
+        </h3>
+        <select
+          aria-label="Place"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-8 rounded-control border border-border-control bg-surface px-2 text-sm text-text"
+        >
+          <option value="">Pick a country or state</option>
+          {places.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name}
+              {o.kind === "state" ? " (state)" : ""}
+            </option>
+          ))}
+        </select>
+      </div>
+      {p ? (
+        <div className="mt-2">
+          <ul className="space-y-1 text-sm text-text">
+            {p.verdict.map((v) => (
+              <li key={v}>{v}</li>
+            ))}
+          </ul>
+          {p.flows.length ? (
+            <table className="mt-2 text-sm">
+              <thead>
+                <tr className="text-left text-xs text-faint">
+                  <th className="pr-4 font-medium">Routed flow{p.country ? ` (${p.country})` : ""}</th>
+                  <th className="pr-4 text-right font-medium">Mt a year</th>
+                  <th className="pr-4 text-right font-medium">Cut off</th>
+                  <th className="text-right font-medium">Must detour</th>
+                </tr>
+              </thead>
+              <tbody>
+                {p.flows.map((f) => (
+                  <tr key={`${f.commodity}-${f.side}`} className="border-t border-border/60">
+                    <td className="pr-4 text-text">
+                      {WHAT[f.commodity]} {f.side}s
+                    </td>
+                    <td className="num pr-4 text-right text-muted">{f.mt_year.toFixed(1)}</td>
+                    <td className="num pr-4 text-right text-text">{Math.round(f.cut_share * 100)}%</td>
+                    <td className="num text-right text-text">{Math.round(f.delayed_share * 100)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
+          {p.steps.length ? (
+            <p className="mt-2 text-xs text-muted">
+              The engine&apos;s own figures for this place ({p.steps.map((s) => s.label.split(":")[0]).join("; ")}) are above, with
+              their sources.
+            </p>
+          ) : null}
+          {p.paths.length ? (
+            <div className="mt-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-faint">Curated paths</p>
+              <ul className="mt-1 space-y-1 text-sm">
+                {p.paths.map((c) => (
+                  <li key={c.edge_ids.join("|")} className="text-text">
+                    {c.summary}{" "}
+                    <span className="text-xs text-muted">
+                      ({c.weakest_confidence} confidence at its weakest link, {c.lag_days_min}-{c.lag_days_max} days)
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 /** LNG: what is trapped and who loses it (routed flows), beside what was observed in 2026. */
 function Lng({ l }: { l: Schemas["LngView"] }) {
   if (!l.trapped_mt_year && !l.delayed_importers.length) return null;
@@ -150,14 +245,15 @@ export function ScenarioPanel() {
   const [start, setStart] = useState<"today" | "before">("before");
   const [replay, setReplay] = useState<Replay>("none");
   const [months, setMonths] = useState<"1" | "3" | "6" | "12">("1");
+  const [place, setPlace] = useState<string>("");
   const [out, setOut] = useState<Schemas["ScenarioOut"] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const r = closed.includes("hormuz") ? REPLAYS.find((x) => x.value === replay)! : REPLAYS[0];
-  const query = JSON.stringify([closed, share, start, replay, months]);
+  const query = JSON.stringify([closed, share, start, replay, months, place]);
   useEffect(() => {
     let live = true;
-    const [c, sh, st, rp, mo] = JSON.parse(query) as [Closed[], string, string, Replay, string];
+    const [c, sh, st, rp, mo, pl] = JSON.parse(query) as [Closed[], string, string, Replay, string, string];
     const rep = c.includes("hormuz") ? REPLAYS.find((x) => x.value === rp)! : REPLAYS[0];
     if (!c.length) {
       Promise.resolve().then(() => live && setOut(null));
@@ -174,6 +270,7 @@ export function ScenarioPanel() {
             months: Number(mo),
             ...(st === "before" || rep.loss !== null ? { start: "2026-02-01" } : {}),
             ...(rep.loss !== null ? { observed_loss: rep.loss } : {}),
+            ...(pl ? { place: pl } : {}),
           },
         },
       })
@@ -275,6 +372,7 @@ export function ScenarioPanel() {
               </ol>
             </section>
           ))}
+          <OnePlace places={out.places} value={place} onChange={setPlace} p={out.place ?? null} />
           {out.everywhere ? <Everywhere e={out.everywhere} /> : null}
           {out.lng ? <Lng l={out.lng} /> : null}
           <div className="mt-2 border-t border-border pt-2">

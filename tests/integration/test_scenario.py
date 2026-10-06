@@ -6,6 +6,8 @@ refusals for what the engine cannot model."""
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 from fastapi import FastAPI
 
@@ -209,3 +211,60 @@ async def test_lng_is_routed_apart_from_crude(
         await member.get("/api/v1/impact/scenario", params={"closed": "hormuz", "brent": 70.9})
     ).json()
     assert hidden["lng"] is None  # routed flows are personal-use data
+
+
+async def test_one_place_says_how_a_closure_reaches_it(
+    app: FastAPI, test_database: ScratchDatabase, rules_seeded: None
+) -> None:
+    from atlas_core.ontology.entities_write import EntityWrite, upsert_entity
+
+    database = Database(test_database.worker_url)
+    async with database.sessions() as db, db.begin():
+        hit = await upsert_entity(
+            db,
+            EntityWrite(
+                source_id="atlas_reference",
+                natural_key="test-place-hit",
+                type_id="country",
+                name="Placeland",
+            ),
+        )
+        clear = await upsert_entity(
+            db,
+            EntityWrite(
+                source_id="atlas_reference",
+                natural_key="test-place-clear",
+                type_id="country",
+                name="Clearland",
+            ),
+        )
+    await database.dispose()
+    for country, passage, kt, share in [
+        (hit, "chokepoint6", 3000.0, 0.3),
+        (hit, "chokepoint5", 7000.0, 0.7),
+        (clear, "chokepoint5", 5000.0, 1.0),
+    ]:
+        owner_sql(
+            test_database,
+            "INSERT INTO route_exposure (country_id, side, passage, period_from, period_to, "
+            "crude_kt, share, source_id) VALUES (%(c)s, 'import', %(p)s, '2025-03-01', "
+            "'2026-02-01', %(kt)s, %(sh)s, 'un_comtrade') ON CONFLICT DO NOTHING",
+            {"c": country, "p": passage, "kt": kt, "sh": share},
+        )
+    operator = await sign_in(app, "ops@acme-atlas.com")
+
+    async def ask(place: object) -> Any:
+        r = await operator.get(
+            "/api/v1/impact/scenario",
+            params={"closed": "hormuz", "brent": 70.9, "place": str(place)},
+        )
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    body = await ask(hit)
+    assert {"Placeland", "Clearland"} <= {p["name"] for p in body["places"]}
+    place = body["place"]
+    assert place["verdict"][0].startswith("Physically cut off: 30%")
+    assert place["flows"][0]["cut_share"] == 0.3
+    clear_place = (await ask(clear))["place"]
+    assert clear_place["verdict"][0].startswith("No physical effect")

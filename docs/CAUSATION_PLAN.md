@@ -141,6 +141,16 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     /impact/entities/{id}) lists what a place is exposed to (chains from chokepoints and events
     first, up to 6 links) and what it may affect. Kerala: Hormuz, Bab el-Mandeb and Gulf hurricanes
     through India's diesel to its fishing boats; Hormuz through Gulf exports to the world price.
+    **Event -> one place done 2026-10-06**: the scenario takes `place` (any of 73 countries with
+    routed flows, or a state the graph reaches) and answers in three parts kept apart: physical
+    (its own crude and LNG imports and exports cut off or detoured; a state uses its country's
+    routes and says so), price (Brent's range, in words when it barely moves) and every curated
+    path from the closed chokepoint to the place's own factors, cut where it arrives. The verdict
+    is a template over those numbers. Malacca -> Kerala: not cut off (1% of India's crude
+    detours), seven paths ending at the fishing boats and rubber growers; Hormuz -> Kerala:
+    physically cut off (42% of India's crude, 53% of its LNG) plus the remittance path, the
+    proposal's own contrast (7.1). Shared exposure maths with Event -> everywhere
+    (`causal/exposure_shares.py`), so the two cannot disagree.
     **LNG done 2026-10-06**: UN Comtrade LNG imports by origin (HS 271111, 31 importers, 161
     series; `comtrade_lng_imports`) routed for an LNG carrier, which may use Suez and Panama
     (migration 0020 adds `commodity` to route_exposure and route_closures). The scenario's `lng`

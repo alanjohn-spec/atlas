@@ -4638,6 +4638,137 @@
         "title": "Place",
         "type": "object"
       },
+      "PlaceFlow": {
+        "properties": {
+          "commodity": {
+            "title": "Commodity",
+            "type": "string"
+          },
+          "cut_share": {
+            "title": "Cut Share",
+            "type": "number"
+          },
+          "delayed_share": {
+            "title": "Delayed Share",
+            "type": "number"
+          },
+          "mt_year": {
+            "title": "Mt Year",
+            "type": "number"
+          },
+          "side": {
+            "title": "Side",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commodity",
+          "side",
+          "mt_year",
+          "cut_share",
+          "delayed_share"
+        ],
+        "title": "PlaceFlow",
+        "type": "object"
+      },
+      "PlaceImpact": {
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "flows": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceFlow"
+            },
+            "title": "Flows",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/Chain"
+            },
+            "title": "Paths",
+            "type": "array"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "verdict": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Verdict",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "country",
+          "verdict",
+          "flows",
+          "price",
+          "steps",
+          "paths"
+        ],
+        "title": "PlaceImpact",
+        "type": "object"
+      },
+      "PlaceOption": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ],
+        "title": "PlaceOption",
+        "type": "object"
+      },
       "PlanEntitlements": {
         "additionalProperties": false,
         "description": "Validated shape of `plans.entitlements`. `None` means unlimited.",
@@ -5965,6 +6096,24 @@
                 "type": "null"
               }
             ]
+          },
+          "place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceImpact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "places": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PlaceOption"
+            },
+            "title": "Places",
+            "type": "array"
           },
           "result": {
             "$ref": "#/components/schemas/ScenarioResult"
@@ -8785,7 +8934,7 @@
     },
     "/api/v1/impact/scenario": {
       "get": {
-        "description": "A chokepoint closure propagated through the curated, cited edges: oil lost, the world\nprice, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile\nrange with the edges and evidence it used. Statistical links are never used.",
+        "description": "A chokepoint closure propagated through the curated, cited edges: oil lost, the world\nprice, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile\nrange with the edges and evidence it used. Statistical links are never used. With `place`,\nalso every way the closure reaches that place (physical, price, curated paths).",
         "operationId": "impact_scenario_api_v1_impact_scenario_get",
         "parameters": [
           {
@@ -8894,6 +9043,25 @@
               ],
               "description": "Start from this month's Brent and OPEC spare capacity (YYYY-MM-01)",
               "title": "Start"
+            }
+          },
+          {
+            "description": "Event -> one place: a country or state from `places` in the reply",
+            "in": "query",
+            "name": "place",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Event -> one place: a country or state from `places` in the reply",
+              "title": "Place"
             }
           }
         ],

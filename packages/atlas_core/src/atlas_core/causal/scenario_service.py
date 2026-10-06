@@ -16,6 +16,9 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from atlas_core.causal.exposure_shares import BLOCKING, KEYS, NODES, exposure
+from atlas_core.causal.place_view import PlaceImpact, PlaceOption, place_impact
+from atlas_core.causal.place_view import options as place_options
 from atlas_core.causal.scenario import Edges, Param, ScenarioResult, Stocks, Transit, run
 from atlas_core.causal.stocks import StockFit, fit
 from atlas_core.errors import InvalidInputError, NotFoundError
@@ -84,6 +87,8 @@ class ScenarioOut(BaseModel):
     evidence: list[EvidenceRef]
     everywhere: Everywhere | None = None  # None when no routed flows are visible
     lng: LngView | None = None
+    place: PlaceImpact | None = None  # Event -> one place, when a place was asked for
+    places: list[PlaceOption] = []  # what can be asked for
 
 
 async def _edges(db: AsyncSession) -> Edges:
@@ -104,9 +109,6 @@ async def _edges(db: AsyncSession) -> Edges:
 
 
 # Chokepoint key (data/routes/chokepoints.yaml) -> causal node id.
-NODES = {"chokepoint5": "malacca", "chokepoint1": "suez", "chokepoint4": "bab_el_mandeb"}
-KEYS = {"hormuz": "chokepoint6", **{node: key for key, node in NODES.items()}}
-BLOCKING = {"hormuz"}  # no sea route around it; the others are detours
 TOP = 10
 MIN_KT = 500.0  # flows under 0.5 Mt a year are too small for a headline share
 EVERYWHERE_NOTE = (
@@ -154,38 +156,10 @@ async def _everywhere(
     share: float,
     commodity: str = "crude",
 ) -> Everywhere | None:
-    keys = [KEYS[c] for c in closed if c in KEYS]
-    rows = (
-        await db.execute(
-            text(
-                """
-                SELECT r.country_id, e.name, r.side, r.passage, r.crude_kt, r.share
-                  FROM route_exposure r JOIN sources_visible s ON s.id = r.source_id
-                  JOIN entities e ON e.id = r.country_id
-                 WHERE r.commodity = :commodity
-                """
-            ),
-            {"commodity": commodity},
-        )
-    ).all()
-    if not rows:
+    ex = await exposure(db, closed, share, commodity)
+    if ex is None:
         return None
-    blocking = {KEYS[c] for c in closed if c in BLOCKING}
-    names: dict[tuple[UUID, str], str] = {}
-    total: dict[tuple[UUID, str], float] = {}
-    cut: dict[tuple[UUID, str], float] = {}
-    delayed: dict[tuple[UUID, str], float] = {}
-    for r in rows:
-        k = (r.country_id, r.side)
-        names[k] = r.name
-        if r.passage == "total" or (r.side == "import" and r.share > 0):
-            # import totals: any row gives kt / share; exports carry an explicit total row
-            t = r.crude_kt if r.passage == "total" else r.crude_kt / r.share
-            total[k] = max(total.get(k, 0.0), t)
-        if r.passage in keys:
-            bucket = cut if r.passage in blocking else delayed
-            bucket[k] = min(bucket.get(k, 0.0) + r.share * share, 1.0)
-    importers = len({k for k in names if k[1] == "import"})
+    names, total, cut, delayed, importers = ex.names, ex.total, ex.cut, ex.delayed, ex.importers
 
     def mbd(kt: float) -> float:
         return _mbd(kt)
@@ -468,6 +442,7 @@ async def scenario(
     observed_loss_mbd: float | None,
     months: float = 1.0,
     start_month: date | None = None,
+    place: UUID | None = None,
 ) -> ScenarioOut:
     """`start_month`: start from that month's Brent average and OPEC spare capacity (e.g.
     February 2026, before the Hormuz closure); otherwise the latest of each, or `base_brent_usd`."""
@@ -519,6 +494,12 @@ async def scenario(
         result=result,
         everywhere=everywhere,
         lng=await _lng(db, closed, closure_share),
+        place=(
+            await place_impact(db, place, closed=closed, share=closure_share, result=result)
+            if place
+            else None
+        ),
+        places=await place_options(db),
         base_brent_date=as_of,
         evidence=[
             EvidenceRef(

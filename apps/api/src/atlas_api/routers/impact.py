@@ -71,10 +71,15 @@ async def impact_scenario(
         date | None,
         Query(description="Start from this month's Brent and OPEC spare capacity (YYYY-MM-01)"),
     ] = None,
+    place: Annotated[
+        UUID | None,
+        Query(description="Event -> one place: a country or state from `places` in the reply"),
+    ] = None,
 ) -> scenario_service.ScenarioOut:
     """A chokepoint closure propagated through the curated, cited edges: oil lost, the world
     price, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile
-    range with the edges and evidence it used. Statistical links are never used."""
+    range with the edges and evidence it used. Statistical links are never used. With `place`,
+    also every way the closure reaches that place (physical, price, curated paths)."""
     return await scenario_service.scenario(
         db,
         closed=list(closed),
@@ -83,6 +88,7 @@ async def impact_scenario(
         observed_loss_mbd=observed_loss,
         months=months,
         start_month=start,
+        place=place,
     )
 
 

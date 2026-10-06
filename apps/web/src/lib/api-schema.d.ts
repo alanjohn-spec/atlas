@@ -640,7 +640,8 @@ export interface paths {
          * Impact Scenario
          * @description A chokepoint closure propagated through the curated, cited edges: oil lost, the world
          *     price, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile
-         *     range with the edges and evidence it used. Statistical links are never used.
+         *     range with the edges and evidence it used. Statistical links are never used. With `place`,
+         *     also every way the closure reaches that place (physical, price, curated paths).
          */
         get: operations["impact_scenario_api_v1_impact_scenario_get"];
         put?: never;
@@ -2944,6 +2945,52 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** PlaceFlow */
+        PlaceFlow: {
+            /** Commodity */
+            commodity: string;
+            /** Cut Share */
+            cut_share: number;
+            /** Delayed Share */
+            delayed_share: number;
+            /** Mt Year */
+            mt_year: number;
+            /** Side */
+            side: string;
+        };
+        /** PlaceImpact */
+        PlaceImpact: {
+            /** Country */
+            country: string | null;
+            /** Flows */
+            flows: components["schemas"]["PlaceFlow"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Paths */
+            paths: components["schemas"]["Chain"][];
+            price: components["schemas"]["Range"] | null;
+            /** Steps */
+            steps: components["schemas"]["Step"][];
+            /** Verdict */
+            verdict: string[];
+        };
+        /** PlaceOption */
+        PlaceOption: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+        };
         /**
          * PlanEntitlements
          * @description Validated shape of `plans.entitlements`. `None` means unlimited.
@@ -3416,6 +3463,12 @@ export interface components {
             /** Evidence */
             evidence: components["schemas"]["EvidenceRef"][];
             lng?: components["schemas"]["LngView"] | null;
+            place?: components["schemas"]["PlaceImpact"] | null;
+            /**
+             * Places
+             * @default []
+             */
+            places: components["schemas"]["PlaceOption"][];
             result: components["schemas"]["ScenarioResult"];
         };
         /** ScenarioResult */
@@ -4894,6 +4947,8 @@ export interface operations {
                 months?: number;
                 /** @description Start from this month's Brent and OPEC spare capacity (YYYY-MM-01) */
                 start?: string | null;
+                /** @description Event -> one place: a country or state from `places` in the reply */
+                place?: string | null;
             };
             header?: never;
             path?: never;
