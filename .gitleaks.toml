@@ -11,6 +11,9 @@ title = "atlas"
 useDefault = true
 
 [allowlist]
-description = "PortWatch and SEC series ids in source_key fields"
+description = "PortWatch and SEC series ids, and OpenStreetMap object ids, in key fields"
 regexTarget = "match"
-regexes = ['''source(_series)?_key\W{1,8}(chokepoint\d+|\d{10})\.[a-z_]+''']
+regexes = [
+  '''source(_series)?_key\W{1,8}(chokepoint\d+|\d{10})\.[a-z_]+''',
+  '''key: "osm-[nwr]\d+"''',  # OpenStreetMap object ids in data/facilities/osm_refineries.yaml
+]
