@@ -6,7 +6,7 @@ on: [push, pull_request]
 
 jobs:
   api:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       db:
         image: postgis/postgis:16-3.4
@@ -18,12 +18,13 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U atlas_owner" --health-interval 2s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.11" }
       - run: |
           python -m venv .venv
-          .venv/bin/pip install -e packages/atlas_core -e apps/api pytest pytest-asyncio mypy ruff pip-audit
+          .venv/bin/pip install --upgrade pip setuptools
+          .venv/bin/pip install -e packages/atlas_core -e apps/api -r requirements-dev.txt
       - name: lint
         run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
       - name: typecheck
@@ -40,11 +41,11 @@ jobs:
         run: .venv/bin/pip-audit --skip-editable
 
   web:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults: { run: { working-directory: apps/web } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: "22", cache: npm, cache-dependency-path: apps/web/package-lock.json }
       - run: npm ci
       - run: npx tsc --noEmit
@@ -53,9 +54,9 @@ jobs:
       - run: npm audit --audit-level=high --omit=dev
 
   secrets:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
       - uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

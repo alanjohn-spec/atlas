@@ -10,8 +10,8 @@ export ATLAS_MIGRATION_DATABASE_URL ?= $(OWNER)
 
 setup:            ## Create the Python venv and install web dependencies
 	python3.11 -m venv .venv
-	$(PY)/pip install -q --upgrade pip
-	$(PY)/pip install -q -e packages/atlas_core -e apps/api pytest pytest-asyncio mypy ruff
+	$(PY)/pip install -q --upgrade pip setuptools
+	$(PY)/pip install -q -e packages/atlas_core -e apps/api -r requirements-dev.txt
 	cd apps/web && npm install
 	test -f .env || cp .env.example .env
 

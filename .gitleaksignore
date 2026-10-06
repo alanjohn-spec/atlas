@@ -1,0 +1,5 @@
+# gitleaks: findings reviewed and accepted. One fingerprint per line (commit:file:rule:line).
+# The `token` in PPAC's public table responses is a per-response value its website returns to
+# every visitor, captured in a test fixture; it is not an ATLAS credential. Redacted in the
+# fixture since 2026-10-06; this line keeps full-history scans quiet about the old commit.
+72038cb97c0c79054ba16094cab639bf667aba68:tests/fixtures/sources/ppac_icb_2026-2027.json:generic-api-key:1
