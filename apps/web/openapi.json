@@ -1086,6 +1086,50 @@
         "title": "ConversionOut",
         "type": "object"
       },
+      "CountryHit": {
+        "description": "One country in an Event -> everywhere list.",
+        "properties": {
+          "crude_mbd": {
+            "title": "Crude Mbd",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "usd_m_month": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usd M Month"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "share",
+          "crude_mbd"
+        ],
+        "title": "CountryHit",
+        "type": "object"
+      },
       "CountryMeasure": {
         "properties": {
           "center": {
@@ -2201,6 +2245,60 @@
           "is_demo"
         ],
         "title": "EventOut",
+        "type": "object"
+      },
+      "Everywhere": {
+        "description": "Event -> everywhere: who is hit and who gains, ranked, from the routed Comtrade flows.",
+        "properties": {
+          "cut_off_importers": {
+            "items": {
+              "$ref": "#/components/schemas/CountryHit"
+            },
+            "title": "Cut Off Importers",
+            "type": "array"
+          },
+          "delayed_importers": {
+            "items": {
+              "$ref": "#/components/schemas/CountryHit"
+            },
+            "title": "Delayed Importers",
+            "type": "array"
+          },
+          "gaining_exporters": {
+            "items": {
+              "$ref": "#/components/schemas/CountryHit"
+            },
+            "title": "Gaining Exporters",
+            "type": "array"
+          },
+          "import_bill": {
+            "items": {
+              "$ref": "#/components/schemas/CountryHit"
+            },
+            "title": "Import Bill",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "stranded_exporters": {
+            "items": {
+              "$ref": "#/components/schemas/CountryHit"
+            },
+            "title": "Stranded Exporters",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cut_off_importers",
+          "delayed_importers",
+          "import_bill",
+          "stranded_exporters",
+          "gaining_exporters",
+          "note"
+        ],
+        "title": "Everywhere",
         "type": "object"
       },
       "EvidenceItem": {
@@ -5322,6 +5420,16 @@
               }
             ],
             "title": "Base Brent Date"
+          },
+          "everywhere": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Everywhere"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "evidence": {
             "items": {

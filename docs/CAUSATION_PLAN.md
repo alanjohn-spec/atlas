@@ -125,6 +125,12 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     2026 US diesel rose 1.35-1.46 cents per cent of Brent as refining margins widened, above the
     normal-times 1.0-1.2; the range was widened to 1.5 and a test holds it to the observed move.
 16. Views: Place -> upstream, Event -> one place (paths), Event -> everywhere (ranked by layer).
+    **Event -> everywhere done 2026-10-06**: every scenario result carries ranked lists from the
+    routed Comtrade flows, both sides (migration 0019 adds the export side of route_exposure):
+    importers cut off and delayed, who pays most (crude imports times the price range), exporters
+    stranded and exporters who gain. Full Hormuz closure from $70.9: cut off China 33%, India 42%,
+    Korea 60%, Japan 68%; stranded Saudi Arabia 81%, Iraq 100%, UAE 56%; gaining Canada, Russia,
+    the US, Brazil, Norway. Shown in the Scenario panel as "Who is hit, who gains".
     **Place -> upstream done 2026-10-06**: a "Why" tab in the map's side panel (GET
     /impact/entities/{id}) lists what a place is exposed to (chains from chokepoints and events
     first, up to 6 links) and what it may affect. Kerala: Hormuz, Bab el-Mandeb and Gulf hurricanes

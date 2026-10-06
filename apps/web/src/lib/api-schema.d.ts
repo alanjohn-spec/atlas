@@ -1644,6 +1644,25 @@ export interface components {
             /** Value */
             value: number;
         };
+        /**
+         * CountryHit
+         * @description One country in an Event -> everywhere list.
+         */
+        CountryHit: {
+            /** Crude Mbd */
+            crude_mbd: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Share */
+            share: number;
+            /** Usd M Month */
+            usd_m_month?: number[] | null;
+        };
         /** CountryMeasure */
         CountryMeasure: {
             /**
@@ -2010,6 +2029,24 @@ export interface components {
             summary: string;
             /** Title */
             title: string;
+        };
+        /**
+         * Everywhere
+         * @description Event -> everywhere: who is hit and who gains, ranked, from the routed Comtrade flows.
+         */
+        Everywhere: {
+            /** Cut Off Importers */
+            cut_off_importers: components["schemas"]["CountryHit"][];
+            /** Delayed Importers */
+            delayed_importers: components["schemas"]["CountryHit"][];
+            /** Gaining Exporters */
+            gaining_exporters: components["schemas"]["CountryHit"][];
+            /** Import Bill */
+            import_bill: components["schemas"]["CountryHit"][];
+            /** Note */
+            note: string;
+            /** Stranded Exporters */
+            stranded_exporters: components["schemas"]["CountryHit"][];
         };
         /** EvidenceItem */
         EvidenceItem: {
@@ -3139,6 +3176,7 @@ export interface components {
         ScenarioOut: {
             /** Base Brent Date */
             base_brent_date: string | null;
+            everywhere?: components["schemas"]["Everywhere"] | null;
             /** Evidence */
             evidence: components["schemas"]["EvidenceRef"][];
             result: components["schemas"]["ScenarioResult"];

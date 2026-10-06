@@ -14,7 +14,7 @@ from atlas_core.causal.rules import load_rules
 from atlas_core.db.engine import Database
 from atlas_core.ontology.reference import load
 from atlas_core.ontology.seed_reference import seed_reference
-from tests.integration.conftest import ScratchDatabase, sign_in
+from tests.integration.conftest import ScratchDatabase, owner_sql, sign_in
 
 
 @pytest.fixture(scope="module")
@@ -100,3 +100,56 @@ async def test_a_place_shows_the_chains_through_it(
     member = await sign_in(app, "places-member@bolt-atlas.com")
     hidden = (await member.get(f"/api/v1/impact/entities/{hormuz}")).json()
     assert hidden["nodes"] == []  # a personal-use place is invisible to customers
+
+
+async def test_everywhere_ranks_who_is_hit_and_who_gains(
+    app: FastAPI, test_database: ScratchDatabase, rules_seeded: None
+) -> None:
+    from atlas_core.ontology.entities_write import EntityWrite, upsert_entity
+
+    database = Database(test_database.worker_url)
+    ids = {}
+    async with database.sessions() as db, db.begin():
+        for key, name in [("IMP", "Importland"), ("GLF", "Gulfland"), ("FAR", "Farland")]:
+            ids[key] = await upsert_entity(
+                db,
+                EntityWrite(
+                    source_id="atlas_reference",
+                    natural_key=f"test-everywhere-{key}",
+                    type_id="country",
+                    name=name,
+                ),
+            )
+    await database.dispose()
+    rows = [
+        # Importland: 1,000 kt; 60% through Hormuz.
+        (ids["IMP"], "import", "chokepoint6", 600.0, 0.6),
+        (ids["IMP"], "import", "chokepoint5", 400.0, 0.4),
+        # Gulfland exports all through Hormuz; Farland's never pass it.
+        (ids["GLF"], "export", "chokepoint6", 600.0, 1.0),
+        (ids["GLF"], "export", "total", 600.0, 1.0),
+        (ids["FAR"], "export", "total", 400.0, 1.0),
+    ]
+    for country, side, passage, kt, share in rows:
+        owner_sql(
+            test_database,
+            "INSERT INTO route_exposure (country_id, side, passage, period_from, period_to, "
+            "crude_kt, share, source_id) VALUES (%(c)s, %(s)s, %(p)s, '2025-03-01', "
+            "'2026-02-01', %(kt)s, %(sh)s, 'un_comtrade') ON CONFLICT DO NOTHING",
+            {"c": country, "s": side, "p": passage, "kt": kt, "sh": share},
+        )
+    operator = await sign_in(app, "ops@acme-atlas.com")
+    body = (
+        await operator.get("/api/v1/impact/scenario", params={"closed": "hormuz", "brent": 70.9})
+    ).json()
+    e = body["everywhere"]
+    assert [(h["name"], h["share"]) for h in e["cut_off_importers"]] == [("Importland", 0.6)]
+    assert [h["name"] for h in e["stranded_exporters"]] == ["Gulfland"]
+    assert [h["name"] for h in e["gaining_exporters"]] == ["Farland"]
+    low, high = e["gaining_exporters"][0]["usd_m_month"]
+    assert 0 < low < high
+    member = await sign_in(app, "everywhere-member@bolt-atlas.com")
+    hidden = (
+        await member.get("/api/v1/impact/scenario", params={"closed": "hormuz", "brent": 70.9})
+    ).json()
+    assert hidden["everywhere"] is None  # routed flows are personal-use data

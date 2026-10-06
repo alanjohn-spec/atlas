@@ -60,6 +60,7 @@ class Exposure:
     total_kt: float
     by_passage: dict[str, float]  # chokepoint key or 'pipeline' / 'unrouted' -> kt
     legs: tuple[Leg, ...] = ()
+    by_origin: dict[str, dict[str, float]] | None = None  # origin ISO3 -> passage -> kt
 
 
 @dataclass(frozen=True)
@@ -121,15 +122,19 @@ def exposure_of(
     importer: str, flows: dict[str, float], ports: PortsFile, period: tuple[date, date]
 ) -> Exposure:
     by: dict[str, float] = defaultdict(float)
+    by_origin: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     legs: list[Leg] = []
     into = _weights(ports, importer, "imp")
     for origin, kt in flows.items():
+        by_origin[origin]["total"] += kt
         if (importer, origin) in PIPELINE_PAIRS:
             by["pipeline"] += kt
+            by_origin[origin]["pipeline"] += kt
             continue
         out = _weights(ports, origin, "exp")
         if not out or not into:
             by["unrouted"] += kt
+            by_origin[origin]["unrouted"] += kt
             continue
         for o_xy, o_w in out:
             for i_xy, i_w in into:
@@ -137,9 +142,11 @@ def exposure_of(
                 part = kt * o_w * i_w
                 if leg is None:
                     by["unrouted"] += part
+                    by_origin[origin]["unrouted"] += part
                     continue
                 for passage in leg.passages:
                     by[passage] += part
+                    by_origin[origin][passage] += part
                 legs.append(Leg(o_xy, i_xy, part, leg.days, tuple(leg.passages)))
     return Exposure(
         importer=importer,
@@ -148,6 +155,7 @@ def exposure_of(
         total_kt=sum(flows.values()),
         by_passage=dict(by),
         legs=tuple(legs),
+        by_origin={o: dict(p) for o, p in by_origin.items()},
     )
 
 
@@ -189,15 +197,16 @@ async def compute(db: AsyncSession, ports: PortsFile) -> dict[str, int]:
         ex = exposure_of(importer, flows, ports, periods[entity_id])
         computed.append(ex)
         await db.execute(
-            text("DELETE FROM route_exposure WHERE importer_id = :i"), {"i": entity_id}
+            text("DELETE FROM route_exposure WHERE country_id = :i AND side = 'import'"),
+            {"i": entity_id},
         )
         for passage, kt in ex.by_passage.items():
             await db.execute(
                 text(
                     """
-                    INSERT INTO route_exposure (importer_id, passage, period_from, period_to,
-                      crude_kt, share, source_id)
-                    VALUES (:i, :p, :a, :b, :kt, :share, :s)
+                    INSERT INTO route_exposure (country_id, side, passage, period_from,
+                      period_to, crude_kt, share, source_id)
+                    VALUES (:i, 'import', :p, :a, :b, :kt, :share, :s)
                     """
                 ),
                 {
@@ -211,6 +220,7 @@ async def compute(db: AsyncSession, ports: PortsFile) -> dict[str, int]:
                 },
             )
         stored += 1
+    exporters = await _store_exports(db, computed)
     found = closures(computed)
     await db.execute(text("DELETE FROM route_closures"))
     if computed:
@@ -237,4 +247,65 @@ async def compute(db: AsyncSession, ports: PortsFile) -> dict[str, int]:
                     "s": SOURCE,
                 },
             )
-    return {"importers": stored, "closures": len(found)}
+    return {"importers": stored, "exporters": exporters, "closures": len(found)}
+
+
+async def _store_exports(db: AsyncSession, computed: list[Exposure]) -> int:
+    """The export side: each origin's crude (to the importers routed) by the passages it uses."""
+    totals: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    for ex in computed:
+        for origin, passages in (ex.by_origin or {}).items():
+            for passage, kt in passages.items():
+                totals[origin][passage] += kt
+    ids = {
+        r.value: r.entity_id
+        for r in (
+            await db.execute(
+                text(
+                    "SELECT value, entity_id FROM entity_external_ids "
+                    "WHERE scheme = 'iso3166_1_alpha3' AND value = ANY(:v)"
+                ),
+                {"v": list(totals)},
+            )
+        ).all()
+    }
+    await db.execute(text("DELETE FROM route_exposure WHERE side = 'export'"))
+    first = min(ex.period_from for ex in computed)
+    last = max(ex.period_to for ex in computed)
+    stored = 0
+    for origin, passages in totals.items():
+        total = passages.pop("total", 0.0)
+        if origin not in ids or total <= 0:
+            continue
+        for passage, kt in passages.items():
+            await db.execute(
+                text(
+                    """
+                    INSERT INTO route_exposure (country_id, side, passage, period_from,
+                      period_to, crude_kt, share, source_id)
+                    VALUES (:i, 'export', :p, :a, :b, :kt, :share, :s)
+                    """
+                ),
+                {
+                    "i": ids[origin],
+                    "p": passage,
+                    "a": first,
+                    "b": last,
+                    "kt": kt,
+                    "share": min(kt / total, 1.0),
+                    "s": SOURCE,
+                },
+            )
+        # A row with the passage 'total' keeps the exporter's routed total for ranking.
+        await db.execute(
+            text(
+                """
+                INSERT INTO route_exposure (country_id, side, passage, period_from, period_to,
+                  crude_kt, share, source_id)
+                VALUES (:i, 'export', 'total', :a, :b, :kt, 1, :s)
+                """
+            ),
+            {"i": ids[origin], "a": first, "b": last, "kt": total, "s": SOURCE},
+        )
+        stored += 1
+    return stored

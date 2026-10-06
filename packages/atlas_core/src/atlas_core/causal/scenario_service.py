@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import date
 from typing import Any
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
@@ -28,11 +29,35 @@ class EvidenceRef(BaseModel):
     last_check_ok: bool | None
 
 
+class CountryHit(BaseModel):
+    """One country in an Event -> everywhere list."""
+
+    model_config = ConfigDict(frozen=True)
+    id: UUID
+    name: str
+    share: float  # of its routed crude imports or exports, 0-1
+    crude_mbd: float  # its routed crude imports or exports, million b/d
+    usd_m_month: list[float] | None = None  # [p10, p90] US$ million a month
+
+
+class Everywhere(BaseModel):
+    """Event -> everywhere: who is hit and who gains, ranked, from the routed Comtrade flows."""
+
+    model_config = ConfigDict(frozen=True)
+    cut_off_importers: list[CountryHit]  # crude that cannot arrive (no sea route)
+    delayed_importers: list[CountryHit]  # crude that must detour
+    import_bill: list[CountryHit]  # extra cost of all crude imports at the scenario price
+    stranded_exporters: list[CountryHit]  # crude that cannot leave
+    gaining_exporters: list[CountryHit]  # exports that still sail, at the higher price
+    note: str
+
+
 class ScenarioOut(BaseModel):
     model_config = ConfigDict(frozen=True)
     result: ScenarioResult
     base_brent_date: date | None  # None: the caller gave the starting price
     evidence: list[EvidenceRef]
+    everywhere: Everywhere | None = None  # None when no routed flows are visible
 
 
 async def _edges(db: AsyncSession) -> Edges:
@@ -54,6 +79,16 @@ async def _edges(db: AsyncSession) -> Edges:
 
 # Chokepoint key (data/routes/chokepoints.yaml) -> causal node id.
 NODES = {"chokepoint5": "malacca", "chokepoint1": "suez", "chokepoint4": "bab_el_mandeb"}
+KEYS = {"hormuz": "chokepoint6", **{node: key for key, node in NODES.items()}}
+BLOCKING = {"hormuz"}  # no sea route around it; the others are detours
+TOP = 10
+EVERYWHERE_NOTE = (
+    "From UN Comtrade crude flows routed between each side's busiest tanker ports (the 12 months "
+    "before the 2026 Hormuz closure), for the {n} importers ATLAS routes; exporters are seen "
+    "only through those importers. Shares are of routed crude; a country's other supply, "
+    "products and LNG are not included. Money is crude volume times the scenario's price rise "
+    "(10th-90th percentile), before any change in what is bought."
+)
 BBL_PER_T = 7.33  # crude oil, approximate (units.yaml)
 
 
@@ -82,6 +117,93 @@ async def _transit(db: AsyncSession) -> dict[str, Transit]:
         )
         for r in rows
     }
+
+
+async def _everywhere(
+    db: AsyncSession, closed: list[str], base: float, rise: tuple[float, float], share: float
+) -> Everywhere | None:
+    keys = [KEYS[c] for c in closed if c in KEYS]
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT r.country_id, e.name, r.side, r.passage, r.crude_kt, r.share
+                  FROM route_exposure r JOIN sources_visible s ON s.id = r.source_id
+                  JOIN entities e ON e.id = r.country_id
+                """
+            )
+        )
+    ).all()
+    if not rows:
+        return None
+    blocking = {KEYS[c] for c in closed if c in BLOCKING}
+    names: dict[tuple[UUID, str], str] = {}
+    total: dict[tuple[UUID, str], float] = {}
+    cut: dict[tuple[UUID, str], float] = {}
+    delayed: dict[tuple[UUID, str], float] = {}
+    for r in rows:
+        k = (r.country_id, r.side)
+        names[k] = r.name
+        if r.passage == "total" or (r.side == "import" and r.share > 0):
+            # import totals: any row gives kt / share; exports carry an explicit total row
+            t = r.crude_kt if r.passage == "total" else r.crude_kt / r.share
+            total[k] = max(total.get(k, 0.0), t)
+        if r.passage in keys:
+            bucket = cut if r.passage in blocking else delayed
+            bucket[k] = min(bucket.get(k, 0.0) + r.share * share, 1.0)
+    importers = len({k for k in names if k[1] == "import"})
+
+    def mbd(kt: float) -> float:
+        return _mbd(kt)
+
+    def usd(kt: float) -> list[float]:
+        barrels_month = kt * 1000 * BBL_PER_T / 12
+        return [
+            round(barrels_month * base * rise[0] / 100 / 1e6, 1),
+            round(barrels_month * base * rise[1] / 100 / 1e6, 1),
+        ]
+
+    def hits(
+        side: str, values: dict[tuple[UUID, str], float], money: bool = False
+    ) -> list[CountryHit]:
+        out = [
+            CountryHit(
+                id=k[0],
+                name=names[k],
+                share=round(v, 3),
+                crude_mbd=round(mbd(total.get(k, 0.0)), 2),
+                usd_m_month=usd(total.get(k, 0.0) * v) if money else None,
+            )
+            for k, v in values.items()
+            if k[1] == side and v > 0.005
+        ]
+        return sorted(out, key=lambda h: -(h.share * h.crude_mbd))[:TOP]
+
+    bill = sorted(
+        (
+            CountryHit(
+                id=k[0],
+                name=names[k],
+                share=1.0,
+                crude_mbd=round(mbd(t), 2),
+                usd_m_month=usd(t),
+            )
+            for k, t in total.items()
+            if k[1] == "import"
+        ),
+        key=lambda h: -h.crude_mbd,
+    )[:TOP]
+    gaining = {
+        k: 1.0 - cut.get(k, 0.0) for k in total if k[1] == "export" and cut.get(k, 0.0) < 0.995
+    }
+    return Everywhere(
+        cut_off_importers=hits("import", cut),
+        delayed_importers=hits("import", delayed),
+        import_bill=bill,
+        stranded_exporters=hits("export", cut),
+        gaining_exporters=hits("export", gaining, money=True),
+        note=EVERYWHERE_NOTE.format(n=importers),
+    )
 
 
 async def _latest_brent(db: AsyncSession) -> tuple[float, date | None]:
@@ -141,8 +263,15 @@ async def scenario(
             {"ids": cited},
         )
     ).all()
+    price = next(st.value for st in result.steps if st.node == "crude_benchmarks")
+    everywhere = (
+        await _everywhere(db, closed, brent, (price.p10, price.p90), closure_share)
+        if price is not None
+        else None
+    )
     return ScenarioOut(
         result=result,
+        everywhere=everywhere,
         base_brent_date=as_of,
         evidence=[
             EvidenceRef(

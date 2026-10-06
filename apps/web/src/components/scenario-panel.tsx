@@ -61,6 +61,51 @@ function Stage({ step, cite }: { step: Schemas["Step"]; cite: (id: string) => nu
   );
 }
 
+const money = (v: number[] | null | undefined) =>
+  v && v.length === 2 ? `$${(v[0] / 1000).toFixed(1)}–${(v[1] / 1000).toFixed(1)}bn a month` : "";
+
+function HitList({ title, hint, rows, show }: { title: string; hint: string; rows: Schemas["CountryHit"][]; show: "share" | "money" }) {
+  return (
+    <div>
+      <h4 className="text-sm font-medium text-text">{title}</h4>
+      <p className="text-xs text-faint">{hint}</p>
+      {rows.length ? (
+        <ol className="mt-1 divide-y divide-border">
+          {rows.map((h) => (
+            <li key={h.id} className="flex items-baseline justify-between gap-3 py-1 text-sm">
+              <span className="truncate text-text">{h.name}</span>
+              <span className="num shrink-0 text-muted">
+                {show === "share"
+                  ? `${Math.round(h.share * 100)}% of ${h.crude_mbd.toFixed(1)} mb/d`
+                  : money(h.usd_m_month)}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="mt-1 text-sm text-muted">None.</p>
+      )}
+    </div>
+  );
+}
+
+/** Event -> everywhere: who is hit and who gains, ranked, from the routed flows. */
+function Everywhere({ e }: { e: Schemas["Everywhere"] }) {
+  return (
+    <section className="mt-4 border-t border-border pt-3" aria-labelledby="everywhere-title">
+      <h3 id="everywhere-title" className="text-xs font-semibold uppercase tracking-wider text-faint">Who is hit, who gains</h3>
+      <div className="mt-2 grid gap-x-6 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+        <HitList title="Supply cut off" hint="Share of each importer's crude with no sea route left" rows={e.cut_off_importers} show="share" />
+        {e.delayed_importers.length ? <HitList title="Supply delayed" hint="Share of each importer's crude that must detour" rows={e.delayed_importers} show="share" /> : null}
+        <HitList title="Pays most" hint="Extra cost of all crude imports at the scenario price" rows={e.import_bill} show="money" />
+        <HitList title="Exports stranded" hint="Share of each exporter's crude that cannot leave" rows={e.stranded_exporters} show="share" />
+        <HitList title="Exporters who gain" hint="Extra revenue on exports that still sail" rows={e.gaining_exporters} show="money" />
+      </div>
+      <p className="mt-2 text-xs text-faint">{e.note}</p>
+    </section>
+  );
+}
+
 /** "If a chokepoint closes, what happens, to whom, and how strongly?" The staged engine over
  * the curated, cited links, as ranges; or a replay of 2026 with what actually happened. */
 export function ScenarioPanel() {
@@ -194,6 +239,7 @@ export function ScenarioPanel() {
               </ol>
             </section>
           ))}
+          {out.everywhere ? <Everywhere e={out.everywhere} /> : null}
           <div className="mt-2 border-t border-border pt-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-faint">Assumptions</p>
             <ul className="mt-1 list-disc pl-5 text-xs text-muted">
