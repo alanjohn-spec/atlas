@@ -56,8 +56,14 @@ async def test_scenario_replays_an_observed_loss(app: FastAPI, rules_seeded: Non
 
 async def test_scenario_refuses_what_it_cannot_model(app: FastAPI, rules_seeded: None) -> None:
     viewer = await sign_in(app, "scenario-viewer@acme-atlas.com")
-    malacca = await viewer.get("/api/v1/impact/scenario", params={"closed": "malacca"})
+    unknown = await viewer.get("/api/v1/impact/scenario", params={"closed": "panama"})
+    assert unknown.status_code == 422
+    # Malacca is modelled from routed flows; without them (none in this database) it says so.
+    malacca = await viewer.get(
+        "/api/v1/impact/scenario", params={"closed": "malacca", "brent": 70.9}
+    )
     assert malacca.status_code == 422
+    assert "routes exposure" in malacca.json()["error"]["message"]
     nothing = await viewer.get("/api/v1/impact/scenario", params={"closed": "hormuz"})
     assert nothing.status_code == 404  # no Brent loaded in this database to start from
 

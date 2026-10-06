@@ -55,7 +55,7 @@ async def impact_scenario(
     db: DB,
     _: DataRead,
     closed: Annotated[
-        list[Literal["hormuz", "bab_el_mandeb"]],
+        list[Literal["hormuz", "bab_el_mandeb", "malacca", "suez"]],
         Query(min_length=1, description="Chokepoints shut"),
     ],
     closure: Annotated[float, Query(gt=0, le=1, description="Share of normal flow stopped")] = 1.0,

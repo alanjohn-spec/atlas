@@ -23,7 +23,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from atlas_core.ontology.ports import PortsFile
-from atlas_core.routes.sea import route
+from atlas_core.routes.sea import closable, route
 
 MONTHS = 12
 # Exposure is the normal pattern, so windows end before the 2026 Hormuz closure distorted it.
@@ -42,12 +42,60 @@ PIPELINE_PAIRS = {
 
 
 @dataclass(frozen=True)
+class Leg:
+    """One routed share of a flow: from an export port to an import port."""
+
+    origin: tuple[float, float]
+    destination: tuple[float, float]
+    kt: float
+    days: float
+    passages: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class Exposure:
     importer: str  # ISO3
     period_from: date
     period_to: date
     total_kt: float
     by_passage: dict[str, float]  # chokepoint key or 'pipeline' / 'unrouted' -> kt
+    legs: tuple[Leg, ...] = ()
+
+
+@dataclass(frozen=True)
+class Closure:
+    passage: str
+    crude_kt: float  # through it over the window
+    rerouted_kt: float
+    blocked_kt: float  # no sea route avoids it
+    added_days: float  # tonne-weighted over the rerouted crude
+
+
+def closures(exposures: list[Exposure]) -> list[Closure]:
+    """For each chokepoint the router can close: of the crude through it, what reroutes (and how
+    many days longer it sails) and what has no sea route left."""
+    out: list[Closure] = []
+    for passage in closable():
+        through = [leg for ex in exposures for leg in ex.legs if passage in leg.passages]
+        rerouted = blocked = weighted = 0.0
+        for leg in through:
+            alt = route(leg.origin, leg.destination, vessel="suezmax", closed=[passage])
+            if alt is None:
+                blocked += leg.kt
+            else:
+                rerouted += leg.kt
+                weighted += leg.kt * max(alt.days - leg.days, 0.0)
+        if through:
+            out.append(
+                Closure(
+                    passage=passage,
+                    crude_kt=rerouted + blocked,
+                    rerouted_kt=rerouted,
+                    blocked_kt=blocked,
+                    added_days=weighted / rerouted if rerouted else 0.0,
+                )
+            )
+    return out
 
 
 def _weights(ports: PortsFile, country: str, side: str) -> list[tuple[tuple[float, float], float]]:
@@ -73,6 +121,7 @@ def exposure_of(
     importer: str, flows: dict[str, float], ports: PortsFile, period: tuple[date, date]
 ) -> Exposure:
     by: dict[str, float] = defaultdict(float)
+    legs: list[Leg] = []
     into = _weights(ports, importer, "imp")
     for origin, kt in flows.items():
         if (importer, origin) in PIPELINE_PAIRS:
@@ -91,12 +140,14 @@ def exposure_of(
                     continue
                 for passage in leg.passages:
                     by[passage] += part
+                legs.append(Leg(o_xy, i_xy, part, leg.days, tuple(leg.passages)))
     return Exposure(
         importer=importer,
         period_from=period[0],
         period_to=period[1],
         total_kt=sum(flows.values()),
         by_passage=dict(by),
+        legs=tuple(legs),
     )
 
 
@@ -133,8 +184,10 @@ async def compute(db: AsyncSession, ports: PortsFile) -> dict[str, int]:
         first, last = periods.get(r.entity_id, (r.first, r.m))
         periods[r.entity_id] = (min(first, r.first), max(last, r.m))
     stored = 0
+    computed: list[Exposure] = []
     for (entity_id, importer), flows in by_importer.items():
         ex = exposure_of(importer, flows, ports, periods[entity_id])
+        computed.append(ex)
         await db.execute(
             text("DELETE FROM route_exposure WHERE importer_id = :i"), {"i": entity_id}
         )
@@ -158,4 +211,30 @@ async def compute(db: AsyncSession, ports: PortsFile) -> dict[str, int]:
                 },
             )
         stored += 1
-    return {"importers": stored}
+    found = closures(computed)
+    await db.execute(text("DELETE FROM route_closures"))
+    if computed:
+        first = min(ex.period_from for ex in computed)
+        last = max(ex.period_to for ex in computed)
+        for c in found:
+            await db.execute(
+                text(
+                    """
+                    INSERT INTO route_closures (passage, crude_kt, rerouted_kt, blocked_kt,
+                      added_days, importers, period_from, period_to, source_id)
+                    VALUES (:p, :kt, :r, :b, :d, :n, :a, :z, :s)
+                    """
+                ),
+                {
+                    "p": c.passage,
+                    "kt": c.crude_kt,
+                    "r": c.rerouted_kt,
+                    "b": c.blocked_kt,
+                    "d": c.added_days,
+                    "n": len(computed),
+                    "a": first,
+                    "z": last,
+                    "s": SOURCE,
+                },
+            )
+    return {"importers": stored, "closures": len(found)}

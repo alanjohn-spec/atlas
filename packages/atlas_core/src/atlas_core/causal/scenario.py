@@ -136,6 +136,26 @@ class ScenarioResult(BaseModel):
 
 
 @dataclass(frozen=True)
+class Transit:
+    """What closing a transit chokepoint does to the routed crude through it (route_closures)."""
+
+    flow_mbd: float  # crude normally through it
+    rerouted_mbd: float
+    blocked_mbd: float  # no sea route avoids it
+    added_days: float  # extra days at sea for the rerouted crude
+    importers: int  # how many importers' flows this covers
+
+
+TRANSIT_NODES = {"malacca": "malacca-to-transit", "suez": "suez-to-transit"}
+TRANSIT = (
+    "Detours keep more crude at sea: the rerouted flow times the extra days, once, plus any flow "
+    "with no sea route left. Spread over the closure to compare with a flow loss. From ATLAS's "
+    "routed UN Comtrade flows for {n} importers' crude only (not products, LNG or other "
+    "importers): a lower bound."
+)
+
+
+@dataclass(frozen=True)
 class Edges:
     """The parameters the engine reads, by edge id then parameter name."""
 
@@ -161,6 +181,7 @@ def run(
     base_brent_usd: float,
     observed_loss_mbd: float | None = None,
     months: float = 1.0,
+    transit: Mapping[str, Transit] | None = None,
     seed: int = 7,
 ) -> ScenarioResult:
     """Propagate closing `closed` chokepoint nodes (hormuz, bab_el_mandeb) by `closure_share`
@@ -170,9 +191,13 @@ def run(
         raise ValueError("closure_share must be in (0, 1]")
     if not 0 < months <= 24:
         raise ValueError("months must be in (0, 24]")
-    unknown = set(closed) - {"hormuz", "bab_el_mandeb"}
+    transit = transit or {}
+    unknown = set(closed) - {"hormuz", "bab_el_mandeb", *TRANSIT_NODES}
     if unknown:
         raise ValueError(f"the engine has no supply model for {sorted(unknown)} yet")
+    missing = [c for c in closed if c in TRANSIT_NODES and c not in transit]
+    if missing:
+        raise ValueError(f"no routed flow data for {missing}: run atlas routes exposure")
     rng = np.random.default_rng(seed)
     ev: Callable[[str], list[str]] = lambda e: list(edges.evidence.get(e, []))  # noqa: E731
     steps: list[Step] = []
@@ -206,6 +231,49 @@ def run(
         lost = np.full(DRAWS, observed_loss_mbd)
         used = ["gulf-exports-to-world-supply"]
         assumptions.append(f"Replay: the observed loss of {observed_loss_mbd} million b/d is used.")
+    # Transit closures: detours hold oil at sea (once); flows with no route left are lost.
+    held_mb = np.zeros(DRAWS)
+    transit_used: list[str] = []
+    if observed_loss_mbd is None:
+        for node in closed:
+            t = transit.get(node)
+            if t is None:
+                continue
+            edge = TRANSIT_NODES.get(node, "bab-el-mandeb-to-transit")
+            held_mb = held_mb + t.rerouted_mbd * closure_share * t.added_days
+            lost = lost + t.blocked_mbd * closure_share
+            transit_used += [edge, "transit-to-world-supply"]
+        if transit_used:
+            covered = max(transit[n].importers for n in closed if n in transit)
+            steps.append(
+                Step(
+                    stage="physical",
+                    place="World",
+                    node="oil_in_transit",
+                    label="Extra oil held at sea by detours (once)",
+                    value=Range.of(held_mb, "million barrels", 0),
+                    direction="up",
+                    edges=sorted(set(transit_used)),
+                    evidence=sorted({x for e in transit_used for x in ev(e)}),
+                    explanation=TRANSIT.format(n=covered),
+                )
+            )
+            assumptions.append(
+                "Closures are added together; crude that passes two closed chokepoints is counted "
+                "in each, so a combined closure is an upper bound."
+            )
+            if any(n in transit for n in ("suez", "bab_el_mandeb") if n in closed):
+                assumptions.append(
+                    "Routes are the shortest sea routes. Since late 2023 many tankers already "
+                    "avoid the Red Sea, so Suez and Bab el-Mandeb figures describe normal routing."
+                )
+    # The one-off oil at sea, spread over the closure, counts like a flow loss for the price.
+    lost = lost + held_mb / (months * 30.4)
+    if "hormuz" not in closed and observed_loss_mbd is None:
+        physical_note = (
+            "No supply is trapped: the oil the detours hold at sea, spread over the closure, "
+            "plus any flow with no sea route left."
+        )
     # EIA puts 20 million b/d at about 20% of world consumption: world ~100 million b/d.
     world = flow / 0.20
     share = lost / world
@@ -214,7 +282,7 @@ def run(
             stage="physical",
             place="World",
             node="world_oil_supply",
-            label="Oil that cannot reach the market",
+            label="Oil that cannot reach the market (a day, on average)",
             value=Range.of(lost, "million b/d"),
             direction="down",
             edges=used,

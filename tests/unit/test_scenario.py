@@ -144,3 +144,30 @@ def test_us_pass_through_contains_the_2026_diesel_move(hub: str, feb: float, apr
     crude_cents_gal = (117.288 - 70.887) * 100 / 42
     ratio = (apr - feb) * 100 / crude_cents_gal
     assert p.low <= ratio <= p.high, hub
+
+
+def test_a_transit_closure_holds_oil_at_sea_instead_of_trapping_it() -> None:
+    from atlas_core.causal.scenario import Transit
+
+    malacca = Transit(flow_mbd=12, rerouted_mbd=12, blocked_mbd=0, added_days=2, importers=28)
+    one = run(
+        edges(), closed=["malacca"], base_brent_usd=80, transit={"malacca": malacca}, months=1
+    )
+    held = one.step("oil_in_transit").value
+    assert held is not None
+    assert held.p50 == pytest.approx(24)  # 12 million b/d for 2 more days, once
+    lost = one.step("world_oil_supply").value
+    assert lost is not None
+    assert lost.p50 == pytest.approx(24 / 30.4, abs=0.05)  # spread over the month
+    assert "kerala_remittances" not in {s.node for s in one.steps}  # Gulf exports still sail
+    six = run(
+        edges(), closed=["malacca"], base_brent_usd=80, transit={"malacca": malacca}, months=6
+    )
+    longer = six.step("world_oil_supply").value
+    assert longer is not None
+    assert longer.p50 < lost.p50  # the one-off is diluted over a longer closure
+
+
+def test_a_transit_closure_without_route_data_is_refused() -> None:
+    with pytest.raises(ValueError, match="no routed flow data"):
+        run(edges(), closed=["suez"], base_brent_usd=80)

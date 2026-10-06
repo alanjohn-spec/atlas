@@ -8,10 +8,12 @@ import { Segmented } from "@/components/ui/segmented";
 import { Panel } from "@/components/ui/panel";
 import { api, messageOf, type Schemas } from "@/lib/api";
 
-type Closed = "hormuz" | "bab_el_mandeb";
+type Closed = "hormuz" | "bab_el_mandeb" | "malacca" | "suez";
 const CHOKEPOINTS: { id: Closed; label: string }[] = [
   { id: "hormuz", label: "Strait of Hormuz" },
   { id: "bab_el_mandeb", label: "Bab el-Mandeb (the Red Sea exit of the Hormuz bypass)" },
+  { id: "malacca", label: "Malacca Strait (detour via Sunda or Lombok)" },
+  { id: "suez", label: "Suez Canal (detour round the Cape)" },
 ];
 const BEFORE_CRISIS = 70.9; // EIA Brent spot, February 2026 average
 
@@ -70,12 +72,12 @@ export function ScenarioPanel() {
   const [out, setOut] = useState<Schemas["ScenarioOut"] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const r = REPLAYS.find((x) => x.value === replay)!;
+  const r = closed.includes("hormuz") ? REPLAYS.find((x) => x.value === replay)! : REPLAYS[0];
   const query = JSON.stringify([closed, share, start, replay, months]);
   useEffect(() => {
     let live = true;
     const [c, sh, st, rp, mo] = JSON.parse(query) as [Closed[], string, string, Replay, string];
-    const rep = REPLAYS.find((x) => x.value === rp)!;
+    const rep = c.includes("hormuz") ? REPLAYS.find((x) => x.value === rp)! : REPLAYS[0];
     if (!c.length) {
       Promise.resolve().then(() => live && setOut(null));
       return () => {
@@ -156,12 +158,14 @@ export function ScenarioPanel() {
           value={replay === "none" ? start : "before"}
           onChange={setStart}
         />
-        <Segmented
-          label="Replay 2026 (use the loss that happened)"
-          options={REPLAYS.map((x) => ({ value: x.value, label: x.label }))}
-          value={replay}
-          onChange={setReplay}
-        />
+        {closed.includes("hormuz") ? (
+          <Segmented
+            label="Replay 2026 (use the loss that happened)"
+            options={REPLAYS.map((x) => ({ value: x.value, label: x.label }))}
+            value={replay}
+            onChange={setReplay}
+          />
+        ) : null}
       </div>
 
       {error ? <p className="mt-3 text-sm text-muted">{error}</p> : null}

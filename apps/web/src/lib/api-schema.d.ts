@@ -4431,7 +4431,7 @@ export interface operations {
         parameters: {
             query: {
                 /** @description Chokepoints shut */
-                closed: ("hormuz" | "bab_el_mandeb")[];
+                closed: ("hormuz" | "bab_el_mandeb" | "malacca" | "suez")[];
                 /** @description Share of normal flow stopped */
                 closure?: number;
                 /** @description Starting Brent, $/b; latest if unset */

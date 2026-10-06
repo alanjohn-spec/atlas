@@ -107,6 +107,13 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     re-read from its page: 49 of 49 found.
 14. Gates: India's managed retail prices, taxes, export restrictions.
 15. Staged propagation (physical -> market -> exposure -> scoring) with Monte Carlo ranges.
+    **Malacca and Suez added 2026-10-06** (transit closures): `atlas routes exposure` also
+    re-routes every flow with each chokepoint closed (migration 0017, route_closures): Malacca
+    588 Mt a year of the 28 importers' crude, all rerouted, +2 days; Suez +13 days; Bab
+    el-Mandeb +15; Hormuz and the Bosporus 100% blocked. The engine treats a detour as oil held at
+    sea once (Malacca 24 million barrels; Brent +2-4% over a month) plus any blocked flow; cited
+    to EIA's Red Sea analysis. Routes are shortest-path, so Red Sea figures describe normal
+    routing (many tankers avoid it since late 2023), stated in the result.
     **Done 2026-10-06 for Hormuz and Bab el-Mandeb** (atlas_core/causal/scenario.py, GET
     /impact/scenario, the Scenario panel on Impact). Malacca and other closures need their flows
     first (C12). **Buffers added**: the closure's duration draws inventories (40-50% of the loss,

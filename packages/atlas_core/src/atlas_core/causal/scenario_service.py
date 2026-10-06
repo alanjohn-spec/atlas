@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from atlas_core.causal.scenario import Edges, Param, ScenarioResult, run
+from atlas_core.causal.scenario import Edges, Param, ScenarioResult, Transit, run
 from atlas_core.errors import InvalidInputError, NotFoundError
 
 
@@ -50,6 +50,38 @@ async def _edges(db: AsyncSession) -> Edges:
         raw: dict[str, Any] = r.params or {}
         params[r.id] = {k: Param.model_validate(v) for k, v in raw.items()}
     return Edges(params=params, evidence={r.id: list(r.ev) for r in rows})
+
+
+# Chokepoint key (data/routes/chokepoints.yaml) -> causal node id.
+NODES = {"chokepoint5": "malacca", "chokepoint1": "suez", "chokepoint4": "bab_el_mandeb"}
+BBL_PER_T = 7.33  # crude oil, approximate (units.yaml)
+
+
+def _mbd(kt_a_year: float) -> float:
+    return kt_a_year * 1000 * BBL_PER_T / 365 / 1e6
+
+
+async def _transit(db: AsyncSession) -> dict[str, Transit]:
+    """Closure effects for the transit chokepoints, from route_closures (visible only)."""
+    rows = (
+        await db.execute(
+            text(
+                "SELECT r.* FROM route_closures r JOIN sources_visible s ON s.id = r.source_id "
+                "WHERE r.passage = ANY(:p)"
+            ),
+            {"p": list(NODES)},
+        )
+    ).all()
+    return {
+        NODES[r.passage]: Transit(
+            flow_mbd=_mbd(r.crude_kt),
+            rerouted_mbd=_mbd(r.rerouted_kt),
+            blocked_mbd=_mbd(r.blocked_kt),
+            added_days=float(r.added_days),
+            importers=int(r.importers),
+        )
+        for r in rows
+    }
 
 
 async def _latest_brent(db: AsyncSession) -> tuple[float, date | None]:
@@ -95,6 +127,7 @@ async def scenario(
             base_brent_usd=brent,
             observed_loss_mbd=observed_loss_mbd,
             months=months,
+            transit=await _transit(db),
         )
     except ValueError as exc:
         raise InvalidInputError(str(exc)) from exc

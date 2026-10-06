@@ -7875,7 +7875,9 @@
               "items": {
                 "enum": [
                   "hormuz",
-                  "bab_el_mandeb"
+                  "bab_el_mandeb",
+                  "malacca",
+                  "suez"
                 ],
                 "type": "string"
               },
