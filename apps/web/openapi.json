@@ -4965,6 +4965,14 @@
             "title": "Before",
             "type": "array"
           },
+          "closed": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Closed",
+            "type": "array"
+          },
           "detour_mbd": {
             "anyOf": [
               {
@@ -5023,6 +5031,23 @@
           "reading": {
             "title": "Reading",
             "type": "string"
+          },
+          "spare_lost_mbd": {
+            "default": 0.0,
+            "title": "Spare Lost Mbd",
+            "type": "number"
+          },
+          "spare_month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spare Month"
           }
         },
         "required": [
@@ -5073,6 +5098,17 @@
             ],
             "title": "Brent Before"
           },
+          "normal_move_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Move Pct"
+          },
           "predicted": {
             "anyOf": [
               {
@@ -5089,6 +5125,7 @@
           "verdict": {
             "enum": [
               "inside",
+              "inside, within normal movement",
               "above",
               "below",
               "not replayed",
@@ -5104,6 +5141,7 @@
           "brent_after",
           "actual_pct",
           "predicted",
+          "normal_move_pct",
           "verdict"
         ],
         "title": "ReplayResult",
@@ -8401,6 +8439,25 @@
               "maximum": 24,
               "title": "Months",
               "type": "number"
+            }
+          },
+          {
+            "description": "Start from this month's Brent and OPEC spare capacity (YYYY-MM-01)",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start from this month's Brent and OPEC spare capacity (YYYY-MM-01)",
+              "title": "Start"
             }
           }
         ],

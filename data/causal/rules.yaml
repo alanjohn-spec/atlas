@@ -261,6 +261,23 @@ evidence:
     quotes:
       - "On Tuesday, September 17, Saudi Aramco reported that Abqaiq was producing 2 million b/d, and they expected its entire output capacity to be fully restored by the end of September."
 
+  - id: eia-spare-capacity
+    title: "What drives crude oil prices: Supply OPEC"
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/finance/markets/crudeoil/supply-opec.php
+    accessed: 2026-10-06
+    quotes:
+      - "Spare capacity, as defined by EIA, is the volume of production that can be brought online within 30 days and sustained for at least 90 days."
+      - "OPEC’s spare capacity provides an indicator of the global oil market’s ability to respond to potential crises that reduce oil supplies that could lead to price spikes."
+      - "Ultimately, OPEC spare capacity acts as a buffer, dampening or amplifying price fluctuations based on its level and perceived accessibility."
+  - id: eia-steo-2019-10
+    title: Short-Term Energy Outlook, October 2019 (archived edition)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/outlooks/steo/archives/oct19.pdf
+    accessed: 2026-10-06
+    quotes:
+      - "Because Saudi Arabia holds the majority of OPEC’s spare crude oil production capacity, EIA estimates the outage reduced September spare capacity numbers by 1 million b/d."
+
 nodes:
   - {id: crude_benchmarks, name: Crude oil benchmark prices, kind: price, metrics: [crude_spot_price, crude_monthly_average_price], commodities: [brent, wti, dubai], description: "Brent, WTI and Dubai."}
   - {id: indian_basket, name: Indian crude basket price, kind: price, metrics: [crude_monthly_average_price], commodities: [indian_basket], description: "PPAC's monthly average of Brent Dated and Oman/Dubai, weighted by Indian refiners' imports."}
@@ -302,6 +319,7 @@ nodes:
   - {id: hormuz_bypass, name: Hormuz bypass pipelines, kind: asset, description: "Saudi East-West pipeline to Yanbu on the Red Sea and the UAE's Habshan-Fujairah line."}
   - {id: gulf_oil_exports, name: Persian Gulf oil exports, kind: flow, description: "Crude, condensate and products shipped from Saudi Arabia, Iraq, the UAE, Kuwait, Iran, Qatar and Bahrain."}
   - {id: world_oil_supply, name: World oil supply, kind: flow, description: "Oil reaching the world market; a loss here is what moves the world price."}
+  - {id: opec_spare_capacity, name: OPEC spare production capacity, kind: stock, metrics: [opec_spare_capacity], description: "Production that can come online within 30 days. Almost all of it is in the Gulf, behind Hormuz."}
   - {id: global_oil_inventories, name: Global oil inventories, kind: stock, description: "Commercial and strategic stocks worldwide: the buffer that absorbs part of a supply loss, until it runs low."}
   - {id: gulf_economies, name: Gulf economies (GCC), kind: concept, description: "Incomes and jobs in the Gulf states, which depend on oil export revenue."}
   - {id: india_retail_fuel_gate, name: India retail fuel pricing, kind: gate, country: IN, description: "Public-sector oil marketing companies set petrol and diesel prices; how much of a crude move reaches the pump depends on their decisions and on taxes."}
@@ -490,3 +508,7 @@ edges:
   - {id: transit-to-world-supply, from: oil_in_transit, to: world_oil_supply, type: stores, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 30], strength: moderate, scope: global, confidence: medium,
      methodology: "Oil held longer at sea is oil the market does not have yet: a one-off draw, like a short supply loss.",
      evidence: [eia-red-sea-2024]}
+  - {id: spare-to-world-supply, from: opec_spare_capacity, to: world_oil_supply, type: supplies, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: global, confidence: medium,
+     methodology: "Spare capacity replaces lost supply within 30 days, if it can reach the market: the part behind a closed strait cannot. Amounts are EIA's monthly estimates (STEO).",
+     evidence: [eia-spare-capacity]}
+

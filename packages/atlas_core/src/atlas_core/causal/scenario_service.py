@@ -206,6 +206,39 @@ async def _everywhere(
     )
 
 
+async def _month_brent(db: AsyncSession, month: date) -> float:
+    value = await db.scalar(
+        text(
+            """
+            SELECT avg(o.value) FROM series x
+              JOIN datasets_visible d ON d.id = x.dataset_id
+              JOIN data_sources s ON s.id = d.source_id AND NOT s.is_demo
+              JOIN entity_external_ids k ON k.entity_id = x.entity_id
+                   AND k.scheme = 'atlas_commodity' AND k.value = 'brent'
+              JOIN observations_current o ON o.series_id = x.id
+             WHERE x.metric_id = 'crude_spot_price'
+               AND date_trunc('month', o.period_start) = date_trunc('month', CAST(:m AS date))
+            """
+        ),
+        {"m": month},
+    )
+    if value is None:
+        raise NotFoundError(f"No Brent price is loaded for {month:%B %Y}.")
+    return float(value)
+
+
+async def _latest_spare_month(db: AsyncSession) -> date | None:
+    found: date | None = await db.scalar(
+        text(
+            "SELECT max(o.period_start) FROM series x "
+            "JOIN datasets_visible d ON d.id = x.dataset_id "
+            "JOIN observations_current o ON o.series_id = x.id "
+            "WHERE x.metric_id = 'opec_spare_capacity'"
+        )
+    )
+    return found
+
+
 async def _latest_brent(db: AsyncSession) -> tuple[float, date | None]:
     """The latest real Brent spot price (never DEMO: a scenario must start from real data)."""
     row = (
@@ -238,9 +271,22 @@ async def scenario(
     base_brent_usd: float | None,
     observed_loss_mbd: float | None,
     months: float = 1.0,
+    start_month: date | None = None,
 ) -> ScenarioOut:
+    """`start_month`: start from that month's Brent average and OPEC spare capacity (e.g.
+    February 2026, before the Hormuz closure); otherwise the latest of each, or `base_brent_usd`."""
+    from atlas_core.causal.replays import spare_in  # replays imports this module
+
     edges = await _edges(db)
-    brent, as_of = (base_brent_usd, None) if base_brent_usd else await _latest_brent(db)
+    if start_month is not None:
+        brent, as_of = await _month_brent(db, start_month), start_month
+        spare_month = start_month
+    elif base_brent_usd:
+        brent, as_of, spare_month = base_brent_usd, None, None
+    else:
+        brent, as_of = await _latest_brent(db)
+        spare_month = await _latest_spare_month(db)
+    spare = await spare_in(db, spare_month) if spare_month else (0.0, 0.0)
     try:
         result = run(
             edges,
@@ -250,6 +296,8 @@ async def scenario(
             observed_loss_mbd=observed_loss_mbd,
             months=months,
             transit=await _transit(db),
+            spare_mbd=spare[0],
+            spare_behind_hormuz_mbd=spare[1],
         )
     except ValueError as exc:
         raise InvalidInputError(str(exc)) from exc

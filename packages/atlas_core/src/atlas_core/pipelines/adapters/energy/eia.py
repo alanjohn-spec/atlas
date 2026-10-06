@@ -35,6 +35,8 @@ PAGE = 5000
 class Options(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     max_pages: int = 10
+    # STEO series carry EIA's forecast after the latest history; keep months before this one.
+    history_only: bool = False
 
 
 class EiaSeriesAdapter(HttpAdapter):
@@ -107,6 +109,8 @@ class EiaSeriesAdapter(HttpAdapter):
         if value is None or value == "":
             return
         start = _day(record.data["period"])
+        if self.options.history_only and start >= date.today().replace(day=1):
+            return  # a forecast (or the month in progress), not an observation
         mapping = self.config.mapping(record.data["series"])
         end = start + timedelta(days=6) if self.config.frequency == "weekly" else start
         if self.config.frequency == "weekly":
@@ -123,4 +127,5 @@ class EiaSeriesAdapter(HttpAdapter):
 
 
 def _day(text: str) -> date:
-    return date.fromisoformat(text[:10])
+    """An EIA period as its first day: 2026-09-29 (daily, weekly) or 2026-09 (monthly)."""
+    return date.fromisoformat(text[:10] if len(text) >= 10 else f"{text[:7]}-01")

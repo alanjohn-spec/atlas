@@ -136,7 +136,7 @@ export function ScenarioPanel() {
             closed: c,
             closure: Number(sh),
             months: Number(mo),
-            ...(st === "before" || rep.loss !== null ? { brent: BEFORE_CRISIS } : {}),
+            ...(st === "before" || rep.loss !== null ? { start: "2026-02-01" } : {}),
             ...(rep.loss !== null ? { observed_loss: rep.loss } : {}),
           },
         },

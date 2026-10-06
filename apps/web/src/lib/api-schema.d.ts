@@ -3022,6 +3022,11 @@ export interface components {
                 string,
                 string
             ];
+            /**
+             * Closed
+             * @default []
+             */
+            closed: string[];
             /** Detour Mbd */
             detour_mbd?: number | null;
             /** Evidence */
@@ -3046,6 +3051,13 @@ export interface components {
             name: string;
             /** Reading */
             reading: string;
+            /**
+             * Spare Lost Mbd
+             * @default 0
+             */
+            spare_lost_mbd: number;
+            /** Spare Month */
+            spare_month?: string | null;
         };
         /** ReplayResult */
         ReplayResult: {
@@ -3055,13 +3067,15 @@ export interface components {
             brent_after: number | null;
             /** Brent Before */
             brent_before: number | null;
+            /** Normal Move Pct */
+            normal_move_pct: number | null;
             predicted: components["schemas"]["Range"] | null;
             replay: components["schemas"]["Replay"];
             /**
              * Verdict
              * @enum {string}
              */
-            verdict: "inside" | "above" | "below" | "not replayed" | "no price data";
+            verdict: "inside" | "inside, within normal movement" | "above" | "below" | "not replayed" | "no price data";
         };
         /** Report */
         Report: {
@@ -4653,6 +4667,8 @@ export interface operations {
                 observed_loss?: number | null;
                 /** @description How long the closure lasts */
                 months?: number;
+                /** @description Start from this month's Brent and OPEC spare capacity (YYYY-MM-01) */
+                start?: string | null;
             };
             header?: never;
             path?: never;

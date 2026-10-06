@@ -24,27 +24,35 @@ def edges() -> Edges:
 BY_ID = {r.id: r for r in REPLAYS}
 
 
-def test_abqaiq_lands_at_the_bottom_of_the_range() -> None:
-    # Brent spot 13 Sep 2019 $61.25 -> 16 Sep $68.42 (+11.7%).
-    price, verdict = score(BY_ID["abqaiq-2019"], edges(), 61.25, 68.42, None)
+def test_abqaiq_is_inside_once_spare_capacity_is_counted() -> None:
+    # Brent spot 13 Sep 2019 $61.25 -> 16 Sep $68.42 (+11.7%); OPEC spare Aug 2019 2.16 mb/d.
+    without, _ = score(BY_ID["abqaiq-2019"], edges(), 61.25, 68.42, None)
+    price, verdict = score(BY_ID["abqaiq-2019"], edges(), 61.25, 68.42, None, (2.16, 2.16), 1.0)
     assert verdict == "inside"
     assert price is not None
-    assert price.p10 <= 11.7 < price.p10 + 2  # only just: a short outage is priced less
+    assert without is not None
+    assert price.p50 < without.p50  # spare capacity outside the plants covered part of the loss
+    assert price.p10 < 11.7 - 1  # no longer on the edge
 
 
 def test_the_long_2026_closure_is_inside_but_september_is_above() -> None:
-    _, spring = score(BY_ID["hormuz-2026-marjun"], edges(), 70.9, 102.8, None)
+    gulf = (2.215, 2.195)  # Feb 2026: almost all of OPEC's spare capacity is behind Hormuz
+    _, spring = score(BY_ID["hormuz-2026-marjun"], edges(), 70.9, 102.8, None, gulf, 4.5)
     assert spring == "inside"
-    _, september = score(BY_ID["hormuz-2026-sep"], edges(), 70.9, 114.1, None)
+    _, september = score(BY_ID["hormuz-2026-sep"], edges(), 70.9, 114.1, None, gulf, 4.5)
     assert september == "above"  # inventories had run down
 
 
-def test_the_red_sea_detour_is_overstated() -> None:
-    # Nov 2023 $82.9 -> Dec 2023-Feb 2024 average $80.4: Brent fell as tankers detoured.
-    price, verdict = score(BY_ID["red-sea-2024"], edges(), 82.9, 80.4, 15.3)
-    assert verdict == "below"
+def test_the_red_sea_detour_is_absorbed_by_spare_capacity() -> None:
+    # Nov 2023 $82.9 -> Dec 2023-Feb 2024 average $80.4; OPEC spare Nov 2023 3.2 mb/d.
+    without, plain = score(BY_ID["red-sea-2024"], edges(), 82.9, 80.4, 15.3)
+    assert plain == "below"  # with no buffer the detour model overstates the price
+    assert without is not None
+    assert without.p10 > 0
+    price, verdict = score(BY_ID["red-sea-2024"], edges(), 82.9, 80.4, 15.3, (3.209, 3.149), 8.4)
     assert price is not None
-    assert price.p10 > 0
+    assert price.p90 == 0  # spare capacity outside the Red Sea covers the oil held at sea
+    assert verdict == "inside, within normal movement"
 
 
 def test_a_detour_without_route_data_and_sanctions_are_not_replayed() -> None:

@@ -10,3 +10,5 @@
 - {key: emerging_markets, name: Emerging-market equities}
 - {key: world, name: World equities}
 - {key: european_union, name: European Union}
+- {key: opec, name: OPEC}
+- {key: opec_middle_east, name: "OPEC Middle East (Saudi Arabia, Iraq, Iran, Kuwait, UAE)"}

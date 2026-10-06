@@ -148,6 +148,15 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     spare capacity, soft demand, so the detour model overstates); Russia 2022 not replayed (a risk
     premium, not a physical loss). No EIA article covers the 2021 Suez blockage, so it is left
     out rather than cited weakly. Lessons for the engine: outage length, spare capacity.
+    **Spare capacity added 2026-10-06**: EIA STEO monthly OPEC spare capacity, total and Middle
+    East (history only; forecast months dropped). The engine subtracts the spare that can reach
+    the market (not the part behind a closed Hormuz; EIA: a buffer "based on its level and
+    perceived accessibility"). Replays now: Abqaiq inside (spare less the 1 million b/d the attack
+    took out), Hormuz Mar-Jun and Aug inside, Sep above (depletion still unmodelled: no cited
+    size), Red Sea inside within normal movement (spare covered the detour; Brent's normal move is
+    the median over the prior two years). Scenarios start from a month's Brent and spare: a
+    Malacca closure from Feb 2026 moves Brent 0%, today 2-4%, because today's spare is trapped
+    behind Hormuz.
 18. Event detection: PortWatch transit anomalies, GDELT watches, operator confirmation.
     **Transit check done 2026-10-06**: a chokepoint is flagged when its 7-day tanker traffic is
     below half its normal (median 7-day mean over the prior year, frozen when the drop starts).

@@ -11,6 +11,7 @@ import { useResource } from "@/lib/use-resource";
 const pct = (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
 const VERDICT: Record<string, string> = {
   inside: "Inside the range",
+  "inside, within normal movement": "Inside, within normal movement",
   above: "Above the range",
   below: "Below the range",
   "not replayed": "Not replayed",
@@ -47,7 +48,10 @@ export function ReplayTable() {
                         <span className="block text-xs text-muted">${r.brent_before.toFixed(0)} → ${r.brent_after.toFixed(0)}</span>
                       ) : null}
                     </td>
-                    <td className="num py-2 pr-3 text-text">{r.predicted ? `${pct(r.predicted.p10)} to ${pct(r.predicted.p90)}` : "—"}</td>
+                    <td className="num py-2 pr-3 text-text">
+                      {r.predicted ? `${pct(r.predicted.p10)} to ${pct(r.predicted.p90)}` : "—"}
+                      {r.normal_move_pct !== null ? <span className="block text-xs text-muted">normal move ±{r.normal_move_pct.toFixed(1)}%</span> : null}
+                    </td>
                     <td className="py-2">
                       <span className="font-medium text-text">{VERDICT[r.verdict] ?? r.verdict}</span>
                       <span className="block text-xs text-muted">{r.replay.reading}</span>
@@ -57,7 +61,7 @@ export function ReplayTable() {
               </tbody>
             </table>
             <p className="mt-2 text-xs text-faint">
-              Each replay feeds the engine the observed physical input and compares its range with EIA&apos;s Brent spot price over the event. Misses are kept: they show what the engine does not model.
+              Each replay feeds the engine the observed physical input and OPEC&apos;s spare capacity that month (EIA), and compares its range with EIA&apos;s Brent spot price over the event. Other news moves prices too, so a result just outside the range but within Brent&apos;s normal move over the same horizon (the median in the two years before) is marked as such. Misses are kept: they show what the engine does not model.
             </p>
           </div>
         )}

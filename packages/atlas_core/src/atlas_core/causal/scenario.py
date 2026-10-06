@@ -73,6 +73,11 @@ DEPLETED = (
     "what the loss alone explains (+61% in September against this engine's range). Low "
     "inventories make the same disruption move prices more: expect the price above this range."
 )
+SPARE = (
+    "OPEC spare capacity that can reach the market replaces lost supply within 30 days: "
+    "{spare:.1f} million b/d in the month the scenario starts{trapped}. The world price "
+    "responds to the loss that remains."
+)
 RUBBER = (
     "Dearer oil makes synthetic rubber dearer, so natural rubber gains where the two "
     "substitute (a weak, hypothesised link)."
@@ -182,6 +187,8 @@ def run(
     observed_loss_mbd: float | None = None,
     months: float = 1.0,
     transit: Mapping[str, Transit] | None = None,
+    spare_mbd: float = 0.0,
+    spare_behind_hormuz_mbd: float = 0.0,
     seed: int = 7,
 ) -> ScenarioResult:
     """Propagate closing `closed` chokepoint nodes (hormuz, bab_el_mandeb) by `closure_share`
@@ -290,6 +297,34 @@ def run(
             explanation=physical_note,
         )
     )
+
+    # Spare capacity: what OPEC can add, unless it sits behind the closed strait.
+    trapped = spare_behind_hormuz_mbd if "hormuz" in closed else 0.0
+    accessible = max(spare_mbd - trapped, 0.0)
+    offset = np.minimum(lost, accessible)
+    if spare_mbd > 0:
+        steps.append(
+            Step(
+                stage="physical",
+                place="World",
+                node="opec_spare_capacity",
+                label="Spare capacity used",
+                value=Range.of(offset, "million b/d"),
+                direction="up",
+                edges=["spare-to-world-supply"],
+                evidence=ev("spare-to-world-supply"),
+                explanation=SPARE.format(
+                    spare=spare_mbd,
+                    trapped=(
+                        f", of which {trapped:.1f} is in the Gulf, behind Hormuz, and cannot help"
+                        if trapped
+                        else ""
+                    ),
+                ),
+            )
+        )
+    lost = lost - offset
+    share = lost / world
 
     # Buffers: what the closure draws from stocks over its duration
     stock_share = _draw(rng, edges.get("world-supply-to-inventories", "inventory_share_of_loss"))

@@ -13,6 +13,7 @@ rather than forced through a supply model."""
 from __future__ import annotations
 
 from datetime import date
+from itertools import pairwise
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -35,6 +36,9 @@ class Replay(BaseModel):
     loss_mbd: float | None = None  # supply_loss: observed loss
     detour_mbd: float | None = None  # detour: crude that had to take the longer route
     months: float = 1.0
+    closed: list[str] = []  # chokepoints shut (decides which spare capacity is trapped)
+    spare_month: date | None = None  # EIA's spare capacity in this month is the buffer
+    spare_lost_mbd: float = 0.0  # spare capacity the event itself took out
     input_note: str
     reading: str  # why the result came out as it did
     evidence: list[str]
@@ -49,13 +53,15 @@ REPLAYS = [
         after=(date(2019, 9, 16), date(2019, 9, 16)),
         loss_mbd=5.0,
         months=0.5,
+        spare_month=date(2019, 8, 1),
+        spare_lost_mbd=1.0,
         input_note="Abqaiq processing fell from about 7.0 to 2.0 million b/d for about two weeks.",
         reading=(
-            "Inside, at the very bottom of the range: the outage was known to be short (full "
-            "output by the end of September) and Saudi Arabia supplied customers from storage, "
-            "so traders priced less than a lasting loss. Brent was back near $62 within two weeks."
+            "Inside. Spare capacity outside the attacked plants (OPEC's 2.2 million b/d less the 1 "
+            "million b/d the attack took out) covered part of the loss, and the outage was known "
+            "to be short. Brent was back near $62 within two weeks."
         ),
-        evidence=["eia-abqaiq-2019", "eia-abqaiq-restored-2019"],
+        evidence=["eia-abqaiq-2019", "eia-abqaiq-restored-2019", "eia-steo-2019-10"],
     ),
     Replay(
         id="hormuz-2026-marjun",
@@ -65,8 +71,13 @@ REPLAYS = [
         after=(date(2026, 3, 1), date(2026, 6, 30)),
         loss_mbd=9.435,
         months=4,
+        closed=["hormuz"],
+        spare_month=date(2026, 2, 1),
         input_note="EIA's estimate of shut-in Gulf crude production, March-June average.",
-        reading="Inside: a long, physical loss is what the elasticity model describes.",
+        reading=(
+            "Inside: a long, physical loss is what the elasticity model describes. OPEC's spare "
+            "capacity (2.2 million b/d) was almost all in the Gulf, so it could not help."
+        ),
         evidence=["eia-steo-2026-09"],
     ),
     Replay(
@@ -77,6 +88,8 @@ REPLAYS = [
         after=(date(2026, 8, 1), date(2026, 8, 31)),
         loss_mbd=6.72,
         months=1,
+        closed=["hormuz"],
+        spare_month=date(2026, 2, 1),
         input_note="EIA's estimate of shut-in Gulf crude production in August.",
         reading="Inside, after the June reopening and renewed attacks.",
         evidence=["eia-steo-2026-09"],
@@ -89,11 +102,14 @@ REPLAYS = [
         after=(date(2026, 9, 1), date(2026, 9, 30)),
         loss_mbd=6.23,
         months=1,
+        closed=["hormuz"],
+        spare_month=date(2026, 2, 1),
         input_note="EIA's forecast shut-ins for the third quarter.",
         reading=(
             "Above the range: after seven months world inventories had fallen about 400 million "
             "barrels, and low stocks make the same loss move prices more. The engine warns of "
-            "this but does not raise the range."
+            "this but has no cited size for it, so it does not raise the range. Spare capacity "
+            "does not help here: almost all of it was behind Hormuz."
         ),
         evidence=["eia-steo-2026-09"],
     ),
@@ -105,11 +121,13 @@ REPLAYS = [
         after=(date(2023, 12, 1), date(2024, 2, 29)),
         detour_mbd=3.2,
         months=2,
+        spare_month=date(2023, 11, 1),
         input_note="Flows round the Cape of Good Hope rose 3.2 million b/d (6.0 to 9.2) in 2024.",
         reading=(
-            "Below the range: Brent fell. The diversion built up over weeks, OPEC+ had spare "
-            "capacity and demand was soft, so oil held longer at sea raised freight costs rather "
-            "than the crude price. The engine overstates detours when spare capacity is ample."
+            "Inside once normal movement is allowed for: with 3.2 million b/d of OPEC spare "
+            "capacity able to reach the market, the engine expects no crude price rise from oil "
+            "held longer at sea; Brent drifted down 2.9% on other news. The detour showed up in "
+            "freight costs, which the engine does not price."
         ),
         evidence=["eia-red-sea-2024"],
     ),
@@ -137,7 +155,15 @@ class ReplayResult(BaseModel):
     brent_after: float | None
     actual_pct: float | None
     predicted: Range | None
-    verdict: Literal["inside", "above", "below", "not replayed", "no price data"]
+    normal_move_pct: float | None  # median Brent move over the same horizon, before the event
+    verdict: Literal[
+        "inside",
+        "inside, within normal movement",
+        "above",
+        "below",
+        "not replayed",
+        "no price data",
+    ]
 
 
 async def _brent(db: AsyncSession, window: tuple[date, date]) -> float | None:
@@ -159,8 +185,18 @@ async def _brent(db: AsyncSession, window: tuple[date, date]) -> float | None:
 
 
 def score(
-    r: Replay, edges: Edges, before: float, after: float, detour_days: float | None
+    r: Replay,
+    edges: Edges,
+    before: float,
+    after: float,
+    detour_days: float | None,
+    spare: tuple[float, float] = (0.0, 0.0),
+    normal: float = 0.0,
 ) -> tuple[Range | None, str]:
+    """`spare`: (OPEC spare capacity, the part in the Middle East) in the event's month."""
+    total, gulf = spare
+    spare_mbd = max(total - r.spare_lost_mbd, 0.0)
+    behind_hormuz = max(gulf - r.spare_lost_mbd, 0.0)
     if r.kind == "out_of_scope":
         return None, "not replayed"
     if r.kind == "detour":
@@ -176,20 +212,86 @@ def score(
             )
         }
         res = run(
-            edges, closed=["bab_el_mandeb"], base_brent_usd=before, months=r.months, transit=transit
+            edges,
+            closed=["bab_el_mandeb"],
+            base_brent_usd=before,
+            months=r.months,
+            transit=transit,
+            spare_mbd=spare_mbd,
+            spare_behind_hormuz_mbd=behind_hormuz,
         )
     else:
         res = run(
-            edges, closed=[], base_brent_usd=before, observed_loss_mbd=r.loss_mbd, months=r.months
+            edges,
+            closed=r.closed,
+            base_brent_usd=before,
+            observed_loss_mbd=r.loss_mbd,
+            months=r.months,
+            spare_mbd=spare_mbd,
+            spare_behind_hormuz_mbd=behind_hormuz,
         )
     price = res.step("crude_benchmarks").value
     if price is None:
         return None, "not replayed"
     actual = (after / before - 1) * 100
-    verdict = (
-        "inside" if price.p10 <= actual <= price.p90 else "above" if actual > price.p90 else "below"
-    )
-    return price, verdict
+    return price, verdict_for(actual, price, normal)
+
+
+def verdict_for(actual: float, price: Range, normal: float) -> str:
+    """Inside the range; or inside once normal market movement is allowed for (other news moves
+    the price too); otherwise above or below."""
+    if price.p10 <= actual <= price.p90:
+        return "inside"
+    if price.p10 - normal <= actual <= price.p90 + normal:
+        return "inside, within normal movement"
+    return "above" if actual > price.p90 else "below"
+
+
+async def spare_in(db: AsyncSession, month: date) -> tuple[float, float]:
+    """(OPEC spare capacity, Middle East part) in a month, from EIA STEO history."""
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT x.source_key, o.value FROM series x
+                  JOIN datasets_visible d ON d.id = x.dataset_id
+                  JOIN observations_current o ON o.series_id = x.id
+                 WHERE x.metric_id = 'opec_spare_capacity' AND o.period_start = :m
+                   AND x.source_key IN ('STEO.COPS_OPEC.M', 'STEO.COPS_OPEC_R05.M')
+                """
+            ),
+            {"m": month},
+        )
+    ).all()
+    found = {r.source_key: float(r.value) for r in rows}
+    return found.get("STEO.COPS_OPEC.M", 0.0), found.get("STEO.COPS_OPEC_R05.M", 0.0)
+
+
+async def normal_move(db: AsyncSession, r: Replay) -> float | None:
+    """Median absolute Brent move over the event's horizon in the two years before it: daily
+    changes for a one-day event, month-on-month changes of monthly averages otherwise."""
+    daily = (r.after[1] - r.after[0]).days < 7
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT date_trunc(:grain, o.period_start)::date AS p, avg(o.value) AS v
+                  FROM series x JOIN datasets_visible d ON d.id = x.dataset_id
+                  JOIN data_sources s ON s.id = d.source_id AND NOT s.is_demo
+                  JOIN entity_external_ids k ON k.entity_id = x.entity_id
+                       AND k.scheme = 'atlas_commodity' AND k.value = 'brent'
+                  JOIN observations_current o ON o.series_id = x.id
+                 WHERE x.metric_id = 'crude_spot_price'
+                   AND o.period_start >= CAST(:start AS date) - 730 AND o.period_start < :start
+                 GROUP BY 1 ORDER BY 1
+                """
+            ),
+            {"grain": "day" if daily else "month", "start": r.before[0]},
+        )
+    ).all()
+    values = [float(x.v) for x in rows]
+    moves = sorted(abs(b / a - 1) * 100 for a, b in pairwise(values) if a)
+    return round(moves[len(moves) // 2], 1) if moves else None
 
 
 async def replays(db: AsyncSession) -> list[ReplayResult]:
@@ -207,11 +309,14 @@ async def replays(db: AsyncSession) -> list[ReplayResult]:
                     brent_after=after,
                     actual_pct=None,
                     predicted=None,
+                    normal_move_pct=None,
                     verdict="no price data",
                 )
             )
             continue
-        predicted, verdict = score(r, edges, before, after, detour_days)
+        spare = await spare_in(db, r.spare_month) if r.spare_month else (0.0, 0.0)
+        normal = await normal_move(db, r)
+        predicted, verdict = score(r, edges, before, after, detour_days, spare, normal or 0.0)
         out.append(
             ReplayResult(
                 replay=r,
@@ -219,6 +324,7 @@ async def replays(db: AsyncSession) -> list[ReplayResult]:
                 brent_after=round(after, 2),
                 actual_pct=round((after / before - 1) * 100, 1),
                 predicted=predicted,
+                normal_move_pct=normal,
                 verdict=verdict,
             )
         )

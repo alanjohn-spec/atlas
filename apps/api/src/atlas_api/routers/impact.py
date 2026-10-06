@@ -7,6 +7,7 @@ verified."""
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -66,6 +67,10 @@ async def impact_scenario(
         float | None, Query(ge=0, le=50, description="Replay: the loss that happened, million b/d")
     ] = None,
     months: Annotated[float, Query(gt=0, le=24, description="How long the closure lasts")] = 1.0,
+    start: Annotated[
+        date | None,
+        Query(description="Start from this month's Brent and OPEC spare capacity (YYYY-MM-01)"),
+    ] = None,
 ) -> scenario_service.ScenarioOut:
     """A chokepoint closure propagated through the curated, cited edges: oil lost, the world
     price, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile
@@ -77,6 +82,7 @@ async def impact_scenario(
         base_brent_usd=brent,
         observed_loss_mbd=observed_loss,
         months=months,
+        start_month=start,
     )
 
 

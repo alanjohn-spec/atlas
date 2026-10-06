@@ -937,3 +937,17 @@
   good_direction: neutral
   importance: 3
   commodity: natural_gas_europe
+- id: opec_spare_capacity
+  name: OPEC spare crude production capacity
+  description: Crude oil production that could be brought online within 30 days and sustained for at least 90 days.
+  domain: energy
+  kind: stock
+  unit: Mbbl_d
+  frequency: monthly
+  aggregation: mean
+  geography_level: global
+  methodology: "EIA Short-Term Energy Outlook estimate (history only; ATLAS drops EIA's forecast months). EIA counts capacity that cannot reach the market, such as production shut in behind a closed strait, as unavailable."
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
+
