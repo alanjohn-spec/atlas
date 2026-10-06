@@ -6,7 +6,7 @@ PY      := .venv/bin
 OWNER   := postgresql+psycopg://atlas_owner:atlas_owner_local@localhost:5434/atlas
 export ATLAS_MIGRATION_DATABASE_URL ?= $(OWNER)
 
-.PHONY: setup db migrate seed seed-demo api web dev test test-unit lint typecheck check api-client restore-test
+.PHONY: setup db migrate seed seed-demo api worker web dev test test-unit lint typecheck check api-client restore-test
 
 setup:            ## Create the Python venv and install web dependencies
 	python3.11 -m venv .venv
@@ -32,6 +32,9 @@ seed-demo: seed   ## Plus the labelled DEMO facilities (runs fully offline after
 
 api: migrate      ## Run the API on :8100
 	$(PY)/uvicorn --factory atlas_api.main:app --port 8100
+
+worker: migrate   ## Scheduled pipelines, alerts, news watches and publishing (Ctrl-C stops it)
+	$(PY)/atlas worker
 
 web:              ## Run the web app on :3100
 	cd apps/web && npm run dev

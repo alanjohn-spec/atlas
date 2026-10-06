@@ -24,7 +24,10 @@ You need Docker, Python 3.11 and Node 20.9 or newer.
 4. `make api` serves the API on `http://localhost:8100`.
 5. `make web`, in a second terminal, serves the app on
    `http://localhost:3100`. The app proxies `/api/*` to the API.
-6. Open `http://localhost:3100`. With `ATLAS_DEV_LOGIN=true` (local only),
+6. `make worker`, in a third terminal, runs the schedule: dataset syncs, watchlist alerts, the
+   weekly evidence check, monthly route exposure, PortWatch events, the daily GDELT news
+   count, and publishing news spikes the operator confirmed (checked every minute).
+7. Open `http://localhost:3100`. With `ATLAS_DEV_LOGIN=true` (local only),
    sign in with any allowlisted email. Until Google sign-in is configured,
    that is how you get in.
 
