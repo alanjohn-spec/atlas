@@ -38,6 +38,12 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    tankers from other cargo ships, so PortWatch stays the tanker measure; the traffic-drop check
    runs on both. aisstream.io (shore receivers only) was tested first and sees nothing in the
    Gulf, the Red Sea, Suez, India or the Black Sea, so it is not used.
+   Checked on the 2026 closure: GFW ships near Hormuz fell from about 100 a day (2025) to 36 in
+   March, 62 in April (ships waiting at anchor count as present) and about 45 since. The drop
+   check flags it from 6 March on GFW data and 4 March on PortWatch's; in real time they arrive
+   about together (PortWatch publishes weekly, GFW about four days behind), so GFW adds
+   coverage and ship identity, not an earlier warning here. Presence never falls as far as
+   transits, so today GFW sits at the 50% line and does not flag; the threshold was not moved.
 2. PortWatch **disruptions** database as dated events on the map. **Done 2026-10-06**: 132
    PortWatch events (storms, earthquakes, HORMUZ-26, RED SEA TENSIONS) linked to their ports and
    chokepoints; `atlas events sync`, run by the worker after PortWatch's Tuesday update. Events
