@@ -15,7 +15,7 @@ atlas seed causal        the curated causal rule set (data/causal/rules.yaml)
 atlas seed demo          the labelled DEMO facilities (data/demo/facilities.yaml)
 atlas seed all           all of them, in order
 atlas causal verify      check every evidence quote is still at its URL (network)
-atlas events sync        PortWatch disruptions and ATLAS's chokepoint transit-drop check
+atlas events sync        PortWatch disruptions and ATLAS's chokepoint traffic-drop checks
   atlas news sync          GDELT news watches: count new days, flag spikes, publish confirmed
   atlas news publish       publish confirmed news spikes as events (the worker does it too)
 atlas routes exposure    each importer's crude by the chokepoints it passes (Comtrade + router)
@@ -248,7 +248,7 @@ async def _alerts(settings: Settings) -> watchlists.EvaluationReport:
 
 
 EVIDENCE_SCHEDULE = "0 4 * * 1"  # weekly: are the cited quotes still at their URLs?
-EVENTS_SCHEDULE = "30 17 * * 2,3"  # after PortWatch's Tuesday update (and its catch-up)
+EVENTS_SCHEDULE = "30 7,17 * * *"  # after the daily GFW sync (06:40), and PortWatch on Tuesdays
 NEWS_SCHEDULE = "20 1 * * *"  # daily, once GDELT has the whole UTC day before
 EXPOSURE_SCHEDULE = "0 9 11 * *"  # monthly, the day after the Comtrade sync
 
@@ -265,7 +265,7 @@ async def _exposure(settings: Settings) -> dict[str, int]:
 
 
 async def _events(settings: Settings) -> dict[str, int]:
-    """PortWatch's disruptions, then ATLAS's transit-drop check on the loaded transit series."""
+    """PortWatch's disruptions, then ATLAS's traffic-drop checks (PortWatch tankers, GFW ships)."""
     if not settings.worker_database_url:
         raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
     async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}) as client:
@@ -273,7 +273,11 @@ async def _events(settings: Settings) -> dict[str, int]:
     database = Database(settings.worker_database_url)
     try:
         async with database.sessions() as db, db.begin():
-            drops = await disruptions.detect_transit_drops(db)
+            drops = [
+                d
+                for check in disruptions.CHECKS
+                for d in await disruptions.detect_transit_drops(db, check=check)
+            ]
             stored = await disruptions.store(db, found + drops)
     finally:
         await database.dispose()

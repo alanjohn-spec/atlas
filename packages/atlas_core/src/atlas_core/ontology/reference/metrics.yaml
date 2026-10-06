@@ -769,6 +769,30 @@
   methodology: "IMF PortWatch count of AIS transits across the chokepoint's boundary, all commercial vessel types."
   good_direction: neutral
   importance: 3
+- id: chokepoint_vessels_present
+  name: Commercial ships near a chokepoint
+  description: Distinct cargo ships and tankers (Global Fishing Watch does not separate the two) seen by satellite or shore AIS in a box around the chokepoint during the day.
+  domain: shipping
+  kind: activity
+  unit: vessels
+  frequency: daily
+  aggregation: sum
+  geography_level: chokepoint
+  methodology: "Global Fishing Watch AIS presence (public-global-presence), vessel type cargo, grouped by vessel and counted per day inside the box in the dataset config. Presence, not transits: a ship waiting at anchor counts every day it is there. About four days behind."
+  good_direction: neutral
+  importance: 3
+- id: chokepoint_vessel_hours
+  name: Commercial ship hours near a chokepoint
+  description: Hours spent by cargo ships and tankers in the box around the chokepoint during the day, summed over ships.
+  domain: shipping
+  kind: activity
+  unit: vessel_hours
+  frequency: daily
+  aggregation: sum
+  geography_level: chokepoint
+  methodology: "Global Fishing Watch AIS presence hours, vessel type cargo, inside the box in the dataset config. Hours rising while ships fall means ships waiting rather than passing."
+  good_direction: neutral
+  importance: 2
 - id: crude_futures_price
   name: Crude oil futures price
   description: "Front-month crude oil futures price (WTI on NYMEX, Brent on ICE)."

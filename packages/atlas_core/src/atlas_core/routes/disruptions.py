@@ -7,9 +7,11 @@ Two kinds, both stored as events under the IMF PortWatch source (operator-only f
 
 - PortWatch's own disruptions database: storms, earthquakes and other hazards matched to the
   ports and chokepoints they hit (from GDACS), plus geopolitical events such as HORMUZ-26.
-- ATLAS's transit check: a chokepoint whose tanker traffic over the last 7 days is below half of
-  its median 7-day traffic over the year before. Computed from the PortWatch series already
-  loaded, so it is deterministic and explainable: the event says the two numbers it compared.
+- ATLAS's traffic checks: a chokepoint whose traffic over the last 7 days is below half of its
+  median 7-day traffic over the year before. Run on PortWatch's tanker transits (weekly) and on
+  Global Fishing Watch's ships present (cargo and tankers together, about four days behind, so
+  it usually speaks first). Computed from the series already loaded, so it is deterministic and
+  explainable: the event says the two numbers it compared and which source it read.
 
 An event is upserted by (source, natural key), so re-running refreshes it rather than adding
 duplicates; a transit drop keeps the day it started for as long as traffic stays low."""
@@ -49,6 +51,8 @@ BASELINE_DAYS = 365
 
 class Disruption(BaseModel):
     model_config = ConfigDict(frozen=True)
+    source_id: str = CHOKEPOINT_SOURCE
+    url: str = "https://portwatch.imf.org/"
     key: str
     event_type: str
     title: str
@@ -157,7 +161,47 @@ def transit_drop(
     return first + timedelta(days=spell[0]), float(means[-1]), spell[1]
 
 
-async def detect_transit_drops(db: AsyncSession, *, as_of: date | None = None) -> list[Disruption]:
+class DropCheck(BaseModel):
+    """One traffic series the drop check runs on."""
+
+    model_config = ConfigDict(frozen=True)
+    dataset: str
+    metric: str
+    source_id: str
+    url: str
+    key_prefix: str
+    what: str  # "Tanker traffic" / "Ships present"
+    unit: str  # per day: "tankers" / "ships"
+    reader: str  # how the event names its source
+
+
+CHECKS = (
+    DropCheck(
+        dataset="portwatch_chokepoints",
+        metric="chokepoint_tanker_transits",
+        source_id=CHOKEPOINT_SOURCE,
+        url="https://portwatch.imf.org/",
+        key_prefix="atlas-transit-drop",
+        what="Tanker traffic through",
+        unit="tankers",
+        reader="IMF PortWatch transit counts",
+    ),
+    DropCheck(
+        dataset="gfw_chokepoint_presence",
+        metric="chokepoint_vessels_present",
+        source_id="global_fishing_watch",
+        url="https://globalfishingwatch.org/map",
+        key_prefix="atlas-gfw-drop",
+        what="Cargo ships and tankers near",
+        unit="ships",
+        reader="Global Fishing Watch AIS presence (cargo ships and tankers together)",
+    ),
+)
+
+
+async def detect_transit_drops(
+    db: AsyncSession, *, as_of: date | None = None, check: DropCheck = CHECKS[0]
+) -> list[Disruption]:
     rows = (
         await db.execute(
             text(
@@ -165,11 +209,11 @@ async def detect_transit_drops(db: AsyncSession, *, as_of: date | None = None) -
                 SELECT x.source_key, e.name, o.period_start, o.value
                   FROM series x JOIN entities e ON e.id = x.entity_id
                   JOIN observations_current o ON o.series_id = x.id
-                 WHERE x.dataset_id = 'portwatch_chokepoints'
-                   AND x.metric_id = 'chokepoint_tanker_transits' AND o.value IS NOT NULL
+                 WHERE x.dataset_id = :d AND x.metric_id = :m AND o.value IS NOT NULL
                  ORDER BY x.source_key, o.period_start
                 """
-            )
+            ),
+            {"d": check.dataset, "m": check.metric},
         )
     ).all()
     series: dict[str, tuple[str, list[tuple[date, float]]]] = {}
@@ -186,13 +230,15 @@ async def detect_transit_drops(db: AsyncSession, *, as_of: date | None = None) -
         start, recent, normal = found
         out.append(
             Disruption(
-                key=f"atlas-transit-drop:{portid}:{start.isoformat()}",
+                source_id=check.source_id,
+                url=check.url,
+                key=f"{check.key_prefix}:{portid}:{start.isoformat()}",
                 event_type="chokepoint_disruption",
-                title=f"Tanker traffic through {name} at {recent / normal:.0%} of normal",
+                title=f"{check.what} {name} at {recent / normal:.0%} of normal",
                 summary=(
-                    f"Tankers through {name}: {recent:.1f} a day over the 7 days to {last}, "
-                    f"against a normal {normal:.1f} a day (median 7-day mean over the year "
-                    f"before {start}). Detected by ATLAS from IMF PortWatch transit counts."
+                    f"{check.what} {name}: {recent:.1f} {check.unit} a day over the 7 days to "
+                    f"{last}, against a normal {normal:.1f} a day (median 7-day mean over the year "
+                    f"before {start}). Detected by ATLAS from {check.reader}."
                 ),
                 starts_on=start,
                 ends_on=None,
@@ -223,8 +269,7 @@ async def store(db: AsyncSession, events: list[Disruption]) -> dict[str, int]:
                 """
                 INSERT INTO events (event_type, title, summary, starts_on, ends_on, entity_ids,
                   source_id, url, confidence, natural_key)
-                VALUES (:t, :title, :summary, :a, :b, CAST(:ids AS uuid[]), :src,
-                  'https://portwatch.imf.org/', :c, :k)
+                VALUES (:t, :title, :summary, :a, :b, CAST(:ids AS uuid[]), :src, :url, :c, :k)
                 ON CONFLICT (source_id, natural_key) DO UPDATE SET
                   event_type = EXCLUDED.event_type, title = EXCLUDED.title,
                   summary = EXCLUDED.summary, starts_on = EXCLUDED.starts_on,
@@ -239,7 +284,8 @@ async def store(db: AsyncSession, events: list[Disruption]) -> dict[str, int]:
                 "a": ev.starts_on,
                 "b": ev.ends_on,
                 "ids": [str(i) for i in ids],
-                "src": CHOKEPOINT_SOURCE,
+                "src": ev.source_id,
+                "url": ev.url,
                 "c": ev.confidence,
                 "k": ev.key,
             },

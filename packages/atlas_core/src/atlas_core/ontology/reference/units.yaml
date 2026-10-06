@@ -48,6 +48,7 @@ units:
   - {id: index, name: index points, dimension: index, symbol: pts}
   - {id: persons, name: people, dimension: count, symbol: people}
   - {id: vessels, name: vessels, dimension: vessel_count, symbol: vessels}
+  - {id: vessel_hours, name: vessel hours, dimension: vessel_time, symbol: vessel h}
 
 conversions:
   - {from: kbbl, to: bbl, factor: 1000, citation: "SI prefix (definition)"}

@@ -32,6 +32,12 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    daily transits and tanker capacity per chokepoint from 2019. **Done 2026-10-05**: 28 chokepoints
    on the Explore map (operator-only), 84 daily series, 237,468 values; Hormuz verified against
    PortWatch (closure from 1 March 2026).
+   **Ships near chokepoints added 2026-10-06** (Global Fishing Watch, owner's free
+   non-commercial token): daily distinct cargo ships and tankers and their hours in a box at 7
+   oil chokepoints from 2024, about four days behind (PortWatch is weekly). GFW does not separate
+   tankers from other cargo ships, so PortWatch stays the tanker measure; the traffic-drop check
+   runs on both. aisstream.io (shore receivers only) was tested first and sees nothing in the
+   Gulf, the Red Sea, Suez, India or the Black Sea, so it is not used.
 2. PortWatch **disruptions** database as dated events on the map. **Done 2026-10-06**: 132
    PortWatch events (storms, earthquakes, HORMUZ-26, RED SEA TENSIONS) linked to their ports and
    chokepoints; `atlas events sync`, run by the worker after PortWatch's Tuesday update. Events

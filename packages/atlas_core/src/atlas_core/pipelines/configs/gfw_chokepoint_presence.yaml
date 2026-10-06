@@ -1,0 +1,43 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Global Fishing Watch AIS presence near seven oil chokepoints, 2024 onwards, for the owner's
+# personal use (licence gfw-non-commercial). Two series per chokepoint: distinct cargo ships and
+# tankers in the box each day (GFW does not separate the two), and their hours there. Boxes are
+# [lon_min, lat_min, lon_max, lat_max] around the PortWatch chokepoint positions, drawn tight on
+# the passage so a nearby port's traffic stays out where it can.
+id: gfw_chokepoint_presence
+name: Ships near chokepoints (Global Fishing Watch, personal use)
+adapter: atlas_core.pipelines.adapters.shipping.gfw_presence:GfwPresenceAdapter
+source: global_fishing_watch
+licence: gfw-non-commercial
+country: null
+cadence: daily
+frequency: daily
+schedule: "40 6 * * *"
+freshness: {expected_every_days: 1, late_after_days: 7, stale_after_days: 14}
+options:
+  boxes:
+    chokepoint1: [32.20, 29.85, 32.65, 31.35]    # Suez Canal
+    chokepoint2: [-79.95, 8.85, -79.50, 9.40]    # Panama Canal
+    chokepoint3: [28.95, 40.98, 29.20, 41.25]    # Bosporus
+    chokepoint4: [42.80, 12.20, 43.90, 13.20]    # Bab el-Mandeb
+    chokepoint5: [101.50, 1.80, 103.00, 3.20]    # Malacca Strait (north of Singapore)
+    chokepoint6: [55.80, 25.60, 57.20, 27.00]    # Strait of Hormuz
+    chokepoint7: [18.00, -35.80, 21.50, -33.90]  # Cape of Good Hope
+series:
+  - {source_key: "chokepoint1.vessels", metric: chokepoint_vessels_present, name: "Suez Canal: ships present (GFW)", entity: {scheme: portwatch, value: "chokepoint1"}, original_unit: vessels}
+  - {source_key: "chokepoint1.vessel_hours", metric: chokepoint_vessel_hours, name: "Suez Canal: ship hours (GFW)", entity: {scheme: portwatch, value: "chokepoint1"}, original_unit: vessel_hours}
+  - {source_key: "chokepoint2.vessels", metric: chokepoint_vessels_present, name: "Panama Canal: ships present (GFW)", entity: {scheme: portwatch, value: "chokepoint2"}, original_unit: vessels}
+  - {source_key: "chokepoint2.vessel_hours", metric: chokepoint_vessel_hours, name: "Panama Canal: ship hours (GFW)", entity: {scheme: portwatch, value: "chokepoint2"}, original_unit: vessel_hours}
+  - {source_key: "chokepoint3.vessels", metric: chokepoint_vessels_present, name: "Bosporus Strait: ships present (GFW)", entity: {scheme: portwatch, value: "chokepoint3"}, original_unit: vessels}
+  - {source_key: "chokepoint3.vessel_hours", metric: chokepoint_vessel_hours, name: "Bosporus Strait: ship hours (GFW)", entity: {scheme: portwatch, value: "chokepoint3"}, original_unit: vessel_hours}
+  - {source_key: "chokepoint4.vessels", metric: chokepoint_vessels_present, name: "Bab el-Mandeb Strait: ships present (GFW)", entity: {scheme: portwatch, value: "chokepoint4"}, original_unit: vessels}
+  - {source_key: "chokepoint4.vessel_hours", metric: chokepoint_vessel_hours, name: "Bab el-Mandeb Strait: ship hours (GFW)", entity: {scheme: portwatch, value: "chokepoint4"}, original_unit: vessel_hours}
+  - {source_key: "chokepoint5.vessels", metric: chokepoint_vessels_present, name: "Malacca Strait: ships present (GFW)", entity: {scheme: portwatch, value: "chokepoint5"}, original_unit: vessels}
+  - {source_key: "chokepoint5.vessel_hours", metric: chokepoint_vessel_hours, name: "Malacca Strait: ship hours (GFW)", entity: {scheme: portwatch, value: "chokepoint5"}, original_unit: vessel_hours}
+  - {source_key: "chokepoint6.vessels", metric: chokepoint_vessels_present, name: "Strait of Hormuz: ships present (GFW)", entity: {scheme: portwatch, value: "chokepoint6"}, original_unit: vessels}
+  - {source_key: "chokepoint6.vessel_hours", metric: chokepoint_vessel_hours, name: "Strait of Hormuz: ship hours (GFW)", entity: {scheme: portwatch, value: "chokepoint6"}, original_unit: vessel_hours}
+  - {source_key: "chokepoint7.vessels", metric: chokepoint_vessels_present, name: "Cape of Good Hope: ships present (GFW)", entity: {scheme: portwatch, value: "chokepoint7"}, original_unit: vessels}
+  - {source_key: "chokepoint7.vessel_hours", metric: chokepoint_vessel_hours, name: "Cape of Good Hope: ship hours (GFW)", entity: {scheme: portwatch, value: "chokepoint7"}, original_unit: vessel_hours}
+quality: {min_value: 0, max_null_rate: 0.2, spike_sigma: 15}

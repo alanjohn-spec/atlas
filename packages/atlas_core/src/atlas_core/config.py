@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     comtrade_api_key_secondary: SecretStr = SecretStr("")  # the spare, for rotating the primary
     gie_api_key: SecretStr = SecretStr("")  # GIE AGSI+/ALSI, sent as the x-key header
     aisstream_api_key: SecretStr = SecretStr("")  # aisstream.io live AIS (WebSocket)
+    gfw_api_key: SecretStr = SecretStr("")  # Global Fishing Watch (non-commercial; operator-only)
     # DEMO data in customer views. Unset: shown in local development only (docs/QUESTIONS.md Q4).
     show_demo: bool | None = None
     # Ask: "offline" (deterministic, no network) until the product owner approves a model key.

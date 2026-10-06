@@ -67,6 +67,17 @@ class SourceHttp:
         """A form POST, for sources whose public tables are only served that way (PPAC)."""
         return await self._request("POST", url, data=data)
 
+    async def post_json(
+        self,
+        url: str,
+        *,
+        body: object,
+        params: Params | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> httpx.Response:
+        """A JSON POST with query parameters (Global Fishing Watch reports take a region)."""
+        return await self._request("POST", url, params=params, json=body, headers=headers)
+
     async def _request(
         self,
         method: str,
@@ -74,6 +85,7 @@ class SourceHttp:
         *,
         params: Params | None = None,
         data: dict[str, str] | None = None,
+        json: object = None,
         headers: dict[str, str] | None = None,
     ) -> httpx.Response:
         host = urlsplit(url).netloc
@@ -93,6 +105,7 @@ class SourceHttp:
                     url,
                     params=params,
                     data=data,
+                    json=json,
                     headers=headers,
                     timeout=self.timeout,
                     follow_redirects=True,

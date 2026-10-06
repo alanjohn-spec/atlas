@@ -761,3 +761,54 @@ async def test_gie_storage_sends_the_key_as_a_header_and_reads_each_field() -> N
     assert full_pct[date(2026, 10, 4)] == pytest.approx(59.04)  # Germany, 4 Oct 2026
     twh = [r for r in rows if r.source_series_key == "DE.gasInStorage"]
     assert twh[0].original_unit == "twh"
+
+
+async def test_gfw_counts_distinct_ships_a_day_and_never_invents_later_zeros() -> None:
+    from atlas_core.pipelines.adapters.shipping.gfw_presence import GfwPresenceAdapter
+
+    full = load_config(CONFIG_DIR / "gfw_chokepoint_presence.yaml")
+    cfg = full.model_copy(
+        update={
+            "series": [s for s in full.series if s.source_key.startswith("chokepoint6.")],
+            "options": {"boxes": {"chokepoint6": full.options["boxes"]["chokepoint6"]}},
+        }
+    )
+    rows = [
+        # Two ships on 1 Sep (one seen in two cells), none on 2 Sep, one on 3 Sep; GFW has
+        # nothing after 3 Sep yet.
+        {"date": "2026-09-01", "vesselId": "a", "hours": 5.0},
+        {"date": "2026-09-01", "vesselId": "a", "hours": 2.0},
+        {"date": "2026-09-01", "vesselId": "b", "hours": 1.5},
+        {"date": "2026-09-03", "vesselId": "b", "hours": 24.0},
+    ]
+    body = json.dumps({"entries": [{"public-global-presence:v4.0": rows}]}).encode()
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, content=body)
+
+    adapter = GfwPresenceAdapter(cfg, {"gfw_api_key": "SECRET-TOKEN"}, http(handler))
+    payloads = [
+        p
+        async for p in adapter.extract(Window(start=None, end=date(2026, 9, 30)))
+        if p.label.endswith("2026-09-30")
+    ]
+    assert seen[0].headers["Authorization"] == "Bearer SECRET-TOKEN"
+    assert "SECRET-TOKEN" not in str(seen[0].url)
+    assert seen[0].url.params["filters[0]"] == "vessel_type in ('cargo')"
+    assert json.loads(seen[0].content)["geojson"]["type"] == "Polygon"
+    out = [r for p in payloads for rec in adapter.parse(p) for r in adapter.to_canonical(rec)]
+    ships = {r.period_start: r.value for r in out if r.source_series_key == "chokepoint6.vessels"}
+    assert ships == {date(2026, 9, 1): 2, date(2026, 9, 2): 0, date(2026, 9, 3): 1}
+    hours = {r.period_start: r.value for r in out if r.source_series_key.endswith("vessel_hours")}
+    assert hours[date(2026, 9, 1)] == 8.5
+
+
+async def test_gfw_refuses_to_run_without_a_token() -> None:
+    from atlas_core.pipelines.adapters.shipping.gfw_presence import GfwPresenceAdapter
+
+    cfg = load_config(CONFIG_DIR / "gfw_chokepoint_presence.yaml")
+    adapter = GfwPresenceAdapter(cfg, {}, http(lambda r: httpx.Response(200)))
+    with pytest.raises(ValueError, match="ATLAS_GFW_API_KEY"):
+        _ = [p async for p in adapter.extract(Window(start=None, end=date(2026, 9, 30)))]
