@@ -1672,6 +1672,41 @@ export interface components {
             /** Parent Key */
             parent_key: string | null;
         };
+        /** CompaniesView */
+        CompaniesView: {
+            /** Companies */
+            companies: components["schemas"]["CompanyHit"][];
+            /** Crude Share */
+            crude_share: {
+                [key: string]: number[];
+            };
+            /** Note */
+            note: string;
+        };
+        /** CompanyHit */
+        CompanyHit: {
+            /** Extra Share Of Revenue */
+            extra_share_of_revenue: number[] | null;
+            /** Extra Usd M Month */
+            extra_usd_m_month: number[] | null;
+            /** Fuel */
+            fuel: string;
+            /** Fuel Cost Usd M */
+            fuel_cost_usd_m: number;
+            /** Fuel Share Of Revenue */
+            fuel_share_of_revenue: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            /** Year */
+            year: number;
+        };
         /** ComparePoint */
         ComparePoint: {
             /** Index */
@@ -3459,6 +3494,7 @@ export interface components {
         ScenarioOut: {
             /** Base Brent Date */
             base_brent_date: string | null;
+            companies?: components["schemas"]["CompaniesView"] | null;
             everywhere?: components["schemas"]["Everywhere"] | null;
             /** Evidence */
             evidence: components["schemas"]["EvidenceRef"][];

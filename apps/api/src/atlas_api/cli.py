@@ -10,7 +10,7 @@ atlas seed chokepoints   IMF PortWatch maritime chokepoints (data/routes/chokepo
 atlas seed ports         IMF PortWatch oil and gas ports (data/routes/ports.yaml)
 atlas seed pipelines     GEM oil and NGL pipelines (.data/gem/*.geojson, downloaded by the owner)
 atlas seed owners        GEM owners of the loaded pipelines (.data/gem ownership workbook)
-atlas seed companies     listed companies on the causation paths (data/companies/companies.yaml)
+atlas seed companies     listed companies on the causation paths (data/companies/*.yaml)
 atlas seed causal        the curated causal rule set (data/causal/rules.yaml)
 atlas seed demo          the labelled DEMO facilities (data/demo/facilities.yaml)
 atlas seed all           all of them, in order
@@ -75,6 +75,9 @@ CHOKEPOINTS_FILE = REPO / "data" / "routes" / "chokepoints.yaml"
 PORTS_FILE = REPO / "data" / "routes" / "ports.yaml"
 GEM_DIR = REPO / ".data" / "gem"
 COMPANIES_FILE = REPO / "data" / "companies" / "companies.yaml"
+FUEL_USERS_FILE = (
+    REPO / "data" / "companies" / "fuel_users.yaml"
+)  # scripts/generate_sec_fuel_users.py
 
 
 async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
@@ -123,6 +126,9 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     results[step] = await load_ports(db, read_ports(PORTS_FILE))
                 elif step == "companies":
                     results[step] = await load_companies(db, read_companies(COMPANIES_FILE))
+                    results["fuel_users"] = await load_companies(
+                        db, read_companies(FUEL_USERS_FILE)
+                    )
                 elif step == "causal":
                     results[step] = await causal.seed(db, load_rules())
                 else:

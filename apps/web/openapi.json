@@ -974,6 +974,119 @@
         "title": "CommodityOut",
         "type": "object"
       },
+      "CompaniesView": {
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyHit"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "crude_share": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Crude Share",
+            "type": "object"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companies",
+          "crude_share",
+          "note"
+        ],
+        "title": "CompaniesView",
+        "type": "object"
+      },
+      "CompanyHit": {
+        "properties": {
+          "extra_share_of_revenue": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra Share Of Revenue"
+          },
+          "extra_usd_m_month": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra Usd M Month"
+          },
+          "fuel": {
+            "title": "Fuel",
+            "type": "string"
+          },
+          "fuel_cost_usd_m": {
+            "title": "Fuel Cost Usd M",
+            "type": "number"
+          },
+          "fuel_share_of_revenue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Share Of Revenue"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "fuel",
+          "year",
+          "fuel_cost_usd_m",
+          "fuel_share_of_revenue",
+          "extra_usd_m_month",
+          "extra_share_of_revenue"
+        ],
+        "title": "CompanyHit",
+        "type": "object"
+      },
       "ComparePoint": {
         "properties": {
           "index": {
@@ -6069,6 +6182,16 @@
               }
             ],
             "title": "Base Brent Date"
+          },
+          "companies": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompaniesView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "everywhere": {
             "anyOf": [

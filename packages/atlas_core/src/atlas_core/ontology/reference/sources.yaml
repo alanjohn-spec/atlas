@@ -95,6 +95,21 @@ licences:
       explicit commercial-use terms were found. The product owner accepted display and derived
       use on 2026-10-02 without written confirmation from JODI. Bulk redistribution (exports of
       raw JODI values) stays off.
+  - id: sec-public-domain
+    name: SEC EDGAR public information
+    url: https://www.sec.gov/about/privacy-information
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: true
+    attribution: "Source: U.S. Securities and Exchange Commission (EDGAR XBRL)"
+    reviewed_on: 2026-10-06
+    reviewer: Alan John (product owner)
+    notes: >-
+      "Information presented on sec.gov is considered public information and may be copied or
+      further distributed by users of the web site without the SEC's permission." Fair access:
+      at most 10 requests a second, with a User-Agent naming a contact.
   - id: eia-public-domain
     name: EIA copyrights and reuse (public domain)
     url: https://www.eia.gov/about/copyrights_reuse.php
@@ -367,6 +382,12 @@ sources:
     homepage_url: https://globalfishingwatch.org/
     licence: gfw-non-commercial
     description: Satellite and shore AIS vessel presence worldwide; ATLAS counts cargo ships and tankers near the oil chokepoints each day, about four days behind.
+  - id: sec_edgar
+    name: SEC EDGAR (XBRL company facts)
+    publisher: U.S. Securities and Exchange Commission
+    homepage_url: https://www.sec.gov/edgar
+    licence: sec-public-domain
+    description: Financial facts companies file with the SEC; ATLAS loads transport companies' reported fuel costs and revenue to size what a crude move does to their fuel bill.
   - id: gie
     name: Gas Infrastructure Europe (AGSI+ and ALSI)
     publisher: Gas Infrastructure Europe

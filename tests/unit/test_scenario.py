@@ -199,3 +199,10 @@ def test_a_transit_closure_holds_oil_at_sea_instead_of_trapping_it() -> None:
 def test_a_transit_closure_without_route_data_is_refused() -> None:
     with pytest.raises(ValueError, match="no routed flow data"):
         run(edges(), closed=["suez"], base_brent_usd=80)
+
+
+def test_a_companys_extra_fuel_bill_pairs_low_with_low() -> None:
+    from atlas_core.causal.companies_view import extra_bill
+
+    # $12bn a year of jet fuel, Brent +50% to +100%, crude 75-85% of the jet price.
+    assert extra_bill(12_000, (50.0, 100.0), (0.75, 0.85)) == [375.0, 850.0]

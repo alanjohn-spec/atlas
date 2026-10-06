@@ -109,6 +109,64 @@ function Everywhere({ e }: { e: Schemas["Everywhere"] }) {
 }
 
 const WHAT: Record<string, string> = { crude: "Crude", lng: "LNG" };
+const FUEL: Record<string, string> = {
+  jet_fuel: "jet fuel",
+  diesel: "diesel",
+  jet_fuel_and_diesel: "jet fuel and diesel",
+  marine_fuel: "marine fuel",
+};
+
+function usdM(x: number): string {
+  return x >= 1000 ? `$${(x / 1000).toFixed(1)}bn` : `$${Math.round(x)}m`;
+}
+
+/** Companies hit: the fuel-heavy transport companies' extra fuel bill a month at the scenario's
+ * Brent range, from their own SEC filings. */
+function Companies({ c }: { c: Schemas["CompaniesView"] }) {
+  if (!c.companies.length) return null;
+  return (
+    <section className="mt-4 border-t border-border pt-3" aria-labelledby="companies-title">
+      <h3 id="companies-title" className="text-xs font-semibold uppercase tracking-wider text-faint">
+        Companies hit: extra fuel bill
+      </h3>
+      <table className="mt-2 w-full text-sm">
+        <thead>
+          <tr className="text-left text-xs text-faint">
+            <th className="py-1 pr-3 font-medium">Company</th>
+            <th className="py-1 pr-3 font-medium">Burns</th>
+            <th className="py-1 pr-3 text-right font-medium">Fuel bill a year</th>
+            <th className="py-1 pr-3 text-right font-medium">Share of revenue</th>
+            <th className="py-1 pr-3 text-right font-medium">Extra a month</th>
+            <th className="py-1 text-right font-medium">Of a month&apos;s revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {c.companies.map((h) => (
+            <tr key={h.id} className="border-t border-border/60">
+              <td className="py-1 pr-3 text-text">{h.name}</td>
+              <td className="py-1 pr-3 text-muted">{FUEL[h.fuel] ?? h.fuel}</td>
+              <td className="num py-1 pr-3 text-right text-muted">
+                {usdM(h.fuel_cost_usd_m)} <span className="text-xs text-faint">({h.year})</span>
+              </td>
+              <td className="num py-1 pr-3 text-right text-muted">
+                {h.fuel_share_of_revenue !== null && h.fuel_share_of_revenue !== undefined ? `${Math.round(h.fuel_share_of_revenue * 100)}%` : "–"}
+              </td>
+              <td className="num py-1 pr-3 text-right text-text">
+                {h.extra_usd_m_month ? `${usdM(h.extra_usd_m_month[0])}–${usdM(h.extra_usd_m_month[1])}` : "not sized"}
+              </td>
+              <td className="num py-1 text-right text-text">
+                {h.extra_share_of_revenue
+                  ? `${(h.extra_share_of_revenue[0] * 100).toFixed(1)}–${(h.extra_share_of_revenue[1] * 100).toFixed(1)}%`
+                  : "–"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 text-xs text-faint">{c.note}</p>
+    </section>
+  );
+}
 
 /** Event -> one place: pick any country (or a state the graph reaches) and see every way the
  * closure gets there: physical flows, the price steps for it, and the curated paths. */
@@ -374,6 +432,7 @@ export function ScenarioPanel() {
           ))}
           <OnePlace places={out.places} value={place} onChange={setPlace} p={out.place ?? null} />
           {out.everywhere ? <Everywhere e={out.everywhere} /> : null}
+          {out.companies ? <Companies c={out.companies} /> : null}
           {out.lng ? <Lng l={out.lng} /> : null}
           <div className="mt-2 border-t border-border pt-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-faint">Assumptions</p>

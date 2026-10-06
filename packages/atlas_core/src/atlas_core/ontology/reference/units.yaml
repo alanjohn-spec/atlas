@@ -47,6 +47,7 @@ units:
   - {id: percent, name: percent, dimension: ratio, symbol: "%"}
   - {id: index, name: index points, dimension: index, symbol: pts}
   - {id: persons, name: people, dimension: count, symbol: people}
+  - {id: usd_m, name: million US dollars, dimension: money_usd, symbol: $m}
   - {id: vessels, name: vessels, dimension: vessel_count, symbol: vessels}
   - {id: vessel_hours, name: vessel hours, dimension: vessel_time, symbol: vessel h}
 

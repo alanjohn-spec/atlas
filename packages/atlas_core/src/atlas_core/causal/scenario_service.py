@@ -16,6 +16,8 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from atlas_core.causal.companies_view import CompaniesView
+from atlas_core.causal.companies_view import companies as companies_hit
 from atlas_core.causal.exposure_shares import BLOCKING, KEYS, NODES, exposure
 from atlas_core.causal.place_view import PlaceImpact, PlaceOption, place_impact
 from atlas_core.causal.place_view import options as place_options
@@ -87,6 +89,7 @@ class ScenarioOut(BaseModel):
     evidence: list[EvidenceRef]
     everywhere: Everywhere | None = None  # None when no routed flows are visible
     lng: LngView | None = None
+    companies: CompaniesView | None = None  # fuel-heavy companies' extra fuel bill
     place: PlaceImpact | None = None  # Event -> one place, when a place was asked for
     places: list[PlaceOption] = []  # what can be asked for
 
@@ -494,6 +497,7 @@ async def scenario(
         result=result,
         everywhere=everywhere,
         lng=await _lng(db, closed, closure_share),
+        companies=(await companies_hit(db, (price.p10, price.p90)) if price is not None else None),
         place=(
             await place_impact(db, place, closed=closed, share=closure_share, result=result)
             if place

@@ -220,7 +220,14 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     listed status: 575 companies, 5,863 `owns` links with share and chain (migration 0018,
     entity_links; `atlas seed owners`). The map's Connections tab shows "Owned by" for an asset
     and "Owns" for a company. GEM placeholders ("small shareholder(s)", "natural person(s)") are
-    left out. SEC fuel expense and curated names are still to do.
+    left out. **SEC fuel expense done 2026-10-06**: 23 transport companies that file us-gaap
+    FuelCosts (generated list, SEC industry codes: airlines, parcel, rail, trucking, shipping),
+    their calendar-year fuel bill and revenue (dataset sec_fuel_costs). Every scenario lists the
+    biggest extra fuel bills: a month's bill x the Brent range x crude's share of the fuel's price
+    (jet fuel 74-87%, diesel 71-84%: EIA Gulf Coast spot, monthly 2024-2025, derived). Hormuz from
+    Feb 2026: United $377-922m a month (8-19% of a month's revenue), American, Delta, Southwest,
+    UPS, FedEx, BNSF. Gross, before hedges and surcharges; marine fuel not sized (no free price).
+    Curated Indian and Asian names are still to do.
 20. US states (SEDS) and Indian states (PPAC); Kerala specials (fishing, remittances, rubber).
 
 ## Keys the owner registers (free)

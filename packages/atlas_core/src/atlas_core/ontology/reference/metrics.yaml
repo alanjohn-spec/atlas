@@ -793,6 +793,30 @@
   methodology: "Global Fishing Watch AIS presence hours, vessel type cargo, inside the box in the dataset config. Hours rising while ships fall means ships waiting rather than passing."
   good_direction: neutral
   importance: 2
+- id: company_fuel_cost
+  name: Company fuel cost
+  description: What a company spent on fuel in a calendar year, as it reports it (jet fuel for airlines, diesel for railroads, truckers and parcel carriers, marine fuel for shipping).
+  domain: companies
+  kind: activity
+  unit: usd_m
+  frequency: annual
+  aggregation: sum
+  geography_level: company
+  methodology: "SEC XBRL company facts, us-gaap FuelCosts, the calendar-year value SEC assigns a frame (CYyyyy) to, from 10-K filings."
+  good_direction: neutral
+  importance: 3
+- id: company_revenue
+  name: Company revenue
+  description: A company's total revenue in a calendar year, as reported.
+  domain: companies
+  kind: activity
+  unit: usd_m
+  frequency: annual
+  aggregation: sum
+  geography_level: company
+  methodology: "SEC XBRL company facts: us-gaap Revenues, or RevenueFromContractWithCustomerExcludingAssessedTax where a company reports that instead; calendar-year frame values."
+  good_direction: up
+  importance: 2
 - id: crude_futures_price
   name: Crude oil futures price
   description: "Front-month crude oil futures price (WTI on NYMEX, Brent on ICE)."

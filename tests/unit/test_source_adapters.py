@@ -812,3 +812,49 @@ async def test_gfw_refuses_to_run_without_a_token() -> None:
     adapter = GfwPresenceAdapter(cfg, {}, http(lambda r: httpx.Response(200)))
     with pytest.raises(ValueError, match="ATLAS_GFW_API_KEY"):
         _ = [p async for p in adapter.extract(Window(start=None, end=date(2026, 9, 30)))]
+
+
+async def test_sec_keeps_calendar_years_skips_sign_errors_and_falls_back_for_revenue() -> None:
+    from atlas_core.pipelines.adapters.companies.sec_facts import SecCompanyFactsAdapter
+
+    full = load_config(CONFIG_DIR / "sec_fuel_costs.yaml")
+    cik = full.series[0].source_key.split(".")[0]
+    cfg = full.model_copy(
+        update={"series": [s for s in full.series if s.source_key.startswith(cik)]}
+    )
+
+    def fact(val: float, frame: str | None) -> dict[str, object]:
+        return {"val": val, "form": "10-K", **({"frame": frame} if frame else {})}
+
+    body = {
+        "facts": {
+            "us-gaap": {
+                "FuelCosts": {
+                    "units": {
+                        "USD": [
+                            fact(11_400e6, "CY2025"),
+                            fact(11_400e6, None),  # the same year in a later filing: no frame
+                            fact(2_800e6, "CY2025Q3"),  # a quarter: not kept
+                            fact(-2_690e6, "CY2016"),  # a sign error in the filing
+                        ]
+                    }
+                },
+                "RevenueFromContractWithCustomerExcludingAssessedTax": {
+                    "units": {"USD": [fact(59_070e6, "CY2025")]}
+                },
+            }
+        }
+    }
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, content=json.dumps(body).encode())
+
+    adapter = SecCompanyFactsAdapter(cfg, {}, http(handler))
+    payloads = [p async for p in adapter.extract(Window(start=None, end=date(2026, 10, 1)))]
+    assert seen[0].url.path == f"/api/xbrl/companyfacts/CIK{cik}.json"
+    rows = [r for p in payloads for rec in adapter.parse(p) for r in adapter.to_canonical(rec)]
+    got = {(r.source_series_key.split(".")[1], r.period_start.year): r.value for r in rows}
+    assert got == {("fuel_costs", 2025): 11_400.0, ("revenue", 2025): 59_070.0}
+    assert {r.original_unit for r in rows} == {"usd_m"}
