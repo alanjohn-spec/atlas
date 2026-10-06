@@ -21,7 +21,16 @@ from atlas_core.causal.companies_view import companies as companies_hit
 from atlas_core.causal.exposure_shares import BLOCKING, KEYS, NODES, exposure
 from atlas_core.causal.place_view import PlaceImpact, PlaceOption, place_impact
 from atlas_core.causal.place_view import options as place_options
-from atlas_core.causal.scenario import Edges, Param, ScenarioResult, Stocks, Transit, run
+from atlas_core.causal.scenario import (
+    Edges,
+    Param,
+    Range,
+    ScenarioResult,
+    Step,
+    Stocks,
+    Transit,
+    run,
+)
 from atlas_core.causal.stocks import StockFit, fit
 from atlas_core.errors import InvalidInputError, NotFoundError
 
@@ -400,6 +409,50 @@ def stocks_for(found: StockFit | None, observed_oecd_draw_mb: float | None = Non
     )
 
 
+EXPORT_DUTY = (
+    "India has charged a duty on diesel exports since 27 March 2026, reviewed every fortnight "
+    "against world prices, so that refiners keep diesel at home (Rs {first:.1f} a litre at the "
+    "start, Rs {peak:.1f} at the peak on {peak_on:%d %b}). A world shortage pulls Indian diesel "
+    "abroad less while it lasts: a gate on India's product exports, not a price ATLAS models."
+)
+
+
+async def export_duty_step(db: AsyncSession) -> Step | None:
+    """India's diesel export duty in force (PPAC), as a gate step; None without the data."""
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT o.period_start AS d, o.value AS v FROM series x
+                  JOIN datasets_visible ds ON ds.id = x.dataset_id
+                  JOIN observations_current o ON o.series_id = x.id
+                 WHERE x.dataset_id = 'ppac_export_duty' AND x.source_key = 'diesel'
+                   AND o.period_start >= DATE '2026-03-27'
+                 ORDER BY o.period_start
+                """
+            )
+        )
+    ).all()
+    if not rows:
+        return None
+    latest = rows[-1]
+    peak = max(rows, key=lambda r: r.v)
+    v = float(latest.v)
+    if v <= 0:
+        return None  # no duty in force: no export gate
+    return Step(
+        stage="exposure",
+        place="India and Kerala",
+        node="india_fuel_export_duty",
+        label=f"India's duty on diesel exports, in force since {latest.d:%d %b %Y}",
+        value=Range(p10=v, p50=v, p90=v, unit="rupees per litre"),
+        direction="up",
+        edges=["crude-to-india-export-duty", "india-export-duty-to-product-exports"],
+        evidence=["air-export-duty-2026-03", "ppac-export-duty"],
+        explanation=EXPORT_DUTY.format(first=float(rows[0].v), peak=float(peak.v), peak_on=peak.d),
+    )
+
+
 async def _latest_spare_month(db: AsyncSession) -> date | None:
     found: date | None = await db.scalar(
         text(
@@ -477,6 +530,14 @@ async def scenario(
         )
     except ValueError as exc:
         raise InvalidInputError(str(exc)) from exc
+    duty = await export_duty_step(db)
+    if duty is not None:
+        # After India's diesel price: the export gate sits beside the pump-price gate.
+        at = next(
+            (i + 1 for i, st in enumerate(result.steps) if st.node == "india_diesel_price"),
+            len(result.steps),
+        )
+        result = result.model_copy(update={"steps": [*result.steps[:at], duty, *result.steps[at:]]})
     cited = sorted({e for s in result.steps for e in s.evidence})
     rows = (
         await db.execute(

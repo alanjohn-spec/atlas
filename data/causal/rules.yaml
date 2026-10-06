@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-06.1
+version: 2026-10-06.2
 
 evidence:
   - id: eia-gasoline-factors
@@ -178,6 +178,29 @@ evidence:
     quotes:
       - "The impulse response functions suggest that on average, a one cent increase in crude oil pr ices per liter translates into a 1.2 cent increase in the retail gasoline price at peak level six months after the shock."
       - "However, the estimates vary significantly across country groups, ranging from about 0.5 cent in MENA countries to two cents in advanced economies ."
+  - id: air-export-duty-2026-03
+    title: Government slashes domestic levies on petrol & diesel to ensure adequate availability; Imposes export duty on diesel & Aviation Turbine Fuel
+    publisher: All India Radio News (Akashvani), Prasar Bharati
+    url: https://newsonair.gov.in/government-slashes-domestic-levies-on-petrol-imposes-export-duty-on-diesel-aviation-turbine-fuel/
+    accessed: 2026-10-06
+    quotes:
+      - "the purpose of these changes is to prioritise domestic availability of diesel and aviation turbine fuel while ensuring energy security for the country amid global uncertainty and supply chain disruptions."
+      - "cut domestic levies on petrol and diesel to ensure adequate availability and protect consumers from rising global oil prices triggered by the West Asia crisis."
+      - "duties on petrol are linked to current crack margins and will be reviewed fortnightly through a government mechanism."
+  - id: ppac-export-duty
+    title: Excise duty on Export of Petrol, Diesel & ATF and Special Additional Excise Duty (SAED) on Domestic Crude Oil Production
+    publisher: Petroleum Planning & Analysis Cell (PPAC)
+    url: https://ppac.gov.in/prices/excise-duty-on-export-of-petrol-diesel-atf-and-special-additional-excise-duty-saed-on-domestic-crude-oil-production
+    accessed: 2026-10-06
+    quotes:
+      - "Excise duty on Export of Petrol, Diesel & ATF"
+  - id: ppac-vat-rates
+    title: VAT/Sales Tax/GST Rates on petroleum products, by state
+    publisher: Petroleum Planning & Analysis Cell (PPAC)
+    url: https://ppac.gov.in/prices/vat-sales-tax-gst-rates
+    accessed: 2026-10-06
+    quotes:
+      - "22.76% sales tax+ Rs.1/litre additional sales tax + 1% cess , Social security cess Rs.2 per litre"
   - id: iisd-fisheries-fuel-2022
     title: Fuel Subsidies to Marine Fisheries in India (policy brief, July 2022)
     publisher: International Institute for Sustainable Development
@@ -323,6 +346,7 @@ nodes:
   - {id: global_oil_inventories, name: Global oil inventories, kind: stock, description: "Commercial and strategic stocks worldwide: the buffer that absorbs part of a supply loss, until it runs low."}
   - {id: gulf_economies, name: Gulf economies (GCC), kind: concept, description: "Incomes and jobs in the Gulf states, which depend on oil export revenue."}
   - {id: india_retail_fuel_gate, name: India retail fuel pricing, kind: gate, country: IN, description: "Public-sector oil marketing companies set petrol and diesel prices; how much of a crude move reaches the pump depends on their decisions and on taxes."}
+  - {id: india_fuel_export_duty, name: India's export duty on fuels, kind: gate, country: IN, metrics: [fuel_export_duty], description: "A duty on exports of petrol, diesel and jet fuel, revised every fortnight since 27 March 2026 to keep fuel at home in the West Asia crisis."}
   - {id: india_diesel_price, name: India retail diesel price, kind: price, country: IN}
   - {id: kerala_fishing, name: Kerala mechanised fishing boats, kind: consumer, country: IN, entity: {scheme: iso3166_2, value: IN-KL}, description: "Trawlers and other mechanised boats, for which fuel is the largest operating cost."}
   - {id: kerala_remittances, name: Remittances to Kerala, kind: flow, country: IN, entity: {scheme: iso3166_2, value: IN-KL}, description: "Money sent home by Kerala's emigrants, most of whom work in the Gulf."}
@@ -457,9 +481,15 @@ edges:
      methodology: "Retail fuel follows crude with a lag; pass-through is incomplete where prices are managed.",
      evidence: [imf-wp-16-254, iisd-fisheries-fuel-2022, wb-global-fuel-prices],
      params: {pass_through: {low: 0.3, high: 1.2, unit: "cents per cent of crude per litre", evidence: wb-global-fuel-prices, note: "Measured 0.32 for India over the 2020-22 oil rise (Delhi diesel $1.00 to $1.15 a litre while Brent went $50 to $123; World Bank Global Fuel Prices Database, in US dollars): the gate held prices down. 1.2 is the IMF average (WP/16/254) if a rise is passed on in full."}}}
+  - {id: crude-to-india-export-duty, from: crude_benchmarks, to: india_fuel_export_duty, type: prices_into, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 15], strength: strong, scope: IN, confidence: high,
+     methodology: "The government reviews the export duty every fortnight against world prices and refining margins: higher world prices, a higher duty (diesel Rs 21.5 a litre on 27 March 2026, Rs 55.5 at the April peak, Rs 16 from 1 October; PPAC).",
+     evidence: [air-export-duty-2026-03, ppac-export-duty]}
+  - {id: india-export-duty-to-product-exports, from: india_fuel_export_duty, to: india_product_exports, type: gated_by, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 30], strength: strong, scope: IN, confidence: high,
+     methodology: "The duty makes exporting petrol, diesel and jet fuel less profitable, so refiners keep more at home: a gate on how much of a world shortage pulls Indian fuel abroad.",
+     evidence: [air-export-duty-2026-03, ppac-export-duty]}
   - {id: india-gate-to-diesel, from: india_retail_fuel_gate, to: india_diesel_price, type: gated_by, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [0, 365], strength: moderate, scope: IN, confidence: low,
-     methodology: "Diesel was deregulated in 2014, but the public-sector oil companies decide when to move prices; a crude spike can sit on their margins or the budget instead of at the pump.",
-     evidence: [iisd-fisheries-fuel-2022]}
+     methodology: "Diesel was deregulated in 2014, but the public-sector oil companies decide when to move prices; a crude spike can sit on their margins or the budget instead of at the pump. Taxes are the government's lever: in March 2026 it cut domestic levies on petrol and diesel to protect consumers from the West Asia crisis. They also shape what does arrive: Kerala's sales tax on diesel is a percentage (22.76% plus a 1% cess, with Rs 3 a litre fixed), so a rise in the pre-tax price reaches the pump about a quarter larger. The pass-through range is measured at the pump, so it already includes this.",
+     evidence: [iisd-fisheries-fuel-2022, ppac-vat-rates, air-export-duty-2026-03]}
   - {id: india-diesel-to-kerala-fishing, from: india_diesel_price, to: kerala_fishing, type: exposes, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: Kerala, confidence: medium,
      methodology: "Fuel is about three quarters of a mechanised boat's operating cost, and Kerala does not subsidise fishing diesel.",
      evidence: [iisd-fisheries-fuel-2022],

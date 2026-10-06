@@ -112,6 +112,16 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     1173, IMF WP/16/254, IISD fisheries 2022, Kerala Migration Survey 2023, Halcyon); every quote
     re-read from its page: 49 of 49 found.
 14. Gates: India's managed retail prices, taxes, export restrictions.
+    **Taxes and export gate done 2026-10-06**: India's fuel export duty loaded from PPAC
+    (`ppac_export_duty`, rupees a litre, fortnightly since 27 Mar 2026: diesel Rs 21.5, peak
+    Rs 55.5 on 11 Apr, Rs 16 from 1 Oct). New gate node with two cited edges: world prices set
+    the duty (reviewed fortnightly), and the duty holds products at home (CBIC chairman: "to
+    prioritise domestic availability of diesel and aviation turbine fuel", via All India Radio;
+    PIB itself refuses automated checks). Every scenario shows the duty in force beside India's
+    diesel step. Taxes: the pump-price gate now cites Kerala's ad valorem sales tax (22.76% plus
+    1% cess and Rs 3/L, PPAC), which makes a pre-tax rise about a quarter larger at the pump, and
+    the March 2026 cut in domestic levies; not added to the number, because the pass-through range
+    is measured at the pump and already includes taxes. 75 of 75 quotes verified.
 15. Staged propagation (physical -> market -> exposure -> scoring) with Monte Carlo ranges.
     **Malacca and Suez added 2026-10-06** (transit closures): `atlas routes exposure` also
     re-routes every flow with each chokepoint closed (migration 0017, route_closures): Malacca

@@ -1,0 +1,23 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# India's export duty on petrol, diesel and jet fuel (ATF), in rupees a litre, on each effective
+# date (PPAC, from CBIC notifications; reproduction allowed with acknowledgement). Levied
+# July 2022 to September 2024, and again since 27 March 2026 "so as to ensure domestic
+# availability of petroleum products by disincentivising exports" (PIB, 30 May 2026). The
+# closure engine shows the duty in force as India's export gate.
+id: ppac_export_duty
+name: India fuel export duty (PPAC)
+adapter: atlas_core.pipelines.adapters.energy.ppac_export_duty:PpacExportDutyAdapter
+source: ppac
+licence: ppac-reproduction-with-acknowledgement
+country: IN
+cadence: weekly
+frequency: daily
+schedule: "0 8 * * 1,4"
+freshness: {expected_every_days: 16, late_after_days: 30, stale_after_days: 120}
+series:
+  - {source_key: diesel, metric: fuel_export_duty, name: "India export duty on diesel (PPAC)", entity: {scheme: iso3166_1_alpha2, value: "IN"}, original_unit: inr_l}
+  - {source_key: petrol, metric: fuel_export_duty, name: "India export duty on petrol (PPAC)", entity: {scheme: iso3166_1_alpha2, value: "IN"}, original_unit: inr_l}
+  - {source_key: atf, metric: fuel_export_duty, name: "India export duty on jet fuel (PPAC)", entity: {scheme: iso3166_1_alpha2, value: "IN"}, original_unit: inr_l}
+quality: {min_value: 0, max_null_rate: 0.2, spike_sigma: 25}

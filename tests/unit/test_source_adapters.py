@@ -858,3 +858,32 @@ async def test_sec_keeps_calendar_years_skips_sign_errors_and_falls_back_for_rev
     got = {(r.source_series_key.split(".")[1], r.period_start.year): r.value for r in rows}
     assert got == {("fuel_costs", 2025): 11_400.0, ("revenue", 2025): 59_070.0}
     assert {r.original_unit for r in rows} == {"usd_m"}
+
+
+def test_ppac_export_duty_rows_keep_complete_rows_and_count_the_rest() -> None:
+    from atlas_core.pipelines.adapters.energy.ppac_export_duty import rows
+
+    page = (
+        "<table><tr><th>Effective Date</th><th>Rs. /MT</th></tr>"
+        "<tr><td>01.07.2022</td><td>5.00</td><td>1.00</td><td>6.00</td><td>12.00</td>"
+        "<td>1.00</td><td>13.00</td><td>6.00</td><td>23,250.00</td></tr>"
+        "<tr><td>01.12.2023</td><td>1.00</td><td>1.00</td><td>5,000.00</td></tr>"
+        "<tr><td>11.04.2026</td><td>-</td><td>-</td><td>-</td><td>24.00</td><td>31.50</td>"
+        "<td>55.50</td><td>42.00</td><td>-</td></tr>"
+        "<tr><td>01.06.2026</td><td>1.50</td><td>-</td><td>1.50</td><td>13.50</td><td>-</td>"
+        "<td>13.50</td><td>09.50</td></tr></table><p>Note: SAED</p>"
+    )
+    found, skipped = rows(page)
+    assert skipped == 1  # the three-figure row is counted, not guessed
+    assert [(d.isoformat(), f["diesel"], f["atf"]) for d, f in found] == [
+        ("2022-07-01", 13.0, 6.0),
+        ("2026-04-11", 55.5, 42.0),
+        ("2026-06-01", 13.5, 9.5),
+    ]
+
+
+def test_ppac_export_duty_refuses_a_changed_page() -> None:
+    from atlas_core.pipelines.adapters.energy.ppac_export_duty import rows
+
+    with pytest.raises(ValueError, match="layout changed"):
+        rows("<html>maintenance</html>")

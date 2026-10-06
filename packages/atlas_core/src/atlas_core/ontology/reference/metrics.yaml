@@ -817,6 +817,18 @@
   methodology: "SEC XBRL company facts: us-gaap Revenues, or RevenueFromContractWithCustomerExcludingAssessedTax where a company reports that instead; calendar-year frame values."
   good_direction: up
   importance: 2
+- id: fuel_export_duty
+  name: Export duty on a fuel
+  description: The duty India charges on exports of a fuel (petrol, diesel or jet fuel), in rupees a litre, from the day it takes effect until the next revision.
+  domain: energy
+  kind: rate
+  unit: inr_l
+  frequency: daily
+  aggregation: last
+  geography_level: country
+  methodology: "PPAC's table of export levies (special additional excise duty plus any additional excise duty), from CBIC notifications; stored on each effective date. Revised about every fortnight since 27 March 2026, set from average international prices."
+  good_direction: neutral
+  importance: 3
 - id: crude_futures_price
   name: Crude oil futures price
   description: "Front-month crude oil futures price (WTI on NYMEX, Brent on ICE)."
