@@ -270,7 +270,7 @@ export function ScenarioPanel() {
                 {out.result.steps
                   .filter((s) => s.place === place)
                   .map((s) => (
-                    <Stage key={s.node} step={s} cite={cite} />
+                    <Stage key={`${s.stage}-${s.node}`} step={s} cite={cite} />
                   ))}
               </ol>
             </section>

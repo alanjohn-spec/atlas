@@ -937,6 +937,32 @@
   good_direction: neutral
   importance: 3
   commodity: natural_gas_europe
+- id: oil_stocks_commercial
+  name: Commercial oil stocks (crude and other liquids)
+  description: Crude oil and other liquids held in commercial storage at the end of the month, excluding government strategic reserves.
+  domain: energy
+  kind: stock
+  unit: Mbbl
+  frequency: monthly
+  aggregation: last
+  geography_level: global
+  methodology: "EIA Short-Term Energy Outlook estimate, end of period (history only; ATLAS drops EIA's forecast months). The closure engine compares it with the same month's average over the five years before."
+  good_direction: neutral
+  importance: 4
+  commodity: crude_oil
+- id: oil_stock_withdrawals
+  name: Net oil stock withdrawals
+  description: Crude oil and other liquids drawn from storage worldwide, on average a day in the month; negative when stocks are built.
+  domain: energy
+  kind: physical_flow
+  unit: Mbbl_d
+  frequency: monthly
+  aggregation: mean
+  geography_level: global
+  methodology: "EIA Short-Term Energy Outlook estimate (history only): world supply minus consumption, so it includes stocks EIA cannot see directly."
+  good_direction: neutral
+  importance: 3
+  commodity: crude_oil
 - id: opec_spare_capacity
   name: OPEC spare crude production capacity
   description: Crude oil production that could be brought online within 30 days and sustained for at least 90 days.

@@ -1,0 +1,24 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Oil inventories from EIA's Short-Term Energy Outlook (public domain): OECD commercial stocks of
+# crude and other liquids, and world net stock withdrawals. Monthly history only. The closure
+# engine fits how Brent moves with OECD stocks against their five-year average (2010-2025) and
+# uses it to size the price effect of a closure that drains stocks.
+id: eia_steo_oil_stocks
+name: Oil inventories (EIA STEO)
+adapter: atlas_core.pipelines.adapters.energy.eia:EiaSeriesAdapter
+source: eia
+licence: eia-public-domain
+country: null
+cadence: monthly
+frequency: monthly
+schedule: "10 22 12 * *"
+freshness: {expected_every_days: 31, late_after_days: 50, stale_after_days: 90}
+options: {history_only: true, max_pages: 2}
+series:
+  - {source_key: STEO.PASC_OECD_T3.M, metric: oil_stocks_commercial, name: "OECD commercial oil stocks (EIA)",
+     entity: {scheme: atlas_market, value: oecd}, original_unit: Mbbl}
+  - {source_key: STEO.T3_STCHANGE_WORLD.M, metric: oil_stock_withdrawals, name: "World net oil stock withdrawals (EIA)",
+     entity: {scheme: atlas_market, value: world_oil}, original_unit: Mbbl_d}
+quality: {min_value: -20, max_null_rate: 0.2, spike_sigma: 15}

@@ -10,8 +10,8 @@ percentiles, never a single number. Stages, in order:
 1. Physical: oil that cannot leave = flow through the closed chokepoint x closure share, less
    what the bypass pipelines can carry (less again if the bypass's own exit is closed).
 2. Market: the world price rises by the lost share of world supply divided by (supply elasticity
-   minus demand elasticity): both are small in the short run (Fed IFDP 1173). Inventories and
-   strategic stocks are not modelled yet, so this is the price before buffers.
+   minus demand elasticity): both are small in the short run (Fed IFDP 1173). On top, drawn-down
+   stocks add to it: a size fitted from EIA data (causal/stocks.py), labelled as fitted.
 3. Exposure: the crude move reaches retail diesel through a pass-through range (IMF WP/16/254);
    where a gate (managed retail prices) applies, the result is shown both ways: passed to the
    pump, or held by the oil companies and the budget.
@@ -35,7 +35,8 @@ GALLON_LITRES = 3.785411784  # US gallon (NIST, exact)
 DRAWS = 2000
 
 MARKET = (
-    "Lost share of world supply divided by (supply elasticity - demand elasticity). "
+    "Lost share of world supply divided by (supply elasticity - demand elasticity), then what "
+    "lower stocks add, when stock data is loaded. "
     "From ${base:.0f}/b that is ${low:.0f} to ${high:.0f}/b."
 )
 DIESEL = (
@@ -68,10 +69,10 @@ STOCKS = (
     "Inventories meet part of the loss (about 40-50% in 2026; the rest came from demand "
     "falling and other supply), for the months chosen."
 )
-DEPLETED = (
-    "Inventories drawn pass about {mb:.0f} million barrels: in 2026 that is when Brent rose above "
-    "what the loss alone explains (+61% in September against this engine's range). Low "
-    "inventories make the same disruption move prices more: expect the price above this range."
+STOCK_PRICE = (
+    "OECD commercial stocks {oecd:.0f} million barrels further below normal ({how}; normal is the "
+    "same month's average over the five years before). Size fitted by ATLAS, not cited: {fit}. "
+    "An association: demand shocks move stocks and prices too."
 )
 SPARE = (
     "OPEC spare capacity that can reach the market replaces lost supply within 30 days: "
@@ -161,6 +162,17 @@ TRANSIT = (
 
 
 @dataclass(frozen=True)
+class Stocks:
+    """The fitted stock effect (causal/stocks.py). `observed_oecd_draw_mb` replaces the engine's
+    estimate with the draw that happened (a replay)."""
+
+    beta: tuple[float, float]  # log-points of Brent per 100 Mb of OECD stocks below normal
+    oecd_share: tuple[float, float]  # of a world draw, seen in OECD commercial stocks
+    fit_note: str
+    observed_oecd_draw_mb: float | None = None
+
+
+@dataclass(frozen=True)
 class Edges:
     """The parameters the engine reads, by edge id then parameter name."""
 
@@ -189,6 +201,7 @@ def run(
     transit: Mapping[str, Transit] | None = None,
     spare_mbd: float = 0.0,
     spare_behind_hormuz_mbd: float = 0.0,
+    stocks: Stocks | None = None,
     seed: int = 7,
 ) -> ScenarioResult:
     """Propagate closing `closed` chokepoint nodes (hormuz, bab_el_mandeb) by `closure_share`
@@ -209,8 +222,13 @@ def run(
     ev: Callable[[str], list[str]] = lambda e: list(edges.evidence.get(e, []))  # noqa: E731
     steps: list[Step] = []
     assumptions: list[str] = [
-        "Prices come from the flow loss alone; inventories are reported, and a warning appears "
-        "once they run as low as they did by September 2026.",
+        (
+            "Prices come from the flow loss, plus what drawn-down stocks add (a size fitted from "
+            "EIA data, not cited)."
+            if stocks
+            else "Prices come from the flow loss alone: no stock data is loaded to size what "
+            "drawn-down stocks add, so expect more than this range once stocks run low."
+        ),
         "The bypass carries anywhere from none to all of its spare capacity, with equal odds.",
     ]
 
@@ -342,14 +360,38 @@ def run(
             explanation=STOCKS,
         )
     )
-    depletion = edges.get("world-supply-to-inventories", "depletion_mb").low
-    if float(np.percentile(drawn, 50)) >= depletion:
-        assumptions.append(DEPLETED.format(mb=depletion))
+    stock_rise = np.zeros(DRAWS)
+    if stocks is not None:
+        if stocks.observed_oecd_draw_mb is not None:
+            oecd = np.full(DRAWS, stocks.observed_oecd_draw_mb)
+        else:
+            # The months' average: stocks fall through the closure, from none to `drawn`.
+            oecd = drawn / 2 * rng.uniform(*stocks.oecd_share, DRAWS)
+        beta = rng.uniform(*stocks.beta, DRAWS)
+        stock_rise = np.expm1(beta * oecd / 100) * 100
+        steps.append(
+            Step(
+                stage="market",
+                place="World",
+                node="global_oil_inventories",
+                label="What lower stocks add to the crude price",
+                value=Range.of(stock_rise, "%"),
+                direction="up",
+                edges=["inventories-to-crude"],
+                evidence=ev("inventories-to-crude"),
+                explanation=STOCK_PRICE.format(
+                    oecd=float(np.median(oecd)),
+                    how="observed" if stocks.observed_oecd_draw_mb is not None else "estimated",
+                    fit=stocks.fit_note,
+                ),
+            )
+        )
 
     # 2. Market
     eta_s = _draw(rng, edges.get("world-supply-to-crude", "supply_elasticity"))
     eta_d = _draw(rng, edges.get("world-supply-to-crude", "demand_elasticity"))
-    rise = share / (eta_s - eta_d) * 100  # % change in the crude price
+    flow_rise = share / (eta_s - eta_d) * 100  # % change from the flow loss
+    rise = ((1 + flow_rise / 100) * (1 + stock_rise / 100) - 1) * 100
     steps.append(
         Step(
             stage="market",
@@ -358,8 +400,11 @@ def run(
             label="World crude price (Brent)",
             value=Range.of(rise, "%"),
             direction="up",
-            edges=["world-supply-to-crude"],
-            evidence=ev("world-supply-to-crude"),
+            edges=["world-supply-to-crude"] + (["inventories-to-crude"] if stocks else []),
+            evidence=sorted(
+                set(ev("world-supply-to-crude"))
+                | (set(ev("inventories-to-crude")) if stocks else set())
+            ),
             explanation=MARKET.format(
                 base=base_brent_usd,
                 low=base_brent_usd * (1 + np.percentile(rise, 10) / 100),

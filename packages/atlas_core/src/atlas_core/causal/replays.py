@@ -20,8 +20,15 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from atlas_core.causal.scenario import Edges, Range, Transit, run
-from atlas_core.causal.scenario_service import _edges, _transit
+from atlas_core.causal.scenario import Edges, Range, Stocks, Transit, run
+from atlas_core.causal.scenario_service import (
+    _edges,
+    _transit,
+    fit_stocks,
+    stock_history,
+    stocks_for,
+)
+from atlas_core.causal.stocks import observed_draw
 
 Kind = Literal["supply_loss", "detour", "out_of_scope"]
 
@@ -75,8 +82,10 @@ REPLAYS = [
         spare_month=date(2026, 2, 1),
         input_note="EIA's estimate of shut-in Gulf crude production, March-June average.",
         reading=(
-            "Inside: a long, physical loss is what the elasticity model describes. OPEC's spare "
-            "capacity (2.2 million b/d) was almost all in the Gulf, so it could not help."
+            "Inside: a long, physical loss is what the elasticity model describes, and the stocks "
+            "drawn by then (about 70 million barrels below normal in the OECD, on average) add a "
+            "little. OPEC's spare capacity (2.2 million b/d) was almost all in the Gulf, so it "
+            "could not help."
         ),
         evidence=["eia-steo-2026-09"],
     ),
@@ -91,7 +100,14 @@ REPLAYS = [
         closed=["hormuz"],
         spare_month=date(2026, 2, 1),
         input_note="EIA's estimate of shut-in Gulf crude production in August.",
-        reading="Inside, after the June reopening and renewed attacks.",
+        reading=(
+            "Below the range once stocks are counted: OECD stocks were already about 150 million "
+            "barrels below normal, which the fitted stock effect turns into a large rise, but "
+            "Brent did not price it until September. Without the stock effect August was inside "
+            "and September above: the market's response to stocks came late and all at once, "
+            "while the fit is linear and immediate. Both misses are kept rather than tuning the "
+            "fit on 2026."
+        ),
         evidence=["eia-steo-2026-09"],
     ),
     Replay(
@@ -106,10 +122,11 @@ REPLAYS = [
         spare_month=date(2026, 2, 1),
         input_note="EIA's forecast shut-ins for the third quarter.",
         reading=(
-            "Above the range: after seven months world inventories had fallen about 400 million "
-            "barrels, and low stocks make the same loss move prices more. The engine warns of "
-            "this but has no cited size for it, so it does not raise the range. Spare capacity "
-            "does not help here: almost all of it was behind Hormuz."
+            "Inside once stocks are counted: after seven months world inventories had fallen "
+            "about 400 million barrels (OECD commercial stocks about 190 million below normal), "
+            "and the fitted stock effect (2010-2025 data, so 2026 is out of sample) adds the "
+            "rise the flow loss alone missed. Spare capacity does not help here: almost all of "
+            "it was behind Hormuz."
         ),
         evidence=["eia-steo-2026-09"],
     ),
@@ -192,6 +209,7 @@ def score(
     detour_days: float | None,
     spare: tuple[float, float] = (0.0, 0.0),
     normal: float = 0.0,
+    stocks: Stocks | None = None,
 ) -> tuple[Range | None, str]:
     """`spare`: (OPEC spare capacity, the part in the Middle East) in the event's month."""
     total, gulf = spare
@@ -219,6 +237,7 @@ def score(
             transit=transit,
             spare_mbd=spare_mbd,
             spare_behind_hormuz_mbd=behind_hormuz,
+            stocks=stocks,
         )
     else:
         res = run(
@@ -229,6 +248,7 @@ def score(
             months=r.months,
             spare_mbd=spare_mbd,
             spare_behind_hormuz_mbd=behind_hormuz,
+            stocks=stocks,
         )
     price = res.step("crude_benchmarks").value
     if price is None:
@@ -298,6 +318,8 @@ async def replays(db: AsyncSession) -> list[ReplayResult]:
     edges = await _edges(db)
     transit = await _transit(db)
     detour_days = transit["bab_el_mandeb"].added_days if "bab_el_mandeb" in transit else None
+    oecd, monthly_brent, withdrawals = await stock_history(db)
+    found = fit_stocks(oecd, monthly_brent, withdrawals)
     out: list[ReplayResult] = []
     for r in REPLAYS:
         before, after = await _brent(db, r.before), await _brent(db, r.after)
@@ -316,7 +338,11 @@ async def replays(db: AsyncSession) -> list[ReplayResult]:
             continue
         spare = await spare_in(db, r.spare_month) if r.spare_month else (0.0, 0.0)
         normal = await normal_move(db, r)
-        predicted, verdict = score(r, edges, before, after, detour_days, spare, normal or 0.0)
+        # Replays are fed the stock draw that happened, as they are fed the loss that happened.
+        draw = observed_draw(oecd, r.before[1], r.after) if found else None
+        predicted, verdict = score(
+            r, edges, before, after, detour_days, spare, normal or 0.0, stocks_for(found, draw)
+        )
         out.append(
             ReplayResult(
                 replay=r,

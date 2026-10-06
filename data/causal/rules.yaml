@@ -493,7 +493,7 @@ edges:
      params: {inventory_share_of_loss: {low: 0.4, high: 0.5, unit: "share", evidence: eia-steo-2026-09, note: "3.9 of about 9.4 million b/d in 2Q26 (41%); about 3.0 of 6-6.7 in 3Q26 (45-50%)"},
               depletion_mb: {low: 400, high: 400, unit: "million barrels", evidence: eia-steo-2026-09, note: "drawn by September 2026, when Brent rose above what the loss alone explains"}}}
   - {id: inventories-to-crude, from: global_oil_inventories, to: crude_benchmarks, type: prices_into, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 90], strength: moderate, scope: global, confidence: medium,
-     methodology: "Low inventories make the price react more to the same disruption.",
+     methodology: "Low inventories make the price react more to the same disruption. The direction is cited; the size is fitted by ATLAS (causal/stocks.py), not cited: Brent's six-month change against the change in OECD commercial stocks below their five-year normal, EIA STEO data 2010-2025, so 2026 is out of sample. An association, labelled as fitted wherever it is used.",
      evidence: [eia-oil-prices, eia-steo-2026-09]}
   # ---- transit closures: a detour holds more oil at sea (Malacca, Suez, Bab el-Mandeb)
   - {id: malacca-to-transit, from: malacca, to: oil_in_transit, type: transits, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 7], strength: moderate, scope: global, confidence: medium,

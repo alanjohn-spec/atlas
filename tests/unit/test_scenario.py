@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 from atlas_core.causal.rules import load_rules
-from atlas_core.causal.scenario import Edges, Param, run
+from atlas_core.causal.scenario import Edges, Param, Stocks, run
 
 BRENT_FEB_2026 = 70.9  # EIA Brent spot, February 2026 average (the month before the closure)
 
@@ -92,19 +92,47 @@ def test_replay_of_the_2026_closure_contains_the_observed_price(
     assert price.p10 <= actual <= price.p90, period
 
 
-def test_a_long_closure_warns_that_inventories_have_run_down() -> None:
-    def warned(months: float) -> bool:
+def test_drawn_stocks_add_to_the_price_and_grow_with_the_closure() -> None:
+    stocks = Stocks(beta=(0.14, 0.19), oecd_share=(0.29, 0.36), fit_note="test fit")
+
+    def price(months: float, with_stocks: bool) -> float:
         res = run(
             edges(),
             closed=["hormuz"],
             base_brent_usd=BRENT_FEB_2026,
             observed_loss_mbd=6.5,
             months=months,
+            stocks=stocks if with_stocks else None,
         )
-        return any("expect the price above" in a for a in res.assumptions)
+        value = res.step("crude_benchmarks").value
+        assert value is not None
+        return value.p50
 
-    assert not warned(1)
-    assert warned(7)  # Mar-Sep 2026: about 400 million barrels drawn, when the replay misses
+    assert price(1, with_stocks=True) > price(1, with_stocks=False)
+    extra = [price(m, True) - price(m, False) for m in (1, 4, 7)]
+    assert extra == sorted(extra)  # a longer closure draws more and adds more
+
+
+def test_without_stock_data_the_range_says_it_is_low() -> None:
+    res = run(edges(), closed=["hormuz"], base_brent_usd=BRENT_FEB_2026, observed_loss_mbd=6.5)
+    assert any("expect more than this range" in a for a in res.assumptions)
+
+
+def test_an_observed_draw_replaces_the_estimate() -> None:
+    observed = Stocks(
+        beta=(0.15, 0.15), oecd_share=(0.3, 0.3), fit_note="t", observed_oecd_draw_mb=100.0
+    )
+    res = run(
+        edges(),
+        closed=["hormuz"],
+        base_brent_usd=BRENT_FEB_2026,
+        observed_loss_mbd=6.5,
+        stocks=observed,
+    )
+    added = next(s for s in res.steps if s.label.startswith("What lower stocks add"))
+    assert added.value is not None
+    assert added.value.p50 == pytest.approx(16.2, abs=0.1)  # exp(0.15) - 1
+    assert "observed" in added.explanation
 
 
 def test_replay_misses_september_when_inventories_ran_down() -> None:

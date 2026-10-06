@@ -12,3 +12,5 @@
 - {key: european_union, name: European Union}
 - {key: opec, name: OPEC}
 - {key: opec_middle_east, name: "OPEC Middle East (Saudi Arabia, Iraq, Iran, Kuwait, UAE)"}
+- {key: oecd, name: OECD countries}
+- {key: world_oil, name: World oil market}

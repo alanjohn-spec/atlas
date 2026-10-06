@@ -16,7 +16,8 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from atlas_core.causal.scenario import Edges, Param, ScenarioResult, Transit, run
+from atlas_core.causal.scenario import Edges, Param, ScenarioResult, Stocks, Transit, run
+from atlas_core.causal.stocks import StockFit, fit
 from atlas_core.errors import InvalidInputError, NotFoundError
 
 
@@ -357,6 +358,71 @@ async def _month_brent(db: AsyncSession, month: date) -> float:
     return float(value)
 
 
+async def stock_history(
+    db: AsyncSession,
+) -> tuple[dict[date, float], dict[date, float], dict[date, float]]:
+    """(OECD commercial stocks, monthly mean Brent, world net withdrawals), all loaded history."""
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT x.metric_id, o.period_start AS p, o.value AS v FROM series x
+                  JOIN datasets_visible d ON d.id = x.dataset_id
+                  JOIN data_sources s ON s.id = d.source_id AND NOT s.is_demo
+                  JOIN observations_current o ON o.series_id = x.id
+                 WHERE x.dataset_id = 'eia_steo_oil_stocks' AND o.value IS NOT NULL
+                UNION ALL
+                SELECT 'brent', date_trunc('month', o.period_start)::date, avg(o.value)
+                  FROM series x JOIN datasets_visible d ON d.id = x.dataset_id
+                  JOIN data_sources s ON s.id = d.source_id AND NOT s.is_demo
+                  JOIN entity_external_ids k ON k.entity_id = x.entity_id
+                       AND k.scheme = 'atlas_commodity' AND k.value = 'brent'
+                  JOIN observations_current o ON o.series_id = x.id
+                 WHERE x.metric_id = 'crude_spot_price' AND o.value IS NOT NULL
+                 GROUP BY 2
+                """
+            )
+        )
+    ).all()
+    out: dict[str, dict[date, float]] = {
+        "oil_stocks_commercial": {},
+        "brent": {},
+        "oil_stock_withdrawals": {},
+    }
+    for r in rows:
+        out.setdefault(r.metric_id, {})[r.p] = float(r.v)
+    return out["oil_stocks_commercial"], out["brent"], out["oil_stock_withdrawals"]
+
+
+_FITS: dict[tuple[int, int, float], StockFit | None] = {}
+
+
+def fit_stocks(
+    oecd: dict[date, float], brent: dict[date, float], withdrawals: dict[date, float]
+) -> StockFit | None:
+    """The stock fit, computed once per loaded history (the bootstrap takes a moment)."""
+    key = (len(oecd), len(brent), round(sum(oecd.values()) + sum(brent.values()), 3))
+    if key not in _FITS:
+        _FITS[key] = fit(oecd, brent, withdrawals)
+    return _FITS[key]
+
+
+def stocks_for(found: StockFit | None, observed_oecd_draw_mb: float | None = None) -> Stocks | None:
+    if found is None:
+        return None
+    return Stocks(
+        beta=(found.beta[0], found.beta[2]),
+        oecd_share=found.oecd_share,
+        fit_note=(
+            f"Brent {found.beta[0] * 100:.0f}-{found.beta[2] * 100:.0f}% higher per 100 million "
+            f"barrels below normal (six-month changes, {found.period}, n {found.n}, r {found.r}); "
+            f"{found.oecd_share[0]:.0%}-{found.oecd_share[1]:.0%} of a world draw shows in OECD "
+            "commercial stocks"
+        ),
+        observed_oecd_draw_mb=observed_oecd_draw_mb,
+    )
+
+
 async def _latest_spare_month(db: AsyncSession) -> date | None:
     found: date | None = await db.scalar(
         text(
@@ -417,6 +483,7 @@ async def scenario(
         brent, as_of = await _latest_brent(db)
         spare_month = await _latest_spare_month(db)
     spare = await spare_in(db, spare_month) if spare_month else (0.0, 0.0)
+    oecd, monthly_brent, withdrawals = await stock_history(db)
     try:
         result = run(
             edges,
@@ -428,6 +495,7 @@ async def scenario(
             transit=await _transit(db),
             spare_mbd=spare[0],
             spare_behind_hormuz_mbd=spare[1],
+            stocks=stocks_for(fit_stocks(oecd, monthly_brent, withdrawals)),
         )
     except ValueError as exc:
         raise InvalidInputError(str(exc)) from exc

@@ -166,6 +166,18 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     the median over the prior two years). Scenarios start from a month's Brent and spare: a
     Malacca closure from Feb 2026 moves Brent 0%, today 2-4%, because today's spare is trapped
     behind Hormuz.
+    **Stock effect added 2026-10-06** (the depletion gap): no source ATLAS found sizes "low
+    stocks make the same loss move prices more", so it is fitted, and labelled as fitted, from
+    EIA STEO data loaded as `eia_steo_oil_stocks`: Brent's six-month log change against the
+    six-month change in OECD commercial stocks below their five-year normal, 2010-2025 only
+    (`causal/stocks.py`; moving-block bootstrap for the 10th-90th range). Result: 14-19% per 100
+    million barrels below normal (n 192, r -0.68; the same within 2010-2019 and 2015-2025); 29-36%
+    of a world draw shows in OECD commercial stocks. Scenarios add it on top of the flow price,
+    from the engine's own draw estimate (average over the months); replays are fed the draw that
+    was observed. Replays now: Abqaiq, Hormuz Mar-Jun and Sep inside, Red Sea inside; Hormuz Aug
+    below (was inside), Sep inside (was above). Brent priced the drawn stocks late and all at
+    once (September), while the fit is linear and immediate; the fit is not tuned on 2026 to
+    hide that. Out-of-sample score unchanged at four of five, with the misses now the other way.
 18. Event detection: PortWatch transit anomalies, GDELT watches, operator confirmation.
     **Transit check done 2026-10-06**: a chokepoint is flagged when its 7-day tanker traffic is
     below half its normal (median 7-day mean over the prior year, frozen when the drop starts).
