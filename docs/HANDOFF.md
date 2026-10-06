@@ -51,6 +51,8 @@ Keys live only in `.env` (git-ignored): EIA, Comtrade (primary, secondary), GIE,
 - GDELT's search API throttles (429, empty replies): ATLAS reads its 15-minute event files.
 - PIB (pib.gov.in) answers 403 to non-browser clients: cite a reachable source of the same words.
 - Overpass (OSM) times out often: the generator retries; re-run if it fails.
+- GEM's gas pipeline routes are not in the GGIT workbook: they are in the GIS zip of the second
+  download (`~/Downloads/gem-download new.zip`), extracted to `.data/gem`.
 - `curl` with `[]` in a URL needs `-g`. SQLAlchemy `text()` will not bind `:x::type`: use CAST.
 - SEC: one sign-flipped fact (Southwest 2007 fuel -$2.69bn) and BNSF's revenue tag holding another
   line are handled in code; check new filers for the same.
@@ -64,7 +66,7 @@ Commits are on `main` (`git log`). In order:
 
 1. Proposal reviewed; free-data research; `docs/CAUSATION_PLAN.md` written (increments A1-F20).
 2. Physical layer: 28 PortWatch chokepoints with daily transits; 870 tanker ports; PortWatch
-   disruptions as events; GEM oil pipelines (1,307) and owners (575); JODI for 71 countries; EIA
+   disruptions as events; GEM oil pipelines (1,307) and owners; JODI for 71 countries; EIA
    international production; World Bank retail fuel prices; GIE EU gas storage and LNG.
 3. Routing: searoute graph; UN Comtrade crude (33 importers) and LNG (31) by origin, routed
    between each side's busiest tanker ports; route exposure and closures per chokepoint.
@@ -84,6 +86,8 @@ Commits are on `main` (`git log`). In order:
 10. Assets: 463 OpenStreetMap refineries (GEM has no refinery tracker), 309 GEM LNG terminals.
 11. CI repaired (it had never passed); worker running; `docs/PROPOSAL_STATUS.md` and
     `docs/COMPLETION_PLAN.md` written.
+12. Phase A (2026-10-06): gas pipelines from GEM (2,772 segments, owners: companies now 1,235),
+    on the one Pipelines toggle, gas in orange.
 
 ## 6. Where things stand and what is next
 

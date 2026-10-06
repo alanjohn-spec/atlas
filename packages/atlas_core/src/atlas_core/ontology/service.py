@@ -414,7 +414,8 @@ async def tile(db: AsyncSession, layer: str, z: int, x: int, y: int) -> bytes:
             features AS (
               SELECT ST_AsMVTGeom(ST_Transform(e.{column}, 3857), bounds.env, 4096, 64, true)
                        AS geom,
-                     e.id::text AS id, e.name, e.type_id AS type, s.is_demo
+                     e.id::text AS id, e.name, e.type_id AS type, s.is_demo,
+                     e.metadata->>'carries' AS carries  -- colours pipelines: oil vs gas
                 FROM entities e JOIN sources_visible s ON s.id = e.source_id, bounds
                WHERE e.type_id = ANY(CAST(:types AS text[]))
                  AND e.natural_key <> 'adm0:ATA'  -- Antarctica cannot be projected to 3857

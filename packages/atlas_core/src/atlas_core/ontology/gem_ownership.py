@@ -4,10 +4,11 @@
 """Owners of the loaded pipelines, from GEM's Global Energy Ownership Tracker (CC BY 4.0).
 
 For every pipeline already loaded (`atlas seed pipelines`), the tracker's "Oil & NGL Pipeline
-Ownership" sheet lists the ultimate parents and their effective share through the chain. Each
-parent with at least MIN_SHARE percent becomes a `company` entity (headquarters country, listed
-or not, from the "All Entities" sheet) linked to the pipeline by an `owns` row with the share
-and the chain. A parent that owns several segments of one pipeline gets one link per segment."""
+Ownership" and "Gas Pipeline Ownership" sheets list the ultimate parents and their effective
+share through the chain. Each parent with at least MIN_SHARE percent becomes a `company` entity
+(headquarters country, listed or not, from the "All Entities" sheet) linked to the pipeline by an
+`owns` row with the share and the chain. A parent that owns several segments of one pipeline
+gets one link per segment."""
 
 from __future__ import annotations
 
@@ -59,7 +60,8 @@ async def load_ownership(db: AsyncSession, path: Path) -> dict[str, int]:
     }
     entities = {r["Entity ID"]: r for r in _rows(path, "All Entities")}
     links: dict[tuple[str, str], tuple[float | None, str]] = {}
-    for r in _rows(path, "Oil & NGL Pipeline Ownership"):
+    sheets = ("Oil & NGL Pipeline Ownership", "Gas Pipeline Ownership")
+    for r in (r for sheet in sheets for r in _rows(path, sheet)):
         project, parent = r.get("ProjectID"), r.get("Parent GEM Entity ID")
         try:
             share: float | None = float(r.get("Share"))  # type: ignore[arg-type]

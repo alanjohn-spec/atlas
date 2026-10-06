@@ -229,6 +229,12 @@ export function Explore() {
                 </label>
               </li>
             </ul>
+            {layerList.some((l) => l.id === "pipeline") ? (
+              <p className="mt-3 flex items-center gap-2 text-sm text-muted">
+                <span aria-hidden className="h-0.5 w-4" style={{ background: palette?.types.pipeline }} /> Oil, NGL
+                <span aria-hidden className="ml-2 h-0.5 w-4" style={{ background: palette?.gasPipeline }} /> Gas
+              </p>
+            ) : null}
             {layerList.some((l) => l.is_demo) ? (
               <p className="mt-3 text-sm text-faint">
                 DEMO places use approximate locations for trying the product. They are not for analysis.

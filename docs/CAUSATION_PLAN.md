@@ -73,7 +73,18 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    construction: 309 (257 operating, 52 under construction), capacity by status
    in million tonnes a year; operating export capacity adds up to 501 Mt a year, about the world's
    liquefaction capacity. Floating plants far offshore (Prelude, Ichthys, Coral South) take GEM's
-   country. Owners kept as GEM writes them. Gas pipelines are downloaded but not loaded yet.
+   country. Owners kept as GEM writes them.
+   **Gas pipelines done 2026-10-06** (completion plan, phase A1): GEM's gas pipelines GeoJSON
+   (Nov 2025, in the GGIT download's GIS zip) loaded by the same `atlas seed pipelines` as the
+   `pipeline` type with `carries` = natural gas: 3,257 segments operating or under construction,
+   of which 485 have no route (GEM writes them as empty geometry collections: "not mapped",
+   "capacity expansion only", "included in other ProjectID"), so **2,772 on the map**, 14,401
+   billion cubic metres a year of capacity added up across segments (segments of one system
+   overlap, so this is not world capacity). Check: Power of Siberia phase I 38 bcm a year, as
+   Gazprom states it. Loading one fuel never removes the other's segments. Owners from the
+   tracker's "Gas Pipeline Ownership" sheet: 2,406 of 2,772 gas segments have one; companies
+   575 -> 1,235, `owns` links 5,863 -> 20,929. One map toggle (the layers panel keeps six): oil
+   and NGL grey, gas in the LNG terminals' orange.
 5. **JODI to every country it covers**; EIA international data for the countries JODI lacks
    (UAE, Iraq, Iran, Russia, Brazil and others). **Done 2026-10-06**: JODI 71 countries, 328
    series (scripts/generate_jodi_config.py; Brunei's exports left out for negative values);

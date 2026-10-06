@@ -12,6 +12,8 @@ export type MapPalette = {
   text: string;
   halo: string;
   types: Record<string, string>;
+  /** Gas pipelines: the LNG terminals' hue, so the gas network reads as one family. */
+  gasPipeline: string;
   route: string;
 };
 
@@ -29,6 +31,7 @@ export function readPalette(): MapPalette {
     text: token("--text") || "#1c1917",
     halo: token("--surface") || "#ffffff",
     route: token("--accent") || (dark ? "#8b9cff" : "#4338ca"),
+    gasPipeline: dark ? "#fdba74" : "#ea580c",
     types: dark
       ? { refinery: "#e879f9", lng_terminal: "#fb923c", port: "#22d3ee", storage_hub: "#a3e635", pipeline: "#a8a29e", chokepoint: "#fde047" }
       : { refinery: "#a21caf", lng_terminal: "#c2410c", port: "#0e7490", storage_hub: "#4d7c0f", pipeline: "#78716c", chokepoint: "#eab308" },

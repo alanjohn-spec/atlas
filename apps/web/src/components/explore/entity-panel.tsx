@@ -100,6 +100,7 @@ export function Overview({ detail }: { detail: Detail }) {
   if (typeof md.division_type === "string" && md.division_type) facts.push(["Division", md.division_type]);
   if (typeof md.status === "string" && md.status) facts.push(["Status", md.status]);
   if (typeof md.capacity_bpd === "number") facts.push(["Capacity", `${Math.round(md.capacity_bpd).toLocaleString()} barrels a day`]);
+  if (typeof md.capacity_bcm_y === "number") facts.push(["Capacity", `${md.capacity_bcm_y.toLocaleString()} billion cubic metres a year`]);
   if (typeof md.owner === "string" && md.owner && md.owner !== "--") facts.push(["Owner", md.owner]);
   if (typeof md.parent === "string" && md.parent && md.parent !== md.owner && md.parent !== "--") facts.push(["Parent", md.parent]);
   if (typeof md.start === "string" && md.start) facts.push(["From", md.start]);

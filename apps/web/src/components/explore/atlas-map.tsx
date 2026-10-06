@@ -75,7 +75,11 @@ function style(p: MapPalette): StyleSpecification {
       },
       {
         id: "pipeline", type: "line", source: "pipeline", "source-layer": "pipeline",
-        paint: { "line-color": p.types.pipeline, "line-width": 2, "line-dasharray": [2, 1.5] },
+        paint: {
+          "line-color": ["match", ["get", "carries"], "natural gas", p.gasPipeline, p.types.pipeline] as unknown as string,
+          "line-width": 2,
+          "line-dasharray": [2, 1.5],
+        },
       },
       ...POINT_LAYERS.map((l) => ({
         id: l,

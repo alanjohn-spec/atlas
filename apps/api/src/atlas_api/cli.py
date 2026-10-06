@@ -49,7 +49,7 @@ from atlas_core.ontology.demo import load_demo, load_demo_events, read_demo, rea
 from atlas_core.ontology.facilities import load_facilities, read_facilities
 from atlas_core.ontology.gem_lng import load_lng_terminals
 from atlas_core.ontology.gem_ownership import load_ownership
-from atlas_core.ontology.gem_pipelines import load_pipelines, read_pipelines
+from atlas_core.ontology.gem_pipelines import GAS_FUELS, load_pipelines, read_pipelines
 from atlas_core.ontology.geography import load_geography
 from atlas_core.ontology.osm_refineries import load_osm_refineries, read_osm_refineries
 from atlas_core.ontology.ports import load_ports, read_ports
@@ -124,6 +124,12 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     if not found:
                         raise SystemExit(f"No GEM pipelines GeoJSON in {GEM_DIR}")
                     results[step] = await load_pipelines(db, read_pipelines(found[-1]))
+                    gas = sorted(GEM_DIR.glob("GEM-GGIT-Gas-Pipelines-*.geojson"))
+                    if not gas:
+                        raise SystemExit(f"No GEM gas pipelines GeoJSON in {GEM_DIR}")
+                    results["gas_pipelines"] = await load_pipelines(
+                        db, read_pipelines(gas[-1], GAS_FUELS), GAS_FUELS
+                    )
                 elif step == "owners":
                     books = sorted(GEM_DIR.glob("Global-Energy-Ownership-Tracker-*.xlsx"))
                     if not books:

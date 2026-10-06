@@ -1,14 +1,18 @@
 # © 2026 Alan John. All rights reserved.
 # ATLAS — proprietary and confidential.
 # Unauthorized copying or distribution of this file is prohibited.
-"""Load oil and NGL pipelines from Global Energy Monitor's Global Oil Infrastructure Tracker.
+"""Load pipelines from Global Energy Monitor: oil and NGL from the Global Oil Infrastructure
+Tracker, natural gas from the Global Gas Infrastructure Tracker (both CC BY 4.0).
 
-Reads the tracker's GeoJSON (downloaded by the owner through GEM's form; kept in .data/gem, not
-in git) and loads every operating or under-construction oil or NGL segment that has a route, as
-a `pipeline` entity under the GEM source (CC BY 4.0). Routes are simplified to about 1 km
-(0.01 degrees) for storage. Each keeps its owner and parent text, GEM's owner entity ids (for the
-ownership tracker), capacity in barrels a day, status and start/end countries. A segment is keyed
-by GEM's ProjectID, so a re-load updates in place; pipelines GEM no longer lists are removed."""
+Reads each tracker's GeoJSON (downloaded by the owner through GEM's form; kept in .data/gem, not
+in git) and loads every operating or under-construction segment that has a route, as a
+`pipeline` entity under the GEM source, with `carries` set to crude oil, NGL or natural gas.
+Routes are simplified to about 1 km (0.01 degrees) for storage; only the line parts of a route
+are kept (some gas routes are geometry collections). Each keeps its owner and parent text, GEM's
+owner entity ids (for the ownership tracker), capacity (barrels a day for oil, billion cubic
+metres a year for gas, as GEM gives them), status and start/end countries. A segment is keyed by
+GEM's ProjectID (oil and gas ids do not overlap), so a re-load updates in place; segments of the
+same fuel that GEM no longer lists are removed, and loading one fuel never removes the other."""
 
 from __future__ import annotations
 
@@ -17,7 +21,8 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID
 
-from shapely.geometry import shape
+from shapely.geometry import LineString, MultiLineString, shape
+from shapely.geometry.base import BaseGeometry
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,7 +30,9 @@ from atlas_core.ontology.entities_write import EntityWrite, upsert_entity
 
 GEM_SOURCE = "global_energy_monitor"
 KEEP_STATUS = {"operating", "construction"}
-KEEP_FUEL = {"Oil", "NGL"}
+OIL_FUELS = {"Oil", "NGL"}
+GAS_FUELS = {"Gas"}
+CARRIES = {"Oil": "crude oil", "NGL": "NGL", "Gas": "natural gas"}
 SIMPLIFY_DEG = 0.01
 
 
@@ -36,15 +43,32 @@ def _number(v: Any) -> float | None:
         return None
 
 
-def read_pipelines(path: Path) -> list[dict[str, Any]]:
+def read_pipelines(path: Path, fuels: set[str] = OIL_FUELS) -> list[dict[str, Any]]:
     features = json.loads(path.read_text(encoding="utf-8"))["features"]
     return [
         f
         for f in features
         if f.get("geometry")
         and f["properties"].get("Status") in KEEP_STATUS
-        and f["properties"].get("Fuel") in KEEP_FUEL
+        and f["properties"].get("Fuel") in fuels
     ]
+
+
+def route(geometry: dict[str, Any]) -> BaseGeometry | None:
+    """The line parts of a GEM route, simplified; None when it has no line at all."""
+    lines: list[LineString] = []
+    stack = [shape(geometry)]
+    while stack:
+        g = stack.pop()
+        if isinstance(g, LineString):
+            lines.append(g)
+        elif hasattr(g, "geoms"):
+            stack.extend(g.geoms)
+    lines = [ln for ln in lines if ln.length > 0]
+    if not lines:
+        return None
+    merged = lines[0] if len(lines) == 1 else MultiLineString(lines)
+    return merged.simplify(SIMPLIFY_DEG, preserve_topology=False)
 
 
 async def _countries(db: AsyncSession) -> dict[str, UUID]:
@@ -61,12 +85,18 @@ async def _countries(db: AsyncSession) -> dict[str, UUID]:
     return {r.n: r.id for r in rows}
 
 
-async def load_pipelines(db: AsyncSession, features: list[dict[str, Any]]) -> dict[str, int]:
+async def load_pipelines(
+    db: AsyncSession, features: list[dict[str, Any]], fuels: set[str] = OIL_FUELS
+) -> dict[str, int]:
     countries = await _countries(db)
     keys: list[str] = []
-    unplaced = 0
+    unplaced = no_route = 0
     for f in features:
         p = f["properties"]
+        geometry = route(f["geometry"])
+        if geometry is None:
+            no_route += 1
+            continue
         key = f"gem:{p['ProjectID']}"
         keys.append(key)
         start = str(p.get("StartCountryOrArea") or "").strip().lower()
@@ -81,16 +111,20 @@ async def load_pipelines(db: AsyncSession, features: list[dict[str, Any]]) -> di
                 natural_key=key,
                 type_id="pipeline",
                 name=f"{name} ({segment})" if segment else name,
-                geometry=shape(f["geometry"]).simplify(SIMPLIFY_DEG, preserve_topology=False),
+                geometry=geometry,
                 country_id=country,
                 parent_id=country,
                 metadata={
-                    "carries": "NGL" if p.get("Fuel") == "NGL" else "crude oil",
+                    "carries": CARRIES[str(p.get("Fuel"))],
                     "status": p.get("Status"),
-                    "capacity_bpd": _number(p.get("CapacityBOEd")),
+                    **(
+                        {"capacity_bcm_y": _number(p.get("CapacityBcm/y"))}
+                        if p.get("Fuel") == "Gas"
+                        else {"capacity_bpd": _number(p.get("CapacityBOEd"))}
+                    ),
                     "owner": p.get("Owner"),
                     "parent": p.get("Parent"),
-                    "gem_owner_ids": p.get("OwnerEntityIDs"),
+                    "gem_owner_ids": p.get("OwnerEntityIDs") or p.get("ParentEntityIDs"),
                     "countries": p.get("CountriesOrAreas"),
                     "start": p.get("StartLocation"),
                     "end": p.get("EndLocation"),
@@ -106,10 +140,16 @@ async def load_pipelines(db: AsyncSession, features: list[dict[str, Any]]) -> di
             await db.execute(
                 text(
                     "DELETE FROM entities WHERE source_id = :s AND type_id = 'pipeline' "
-                    "AND NOT (natural_key = ANY(:k)) RETURNING id"
+                    "AND metadata->>'carries' = ANY(:c) AND NOT (natural_key = ANY(:k)) "
+                    "RETURNING id"
                 ),
-                {"s": GEM_SOURCE, "k": keys},
+                {"s": GEM_SOURCE, "c": [CARRIES[f] for f in fuels], "k": keys},
             )
         ).all()
     )
-    return {"pipelines": len(features), "without_country": unplaced, "removed": removed}
+    return {
+        "pipelines": len(keys),
+        "without_route": no_route,
+        "without_country": unplaced,
+        "removed": removed,
+    }

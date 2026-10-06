@@ -1,14 +1,14 @@
 # © 2026 Alan John. All rights reserved.
 # ATLAS — proprietary and confidential.
 # Unauthorized copying or distribution of this file is prohibited.
-"""GEM pipelines (offline): which segments are kept, and capacities read from GEM's text."""
+"""GEM pipelines (offline): which segments are kept, routes, and capacities read from GEM's text."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from atlas_core.ontology.gem_pipelines import _number, read_pipelines
+from atlas_core.ontology.gem_pipelines import GAS_FUELS, _number, read_pipelines, route
 
 LINE = {"type": "LineString", "coordinates": [[49.7, 25.9], [38.3, 23.9]]}
 
@@ -48,3 +48,35 @@ def test_capacity_text_is_read_as_a_number_or_left_out() -> None:
     assert _number("--") is None
     assert _number("  -- ") is None
     assert _number(None) is None
+
+
+def test_the_gas_tracker_is_read_for_gas_only(tmp_path: Path) -> None:
+    path = tmp_path / "gas.geojson"
+    path.write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    feature("P7", "Gas", "operating"),
+                    feature("P8", "Gas", "proposed"),
+                    feature("P9", "Oil", "operating"),
+                ],
+            }
+        )
+    )
+    assert [f["properties"]["ProjectID"] for f in read_pipelines(path, GAS_FUELS)] == ["P7"]
+
+
+def test_a_route_keeps_only_its_line_parts() -> None:
+    # GEM writes unmapped gas segments as an empty geometry collection: no route.
+    assert route({"type": "GeometryCollection", "geometries": []}) is None
+    mixed = {
+        "type": "GeometryCollection",
+        "geometries": [LINE, {"type": "Point", "coordinates": [50.0, 26.0]}],
+    }
+    kept = route(mixed)
+    assert kept is not None
+    assert kept.geom_type == "LineString"
+    two = route({"type": "GeometryCollection", "geometries": [LINE, LINE]})
+    assert two is not None
+    assert two.geom_type == "MultiLineString"
