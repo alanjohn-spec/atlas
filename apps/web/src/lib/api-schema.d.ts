@@ -21,6 +21,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/news-alerts/{alert_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide News Alert
+         * @description Confirming queues the alert to be published as an event (by the worker, or the next
+         *     `atlas news sync`); dismissing keeps it out. Either is final.
+         */
+        post: operations["decide_news_alert_api_v1_admin_news_alerts__alert_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/news-watches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * News Watches
+         * @description GDELT news watches: daily conflict mentions near each watched place, and the spikes found
+         *     in them waiting for the operator.
+         */
+        get: operations["news_watches_api_v1_admin_news_watches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/pipelines": {
         parameters: {
             query?: never;
@@ -1301,6 +1343,51 @@ export interface components {
              * Format: uuid
              */
             org_id: string;
+        };
+        /** AlertOut */
+        AlertOut: {
+            /** Decided At */
+            decided_at: string | null;
+            /** Ended On */
+            ended_on: string | null;
+            /** Event Id */
+            event_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Normal Mentions */
+            normal_mentions: number;
+            /** Note */
+            note: string | null;
+            /**
+             * Peak On
+             * Format: date
+             */
+            peak_on: string;
+            /** Ratio */
+            ratio: number;
+            /** Recent Mentions */
+            recent_mentions: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "confirmed" | "dismissed";
+            /** Title */
+            title: string | null;
+            /** Urls */
+            urls: string[];
+            /** Watch Key */
+            watch_key: string;
+            /** Watch Name */
+            watch_name: string;
         };
         /** Answer */
         Answer: {
@@ -2672,6 +2759,29 @@ export interface components {
             /** Threshold */
             threshold?: number | null;
         };
+        /** NewsDecision */
+        NewsDecision: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "confirmed" | "dismissed";
+            /** Note */
+            note?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** NewsWatchesOut */
+        NewsWatchesOut: {
+            /** Alerts */
+            alerts: components["schemas"]["AlertOut"][];
+            /** Counted To */
+            counted_to: string | null;
+            /** Method */
+            method: string;
+            /** Watches */
+            watches: components["schemas"]["WatchOut"][];
+        };
         /** NodeOut */
         NodeOut: {
             /** Country */
@@ -3669,6 +3779,29 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** WatchDay */
+        WatchDay: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Mentions */
+            mentions: number;
+            /** Share Pm */
+            share_pm: number;
+        };
+        /** WatchOut */
+        WatchOut: {
+            /** Days */
+            days: components["schemas"]["WatchDay"][];
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Radius Km */
+            radius_km: number;
+        };
         /** WatchlistOut */
         WatchlistOut: {
             /**
@@ -3713,6 +3846,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LicenceRow"][];
+                };
+            };
+        };
+    };
+    decide_news_alert_api_v1_admin_news_alerts__alert_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewsDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    news_watches_api_v1_admin_news_watches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsWatchesOut"];
                 };
             };
         };

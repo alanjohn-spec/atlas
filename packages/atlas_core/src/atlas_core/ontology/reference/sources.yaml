@@ -185,6 +185,22 @@ licences:
     notes: >-
       Each workbook's Copyright sheet: distributed under a Creative Commons Attribution 4.0
       International License. Downloaded by the owner through GEM's request form.
+  - id: gdelt-open
+    name: GDELT Project datasets (open, with citation)
+    url: https://www.gdeltproject.org/about.html#termsofuse
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: true
+    attribution: "Source: the GDELT Project (https://www.gdeltproject.org/)"
+    reviewed_on: 2026-10-06
+    reviewer: Alan John (product owner)
+    notes: >-
+      Terms of use: "all datasets released by the GDELT Project are available for unlimited and
+      unrestricted use for any academic, commercial, or governmental use of any kind without
+      fee"; any use or redistribution must cite the GDELT Project and link to its website. ATLAS
+      stores counts and links to articles, never article text.
   - id: gie-personal-use
     name: GIE AGSI+ and ALSI transparency data (owner's personal use)
     url: https://agsi.gie.eu/
@@ -323,6 +339,12 @@ sources:
     homepage_url: https://globalenergymonitor.org/
     licence: gem-cc-by-4
     description: Asset-level trackers of energy infrastructure with owners; ATLAS loads oil and NGL pipelines (Global Oil Infrastructure Tracker) and ownership (Global Energy Ownership Tracker).
+  - id: gdelt
+    name: GDELT Project (event files)
+    publisher: The GDELT Project
+    homepage_url: https://www.gdeltproject.org/
+    licence: gdelt-open
+    description: Machine-coded events from world news every 15 minutes (GDELT 2.0); ATLAS counts news mentions of conflict events near chokepoints and oil ports, and publishes a spike as an event only when the operator confirms it.
   - id: gie
     name: Gas Infrastructure Europe (AGSI+ and ALSI)
     publisher: Gas Infrastructure Europe

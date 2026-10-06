@@ -169,8 +169,21 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
 18. Event detection: PortWatch transit anomalies, GDELT watches, operator confirmation.
     **Transit check done 2026-10-06**: a chokepoint is flagged when its 7-day tanker traffic is
     below half its normal (median 7-day mean over the prior year, frozen when the drop starts).
-    It found Hormuz from 4 Mar 2026 (3% of normal) and Kerch from 28 Jun 2026 (0%). GDELT
-    watches and operator confirmation are still to do.
+    It found Hormuz from 4 Mar 2026 (3% of normal) and Kerch from 28 Jun 2026 (0%).
+    **GDELT watches and operator confirmation done 2026-10-06**: 12 watches
+    (`data/events/watches.yaml`: six chokepoints and six oil-export places, each a point, a
+    radius and the map entities it links to). `atlas news sync` reads GDELT 2.0's 15-minute event
+    files (GDELT's search API throttles hard, so it is not used) and counts, per day, the news
+    mentions of conflict events geocoded inside each radius (migration 0021). A spike is three
+    days at 3x or more of the median share of all news over the 28 days before (frozen while it
+    lasts), at least 20 mentions a day; it ends below 2x or under 20 a day. Spikes wait in Admin >
+    News watches; the operator confirms one (it becomes an event, written by the worker, never by
+    the API) or dismisses it. Checked on 2026-01-20 to 2026-10-05: Hormuz from 28 Feb 2026, 14x
+    normal at the peak on 2 Mar, four days before the transit check saw tankers stop; Basra and
+    Saudi Eastern Province the same week; the Houthis joining the war (Bab el-Mandeb, 30 Mar, 12x).
+    56 spikes in 7.5 months across 12 watches, about 7 a month to review. GDELT misplaces some
+    stories (St. Petersburg, Florida, in Russia; Panama City, Florida, at the canal), which is why
+    a person confirms; the Baltic watch was cut to 50 km for that reason.
 
 ### F. Companies and consumers
 19. GEM owners -> companies; SEC XBRL fuel expense; curated Indian/Asian names. **GEM owners done

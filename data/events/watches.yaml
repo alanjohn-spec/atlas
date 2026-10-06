@@ -1,0 +1,27 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+#
+# GDELT news watches (causation-map plan, increment E18). Each watch counts, per day, the news
+# article mentions of conflict events (GDELT/CAMEO root codes 13 threaten, 15 force posture,
+# 17 coerce, 18 assault, 19 fight, 20 mass violence) that GDELT geocodes within `radius_km` of
+# the point. A spike is flagged for the operator, who confirms it as an event or dismisses it.
+# `places` link a confirmed event to map entities: `portwatch:<id>` (a chokepoint or port) or
+# `country:<ISO 3166-1 alpha-2>`. Positions are the PortWatch ones for chokepoints and ports.
+# Radii keep big namesakes out where they can: GDELT places "St. Petersburg" (Florida) in Russia,
+# so the Baltic watch stops at 50 km. Changing a watch needs its days recounted:
+# `atlas news sync --recount`.
+
+watches:
+  - {key: hormuz, name: "Strait of Hormuz", lat: 26.2969, lon: 56.8598, radius_km: 250, places: ["portwatch:chokepoint6"], event_type: chokepoint_disruption}
+  - {key: bab_el_mandeb, name: "Bab el-Mandeb and the southern Red Sea", lat: 13.8, lon: 42.9, radius_km: 300, places: ["portwatch:chokepoint4"], event_type: chokepoint_disruption}
+  - {key: suez, name: "Suez Canal", lat: 30.5933, lon: 32.4369, radius_km: 150, places: ["portwatch:chokepoint1"], event_type: chokepoint_disruption}
+  - {key: malacca, name: "Malacca Strait", lat: 1.5170, lon: 102.6651, radius_km: 300, places: ["portwatch:chokepoint5"], event_type: chokepoint_disruption}
+  - {key: bosporus, name: "Bosporus Strait", lat: 41.1693, lon: 29.0915, radius_km: 100, places: ["portwatch:chokepoint3"], event_type: chokepoint_disruption}
+  - {key: panama, name: "Panama Canal", lat: 9.1205, lon: -79.7672, radius_km: 100, places: ["portwatch:chokepoint2"], event_type: chokepoint_disruption}
+  - {key: saudi_east, name: "Saudi Eastern Province (Abqaiq, Ras Tanura, Juaymah)", lat: 26.3, lon: 49.9, radius_km: 150, places: ["portwatch:port1091", "portwatch:port526"], event_type: supply_disruption}
+  - {key: basra, name: "Basra and Iraq's southern oil terminals", lat: 30.2, lon: 48.3, radius_km: 150, places: ["portwatch:port2479"], event_type: supply_disruption}
+  - {key: novorossiysk, name: "Novorossiysk (Russian and CPC crude exports)", lat: 44.7235, lon: 37.8087, radius_km: 120, places: ["portwatch:port833"], event_type: supply_disruption}
+  - {key: baltic_ports, name: "Primorsk and Ust-Luga (Russian Baltic oil ports)", lat: 60.0, lon: 28.6, radius_km: 50, places: ["portwatch:port1020", "portwatch:port1095"], event_type: supply_disruption}
+  - {key: libya_crescent, name: "Libya's oil crescent", lat: 30.6, lon: 18.8, radius_km: 250, places: ["country:LY"], event_type: supply_disruption}
+  - {key: niger_delta, name: "Niger Delta", lat: 4.8, lon: 6.6, radius_km: 200, places: ["portwatch:port155"], event_type: supply_disruption}

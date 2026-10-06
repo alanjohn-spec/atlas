@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Query
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import text
 
 from atlas_api.deps import DB, Meta, Operator
@@ -27,6 +27,9 @@ from atlas_core.pipelines.reads import (
     RunDetail,
     RunRow,
 )
+from atlas_core.routes import news_service
+from atlas_core.routes.news import read_watches
+from atlas_core.routes.news_service import NewsWatchesOut
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -148,6 +151,43 @@ async def decide_candidate(
         actor_user_id=principal.user_id,
         target_type="relationship_candidate",
         target_id=str(candidate_id),
+        metadata=body.model_dump(mode="json"),
+        meta=meta,
+    )
+
+
+class NewsDecision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    decision: Literal["confirmed", "dismissed"]
+    title: (
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=140)]
+        | None
+    ) = None
+    note: Annotated[str, StringConstraints(max_length=1000)] | None = None
+
+
+@router.get("/news-watches")
+async def news_watches(db: DB, _: Operator) -> NewsWatchesOut:
+    """GDELT news watches: daily conflict mentions near each watched place, and the spikes found
+    in them waiting for the operator."""
+    return await news_service.watches_view(db, read_watches())
+
+
+@router.post("/news-alerts/{alert_id}/decision", status_code=204)
+async def decide_news_alert(
+    db: DB, principal: Operator, alert_id: UUID, body: NewsDecision, meta: Meta
+) -> None:
+    """Confirming queues the alert to be published as an event (by the worker, or the next
+    `atlas news sync`); dismissing keeps it out. Either is final."""
+    await news_service.decide(db, alert_id, body.decision, body.title, body.note, principal.user_id)
+    await audit.record(
+        db,
+        "operator.news_alert_decided",
+        org_id=None,
+        actor_user_id=principal.user_id,
+        target_type="news_alert",
+        target_id=str(alert_id),
         metadata=body.model_dump(mode="json"),
         meta=meta,
     )

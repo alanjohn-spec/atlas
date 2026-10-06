@@ -101,6 +101,8 @@ and only rows from visible sources are returned.
 | `GET /series/{id}/impact` | `data:read` | The series' factors, what it may affect and what may drive it |
 | `GET /admin/relationship-candidates?status=` | operator | Statistical candidates for curation |
 | `POST /admin/relationship-candidates/{id}/decision` | operator | `accepted_for_curation` or `rejected`, with a note; never creates an edge; audited |
+| `GET /admin/news-watches` | operator | GDELT news watches: each watch's daily conflict mentions (and share per 1,000 of all news) for the last 42 counted days, the spikes found (pending first) with their links, and the method |
+| `POST /admin/news-alerts/{id}/decision` | operator | `confirmed` (optional title) or `dismissed`, with a note; final (409 if decided); audited. A confirmed spike is written as an event by the worker (each minute) or the next `atlas news sync` / `atlas news publish` (the API never writes events) |
 | `GET /signals?…&entity_id=` | `data:read` | The same feed limited to one entity and everything inside it |
 | `GET /signals/export?region=&commodity=&range=` | `data:read` + plan `exports` | The feed as CSV; only signals whose licence allows derived use. Audited (`signals.exported`) and metered. |
 | `GET /signals/{id}` | `data:read` | Calculation, baseline, window, params, history for the chart, earlier versions; provenance of this signal's own dataset only |

@@ -155,6 +155,13 @@ CASES: tuple[Case, ...] = (
         "operator",
         {"decision": "rejected"},
     ),
+    Case("GET", f"{P}/admin/news-watches", "operator"),
+    Case(
+        "POST",
+        f"{P}/admin/news-alerts/{{alert_id}}/decision",
+        "operator",
+        {"decision": "dismissed"},
+    ),
     Case("GET", f"{P}/admin/quarantine", "operator"),
     Case("GET", f"{P}/admin/licences", "operator"),
 )

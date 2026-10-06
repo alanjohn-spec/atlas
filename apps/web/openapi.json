@@ -30,6 +30,138 @@
         "title": "ActiveOrganization",
         "type": "object"
       },
+      "AlertOut": {
+        "properties": {
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "normal_mentions": {
+            "title": "Normal Mentions",
+            "type": "number"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "peak_on": {
+            "format": "date",
+            "title": "Peak On",
+            "type": "string"
+          },
+          "ratio": {
+            "title": "Ratio",
+            "type": "number"
+          },
+          "recent_mentions": {
+            "title": "Recent Mentions",
+            "type": "number"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Urls",
+            "type": "array"
+          },
+          "watch_key": {
+            "title": "Watch Key",
+            "type": "string"
+          },
+          "watch_name": {
+            "title": "Watch Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "watch_key",
+          "watch_name",
+          "starts_on",
+          "ended_on",
+          "peak_on",
+          "recent_mentions",
+          "normal_mentions",
+          "ratio",
+          "urls",
+          "status",
+          "title",
+          "note",
+          "event_id",
+          "decided_at"
+        ],
+        "title": "AlertOut",
+        "type": "object"
+      },
       "Answer": {
         "properties": {
           "citations": {
@@ -3954,6 +4086,91 @@
         "title": "NewRule",
         "type": "object"
       },
+      "NewsDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "confirmed",
+              "dismissed"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 140,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "NewsDecision",
+        "type": "object"
+      },
+      "NewsWatchesOut": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/AlertOut"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "counted_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted To"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "watches": {
+            "items": {
+              "$ref": "#/components/schemas/WatchOut"
+            },
+            "title": "Watches",
+            "type": "array"
+          }
+        },
+        "required": [
+          "watches",
+          "alerts",
+          "counted_to",
+          "method"
+        ],
+        "title": "NewsWatchesOut",
+        "type": "object"
+      },
       "NodeOut": {
         "properties": {
           "country": {
@@ -6825,6 +7042,61 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "WatchDay": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "mentions": {
+            "title": "Mentions",
+            "type": "integer"
+          },
+          "share_pm": {
+            "title": "Share Pm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "mentions",
+          "share_pm"
+        ],
+        "title": "WatchDay",
+        "type": "object"
+      },
+      "WatchOut": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/WatchDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "radius_km": {
+            "title": "Radius Km",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "radius_km",
+          "days"
+        ],
+        "title": "WatchOut",
+        "type": "object"
+      },
       "WatchlistOut": {
         "properties": {
           "created_at": {
@@ -6894,6 +7166,75 @@
           }
         },
         "summary": "Licences",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/news-alerts/{alert_id}/decision": {
+      "post": {
+        "description": "Confirming queues the alert to be published as an event (by the worker, or the next\n`atlas news sync`); dismissing keeps it out. Either is final.",
+        "operationId": "decide_news_alert_api_v1_admin_news_alerts__alert_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alert_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Alert Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewsDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide News Alert",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/news-watches": {
+      "get": {
+        "description": "GDELT news watches: daily conflict mentions near each watched place, and the spikes found\nin them waiting for the operator.",
+        "operationId": "news_watches_api_v1_admin_news_watches_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewsWatchesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "News Watches",
         "tags": [
           "admin"
         ]

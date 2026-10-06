@@ -16,6 +16,8 @@ atlas seed demo          the labelled DEMO facilities (data/demo/facilities.yaml
 atlas seed all           all of them, in order
 atlas causal verify      check every evidence quote is still at its URL (network)
 atlas events sync        PortWatch disruptions and ATLAS's chokepoint transit-drop check
+  atlas news sync          GDELT news watches: count new days, flag spikes, publish confirmed
+  atlas news publish       publish confirmed news spikes as events (the worker does it too)
 atlas routes exposure    each importer's crude by the chokepoints it passes (Comtrade + router)
 """
 
@@ -59,13 +61,15 @@ from atlas_core.pipelines.service import (
     process_next_job,
     sync_all,
 )
-from atlas_core.routes import disruptions, exposure
+from atlas_core.routes import disruptions, exposure, news_service
+from atlas_core.routes.news import read_watches
 from atlas_core.signals import service as signals
 from atlas_core.watchlists import service as watchlists
 
 REPO = Path(__file__).resolve().parents[4]
 DEMO_FILE = REPO / "data" / "demo" / "facilities.yaml"
 EVENTS_FILE = REPO / "data" / "demo" / "events.yaml"
+NEWS_DAYS = 35  # the 28-day baseline, the 3-day window and a few days' slack
 FACILITIES_FILE = REPO / "data" / "facilities" / "facilities.yaml"
 CHOKEPOINTS_FILE = REPO / "data" / "routes" / "chokepoints.yaml"
 PORTS_FILE = REPO / "data" / "routes" / "ports.yaml"
@@ -245,6 +249,7 @@ async def _alerts(settings: Settings) -> watchlists.EvaluationReport:
 
 EVIDENCE_SCHEDULE = "0 4 * * 1"  # weekly: are the cited quotes still at their URLs?
 EVENTS_SCHEDULE = "30 17 * * 2,3"  # after PortWatch's Tuesday update (and its catch-up)
+NEWS_SCHEDULE = "20 1 * * *"  # daily, once GDELT has the whole UTC day before
 EXPOSURE_SCHEDULE = "0 9 11 * *"  # monthly, the day after the Comtrade sync
 
 
@@ -273,6 +278,51 @@ async def _events(settings: Settings) -> dict[str, int]:
     finally:
         await database.dispose()
     return {"portwatch_disruptions": len(found), "transit_drops": len(drops), **stored}
+
+
+async def _news(
+    settings: Settings,
+    days: int = NEWS_DAYS,
+    start: date | None = None,
+    end: date | None = None,
+    recount: bool = False,
+) -> dict[str, int]:
+    """GDELT news watches: count the days not yet counted, then flag spikes (plan E18)."""
+    if not settings.worker_database_url:
+        raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
+    database = Database(settings.worker_database_url)
+    try:
+        async with httpx.AsyncClient(
+            headers={"User-Agent": USER_AGENT}, follow_redirects=True
+        ) as client:
+            return await news_service.sync(
+                database,
+                client,
+                read_watches(),
+                days=days,
+                today=datetime.now(UTC).date(),
+                start=start,
+                end=end,
+                recount=recount,
+            )
+    finally:
+        await database.dispose()
+
+
+async def _publish_news(database: Database) -> int:
+    """Confirmed news alerts become events (the API records the decision; the worker writes)."""
+    async with database.sessions() as db, db.begin():
+        return await news_service.publish_confirmed(db, read_watches())
+
+
+async def _publish_news_cli(settings: Settings) -> int:
+    if not settings.worker_database_url:
+        raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
+    database = Database(settings.worker_database_url)
+    try:
+        return await _publish_news(database)
+    finally:
+        await database.dispose()
 
 
 async def _verify_evidence(settings: Settings) -> str:
@@ -315,6 +365,8 @@ async def _worker(settings: Settings, poll_seconds: float) -> None:
             if now != last_minute:
                 await enqueue_due(database, configs, now)
                 report = await _alerts(settings)  # every minute: new signals become alerts
+                if published := await _publish_news(database):
+                    logging.getLogger("atlas.worker").info("news events: %d", published)
                 if report.notified:
                     logging.getLogger("atlas.worker").info("alerts: %s", report)
                 if matches(EVIDENCE_SCHEDULE, now):
@@ -325,6 +377,8 @@ async def _worker(settings: Settings, poll_seconds: float) -> None:
                     logging.getLogger("atlas.worker").info(
                         "exposure: %s", await _exposure(settings)
                     )
+                if matches(NEWS_SCHEDULE, now):
+                    logging.getLogger("atlas.worker").info("news: %s", await _news(settings))
                 if matches(EVENTS_SCHEDULE, now):
                     logging.getLogger("atlas.worker").info("events: %s", await _events(settings))
                 if matches(RELATIONSHIPS_SCHEDULE, now):
@@ -379,6 +433,14 @@ def main(argv: list[str] | None = None) -> int:
     causal_cmd.add_argument("action", choices=["verify"])
     events_cmd = commands.add_parser("events", help="disruption events at ports and chokepoints")
     events_cmd.add_argument("action", choices=["sync"])
+    news_cmd = commands.add_parser("news", help="GDELT news watches")
+    news_cmd.add_argument("action", choices=["sync", "publish"])
+    news_cmd.add_argument("--days", type=int, default=NEWS_DAYS, help="days back to count")
+    news_cmd.add_argument("--start", type=date.fromisoformat, help="first day (YYYY-MM-DD)")
+    news_cmd.add_argument("--end", type=date.fromisoformat, help="last day (YYYY-MM-DD)")
+    news_cmd.add_argument(
+        "--recount", action="store_true", help="count the days again after a watch changes"
+    )
     routes_cmd = commands.add_parser("routes", help="maritime route analyses")
     routes_cmd.add_argument("action", choices=["exposure"])
     worker = commands.add_parser("worker", help="process queued and scheduled pipeline runs")
@@ -415,6 +477,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "events":
         print(json.dumps(asyncio.run(_events(settings))))
+        return 0
+    if args.command == "news" and args.action == "publish":
+        print(json.dumps({"published": asyncio.run(_publish_news_cli(settings))}))
+        return 0
+    if args.command == "news":
+        print(
+            json.dumps(asyncio.run(_news(settings, args.days, args.start, args.end, args.recount)))
+        )
         return 0
     if args.command == "worker":
         asyncio.run(_worker(settings, args.poll_seconds))
