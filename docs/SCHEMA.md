@@ -95,6 +95,18 @@ writes the rest. Events arrive with Slice 5.
 `investigation_steps`, `saved_views`. All organization-scoped with RLS; cascade
 behaviour is tested.
 
+## Causation map — migrations 0013 to 0021 (built 2026-10-05/06; plan in CAUSATION_PLAN.md)
+
+| Migration | Table or change | Notes |
+|---|---|---|
+| 0013 | `licence_records.personal_use`; `sources_visible` / `datasets_visible` | Personal-use licences are visible only to an operator browser session (`set_config('atlas.personal_data','on')`); customers, API keys and MCP never see them |
+| 0014 | `causal_edges.edge_type`, `params` (jsonb); new node kinds | Typed edges (supplies, transits, stores, prices_into, gated_by, exposes, substitutes_for, grade_compatible); `params` are cited ranges, each naming its evidence |
+| 0015, 0019, 0020 | `route_exposure` (country_id, commodity, side, passage, crude_kt, share, period, source_id) | Routed Comtrade flows by chokepoint, imports and exports, crude and LNG. Written by `atlas routes exposure`; read through `sources_visible` |
+| 0016 | `atlas_label_point` | Handles multi-part lines |
+| 0017, 0020 | `route_closures` (passage, commodity, crude_kt, rerouted_kt, blocked_kt, added_days, importers) | What closing each chokepoint does to the routed flows |
+| 0018 | `entity_links` | Causal nodes linked to map entities (a chokepoint, a state) |
+| 0021 | `news_watch_days` (watch_key, day, events, mentions, top_urls, files); `news_alerts` (watch, spell dates, peak, ratio, urls, status, title, note, event_id, decided_by/at) | GDELT news watches. The app role may only UPDATE a decision; the worker writes events |
+
 ## Database roles
 
 | Role | Purpose |

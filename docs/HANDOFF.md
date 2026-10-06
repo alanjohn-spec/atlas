@@ -1,0 +1,95 @@
+# ATLAS handoff (continuation brief)
+
+Last updated 2026-10-06 (end of the causation-map build sessions). Read this first, then
+`docs/COMPLETION_PLAN.md` (what to build next), `docs/PROPOSAL_STATUS.md` (what is built against
+the client's proposal, and where to find it), `docs/CAUSATION_PLAN.md` (the detailed log of every
+increment, with numbers), `docs/SOURCES_AND_LICENCES.md` and `docs/API_MAP.md`.
+
+## 1. What ATLAS is now
+
+A commodity-intelligence app (FastAPI + PostGIS + Next.js) turned, over 2026-10-05/06, into the
+client's "causation map" (`~/Downloads/ATLAS_Causation_Map_Proposal.docx`): a chokepoint closure
+propagated through cited links to world prices, countries, companies and consumers, every number
+a range, every link cited, misses against history kept and explained. Personal use for now.
+
+## 2. Standing rules from the owner (still in force)
+
+- Build in this repo only; never touch another repository.
+- Never use a Claude/Anthropic API key without the owner's approval.
+- Personal-use data is visible to the operator only, never to customers, API keys or MCP.
+- Work autonomously; commit and push when a piece is done; refresh the shared app.
+- **After every push, watch GitHub CI to green** (`gh run watch`). Local checks passing is not
+  enough: CI was red for two days unnoticed (missing type stubs, tests reading the local `.env`).
+- Plan, build in reviewable increments, verify in Chrome in light and dark, update the docs in
+  the same change, report honestly (misses, gaps, what was not verified).
+
+## 3. Running it
+
+| What | How |
+|---|---|
+| Database | Docker container `atlas-db-1` (PostGIS) on localhost:5434; migrations at **0021** (`make migrate`) |
+| API (local) | `kill $(lsof -tiTCP:8100 -sTCP:LISTEN); (set -a; . ./.env; set +a; nohup .venv/bin/uvicorn --factory atlas_api.main:app --port 8100 > .cache/api-local.log 2>&1 &)`. No `--reload`: restart after backend changes |
+| Web (local) | Next.js dev on :3100 (`make web`); proxies `/api/*` to :8100 |
+| Worker | `make worker` (or `nohup .venv/bin/atlas worker > .cache/worker.log &` with `.env` loaded). Runs dataset schedules, alerts, news count (01:20 UTC), events (07:30 and 17:30), publishes confirmed news spikes. Reads dataset configs only at start: **restart it after adding a dataset** |
+| Shared copy | `scripts/share.sh` (API :8101, web :3101, Cloudflare quick tunnel). The address is random and **dies when Cloudflare retires the quick tunnel**; Chrome may also flag new `trycloudflare.com` addresses as dangerous (a sign-in form on an anonymous domain). Fix: a named tunnel on the owner's domain (plan item 18). Stop it before re-running (ports 8101/3101 must be free) |
+| Checks (all must pass) | `export PATH=/usr/bin:/bin:/usr/sbin:/opt/homebrew/bin && set -o pipefail && make api-client && .venv/bin/ruff check . -q && .venv/bin/ruff format --check -q . && .venv/bin/mypy && env -i HOME=$HOME PATH=$PATH .venv/bin/pytest -q && (cd apps/web && npx tsc --noEmit -p . && npx eslint . --quiet)` |
+| CI | `.github/workflows/ci.yml`: api (lint, mypy, migrations up/down/up, pytest, pip-audit), web (tsc, eslint, build, npm audit), secrets (gitleaks with `.gitleaks.toml` + `.gitleaksignore`) |
+| Push | `GIT_TERMINAL_PROMPT=0 timeout 90 git push -q` (gh credential helper) |
+| Browser checks | Playwright with system Chrome (`chromium.launch({ channel: 'chrome' })`), dev-login as the operator, `localStorage atlas-theme` = light/dark |
+| Evidence | `atlas causal verify` re-reads every cited quote from its URL: **75 of 75** found |
+
+Keys live only in `.env` (git-ignored): EIA, Comtrade (primary, secondary), GIE, aisstream
+(unused: no Gulf coverage), GFW. `Settings` rejects unknown `.env` keys: declare a new key in
+`core/config.py` before adding it.
+
+## 4. Gotchas that cost time
+
+- `Settings()` reads the repo `.env`; tests must build `Settings(_env_file=None, ...)` or CI fails.
+- Dev tools and type stubs belong in `requirements-dev.txt` (CI and `make setup` share it).
+- gitleaks reads any `key:`/`source_key:` field with an id as a credential: allowlisted for
+  PortWatch, SEC and OSM ids in `.gitleaks.toml`. Check new id formats before pushing.
+- GDELT's search API throttles (429, empty replies): ATLAS reads its 15-minute event files.
+- PIB (pib.gov.in) answers 403 to non-browser clients: cite a reachable source of the same words.
+- Overpass (OSM) times out often: the generator retries; re-run if it fails.
+- `curl` with `[]` in a URL needs `-g`. SQLAlchemy `text()` will not bind `:x::type`: use CAST.
+- SEC: one sign-flipped fact (Southwest 2007 fuel -$2.69bn) and BNSF's revenue tag holding another
+  line are handled in code; check new filers for the same.
+- Screenshots: run Playwright from the scratchpad, never from the repo (files land in cwd).
+- A dataset's metric `kind` must be one of physical_flow, stock, price, index, rate, activity;
+  a `price` kind needs a `price:` block on its series.
+
+## 5. History of the causation-map build (2026-10-05/06)
+
+Commits are on `main` (`git log`). In order:
+
+1. Proposal reviewed; free-data research; `docs/CAUSATION_PLAN.md` written (increments A1-F20).
+2. Physical layer: 28 PortWatch chokepoints with daily transits; 870 tanker ports; PortWatch
+   disruptions as events; GEM oil pipelines (1,307) and owners (575); JODI for 71 countries; EIA
+   international production; World Bank retail fuel prices; GIE EU gas storage and LNG.
+3. Routing: searoute graph; UN Comtrade crude (33 importers) and LNG (31) by origin, routed
+   between each side's busiest tanker ports; route exposure and closures per chokepoint.
+4. Engine: typed, parameterised edges with cited ranges; Monte Carlo propagation physical ->
+   market -> exposure -> consumers; Hormuz, Bab el-Mandeb, Malacca, Suez; spare capacity (and the
+   part trapped behind Hormuz); stock draws; India (gated pump price) and Kerala (fishing,
+   remittances, rubber); US and Tennessee (trucking, Memphis air cargo).
+5. Views: Event -> everywhere (crude and LNG, who is cut off, delayed, pays, gains); Place ->
+   upstream ("Why" tab); Event -> one place (any of 73 countries or a state).
+6. Replays against Brent: Abqaiq 2019, Hormuz 2026 (three windows), Red Sea 2024. Stock effect
+   fitted on 2010-2025 EIA data (labelled as fitted): Sep 2026 moved inside, Aug 2026 moved below;
+   4 of 5 inside, misses explained.
+7. Event detection: PortWatch transit-drop check; GFW ships near 7 chokepoints (no earlier warning
+   than PortWatch on the 2026 closure); GDELT news watches, 56 spikes waiting for the operator.
+8. Companies: 23 SEC-filing transport companies, extra fuel bill per scenario.
+9. Gates: India's fuel export duty (PPAC, live since 27 Mar 2026), Kerala's sales tax cited.
+10. Assets: 463 OpenStreetMap refineries (GEM has no refinery tracker), 309 GEM LNG terminals.
+11. CI repaired (it had never passed); worker running; `docs/PROPOSAL_STATUS.md` and
+    `docs/COMPLETION_PLAN.md` written.
+
+## 6. Where things stand and what is next
+
+- All work committed and pushed; CI green; tree clean.
+- Next: **phase A** of `docs/COMPLETION_PLAN.md` (gas pipelines, refinery capacity, days of
+  cover, strategic reserves), then B to G, stopping for review after each phase.
+- Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
+  hosting decision (fixed address); licensing and compliance before anything is sold; review the
+  56 news spikes (Admin > News watches).
