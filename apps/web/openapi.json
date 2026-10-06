@@ -1409,7 +1409,8 @@
               "via_bab_el_mandeb",
               "via_suez",
               "via_cape",
-              "gas_storage_vs_last_year"
+              "gas_storage_vs_last_year",
+              "days_of_cover"
             ],
             "title": "Measure",
             "type": "string"
@@ -1525,6 +1526,18 @@
               }
             ],
             "title": "From Year"
+          },
+          "month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month"
           },
           "name": {
             "title": "Name",
@@ -9397,7 +9410,8 @@
                 "via_bab_el_mandeb",
                 "via_suez",
                 "via_cape",
-                "gas_storage_vs_last_year"
+                "gas_storage_vs_last_year",
+                "days_of_cover"
               ],
               "title": "Measure",
               "type": "string"

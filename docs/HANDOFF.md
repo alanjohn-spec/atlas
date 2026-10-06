@@ -97,7 +97,8 @@ Commits are on `main` (`git log`). In order:
 12. Phase A (2026-10-06/07): gas pipelines from GEM (2,772 segments, owners: companies now 1,235),
     on the one Pipelines toggle, gas in orange. Refinery capacity: US from EIA (124 refineries,
     65 added at their town), India from PPAC (24), every country from the Energy Institute (72,
-    operator only); a Refining capacity country layer.
+    operator only); a Refining capacity country layer. Days of oil cover for 56 countries from
+    JODI crude and products (new dataset jodi_world_products), a country layer.
 
 ## 6. Where things stand and what is next
 

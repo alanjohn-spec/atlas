@@ -103,6 +103,18 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    terms: private use). EI's US end-2025 figure (18,172) agrees with EIA; its India figure
    (4,924 kb/d) is about 8% under PPAC's converted 5,360: kept as published, not reconciled.
    Map: a "Refining capacity" country layer; a refinery's Overview shows capacity and source.
+   **Days of cover done 2026-10-07** (completion plan, phase A3): (crude closing stocks +
+   products closing stocks) / (products demand / days in the month), all JODI in tonnes, so no
+   barrel conversion enters (`oil_cover.py`). Products demand and stocks are new
+   (`jodi_world_products`, JODI secondary file, 66 countries); India's crude stocks added. Two
+   checks drop reporting gaps, keeping the latest month that passes: products stocks of zero
+   (Kuwait, Iceland, Albania) and demand under half the prior 12-month median (Chile's July 2026,
+   28 kt against ~1,400). Result: 56 countries; India 26 days (Mar 2026), US 57, Korea 74,
+   France 95, Germany 128, Japan 135 (Jul 2026). Stocks against total use, not the IEA's days
+   of net imports; whether government stocks are in a country's JODI figure differs (the US
+   figure, about 670 million barrels, lies between EIA's commercial and commercial-plus-SPR
+   stocks: unresolved). Exporters read long (Bahrain 252, Venezuela 324). Country layer "Days of
+   oil cover"; the engine's use of it comes with the reserves lever (A4).
 5. **JODI to every country it covers**; EIA international data for the countries JODI lacks
    (UAE, Iraq, Iran, Russia, Brazil and others). **Done 2026-10-06**: JODI 71 countries, 328
    series (scripts/generate_jodi_config.py; Brunei's exports left out for negative values);

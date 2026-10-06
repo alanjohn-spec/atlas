@@ -20,6 +20,7 @@ export const COUNTRY_LAYERS: { group: string; items: { value: CountryLayer; labe
       { value: "crude_exports_change", label: "Crude exports change", usesSpan: true },
       { value: "refinery_intake_change", label: "Refinery intake change", usesSpan: true },
       { value: "refining_capacity", label: "Refining capacity", usesSpan: false },
+      { value: "days_of_cover", label: "Days of oil cover", usesSpan: false },
     ],
   },
   {
@@ -158,6 +159,10 @@ export function describe(m: Schemas["CountryMeasure"], v: Schemas["CountryValue"
   if (m.measure === "diesel_pass_through")
     return `${v.value.toFixed(2)} · diesel $${(v.from_value ?? 0).toFixed(2)}/L (Dec ${v.from_year}) → $${(v.to_value ?? 0).toFixed(2)}/L (Jun ${v.year})`;
   if (m.measure === "population") return `${compact(v.value)} (${v.year})`;
+  if (m.measure === "days_of_cover") {
+    const month = v.month ? new Date(v.month + "T00:00:00Z").toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }) : `${v.year}`;
+    return `${Math.round(v.value)} days · ${compact((v.from_value ?? 0) * 1000)} t in stock ÷ ${compact((v.to_value ?? 0) * 1000)} t used a day (${month}, JODI)`;
+  }
   if (m.measure === "refining_capacity") return `${Math.round(v.value).toLocaleString()} kb/d at the end of ${v.year} (EI)`;
   if (m.measure === "net_migration_rate") {
     const people = v.to_value ?? 0;

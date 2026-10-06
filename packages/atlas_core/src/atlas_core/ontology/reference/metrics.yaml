@@ -672,6 +672,32 @@
   good_direction: neutral
   importance: 4
   commodity: crude_oil
+- id: oil_products_demand_volume
+  name: Oil products demand
+  description: Refined oil products used in the country in the month (JODI "total demand", all products).
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: "JODI total products, flow TOTDEMO (demand: deliveries to the domestic market, including international marine and aviation bunkers as each country reports), thousand tonnes."
+  good_direction: neutral
+  importance: 3
+  commodity: crude_oil
+- id: oil_products_stocks_closing
+  name: Oil products closing stocks
+  description: Refined oil products held in the country at the end of the month (JODI, all products).
+  domain: energy
+  kind: stock
+  unit: kt
+  frequency: monthly
+  aggregation: last
+  geography_level: country
+  methodology: "JODI total products, flow CLOSTLV (closing stock level on national territory), thousand tonnes. Whether government emergency stocks are included differs by country."
+  good_direction: neutral
+  importance: 3
+  commodity: crude_oil
 - id: crude_stocks_closing
   name: Crude oil closing stocks
   description: Crude oil held in the country at the end of the month (primary stocks as reported).

@@ -21,4 +21,6 @@ series:
      entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
   - {source_key: CRUDEOIL.INDPROD.KTONS, metric: crude_production_volume, name: "India crude oil production (JODI)",
      entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
+  - {source_key: CRUDEOIL.CLOSTLV.KTONS, metric: crude_stocks_closing, name: "India crude oil closing stocks (JODI)",
+     entity: {scheme: iso3166_1_alpha2, value: IN}, original_unit: kt}
 quality: {min_value: 0, max_null_rate: 0, spike_sigma: 10}

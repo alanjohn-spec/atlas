@@ -1,7 +1,8 @@
 # © 2026 Alan John. All rights reserved.
 # ATLAS — proprietary and confidential.
 # Unauthorized copying or distribution of this file is prohibited.
-"""JODI Oil World Database, primary products (monthly, one CSV per year for every country).
+"""JODI Oil World Database, primary products (crude, NGL) or secondary products (refined
+products: `options.table: secondary`), monthly, one CSV per year for every country.
 
 Rows are keyed by country (REF_AREA), product, flow and unit; a dataset config's
 `source_key` is "PRODUCT.FLOW.UNIT" (e.g. CRUDEOIL.TOTIMPSB.KTONS) and `options.country`
@@ -17,6 +18,7 @@ import csv
 import io
 from collections.abc import AsyncIterator, Iterator
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -31,7 +33,7 @@ from atlas_core.pipelines.framework.contracts import (
     Window,
 )
 
-BASE = "https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/"
+BASE = "https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/{table}/"
 NOT_OBSERVED = {"", "-", "x"}
 
 
@@ -44,8 +46,9 @@ class Options(BaseModel):
     country: str | None = None
     countries: list[str] = []
     first_year: int = 2002
-    # The current year's file has its own name on the JODI site.
-    current_year_file: str = "primaryyear{year}.csv"
+    table: Literal["primary", "secondary"] = "primary"
+    # The current year's file has its own name on the JODI site ("{table}year2026.csv").
+    current_year_file: str = "{table}year{year}.csv"
     past_year_file: str = "{year}.csv"
 
 
@@ -96,14 +99,15 @@ class JodiPrimaryAdapter(HttpAdapter):
             name = (
                 self.options.current_year_file if year == current else self.options.past_year_file
             )
-            url = BASE + name.format(year=year)
+            table = self.options.table
+            url = BASE.format(table=table) + name.format(table=table, year=year)
             response = await self.http.get(url)
             yield RawPayload(
                 content=response.content,
                 content_type="text/csv",
                 source_url=url,
                 retrieved_at=datetime.now().astimezone(),
-                label=f"JODI primary {year}",
+                label=f"JODI {self.options.table} {year}",
             )
 
     def parse(self, payload: RawPayload) -> Iterator[RawRecord]:

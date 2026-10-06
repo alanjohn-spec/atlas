@@ -11,7 +11,7 @@ the browser (light and dark), CI green, docs updated, then stop for review.
 |---|---|---|---|---|
 | 1 | Gas pipelines (3) | **Done 2026-10-06.** Load GEM's gas pipelines like the oil ones | GEM GGIT gas pipelines (downloaded) | No |
 | 2 | Refinery capacity (3) | **Done 2026-10-07.** US: EIA Refinery Capacity Report, matched to the map's refineries by town and name. India: PPAC refinery-wise capacity. Everyone: Energy Institute country capacity (EIA's API has none), operator only | EIA, PPAC (public); EI (private use) | No |
-| 3 | Days of cover (3) | Closing stocks / consumption per country, monthly | JODI (loaded) | No |
+| 3 | Days of cover (3) | **Done 2026-10-07.** Closing stocks / consumption per country, monthly | JODI (loaded) | No |
 | 4 | Strategic reserves as buffers (3, 5) | US SPR (EIA weekly) and India ISPRL (cited capacity) as a release lever in the engine; IEA collective action cited | EIA, PPAC/ISPRL | No |
 | 5 | US and Indian states (4) | Fuel use by sector for every state; the Kerala/Tennessee pattern becomes a template | EIA SEDS (US), PPAC state-wise sales (India) | No |
 | 6 | Consumer template for every country (4, 5) | Eight endpoints (households by cooking fuel, road freight, aviation, farming, fishing, power, petrochemicals, fertilizer), each weighted from data and labelled "estimated" where the weight is national | World Bank WDI, Ember (power mix, CC BY), JODI product demand, FAO (fishing fleets) | No |

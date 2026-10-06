@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from atlas_core import oil_cover
 from atlas_core.errors import InvalidInputError
 from atlas_core.provenance import DataMeta, Envelope, SourceRef
 
@@ -41,6 +42,7 @@ Measure = Literal[
     "via_suez",
     "via_cape",
     "gas_storage_vs_last_year",
+    "days_of_cover",
 ]
 SPANS = (1, 3, 5, 10, 20, 40)
 
@@ -79,6 +81,7 @@ class CountryValue(BaseModel):
     from_value: float | None = None
     to_value: float | None = None
     unit: str | None = None  # unit of from_value / to_value
+    month: date | None = None  # monthly measures: the month the value is for
 
 
 class CountryMeasure(BaseModel):
@@ -239,6 +242,8 @@ async def country_measure(
         return await _via(db, measure)
     if measure == "gas_storage_vs_last_year":
         return await _gas_storage(db)
+    if measure == "days_of_cover":
+        return await _days_of_cover(db)
     if measure == "data_series":
         rows = (
             await db.execute(
@@ -603,3 +608,43 @@ async def _gas_storage(db: AsyncSession) -> Envelope[CountryMeasure]:
         values=values,
     )
     return Envelope(data=result, meta=DataMeta.of(await _sources(db, "gas_storage_full"), None))
+
+
+async def _days_of_cover(db: AsyncSession) -> Envelope[CountryMeasure]:
+    """Each country's days of oil cover in its latest month with crude stocks, products stocks
+    and products demand all reported to JODI (oil_cover.py has the formula and its limits)."""
+    covers = await oil_cover.monthly_cover(db)
+    values = [
+        CountryValue(
+            entity_id=c.entity_id,
+            name=c.name,
+            value=c.days,
+            year=c.month.year,
+            from_value=c.crude_stocks_kt + c.products_stocks_kt,
+            to_value=c.demand_kt_a_day,
+            unit="kt",
+            month=c.month,
+        )
+        for c in covers
+    ]
+    result = CountryMeasure(
+        measure="days_of_cover",
+        label="Days of oil cover",
+        unit="days",
+        years=None,
+        year=None,
+        year_min=None,
+        year_max=None,
+        scale="sequential",
+        note=(
+            "Crude and products stocks at the end of each country's latest reported month, "
+            "divided by that month's products demand a day (JODI, tonnes). Stocks against total "
+            "use, not the IEA's days of net imports; whether government emergency stocks are "
+            "included differs by country. Exporters read long: their stocks include oil held "
+            "for export."
+        ),
+        values=values,
+    )
+    refs = [s for m in oil_cover.METRICS for s in await _sources(db, m)]
+    unique = list({r.id: r for r in refs}.values())
+    return Envelope(data=result, meta=DataMeta.of(unique, None))
