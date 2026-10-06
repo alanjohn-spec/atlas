@@ -58,6 +58,7 @@ and only rows from visible sources are returned.
 |---|---|---|
 | `GET /search?q=&type=` | `data:read` (viewer, API key) | Trigram over names and aliases, ranked; returns context ("Gujarat, India") and the alias that matched |
 | `GET /entities/{id}` | `data:read` | Type, aliases, external IDs, ancestors, location, bbox, children by type, commodity taxonomy |
+| `GET /entities/{id}/ownership` | `data:read` | Owners of an asset and assets of an owner (GEM ownership tracker): effective share through the chain (percent, or null when GEM records it as unknown), whether held directly, and the chain. Largest share first; both ends read through `sources_visible` |
 | `GET /entities/{id}/nearby?radius_km=&type=` | `data:read` | Radius on the spheroid, measured to each item's real shape; at most 1,000 km |
 | `GET /entities/{id}/within?type=` | `data:read` | Areas only: hierarchy members, plus points inside and lines crossing |
 | `GET /map/layers` | `data:read` | Map-layer types with counts and a DEMO flag |
