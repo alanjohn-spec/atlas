@@ -49,14 +49,17 @@ def test_kerala_crude_does_not_pass_malacca_and_hormuz_has_no_sea_bypass() -> No
     assert hormuz.added_days is None
 
 
-def test_a_vlcc_avoids_panama_and_suez_but_a_suezmax_may_use_them() -> None:
+def test_vessel_size_decides_which_canals_a_tanker_can_use() -> None:
     vlcc = route(HOUSTON, NINGBO)
     assert vlcc is not None
     assert PANAMA not in vlcc.passages
     assert SUEZ not in vlcc.passages
-    suezmax = route(HOUSTON, NINGBO, vessel="suezmax")
+    suezmax = route(HOUSTON, NINGBO, vessel="suezmax")  # fits Suez laden, not Panama
     assert suezmax is not None
-    assert PANAMA in suezmax.passages
+    assert PANAMA not in suezmax.passages
+    aframax = route(HOUSTON, NINGBO, vessel="aframax")  # small enough for the Panama Canal
+    assert aframax is not None
+    assert PANAMA in aframax.passages
 
 
 def test_red_sea_closure_sends_suezmaxes_round_the_cape() -> None:

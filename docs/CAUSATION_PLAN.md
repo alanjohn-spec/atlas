@@ -40,7 +40,12 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
    tanker calls (data/routes/ports.yaml, scripts/generate_ports.py), each with its share of its
    country's seaborne imports and exports. Daily per-port volumes are still to load.
 4. **Global assets with owners** from Global Energy Monitor (refineries, terminals, pipelines,
-   LNG), replacing the hand-entered 27. **Blocked 2026-10-06**: GEM's oil tracker is pipelines
+   LNG), replacing the hand-entered 27. **Pipelines done 2026-10-06**: the owner downloaded GEM's
+   Global Oil Infrastructure Tracker (CC BY 4.0, kept in .data/gem); 1,307 operating or
+   under-construction oil and NGL pipelines with routes, owners and capacity (`atlas seed
+   pipelines`). Hormuz bypasses: Saudi East-West 5.0 + 2.0 million b/d, UAE Habshan-Fujairah 1.8,
+   SUMED 2.5. The Ownership Tracker is downloaded too (to link owners to companies, F19).
+   Refineries and LNG terminals still need GEM's other trackers. Earlier note: **Blocked**: GEM's oil tracker is pipelines
    only and its downloads need a request form (the owner's step); Wikidata has only 255 operating
    refineries with locations (none in China, Saudi Arabia or South Korea); OpenStreetMap's
    Overpass servers timed out twice. Retry Overpass, or the owner requests the GEM files.
@@ -80,6 +85,13 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     Known issue: the Ports layer mixes 789 PortWatch ports with 14 DEMO ports and still shows
     the DEMO badge; fix with A3's per-port volumes.
 12. Flows: EIA company-level imports (US), PPAC (India), UN Comtrade (needs a free key) elsewhere.
+    **Done 2026-10-06 with Comtrade**: monthly crude imports by origin for 29 importers (285 series,
+    2019 to Aug 2026; key in the Ocp-Apim-Subscription-Key header). India's Iraqi crude fell from
+    3.78 Mt (Feb 2026) to 0.15 Mt (Apr) while Russian rose to 11.5 Mt (Jul). `atlas routes
+    exposure` routes every origin-importer flow between their busiest tanker ports (PortWatch 2025
+    tonnage; ports now chosen by tonnage, which brings in Basrah Oil Terminal and Juaymah) and
+    stores each importer's share by chokepoint for the 12 months before the closure: India 42% via
+    Hormuz, Japan 68%, Philippines 74%. Map layers "Routes (crude imports via)" show it.
 
 ### D. Graph and engine
 13. Typed edges (supplies, transits, stores, prices_into, gated_by, exposes, substitutes_for,

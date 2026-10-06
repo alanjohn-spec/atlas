@@ -34,6 +34,11 @@ Measure = Literal[
     "crude_exports_change",
     "refinery_intake_change",
     "diesel_pass_through",
+    "via_hormuz",
+    "via_malacca",
+    "via_bab_el_mandeb",
+    "via_suez",
+    "via_cape",
 ]
 SPANS = (1, 3, 5, 10, 20, 40)
 
@@ -220,6 +225,8 @@ async def country_measure(
         raise InvalidInputError(f"years must be one of {', '.join(map(str, SPANS))}.")
     if measure == "diesel_pass_through":
         return await _pass_through(db)
+    if measure in VIA:
+        return await _via(db, measure)
     if measure == "data_series":
         rows = (
             await db.execute(
@@ -440,3 +447,87 @@ async def _pass_through(db: AsyncSession) -> Envelope[CountryMeasure]:
         db, "crude_spot_price", countries_only=False
     )
     return Envelope(data=result, meta=DataMeta.of(refs, None))
+
+
+# Route exposure layers: share of a country's crude imports that pass one chokepoint.
+VIA = {
+    "via_hormuz": ("chokepoint6", "Strait of Hormuz"),
+    "via_malacca": ("chokepoint5", "Malacca Strait"),
+    "via_bab_el_mandeb": ("chokepoint4", "Bab el-Mandeb Strait"),
+    "via_suez": ("chokepoint1", "Suez Canal"),
+    "via_cape": ("chokepoint7", "Cape of Good Hope"),
+}
+
+
+async def _via(db: AsyncSession, measure: Measure) -> Envelope[CountryMeasure]:
+    """Share of each importer's crude that passes one chokepoint, from the stored route exposure
+    (atlas routes exposure). Derived from personal-use data, so read through sources_visible."""
+    key, name = VIA[measure]
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT e.id, e.name, r.period_from, r.period_to,
+                       coalesce(sum(r.share) FILTER (WHERE r.passage = :key), 0) AS share,
+                       coalesce(sum(r.crude_kt) FILTER (WHERE r.passage = :key), 0) AS kt
+                  FROM route_exposure r JOIN sources_visible s ON s.id = r.source_id
+                  JOIN entities e ON e.id = r.importer_id
+                 GROUP BY e.id, e.name, r.period_from, r.period_to
+                """
+            ),
+            {"key": key},
+        )
+    ).all()
+    values = [
+        CountryValue(
+            entity_id=r.id,
+            name=r.name,
+            value=float(r.share) * 100,
+            year=r.period_to.year,
+            from_year=r.period_from.year,
+            to_value=float(r.kt),
+            unit="kt",
+        )
+        for r in rows
+    ]
+    result = CountryMeasure(
+        measure=measure,
+        label=f"Crude imports via {name}",
+        unit="%",
+        years=None,
+        year=None,
+        year_min=None,
+        year_max=None,
+        scale="sequential",
+        note=(
+            f"Share of the country's crude imports whose sea route passes {name}, over the 12 "
+            "months it last reported before the 2026 Hormuz closure. An estimate: UN Comtrade "
+            "flows by origin, split across each side's busiest tanker ports (IMF PortWatch) and "
+            "routed for a Suezmax. Pipeline flows (Canada to the US, Russia to China) are not "
+            "counted as passing any strait."
+        ),
+        values=values,
+    )
+    refs = (
+        await db.execute(
+            text(
+                "SELECT s.id, s.name, s.publisher, coalesce(l.attribution, s.name) AS attribution, "
+                "l.url, l.tier, s.is_demo FROM sources_visible s "
+                "LEFT JOIN licence_records l ON l.id = s.licence_id "
+                "WHERE s.id IN ('un_comtrade', 'imf_portwatch')"
+            )
+        )
+    ).all()
+    sources = [
+        SourceRef(
+            id=r.id,
+            name=r.name,
+            publisher=r.publisher,
+            attribution=r.attribution,
+            licence_url=r.url,
+            tier=r.tier,
+            is_demo=r.is_demo,
+        )
+        for r in refs
+    ]
+    return Envelope(data=result, meta=DataMeta.of(sources, None))

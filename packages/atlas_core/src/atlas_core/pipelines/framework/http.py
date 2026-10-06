@@ -56,10 +56,12 @@ class SourceHttp:
         else:
             await asyncio.sleep(seconds)
 
-    async def get(self, url: str, *, params: Params | None = None) -> httpx.Response:
+    async def get(
+        self, url: str, *, params: Params | None = None, headers: dict[str, str] | None = None
+    ) -> httpx.Response:
         """GET with query parameters: a mapping, or a tuple of (key, value) pairs when a key
         repeats."""
-        return await self._request("GET", url, params=params)
+        return await self._request("GET", url, params=params, headers=headers)
 
     async def post(self, url: str, *, data: dict[str, str]) -> httpx.Response:
         """A form POST, for sources whose public tables are only served that way (PPAC)."""
@@ -72,6 +74,7 @@ class SourceHttp:
         *,
         params: Params | None = None,
         data: dict[str, str] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> httpx.Response:
         host = urlsplit(url).netloc
         state = self._hosts.setdefault(host, _HostState())
@@ -90,6 +93,7 @@ class SourceHttp:
                     url,
                     params=params,
                     data=data,
+                    headers=headers,
                     timeout=self.timeout,
                     follow_redirects=True,
                 )

@@ -8,12 +8,14 @@ atlas seed geography     Natural Earth countries and first-level divisions
 atlas seed facilities    real facilities with Wikidata locations (data/facilities/facilities.yaml)
 atlas seed chokepoints   IMF PortWatch maritime chokepoints (data/routes/chokepoints.yaml)
 atlas seed ports         IMF PortWatch oil and gas ports (data/routes/ports.yaml)
+atlas seed pipelines     GEM oil and NGL pipelines (.data/gem/*.geojson, downloaded by the owner)
 atlas seed companies     listed companies on the causation paths (data/companies/companies.yaml)
 atlas seed causal        the curated causal rule set (data/causal/rules.yaml)
 atlas seed demo          the labelled DEMO facilities (data/demo/facilities.yaml)
 atlas seed all           all of them, in order
 atlas causal verify      check every evidence quote is still at its URL (network)
 atlas events sync        PortWatch disruptions and ATLAS's chokepoint transit-drop check
+atlas routes exposure    each importer's crude by the chokepoints it passes (Comtrade + router)
 """
 
 from __future__ import annotations
@@ -40,6 +42,7 @@ from atlas_core.ontology.chokepoints import load_chokepoints, read_chokepoints
 from atlas_core.ontology.companies import load_companies, read_companies
 from atlas_core.ontology.demo import load_demo, load_demo_events, read_demo, read_events
 from atlas_core.ontology.facilities import load_facilities, read_facilities
+from atlas_core.ontology.gem_pipelines import load_pipelines, read_pipelines
 from atlas_core.ontology.geography import load_geography
 from atlas_core.ontology.ports import load_ports, read_ports
 from atlas_core.ontology.reference import load as load_reference
@@ -54,7 +57,7 @@ from atlas_core.pipelines.service import (
     process_next_job,
     sync_all,
 )
-from atlas_core.routes import disruptions
+from atlas_core.routes import disruptions, exposure
 from atlas_core.signals import service as signals
 from atlas_core.watchlists import service as watchlists
 
@@ -64,6 +67,7 @@ EVENTS_FILE = REPO / "data" / "demo" / "events.yaml"
 FACILITIES_FILE = REPO / "data" / "facilities" / "facilities.yaml"
 CHOKEPOINTS_FILE = REPO / "data" / "routes" / "chokepoints.yaml"
 PORTS_FILE = REPO / "data" / "routes" / "ports.yaml"
+GEM_DIR = REPO / ".data" / "gem"
 COMPANIES_FILE = REPO / "data" / "companies" / "companies.yaml"
 
 
@@ -78,6 +82,7 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
             "facilities",
             "chokepoints",
             "ports",
+            "pipelines",
             "companies",
             "causal",
             "demo",
@@ -97,6 +102,11 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     results[step] = await load_facilities(db, read_facilities(FACILITIES_FILE))
                 elif step == "chokepoints":
                     results[step] = await load_chokepoints(db, read_chokepoints(CHOKEPOINTS_FILE))
+                elif step == "pipelines":
+                    found = sorted(GEM_DIR.glob("GEM-GOIT-Oil-NGL-Pipelines-*.geojson"))
+                    if not found:
+                        raise SystemExit(f"No GEM pipelines GeoJSON in {GEM_DIR}")
+                    results[step] = await load_pipelines(db, read_pipelines(found[-1]))
                 elif step == "ports":
                     results[step] = await load_ports(db, read_ports(PORTS_FILE))
                 elif step == "companies":
@@ -227,6 +237,18 @@ async def _alerts(settings: Settings) -> watchlists.EvaluationReport:
 
 EVIDENCE_SCHEDULE = "0 4 * * 1"  # weekly: are the cited quotes still at their URLs?
 EVENTS_SCHEDULE = "30 17 * * 2,3"  # after PortWatch's Tuesday update (and its catch-up)
+EXPOSURE_SCHEDULE = "0 9 11 * *"  # monthly, the day after the Comtrade sync
+
+
+async def _exposure(settings: Settings) -> dict[str, int]:
+    if not settings.worker_database_url:
+        raise SystemExit("ATLAS_WORKER_DATABASE_URL is not set (the atlas_worker connection).")
+    database = Database(settings.worker_database_url)
+    try:
+        async with database.sessions() as db, db.begin():
+            return await exposure.compute(db, read_ports(PORTS_FILE))
+    finally:
+        await database.dispose()
 
 
 async def _events(settings: Settings) -> dict[str, int]:
@@ -291,6 +313,10 @@ async def _worker(settings: Settings, poll_seconds: float) -> None:
                     logging.getLogger("atlas.worker").info(
                         "evidence: %s", await _verify_evidence(settings)
                     )
+                if matches(EXPOSURE_SCHEDULE, now):
+                    logging.getLogger("atlas.worker").info(
+                        "exposure: %s", await _exposure(settings)
+                    )
                 if matches(EVENTS_SCHEDULE, now):
                     logging.getLogger("atlas.worker").info("events: %s", await _events(settings))
                 if matches(RELATIONSHIPS_SCHEDULE, now):
@@ -318,6 +344,7 @@ def main(argv: list[str] | None = None) -> int:
             "facilities",
             "chokepoints",
             "ports",
+            "pipelines",
             "companies",
             "causal",
             "demo",
@@ -343,6 +370,8 @@ def main(argv: list[str] | None = None) -> int:
     causal_cmd.add_argument("action", choices=["verify"])
     events_cmd = commands.add_parser("events", help="disruption events at ports and chokepoints")
     events_cmd.add_argument("action", choices=["sync"])
+    routes_cmd = commands.add_parser("routes", help="maritime route analyses")
+    routes_cmd.add_argument("action", choices=["exposure"])
     worker = commands.add_parser("worker", help="process queued and scheduled pipeline runs")
     worker.add_argument("--poll-seconds", type=float, default=5.0)
     args = parser.parse_args(argv)
@@ -371,6 +400,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "causal":
         print(asyncio.run(_verify_evidence(settings)))
+        return 0
+    if args.command == "routes":
+        print(json.dumps(asyncio.run(_exposure(settings))))
         return 0
     if args.command == "events":
         print(json.dumps(asyncio.run(_events(settings))))

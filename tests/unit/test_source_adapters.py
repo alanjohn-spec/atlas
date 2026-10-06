@@ -690,3 +690,46 @@ def test_world_bank_fuel_prices_reads_national_rows_and_dates_months_on_the_firs
     germany = [r for r in rows if r.source_series_key == "Diesel USD|DEU"]
     assert [r.period_start for r in germany] == [date(2020, 12, 1)]  # a blank month is a gap
     assert germany[0].period_end == date(2020, 12, 31)
+
+
+async def test_comtrade_sends_the_key_as_a_header_and_reads_flows_by_origin() -> None:
+    from atlas_core.pipelines.adapters.macro.comtrade import ComtradeAdapter
+
+    body = (FIXTURES / "comtrade_ind_crude_2026.json").read_bytes()
+    cfg = load_config(CONFIG_DIR / "comtrade_crude_imports.yaml")
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, content=body)
+
+    adapter = ComtradeAdapter(cfg, {"comtrade_api_key": "SECRET-KEY"}, http(handler))
+    payloads = [
+        p async for p in adapter.extract(Window(start=date(2026, 1, 1), end=date(2026, 6, 30)))
+    ]
+    assert seen[0].headers["Ocp-Apim-Subscription-Key"] == "SECRET-KEY"
+    assert "SECRET-KEY" not in str(seen[0].url)
+    assert seen[0].url.params["includeDesc"] == "true"
+    assert all("SECRET-KEY" not in p.source_url for p in payloads)
+    rows = [r for p in payloads for rec in adapter.parse(p) for r in adapter.to_canonical(rec)]
+    iraq = {r.period_start: r.value for r in rows if r.source_series_key == "IND<IRQ"}
+    # India's Iraqi crude in the 2026 Hormuz closure: 3.78 Mt in February, 0.15 Mt in April.
+    assert iraq[date(2026, 2, 1)] == pytest.approx(3.778e9, rel=1e-3)
+    assert iraq[date(2026, 4, 1)] == pytest.approx(1.48e8, rel=1e-2)
+    assert not any(r.source_series_key.endswith("<W00") for r in rows)  # world totals ignored
+
+
+def test_comtrade_fails_loudly_when_iso_codes_are_missing() -> None:
+    from atlas_core.pipelines.adapters.macro.comtrade import ComtradeAdapter
+
+    cfg = load_config(CONFIG_DIR / "comtrade_crude_imports.yaml")
+    adapter = ComtradeAdapter(cfg, {"comtrade_api_key": "k"}, http(lambda _: httpx.Response(200)))
+    payload = RawPayload(
+        content=b'{"data": [{"reporterISO": null, "partnerISO": null, "period": "202601"}]}',
+        content_type="application/json",
+        source_url="https://example.org",
+        retrieved_at=datetime.now(UTC),
+        label="2026",
+    )
+    with pytest.raises(ValueError, match="no ISO codes"):
+        list(adapter.parse(payload))

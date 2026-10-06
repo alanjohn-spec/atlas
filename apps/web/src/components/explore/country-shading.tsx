@@ -30,6 +30,16 @@ export const COUNTRY_LAYERS: { group: string; items: { value: CountryLayer; labe
       { value: "net_migration_rate", label: "Net migration (per 1,000)", usesSpan: true },
     ],
   },
+  {
+    group: "Routes (crude imports via)",
+    items: [
+      { value: "via_hormuz", label: "Strait of Hormuz", usesSpan: false },
+      { value: "via_malacca", label: "Malacca Strait", usesSpan: false },
+      { value: "via_bab_el_mandeb", label: "Bab el-Mandeb", usesSpan: false },
+      { value: "via_suez", label: "Suez Canal", usesSpan: false },
+      { value: "via_cape", label: "Cape of Good Hope", usesSpan: false },
+    ],
+  },
   { group: "Prices", items: [{ value: "diesel_pass_through", label: "Diesel pass-through (2020-22)", usesSpan: false }] },
   { group: "Coverage", items: [{ value: "data_series", label: "Data in ATLAS", usesSpan: false }] },
 ];
@@ -92,7 +102,7 @@ export function shade(m: Schemas["CountryMeasure"], dark: boolean): Shading {
     }
     const legend = steps.map((colour, i) => ({
       colour,
-      label: edges.length > 1 ? `${compact(edges[i])} to ${compact(edges[i + 1])}` : compact(edges[0]),
+      label: (edges.length > 1 ? `${compact(edges[i])} to ${compact(edges[i + 1])}` : compact(edges[0])) + (m.unit === "%" ? "%" : ""),
     }));
     return { colours, legend };
   }
@@ -139,6 +149,8 @@ const years = (v: Schemas["CountryValue"]) => (v.from_year && v.from_year !== v.
 export function describe(m: Schemas["CountryMeasure"], v: Schemas["CountryValue"] | undefined): string {
   if (!v) return "no data";
   if (m.measure === "data_series") return `${v.value} series`;
+  if (m.measure.startsWith("via_"))
+    return `${v.value.toFixed(0)}% of crude imports · ${Math.round(v.to_value ?? 0).toLocaleString()} kt (${v.from_year}–${v.year})`;
   if (m.measure === "diesel_pass_through")
     return `${v.value.toFixed(2)} · diesel $${(v.from_value ?? 0).toFixed(2)}/L (Dec ${v.from_year}) → $${(v.to_value ?? 0).toFixed(2)}/L (Jun ${v.year})`;
   if (m.measure === "population") return `${compact(v.value)} (${v.year})`;

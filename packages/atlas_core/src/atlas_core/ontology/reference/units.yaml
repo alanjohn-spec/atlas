@@ -12,6 +12,7 @@ units:
   - {id: gal, name: US gallons, dimension: volume, symbol: gal}
   - {id: m3, name: cubic metres, dimension: volume, symbol: m³}
   - {id: kl, name: kilolitres, dimension: volume, symbol: kl}
+  - {id: kg, name: kilograms, dimension: mass, symbol: kg}
   - {id: t, name: tonnes, dimension: mass, symbol: t}
   - {id: kt, name: thousand tonnes, dimension: mass, symbol: kt}
   - {id: Mt, name: million tonnes, dimension: mass, symbol: Mt}
@@ -53,6 +54,7 @@ conversions:
   - {from: gal, to: m3, factor: 0.003785411784, citation: "US gallon = 3.785411784 L (NIST, exact)"}
   - {from: kl, to: m3, factor: 1, citation: "1 kilolitre = 1 cubic metre (definition)"}
   - {from: kt, to: t, factor: 1000, citation: "SI prefix (definition)"}
+  - {from: kg, to: t, factor: 0.001, citation: "SI prefix (definition)"}
   - {from: Mt, to: t, factor: 1000000, citation: "SI prefix (definition)"}
   - {from: oz_t, to: t, factor: 0.0000311034768, citation: "troy ounce = 31.1034768 g (NIST, exact)"}
   - {from: MMBtu, to: GJ, factor: 1.05505585262, citation: "IT Btu = 1055.05585262 J (ISO 31-4)"}

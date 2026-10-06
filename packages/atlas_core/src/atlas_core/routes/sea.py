@@ -48,7 +48,8 @@ VESSELS: dict[VesselClass, Vessel] = {
     "vlcc": Vessel(
         name="VLCC (about 2 million barrels)", knots=12.5, cannot_use=("panama", "suez")
     ),
-    "suezmax": Vessel(name="Suezmax (about 1 million barrels)", knots=13.0),
+    # The largest ship that fits the Suez Canal laden; too deep for the Panama Canal.
+    "suezmax": Vessel(name="Suezmax (about 1 million barrels)", knots=13.0, cannot_use=("panama",)),
     "aframax": Vessel(name="Aframax (about 700,000 barrels)", knots=13.0),
     "product_tanker": Vessel(name="Product tanker", knots=13.0),
     "lng_carrier": Vessel(name="LNG carrier", knots=17.0),

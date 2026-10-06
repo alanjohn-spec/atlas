@@ -1108,7 +1108,12 @@
               "crude_imports_change",
               "crude_exports_change",
               "refinery_intake_change",
-              "diesel_pass_through"
+              "diesel_pass_through",
+              "via_hormuz",
+              "via_malacca",
+              "via_bab_el_mandeb",
+              "via_suez",
+              "via_cape"
             ],
             "title": "Measure",
             "type": "string"
@@ -8148,7 +8153,12 @@
                 "crude_imports_change",
                 "crude_exports_change",
                 "refinery_intake_change",
-                "diesel_pass_through"
+                "diesel_pass_through",
+                "via_hormuz",
+                "via_malacca",
+                "via_bab_el_mandeb",
+                "via_suez",
+                "via_cape"
               ],
               "title": "Measure",
               "type": "string"

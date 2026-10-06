@@ -98,6 +98,20 @@ export function Overview({ detail }: { detail: Detail }) {
   if (typeof md.role === "string" && md.role) facts.push(["Role", md.role]);
   if (typeof md.carries === "string" && md.carries) facts.push(["Carries", md.carries]);
   if (typeof md.division_type === "string" && md.division_type) facts.push(["Division", md.division_type]);
+  if (typeof md.status === "string" && md.status) facts.push(["Status", md.status]);
+  if (typeof md.capacity_bpd === "number") facts.push(["Capacity", `${Math.round(md.capacity_bpd).toLocaleString()} barrels a day`]);
+  if (typeof md.owner === "string" && md.owner && md.owner !== "--") facts.push(["Owner", md.owner]);
+  if (typeof md.parent === "string" && md.parent && md.parent !== md.owner && md.parent !== "--") facts.push(["Parent", md.parent]);
+  if (typeof md.start === "string" && md.start) facts.push(["From", md.start]);
+  if (typeof md.end === "string" && md.end) facts.push(["To", md.end]);
+  if (typeof md.countries === "string" && md.countries && md.countries !== detail.ancestors.find((a) => a.type === "country")?.name)
+    facts.push(["Countries", md.countries]);
+  if (typeof md.tanker_export_t === "number" && md.tanker_export_t > 0)
+    facts.push(["Tanker exports (2025)", `${(md.tanker_export_t / 1e6).toFixed(1)} million tonnes`]);
+  if (typeof md.tanker_import_t === "number" && md.tanker_import_t > 0)
+    facts.push(["Tanker imports (2025)", `${(md.tanker_import_t / 1e6).toFixed(1)} million tonnes`]);
+  if (typeof md.kind === "string" && detail.type === "chokepoint") facts.push(["Kind", md.kind]);
+  if (Array.isArray(md.bypasses) && md.bypasses.length) facts.push(["Sea alternatives", md.bypasses.join(", ")]);
   if (detail.location) facts.push(["Location", `${detail.location[1].toFixed(2)}°, ${detail.location[0].toFixed(2)}°`]);
   if (detail.aliases.length) facts.push(["Also known as", detail.aliases.slice(0, 4).join(", ")]);
   for (const [scheme, value] of Object.entries(detail.external_ids)) facts.push([SCHEMES[scheme] ?? scheme, value]);
@@ -121,9 +135,11 @@ export function Overview({ detail }: { detail: Detail }) {
         <p className="text-sm text-faint">
           {precision === "approximate"
             ? "Location is approximate: the town the facility is in, because its own coordinates are not published. "
-            : "Location of the facility itself. "}
+            : precision === "route"
+              ? "Route as mapped by the source, simplified to about 1 km. "
+              : "Location of the facility itself. "}
           <a className="text-accent underline underline-offset-2" href={md.location_source} target="_blank" rel="noreferrer">
-            Source: Wikidata
+            Source: {sourceName(md.location_source)}
           </a>
         </p>
       ) : null}
@@ -370,5 +386,20 @@ function Why({ id }: { id: string }) {
       }
     </ResourceView>
   );
+}
+
+/** The publisher behind a location link, by its host. */
+function sourceName(url: string): string {
+  const host = (() => {
+    try {
+      return new URL(url).hostname;
+    } catch {
+      return "";
+    }
+  })();
+  if (host.endsWith("wikidata.org")) return "Wikidata";
+  if (host.endsWith("portwatch.imf.org")) return "IMF PortWatch";
+  if (host.endsWith("gem.wiki") || host.endsWith("globalenergymonitor.org")) return "Global Energy Monitor";
+  return host || "source";
 }
 

@@ -156,6 +156,35 @@ licences:
     notes: >-
       Open: use, display and adaptation allowed with attribution. Share-alike applies to a
       redistributed adapted database, not to products built on it.
+  - id: un-comtrade-personal-use
+    name: UN Comtrade data (owner's personal use, free subscription)
+    url: https://uncomtrade.org/docs/terms-of-use/
+    tier: C
+    commercial_use: false
+    display: false
+    derived_use: false
+    redistribution: false
+    attribution: "Source: UN Comtrade Database"
+    reviewed_on: 2026-10-06
+    reviewer: Alan John (product owner)
+    personal_use: true
+    notes: >-
+      Free individual subscription (500 calls a day). Its terms limit redistributing the data in
+      bulk, so it is shown only to the operator until a premium licence is agreed.
+  - id: gem-cc-by-4
+    name: Global Energy Monitor trackers (CC BY 4.0)
+    url: https://creativecommons.org/licenses/by/4.0/
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: true
+    attribution: "Source: Global Energy Monitor, Global Oil Infrastructure Tracker (CC BY 4.0)"
+    reviewed_on: 2026-10-06
+    reviewer: Alan John (product owner)
+    notes: >-
+      Each workbook's Copyright sheet: distributed under a Creative Commons Attribution 4.0
+      International License. Downloaded by the owner through GEM's request form.
   - id: imf-portwatch-personal-use
     name: IMF PortWatch data (owner's personal, non-commercial use)
     url: https://www.imf.org/external/terms.htm
@@ -268,6 +297,18 @@ sources:
     homepage_url: https://datacatalog.worldbank.org/search/dataset/0066829
     licence: world-bank-odbl
     description: Monthly retail prices of diesel, gasoline, LPG and kerosene by country, December 2015 onwards, in local currency and US dollars.
+  - id: un_comtrade
+    name: UN Comtrade
+    publisher: United Nations Statistics Division
+    homepage_url: https://comtradeplus.un.org/
+    licence: un-comtrade-personal-use
+    description: International trade by reporter, partner and commodity as reported by customs; ATLAS loads monthly crude oil (HS 2709) imports by origin.
+  - id: global_energy_monitor
+    name: Global Energy Monitor
+    publisher: Global Energy Monitor
+    homepage_url: https://globalenergymonitor.org/
+    licence: gem-cc-by-4
+    description: Asset-level trackers of energy infrastructure with owners; ATLAS loads oil and NGL pipelines (Global Oil Infrastructure Tracker) and ownership (Global Energy Ownership Tracker).
   - id: world_bank_wdi
     name: World Bank World Development Indicators
     publisher: World Bank

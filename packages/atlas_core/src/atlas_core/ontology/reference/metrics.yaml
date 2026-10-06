@@ -872,3 +872,17 @@
   good_direction: neutral
   importance: 4
   commodity: diesel
+- id: crude_imports_by_origin
+  name: Crude oil imports from one origin
+  description: Crude oil a country imported from one origin country in the month, by weight.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: "UN Comtrade, HS 2709 (crude petroleum oils), as reported by the importing country's customs: net weight, all customs procedures and transport modes. Origin is the country of origin the importer records, which can differ from where the cargo was loaded."
+  good_direction: neutral
+  importance: 3
+  commodity: crude_oil
+

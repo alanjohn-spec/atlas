@@ -106,3 +106,28 @@ async def test_customers_cannot_route_over_personal_use_places(
     params = {"from": str(places["Ras Tanura"]), "to": str(places["Ningbo"])}
     assert (await member.get("/api/v1/routes/sea", params=params)).status_code == 404
     assert (await member.get("/api/v1/routes/chokepoints")).json()["data"] == []
+
+
+async def test_a_multi_part_line_gets_a_label_point(test_database: ScratchDatabase) -> None:
+    """GEM maps some pipelines as separate parts that do not join; labelling must not fail."""
+    from shapely.geometry import MultiLineString
+    from sqlalchemy import text
+
+    database = Database(test_database.worker_url)
+    async with database.sessions() as db, db.begin():
+        await seed_reference(db, load())
+        eid = await upsert_entity(
+            db,
+            EntityWrite(
+                source_id="global_energy_monitor",
+                natural_key="gem:TEST",
+                type_id="pipeline",
+                name="Two-part pipeline (test)",
+                geometry=MultiLineString([[(150, -40), (151, -40)], [(155, -35), (159, -35)]]),
+            ),
+        )
+        x = await db.scalar(
+            text("SELECT ST_X(label_point) FROM entities WHERE id = :i"), {"i": eid}
+        )
+    await database.dispose()
+    assert x == 157  # the midpoint of the longer part

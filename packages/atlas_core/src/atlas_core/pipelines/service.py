@@ -27,7 +27,12 @@ log = logging.getLogger("atlas.worker")
 
 
 def secrets_from(settings: Settings) -> dict[str, str]:
-    return {"eia_api_key": settings.eia_api_key.get_secret_value()}
+    return {
+        "eia_api_key": settings.eia_api_key.get_secret_value(),
+        "comtrade_api_key": settings.comtrade_api_key.get_secret_value()
+        or settings.comtrade_api_key_secondary.get_secret_value(),
+        "gie_api_key": settings.gie_api_key.get_secret_value(),
+    }
 
 
 def make_runner(settings: Settings, database: Database) -> Runner:
