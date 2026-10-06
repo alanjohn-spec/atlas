@@ -131,8 +131,13 @@ async def test_offline_understanding() -> None:
     assert (await p.understand("Does WTI cause Brent to rise?")).intent == "causation"
 
 
+def offline_settings(**kw: object) -> Settings:
+    """Settings from the arguments only: never the developer's .env (CI has none)."""
+    return Settings(_env_file=None, database_url="postgresql+asyncpg://u@h/db", **kw)  # type: ignore[arg-type]
+
+
 def claude(handler: httpx.MockTransport) -> ClaudeProvider:
-    settings = Settings(
+    settings = offline_settings(
         ai_provider="claude",
         anthropic_api_key="sk-test",
         ai_model_plan="plan-model",
@@ -143,9 +148,9 @@ def claude(handler: httpx.MockTransport) -> ClaudeProvider:
 
 def test_claude_is_refused_without_a_key_and_models() -> None:
     with pytest.raises(ValueError, match="ATLAS_AI_PROVIDER=claude"):
-        Settings(ai_provider="claude")
+        offline_settings(ai_provider="claude")
     with pytest.raises(RuntimeError, match="not enabled"):
-        ClaudeProvider(Settings())
+        ClaudeProvider(offline_settings())
 
 
 async def test_claude_delimits_retrieved_text_and_uses_configured_models() -> None:
