@@ -4931,6 +4931,184 @@
         "title": "RelationshipClass",
         "type": "string"
       },
+      "Replay": {
+        "properties": {
+          "after": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date",
+                "type": "string"
+              }
+            ],
+            "title": "After",
+            "type": "array"
+          },
+          "before": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date",
+                "type": "string"
+              }
+            ],
+            "title": "Before",
+            "type": "array"
+          },
+          "detour_mbd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detour Mbd"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "input_note": {
+            "title": "Input Note",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "supply_loss",
+              "detour",
+              "out_of_scope"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "loss_mbd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loss Mbd"
+          },
+          "months": {
+            "default": 1.0,
+            "title": "Months",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reading": {
+            "title": "Reading",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "before",
+          "after",
+          "input_note",
+          "reading",
+          "evidence"
+        ],
+        "title": "Replay",
+        "type": "object"
+      },
+      "ReplayResult": {
+        "properties": {
+          "actual_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Pct"
+          },
+          "brent_after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brent After"
+          },
+          "brent_before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brent Before"
+          },
+          "predicted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replay": {
+            "$ref": "#/components/schemas/Replay"
+          },
+          "verdict": {
+            "enum": [
+              "inside",
+              "above",
+              "below",
+              "not replayed",
+              "no price data"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "replay",
+          "brent_before",
+          "brent_after",
+          "actual_pct",
+          "predicted",
+          "verdict"
+        ],
+        "title": "ReplayResult",
+        "type": "object"
+      },
       "Report": {
         "properties": {
           "facts": {
@@ -8100,6 +8278,32 @@
           }
         },
         "summary": "Node Chains",
+        "tags": [
+          "impact"
+        ]
+      }
+    },
+    "/api/v1/impact/replays": {
+      "get": {
+        "description": "The closure engine on past events (Abqaiq 2019, the 2026 Hormuz closure, the 2023-24 Red\nSea diversion), each scored against EIA's Brent spot price, misses explained.",
+        "operationId": "impact_replays_api_v1_impact_replays_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReplayResult"
+                  },
+                  "title": "Response Impact Replays Api V1 Impact Replays Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Impact Replays",
         "tags": [
           "impact"
         ]

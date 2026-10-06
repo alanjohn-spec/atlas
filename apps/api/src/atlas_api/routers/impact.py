@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, Query
 
 from atlas_api.deps import DB, requires
 from atlas_core.accounts.policy import Permission, Principal
-from atlas_core.causal import scenario_service, service
+from atlas_core.causal import replays, scenario_service, service
 from atlas_core.causal.service import Chain, ImpactGraph, SeriesImpact
 
 router = APIRouter(tags=["impact"])
@@ -78,3 +78,10 @@ async def impact_scenario(
         observed_loss_mbd=observed_loss,
         months=months,
     )
+
+
+@router.get("/impact/replays")
+async def impact_replays(db: DB, _: DataRead) -> list[replays.ReplayResult]:
+    """The closure engine on past events (Abqaiq 2019, the 2026 Hormuz closure, the 2023-24 Red
+    Sea diversion), each scored against EIA's Brent spot price, misses explained."""
+    return await replays.replays(db)

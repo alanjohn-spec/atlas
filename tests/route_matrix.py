@@ -91,6 +91,7 @@ CASES: tuple[Case, ...] = (
     Case("GET", f"{P}/routes/chokepoints", Permission.DATA_READ),
     Case("GET", f"{P}/impact/scenario?closed=hormuz", Permission.DATA_READ),
     Case("GET", f"{P}/impact/entities/{{entity_id}}", Permission.DATA_READ),
+    Case("GET", f"{P}/impact/replays", Permission.DATA_READ),
     Case("GET", f"{P}/map/tiles/{{layer}}/{{z}}/{{x}}/{{y}}.mvt", Permission.DATA_READ),
     Case("GET", f"{P}/commodities", Permission.DATA_READ),
     Case("GET", f"{P}/metrics", Permission.DATA_READ),

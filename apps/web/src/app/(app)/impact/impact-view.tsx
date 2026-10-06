@@ -9,6 +9,7 @@ import { useMemo } from "react";
 import { EgoGraph } from "@/components/charts/ego-graph";
 import { ImpactChains } from "@/components/impact-chains";
 import { ResourceView } from "@/components/resource-view";
+import { ReplayTable } from "@/components/replay-table";
 import { ScenarioPanel } from "@/components/scenario-panel";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
@@ -46,8 +47,9 @@ function Body({ g }: { g: Schemas["ImpactGraph"] }) {
         question="Why, and what does it affect?"
         subtitle={`${g.edges.length} curated links between ${g.nodes.length} factors, each with cited evidence (rules ${g.rules_version ?? "—"}). Statistical co-movement never appears here.`}
       />
-      <div className="mb-5">
+      <div className="mb-5 space-y-5">
         <ScenarioPanel />
+        <ReplayTable />
       </div>
       <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
         <nav aria-label="Factors" className="space-y-4">

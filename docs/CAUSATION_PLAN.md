@@ -142,6 +142,12 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     the predicted Brent range contains what happened for Mar-Jun (+46%), Jul (+18%) and Aug
     (+28%); September (+61%) falls outside: inventories had run down, which the engine does not
     model yet. Kept as tests (tests/unit/test_scenario.py), including the miss.
+    **Replay table done 2026-10-06** (atlas_core/causal/replays.py, GET /impact/replays, a table
+    on Impact): Abqaiq 2019 +11.7% inside (at the very bottom: a short, known outage); Hormuz
+    Mar-Jun and Aug 2026 inside; Sep 2026 above (inventories); Red Sea 2023-24 below (Brent fell:
+    spare capacity, soft demand, so the detour model overstates); Russia 2022 not replayed (a risk
+    premium, not a physical loss). No EIA article covers the 2021 Suez blockage, so it is left
+    out rather than cited weakly. Lessons for the engine: outage length, spare capacity.
 18. Event detection: PortWatch transit anomalies, GDELT watches, operator confirmation.
     **Transit check done 2026-10-06**: a chokepoint is flagged when its 7-day tanker traffic is
     below half its normal (median 7-day mean over the prior year, frozen when the drop starts).

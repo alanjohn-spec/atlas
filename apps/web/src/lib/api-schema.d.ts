@@ -566,6 +566,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/impact/replays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Impact Replays
+         * @description The closure engine on past events (Abqaiq 2019, the 2026 Hormuz closure, the 2023-24 Red
+         *     Sea diversion), each scored against EIA's Brent spot price, misses explained.
+         */
+        get: operations["impact_replays_api_v1_impact_replays_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/impact/scenario": {
         parameters: {
             query?: never;
@@ -2989,6 +3010,59 @@ export interface components {
          * @enum {string}
          */
         RelationshipClass: "WORLD" | "STATISTICAL" | "CAUSAL_HYPOTHESIS" | "DOCUMENTED_CAUSAL";
+        /** Replay */
+        Replay: {
+            /** After */
+            after: [
+                string,
+                string
+            ];
+            /** Before */
+            before: [
+                string,
+                string
+            ];
+            /** Detour Mbd */
+            detour_mbd?: number | null;
+            /** Evidence */
+            evidence: string[];
+            /** Id */
+            id: string;
+            /** Input Note */
+            input_note: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "supply_loss" | "detour" | "out_of_scope";
+            /** Loss Mbd */
+            loss_mbd?: number | null;
+            /**
+             * Months
+             * @default 1
+             */
+            months: number;
+            /** Name */
+            name: string;
+            /** Reading */
+            reading: string;
+        };
+        /** ReplayResult */
+        ReplayResult: {
+            /** Actual Pct */
+            actual_pct: number | null;
+            /** Brent After */
+            brent_after: number | null;
+            /** Brent Before */
+            brent_before: number | null;
+            predicted: components["schemas"]["Range"] | null;
+            replay: components["schemas"]["Replay"];
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "inside" | "above" | "below" | "not replayed" | "no price data";
+        };
         /** Report */
         Report: {
             /** Facts */
@@ -4542,6 +4616,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    impact_replays_api_v1_impact_replays_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplayResult"][];
                 };
             };
         };

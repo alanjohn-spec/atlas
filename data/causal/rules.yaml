@@ -244,6 +244,23 @@ evidence:
       - "Instead, they’re choosing to take longer , more costly routes around the Cape of Good Hope at the southern tip of Africa."
       - "The volume of crude oil and oil products flowing around the Cape of Good Hope increased to 9.2 million b/d in the first eight months of 2024 from an average of 6.0 million b/d in 2023, according to Vortexa data."
 
+  # ---- replays of past events (not tied to an edge; cited by the replay table)
+  - id: eia-abqaiq-2019
+    title: Risk of oil supply disruptions can have an immediate effect on oil prices (Today in Energy)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/todayinenergy/detail.php?id=42675
+    accessed: 2026-10-06
+    quotes:
+      - "Crude oil processing at the Abqaiq facility was reduced to just 2.0 million b/d on September 17, a small fraction of its estimated capacity of about 7.0 million b/d ."
+      - "The 3.4% change on January 2 following the U.S. military operation in Iraq was larger than 95% of the daily price percentage changes in the past 29 years, and the 12.7% change following the Aramco attacks was the largest daily price percentage change in the past 29 years."
+  - id: eia-abqaiq-restored-2019
+    title: Saudi Arabia crude oil production outage affects global crude oil and gasoline prices (Today in Energy)
+    publisher: U.S. Energy Information Administration
+    url: https://www.eia.gov/todayinenergy/detail.php?id=41413
+    accessed: 2026-10-06
+    quotes:
+      - "On Tuesday, September 17, Saudi Aramco reported that Abqaiq was producing 2 million b/d, and they expected its entire output capacity to be fully restored by the end of September."
+
 nodes:
   - {id: crude_benchmarks, name: Crude oil benchmark prices, kind: price, metrics: [crude_spot_price, crude_monthly_average_price], commodities: [brent, wti, dubai], description: "Brent, WTI and Dubai."}
   - {id: indian_basket, name: Indian crude basket price, kind: price, metrics: [crude_monthly_average_price], commodities: [indian_basket], description: "PPAC's monthly average of Brent Dated and Oman/Dubai, weighted by Indian refiners' imports."}
