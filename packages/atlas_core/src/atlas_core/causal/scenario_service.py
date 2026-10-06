@@ -36,7 +36,8 @@ class CountryHit(BaseModel):
     id: UUID
     name: str
     share: float  # of its routed crude imports or exports, 0-1
-    crude_mbd: float  # its routed crude imports or exports, million b/d
+    crude_mbd: float  # its routed crude imports or exports, million b/d (crude only)
+    mt_year: float = 0.0  # its routed imports or exports, million tonnes a year
     usd_m_month: list[float] | None = None  # [p10, p90] US$ million a month
 
 
@@ -52,12 +53,36 @@ class Everywhere(BaseModel):
     note: str
 
 
+class Observed(BaseModel):
+    """A fact from loaded data shown beside the model, not produced by it."""
+
+    model_config = ConfigDict(frozen=True)
+    label: str
+    value: str
+    source: str
+
+
+class LngView(BaseModel):
+    """LNG in the scenario: physical exposure from routed Comtrade flows, and what was observed.
+    ATLAS has no cited gas-price elasticity, so it does not model the gas price."""
+
+    model_config = ConfigDict(frozen=True)
+    trapped_mt_year: float  # routed LNG that cannot leave, million tonnes a year
+    routed_mt_year: float  # all routed LNG (the importers ATLAS routes)
+    cut_off_importers: list[CountryHit]
+    delayed_importers: list[CountryHit]
+    stranded_exporters: list[CountryHit]
+    observed: list[Observed]
+    note: str
+
+
 class ScenarioOut(BaseModel):
     model_config = ConfigDict(frozen=True)
     result: ScenarioResult
     base_brent_date: date | None  # None: the caller gave the starting price
     evidence: list[EvidenceRef]
     everywhere: Everywhere | None = None  # None when no routed flows are visible
+    lng: LngView | None = None
 
 
 async def _edges(db: AsyncSession) -> Edges:
@@ -82,6 +107,7 @@ NODES = {"chokepoint5": "malacca", "chokepoint1": "suez", "chokepoint4": "bab_el
 KEYS = {"hormuz": "chokepoint6", **{node: key for key, node in NODES.items()}}
 BLOCKING = {"hormuz"}  # no sea route around it; the others are detours
 TOP = 10
+MIN_KT = 500.0  # flows under 0.5 Mt a year are too small for a headline share
 EVERYWHERE_NOTE = (
     "From UN Comtrade crude flows routed between each side's busiest tanker ports (the 12 months "
     "before the 2026 Hormuz closure), for the {n} importers ATLAS routes; exporters are seen "
@@ -102,7 +128,7 @@ async def _transit(db: AsyncSession) -> dict[str, Transit]:
         await db.execute(
             text(
                 "SELECT r.* FROM route_closures r JOIN sources_visible s ON s.id = r.source_id "
-                "WHERE r.passage = ANY(:p)"
+                "WHERE r.passage = ANY(:p) AND r.commodity = 'crude'"
             ),
             {"p": list(NODES)},
         )
@@ -120,7 +146,12 @@ async def _transit(db: AsyncSession) -> dict[str, Transit]:
 
 
 async def _everywhere(
-    db: AsyncSession, closed: list[str], base: float, rise: tuple[float, float], share: float
+    db: AsyncSession,
+    closed: list[str],
+    base: float,
+    rise: tuple[float, float],
+    share: float,
+    commodity: str = "crude",
 ) -> Everywhere | None:
     keys = [KEYS[c] for c in closed if c in KEYS]
     rows = (
@@ -130,8 +161,10 @@ async def _everywhere(
                 SELECT r.country_id, e.name, r.side, r.passage, r.crude_kt, r.share
                   FROM route_exposure r JOIN sources_visible s ON s.id = r.source_id
                   JOIN entities e ON e.id = r.country_id
+                 WHERE r.commodity = :commodity
                 """
-            )
+            ),
+            {"commodity": commodity},
         )
     ).all()
     if not rows:
@@ -172,10 +205,11 @@ async def _everywhere(
                 name=names[k],
                 share=round(v, 3),
                 crude_mbd=round(mbd(total.get(k, 0.0)), 2),
+                mt_year=round(total.get(k, 0.0) / 1000, 1),
                 usd_m_month=usd(total.get(k, 0.0) * v) if money else None,
             )
             for k, v in values.items()
-            if k[1] == side and v > 0.005
+            if k[1] == side and v > 0.005 and total.get(k, 0.0) >= MIN_KT
         ]
         return sorted(out, key=lambda h: -(h.share * h.crude_mbd))[:TOP]
 
@@ -186,6 +220,7 @@ async def _everywhere(
                 name=names[k],
                 share=1.0,
                 crude_mbd=round(mbd(t), 2),
+                mt_year=round(t / 1000, 1),
                 usd_m_month=usd(t),
             )
             for k, t in total.items()
@@ -203,6 +238,101 @@ async def _everywhere(
         stranded_exporters=hits("export", cut),
         gaining_exporters=hits("export", gaining, money=True),
         note=EVERYWHERE_NOTE.format(n=importers),
+    )
+
+
+LNG_NOTE = (
+    "LNG flows from UN Comtrade (HS 271111), routed for an LNG carrier between each side's "
+    "busiest tanker ports, for the {n} importers ATLAS routes. ATLAS does not model the gas "
+    "price: no gas-price elasticity is cited yet. What happened in 2026 is shown beside it."
+)
+
+
+async def _observed_gas(db: AsyncSession) -> list[Observed]:
+    """Europe's gas price and storage in the 2026 closure, from loaded series (operator-only)."""
+    out: list[Observed] = []
+    ttf = (
+        await db.execute(
+            text(
+                """
+                SELECT avg(o.value) FILTER (WHERE o.period_start BETWEEN '2026-02-01'
+                         AND '2026-02-28') AS feb,
+                       avg(o.value) FILTER (WHERE o.period_start BETWEEN '2026-04-01'
+                         AND '2026-04-30') AS apr
+                  FROM series x JOIN datasets_visible d ON d.id = x.dataset_id
+                  JOIN observations_current o ON o.series_id = x.id
+                 WHERE x.metric_id = 'european_gas_futures_price'
+                """
+            )
+        )
+    ).first()
+    if ttf is not None and ttf.feb and ttf.apr:
+        out.append(
+            Observed(
+                label="Europe's gas price (TTF), February to April 2026",
+                value=(
+                    f"€{ttf.feb:.0f} to €{ttf.apr:.0f}/MWh ({(ttf.apr / ttf.feb - 1) * 100:+.0f}%)"
+                ),
+                source="Dutch TTF front-month futures (Yahoo Finance, personal use)",
+            )
+        )
+    storage = (
+        await db.execute(
+            text(
+                """
+                WITH eu AS (
+                  SELECT o.period_start AS d, o.value FROM series x
+                    JOIN datasets_visible ds ON ds.id = x.dataset_id
+                    JOIN observations_current o ON o.series_id = x.id
+                   WHERE x.source_key = 'EU.full' AND x.metric_id = 'gas_storage_full'
+                )
+                SELECT now_.d, now_.value AS now_v, ago.value AS ago_v
+                  FROM eu now_ JOIN eu ago ON ago.d = (now_.d - interval '1 year')::date
+                 ORDER BY now_.d DESC LIMIT 1
+                """
+            )
+        )
+    ).first()
+    if storage is not None:
+        out.append(
+            Observed(
+                label=f"EU gas storage on {storage.d:%d %b %Y}",
+                value=f"{storage.now_v:.1f}% full, against {storage.ago_v:.1f}% a year earlier",
+                source="GIE AGSI+ (personal use)",
+            )
+        )
+    return out
+
+
+async def _lng(db: AsyncSession, closed: list[str], share: float) -> LngView | None:
+    view = await _everywhere(db, closed, 0.0, (0.0, 0.0), share, commodity="lng")
+    if view is None:
+        return None
+    blocking = [KEYS[c] for c in closed if c in BLOCKING]
+    row = (
+        await db.execute(
+            text(
+                """
+                SELECT coalesce(sum(r.crude_kt) FILTER (WHERE r.passage = 'total'
+                         AND r.side = 'export'), 0) AS routed,
+                       coalesce(sum(r.crude_kt) FILTER (WHERE r.passage = ANY(:b)
+                         AND r.side = 'export'), 0) AS trapped,
+                       count(DISTINCT r.country_id) FILTER (WHERE r.side = 'import') AS importers
+                  FROM route_exposure r JOIN sources_visible s ON s.id = r.source_id
+                 WHERE r.commodity = 'lng'
+                """
+            ),
+            {"b": blocking},
+        )
+    ).one()
+    return LngView(
+        trapped_mt_year=round(float(row.trapped) * share / 1000, 1),
+        routed_mt_year=round(float(row.routed) / 1000, 1),
+        cut_off_importers=view.cut_off_importers,
+        delayed_importers=view.delayed_importers,
+        stranded_exporters=view.stranded_exporters,
+        observed=await _observed_gas(db),
+        note=LNG_NOTE.format(n=row.importers),
     )
 
 
@@ -320,6 +450,7 @@ async def scenario(
     return ScenarioOut(
         result=result,
         everywhere=everywhere,
+        lng=await _lng(db, closed, closure_share),
         base_brent_date=as_of,
         evidence=[
             EvidenceRef(

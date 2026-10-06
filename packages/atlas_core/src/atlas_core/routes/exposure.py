@@ -1,7 +1,11 @@
 # © 2026 Alan John. All rights reserved.
 # ATLAS — proprietary and confidential.
 # Unauthorized copying or distribution of this file is prohibited.
-"""Route exposure: the share of each importer's crude that passes each chokepoint (plan C12).
+"""Route exposure: the share of each importer's crude oil or LNG that passes each chokepoint.
+
+Computed for each commodity in COMMODITIES (crude oil routed for a Suezmax, LNG for an LNG
+carrier) from its own UN Comtrade dataset. Crude oil (plan C12) is described below; LNG works the
+same way without pipeline pairs.
 
 For an importer, every origin's tonnes (UN Comtrade, the last `MONTHS` months it reported up to
 February 2026, before the Hormuz closure changed who bought from whom) are
@@ -23,7 +27,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from atlas_core.ontology.ports import PortsFile
-from atlas_core.routes.sea import closable, route
+from atlas_core.routes.sea import VesselClass, closable, route
 
 MONTHS = 12
 # Exposure is the normal pattern, so windows end before the 2026 Hormuz closure distorted it.
@@ -38,6 +42,11 @@ PIPELINE_PAIRS = {
     ("CHN", "KAZ"),  # Kazakhstan-China pipeline
     ("DEU", "RUS"),  # Druzhba (historical flows in the window)
     ("POL", "RUS"),  # Druzhba (historical flows in the window)
+}
+# commodity -> (Comtrade dataset, vessel it is routed for, origin-importer pipeline pairs)
+COMMODITIES: dict[str, tuple[str, VesselClass, set[tuple[str, str]]]] = {
+    "crude": ("comtrade_crude_imports", "suezmax", PIPELINE_PAIRS),
+    "lng": ("comtrade_lng_imports", "lng_carrier", set()),
 }
 
 
@@ -72,7 +81,7 @@ class Closure:
     added_days: float  # tonne-weighted over the rerouted crude
 
 
-def closures(exposures: list[Exposure]) -> list[Closure]:
+def closures(exposures: list[Exposure], vessel: VesselClass = "suezmax") -> list[Closure]:
     """For each chokepoint the router can close: of the crude through it, what reroutes (and how
     many days longer it sails) and what has no sea route left."""
     out: list[Closure] = []
@@ -80,7 +89,7 @@ def closures(exposures: list[Exposure]) -> list[Closure]:
         through = [leg for ex in exposures for leg in ex.legs if passage in leg.passages]
         rerouted = blocked = weighted = 0.0
         for leg in through:
-            alt = route(leg.origin, leg.destination, vessel="suezmax", closed=[passage])
+            alt = route(leg.origin, leg.destination, vessel=vessel, closed=[passage])
             if alt is None:
                 blocked += leg.kt
             else:
@@ -119,7 +128,13 @@ def _weights(ports: PortsFile, country: str, side: str) -> list[tuple[tuple[floa
 
 
 def exposure_of(
-    importer: str, flows: dict[str, float], ports: PortsFile, period: tuple[date, date]
+    importer: str,
+    flows: dict[str, float],
+    ports: PortsFile,
+    period: tuple[date, date],
+    *,
+    vessel: VesselClass = "suezmax",
+    pipeline_pairs: set[tuple[str, str]] = PIPELINE_PAIRS,
 ) -> Exposure:
     by: dict[str, float] = defaultdict(float)
     by_origin: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
@@ -127,7 +142,7 @@ def exposure_of(
     into = _weights(ports, importer, "imp")
     for origin, kt in flows.items():
         by_origin[origin]["total"] += kt
-        if (importer, origin) in PIPELINE_PAIRS:
+        if (importer, origin) in pipeline_pairs:
             by["pipeline"] += kt
             by_origin[origin]["pipeline"] += kt
             continue
@@ -138,7 +153,7 @@ def exposure_of(
             continue
         for o_xy, o_w in out:
             for i_xy, i_w in into:
-                leg = route(o_xy, i_xy, vessel="suezmax")
+                leg = route(o_xy, i_xy, vessel=vessel)
                 part = kt * o_w * i_w
                 if leg is None:
                     by["unrouted"] += part
@@ -160,7 +175,17 @@ def exposure_of(
 
 
 async def compute(db: AsyncSession, ports: PortsFile) -> dict[str, int]:
-    """Recompute every importer's exposure from the last MONTHS months of Comtrade flows."""
+    """Recompute every importer's and exporter's exposure, for each commodity."""
+    out: dict[str, int] = {}
+    for commodity in COMMODITIES:
+        for k, v in (await _compute(db, ports, commodity)).items():
+            out[f"{commodity}_{k}"] = v
+    return out
+
+
+async def _compute(db: AsyncSession, ports: PortsFile, commodity: str) -> dict[str, int]:
+    """One commodity's exposure from the last MONTHS months of its Comtrade flows."""
+    dataset, vessel, pipeline_pairs = COMMODITIES[commodity]
     rows = (
         await db.execute(
             text(
@@ -168,20 +193,20 @@ async def compute(db: AsyncSession, ports: PortsFile) -> dict[str, int]:
                 WITH last AS (
                   SELECT x.entity_id, max(o.period_start) AS m
                     FROM series x JOIN observations_current o ON o.series_id = x.id
-                   WHERE x.dataset_id = 'comtrade_crude_imports' AND o.period_start <= :until
+                   WHERE x.dataset_id = :dataset AND o.period_start <= :until
                    GROUP BY x.entity_id
                 )
                 SELECT x.entity_id, x.source_key, last.m, sum(o.value) AS kt,
                        min(o.period_start) AS first
                   FROM series x JOIN last ON last.entity_id = x.entity_id
                   JOIN observations_current o ON o.series_id = x.id
-                 WHERE x.dataset_id = 'comtrade_crude_imports'
+                 WHERE x.dataset_id = :dataset
                    AND o.period_start > last.m - make_interval(months => :months)
                    AND o.period_start <= last.m
                  GROUP BY x.entity_id, x.source_key, last.m
                 """
             ),
-            {"months": MONTHS, "until": BASELINE_END},
+            {"months": MONTHS, "until": BASELINE_END, "dataset": dataset},
         )
     ).all()
     by_importer: dict[tuple[object, str], dict[str, float]] = defaultdict(dict)
@@ -194,19 +219,29 @@ async def compute(db: AsyncSession, ports: PortsFile) -> dict[str, int]:
     stored = 0
     computed: list[Exposure] = []
     for (entity_id, importer), flows in by_importer.items():
-        ex = exposure_of(importer, flows, ports, periods[entity_id])
+        ex = exposure_of(
+            importer,
+            flows,
+            ports,
+            periods[entity_id],
+            vessel=vessel,
+            pipeline_pairs=pipeline_pairs,
+        )
         computed.append(ex)
         await db.execute(
-            text("DELETE FROM route_exposure WHERE country_id = :i AND side = 'import'"),
-            {"i": entity_id},
+            text(
+                "DELETE FROM route_exposure WHERE country_id = :i AND side = 'import' "
+                "AND commodity = :c"
+            ),
+            {"i": entity_id, "c": commodity},
         )
         for passage, kt in ex.by_passage.items():
             await db.execute(
                 text(
                     """
-                    INSERT INTO route_exposure (country_id, side, passage, period_from,
-                      period_to, crude_kt, share, source_id)
-                    VALUES (:i, 'import', :p, :a, :b, :kt, :share, :s)
+                    INSERT INTO route_exposure (country_id, commodity, side, passage,
+                      period_from, period_to, crude_kt, share, source_id)
+                    VALUES (:i, :c, 'import', :p, :a, :b, :kt, :share, :s)
                     """
                 ),
                 {
@@ -217,12 +252,13 @@ async def compute(db: AsyncSession, ports: PortsFile) -> dict[str, int]:
                     "kt": kt,
                     "share": min(kt / ex.total_kt, 1.0) if ex.total_kt else 0.0,
                     "s": SOURCE,
+                    "c": commodity,
                 },
             )
         stored += 1
-    exporters = await _store_exports(db, computed)
-    found = closures(computed)
-    await db.execute(text("DELETE FROM route_closures"))
+    exporters = await _store_exports(db, computed, commodity)
+    found = closures(computed, vessel)
+    await db.execute(text("DELETE FROM route_closures WHERE commodity = :c"), {"c": commodity})
     if computed:
         first = min(ex.period_from for ex in computed)
         last = max(ex.period_to for ex in computed)
@@ -230,9 +266,9 @@ async def compute(db: AsyncSession, ports: PortsFile) -> dict[str, int]:
             await db.execute(
                 text(
                     """
-                    INSERT INTO route_closures (passage, crude_kt, rerouted_kt, blocked_kt,
-                      added_days, importers, period_from, period_to, source_id)
-                    VALUES (:p, :kt, :r, :b, :d, :n, :a, :z, :s)
+                    INSERT INTO route_closures (commodity, passage, crude_kt, rerouted_kt,
+                      blocked_kt, added_days, importers, period_from, period_to, source_id)
+                    VALUES (:c, :p, :kt, :r, :b, :d, :n, :a, :z, :s)
                     """
                 ),
                 {
@@ -245,12 +281,13 @@ async def compute(db: AsyncSession, ports: PortsFile) -> dict[str, int]:
                     "a": first,
                     "z": last,
                     "s": SOURCE,
+                    "c": commodity,
                 },
             )
     return {"importers": stored, "exporters": exporters, "closures": len(found)}
 
 
-async def _store_exports(db: AsyncSession, computed: list[Exposure]) -> int:
+async def _store_exports(db: AsyncSession, computed: list[Exposure], commodity: str) -> int:
     """The export side: each origin's crude (to the importers routed) by the passages it uses."""
     totals: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     for ex in computed:
@@ -269,7 +306,10 @@ async def _store_exports(db: AsyncSession, computed: list[Exposure]) -> int:
             )
         ).all()
     }
-    await db.execute(text("DELETE FROM route_exposure WHERE side = 'export'"))
+    await db.execute(
+        text("DELETE FROM route_exposure WHERE side = 'export' AND commodity = :c"),
+        {"c": commodity},
+    )
     first = min(ex.period_from for ex in computed)
     last = max(ex.period_to for ex in computed)
     stored = 0
@@ -281,9 +321,9 @@ async def _store_exports(db: AsyncSession, computed: list[Exposure]) -> int:
             await db.execute(
                 text(
                     """
-                    INSERT INTO route_exposure (country_id, side, passage, period_from,
-                      period_to, crude_kt, share, source_id)
-                    VALUES (:i, 'export', :p, :a, :b, :kt, :share, :s)
+                    INSERT INTO route_exposure (country_id, commodity, side, passage,
+                      period_from, period_to, crude_kt, share, source_id)
+                    VALUES (:i, :c, 'export', :p, :a, :b, :kt, :share, :s)
                     """
                 ),
                 {
@@ -294,18 +334,19 @@ async def _store_exports(db: AsyncSession, computed: list[Exposure]) -> int:
                     "kt": kt,
                     "share": min(kt / total, 1.0),
                     "s": SOURCE,
+                    "c": commodity,
                 },
             )
         # A row with the passage 'total' keeps the exporter's routed total for ranking.
         await db.execute(
             text(
                 """
-                INSERT INTO route_exposure (country_id, side, passage, period_from, period_to,
-                  crude_kt, share, source_id)
-                VALUES (:i, 'export', 'total', :a, :b, :kt, 1, :s)
+                INSERT INTO route_exposure (country_id, commodity, side, passage, period_from,
+                  period_to, crude_kt, share, source_id)
+                VALUES (:i, :c, 'export', 'total', :a, :b, :kt, 1, :s)
                 """
             ),
-            {"i": ids[origin], "a": first, "b": last, "kt": total, "s": SOURCE},
+            {"i": ids[origin], "a": first, "b": last, "kt": total, "s": SOURCE, "c": commodity},
         )
         stored += 1
     return stored

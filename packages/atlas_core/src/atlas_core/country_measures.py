@@ -475,6 +475,7 @@ async def _via(db: AsyncSession, measure: Measure) -> Envelope[CountryMeasure]:
                        coalesce(sum(r.crude_kt) FILTER (WHERE r.passage = :key), 0) AS kt
                   FROM route_exposure r JOIN sources_visible s ON s.id = r.source_id
                   JOIN entities e ON e.id = r.country_id AND r.side = 'import'
+                       AND r.commodity = 'crude'
                  GROUP BY e.id, e.name, r.period_from, r.period_to
                 """
             ),

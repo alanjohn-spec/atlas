@@ -1098,6 +1098,11 @@
             "title": "Id",
             "type": "string"
           },
+          "mt_year": {
+            "default": 0.0,
+            "title": "Mt Year",
+            "type": "number"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -3299,6 +3304,62 @@
         "title": "Lineage",
         "type": "object"
       },
+      "LngView": {
+        "description": "LNG in the scenario: physical exposure from routed Comtrade flows, and what was observed.\nATLAS has no cited gas-price elasticity, so it does not model the gas price.",
+        "properties": {
+          "cut_off_importers": {
+            "items": {
+              "$ref": "#/components/schemas/CountryHit"
+            },
+            "title": "Cut Off Importers",
+            "type": "array"
+          },
+          "delayed_importers": {
+            "items": {
+              "$ref": "#/components/schemas/CountryHit"
+            },
+            "title": "Delayed Importers",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "observed": {
+            "items": {
+              "$ref": "#/components/schemas/Observed"
+            },
+            "title": "Observed",
+            "type": "array"
+          },
+          "routed_mt_year": {
+            "title": "Routed Mt Year",
+            "type": "number"
+          },
+          "stranded_exporters": {
+            "items": {
+              "$ref": "#/components/schemas/CountryHit"
+            },
+            "title": "Stranded Exporters",
+            "type": "array"
+          },
+          "trapped_mt_year": {
+            "title": "Trapped Mt Year",
+            "type": "number"
+          }
+        },
+        "required": [
+          "trapped_mt_year",
+          "routed_mt_year",
+          "cut_off_importers",
+          "delayed_importers",
+          "stranded_exporters",
+          "observed",
+          "note"
+        ],
+        "title": "LngView",
+        "type": "object"
+      },
       "MapLayer": {
         "properties": {
           "count": {
@@ -4064,6 +4125,30 @@
           "email_status"
         ],
         "title": "NotificationOut",
+        "type": "object"
+      },
+      "Observed": {
+        "description": "A fact from loaded data shown beside the model, not produced by it.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "source"
+        ],
+        "title": "Observed",
         "type": "object"
       },
       "OrganizationOut": {
@@ -5653,6 +5738,16 @@
             },
             "title": "Evidence",
             "type": "array"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LngView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "result": {
             "$ref": "#/components/schemas/ScenarioResult"

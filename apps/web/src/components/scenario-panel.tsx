@@ -64,7 +64,7 @@ function Stage({ step, cite }: { step: Schemas["Step"]; cite: (id: string) => nu
 const money = (v: number[] | null | undefined) =>
   v && v.length === 2 ? `$${(v[0] / 1000).toFixed(1)}–${(v[1] / 1000).toFixed(1)}bn a month` : "";
 
-function HitList({ title, hint, rows, show }: { title: string; hint: string; rows: Schemas["CountryHit"][]; show: "share" | "money" }) {
+function HitList({ title, hint, rows, show }: { title: string; hint: string; rows: Schemas["CountryHit"][]; show: "share" | "money" | "share_mt" }) {
   return (
     <div>
       <h4 className="text-sm font-medium text-text">{title}</h4>
@@ -77,7 +77,9 @@ function HitList({ title, hint, rows, show }: { title: string; hint: string; row
               <span className="num shrink-0 text-muted">
                 {show === "share"
                   ? `${Math.round(h.share * 100)}% of ${h.crude_mbd.toFixed(1)} mb/d`
-                  : money(h.usd_m_month)}
+                  : show === "share_mt"
+                    ? `${Math.round(h.share * 100)}% of ${(h.mt_year ?? 0).toFixed(1)} Mt a year`
+                    : money(h.usd_m_month)}
               </span>
             </li>
           ))}
@@ -102,6 +104,40 @@ function Everywhere({ e }: { e: Schemas["Everywhere"] }) {
         <HitList title="Exporters who gain" hint="Extra revenue on exports that still sail" rows={e.gaining_exporters} show="money" />
       </div>
       <p className="mt-2 text-xs text-faint">{e.note}</p>
+    </section>
+  );
+}
+
+/** LNG: what is trapped and who loses it (routed flows), beside what was observed in 2026. */
+function Lng({ l }: { l: Schemas["LngView"] }) {
+  if (!l.trapped_mt_year && !l.delayed_importers.length) return null;
+  return (
+    <section className="mt-4 border-t border-border pt-3" aria-labelledby="lng-title">
+      <h3 id="lng-title" className="text-xs font-semibold uppercase tracking-wider text-faint">LNG</h3>
+      {l.trapped_mt_year ? (
+        <p className="mt-1 text-sm text-text">
+          <span className="num">{l.trapped_mt_year.toFixed(1)}</span> million tonnes a year of LNG cannot leave (
+          {Math.round((l.trapped_mt_year / Math.max(l.routed_mt_year, 1)) * 100)}% of the {l.routed_mt_year.toFixed(0)} Mt ATLAS routes).
+        </p>
+      ) : null}
+      <div className="mt-2 grid gap-x-6 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+        {l.cut_off_importers.length ? <HitList title="LNG cut off" hint="Share of each importer's LNG with no sea route left" rows={l.cut_off_importers} show="share_mt" /> : null}
+        {l.delayed_importers.length ? <HitList title="LNG delayed" hint="Share of each importer's LNG that must detour" rows={l.delayed_importers} show="share_mt" /> : null}
+        {l.stranded_exporters.length ? <HitList title="LNG stranded" hint="Share of each exporter's LNG that cannot leave" rows={l.stranded_exporters} show="share_mt" /> : null}
+      </div>
+      {l.observed.length ? (
+        <div className="mt-3 rounded-control bg-surface-2 px-3 py-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-faint">Observed in 2026 (data, not the model)</p>
+          <ul className="mt-1 space-y-0.5 text-sm text-text">
+            {l.observed.map((o) => (
+              <li key={o.label}>
+                {o.label}: <span className="num">{o.value}</span> <span className="text-xs text-muted">({o.source})</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <p className="mt-2 text-xs text-faint">{l.note}</p>
     </section>
   );
 }
@@ -240,6 +276,7 @@ export function ScenarioPanel() {
             </section>
           ))}
           {out.everywhere ? <Everywhere e={out.everywhere} /> : null}
+          {out.lng ? <Lng l={out.lng} /> : null}
           <div className="mt-2 border-t border-border pt-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-faint">Assumptions</p>
             <ul className="mt-1 list-disc pl-5 text-xs text-muted">

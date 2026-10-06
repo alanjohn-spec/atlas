@@ -135,6 +135,15 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     /impact/entities/{id}) lists what a place is exposed to (chains from chokepoints and events
     first, up to 6 links) and what it may affect. Kerala: Hormuz, Bab el-Mandeb and Gulf hurricanes
     through India's diesel to its fishing boats; Hormuz through Gulf exports to the world price.
+    **LNG done 2026-10-06**: UN Comtrade LNG imports by origin (HS 271111, 31 importers, 161
+    series; `comtrade_lng_imports`) routed for an LNG carrier, which may use Suez and Panama
+    (migration 0020 adds `commodity` to route_exposure and route_closures). The scenario's `lng`
+    view gives LNG trapped, importers cut off and delayed, and exporters stranded; flows under
+    0.5 Mt a year are not listed. Full Hormuz closure: 60.2 of 338 Mt a year trapped; cut off
+    Pakistan 99%, India 53%, Singapore 51%, Italy 34%, China 25%; Qatar 100% stranded. ATLAS does
+    not model the gas price (no cited gas elasticity), so the panel shows what was observed beside
+    it: TTF EUR 33 to 45/MWh (+38%) Feb to Apr 2026; EU storage 72.7% full on 4 Oct 2026 against
+    82.8% a year earlier.
 
 ### E. Calibration and events
 17. Replays: Abqaiq 2019, Suez 2021, Russia 2022, Red Sea 2023-24, Hormuz 2026. **Hormuz 2026

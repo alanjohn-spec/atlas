@@ -122,13 +122,13 @@ async def test_everywhere_ranks_who_is_hit_and_who_gains(
             )
     await database.dispose()
     rows = [
-        # Importland: 1,000 kt; 60% through Hormuz.
-        (ids["IMP"], "import", "chokepoint6", 600.0, 0.6),
-        (ids["IMP"], "import", "chokepoint5", 400.0, 0.4),
+        # Importland: 10,000 kt; 60% through Hormuz.
+        (ids["IMP"], "import", "chokepoint6", 6000.0, 0.6),
+        (ids["IMP"], "import", "chokepoint5", 4000.0, 0.4),
         # Gulfland exports all through Hormuz; Farland's never pass it.
-        (ids["GLF"], "export", "chokepoint6", 600.0, 1.0),
-        (ids["GLF"], "export", "total", 600.0, 1.0),
-        (ids["FAR"], "export", "total", 400.0, 1.0),
+        (ids["GLF"], "export", "chokepoint6", 6000.0, 1.0),
+        (ids["GLF"], "export", "total", 6000.0, 1.0),
+        (ids["FAR"], "export", "total", 4000.0, 1.0),
     ]
     for country, side, passage, kt, share in rows:
         owner_sql(
@@ -153,3 +153,59 @@ async def test_everywhere_ranks_who_is_hit_and_who_gains(
         await member.get("/api/v1/impact/scenario", params={"closed": "hormuz", "brent": 70.9})
     ).json()
     assert hidden["everywhere"] is None  # routed flows are personal-use data
+
+
+async def test_lng_is_routed_apart_from_crude(
+    app: FastAPI, test_database: ScratchDatabase, rules_seeded: None
+) -> None:
+    from atlas_core.ontology.entities_write import EntityWrite, upsert_entity
+
+    database = Database(test_database.worker_url)
+    ids = {}
+    async with database.sessions() as db, db.begin():
+        for key, name in [("BUY", "Gasbuyland"), ("QAT", "Gasgulfland"), ("TNY", "Tinyland")]:
+            ids[key] = await upsert_entity(
+                db,
+                EntityWrite(
+                    source_id="atlas_reference",
+                    natural_key=f"test-lng-{key}",
+                    type_id="country",
+                    name=name,
+                ),
+            )
+    await database.dispose()
+    rows = [
+        # Gasbuyland: 8 Mt of LNG a year, half through Hormuz.
+        (ids["BUY"], "import", "chokepoint6", 4000.0, 0.5),
+        (ids["BUY"], "import", "chokepoint5", 4000.0, 0.5),
+        # Gasgulfland ships 4 Mt, all through Hormuz; Tinyland's 0.2 Mt is too small to list.
+        (ids["QAT"], "export", "chokepoint6", 4000.0, 1.0),
+        (ids["QAT"], "export", "total", 4000.0, 1.0),
+        (ids["TNY"], "export", "chokepoint6", 200.0, 1.0),
+        (ids["TNY"], "export", "total", 200.0, 1.0),
+    ]
+    for country, side, passage, kt, share in rows:
+        owner_sql(
+            test_database,
+            "INSERT INTO route_exposure (country_id, commodity, side, passage, period_from, "
+            "period_to, crude_kt, share, source_id) VALUES (%(c)s, 'lng', %(s)s, %(p)s, "
+            "'2025-03-01', '2026-02-01', %(kt)s, %(sh)s, 'un_comtrade') ON CONFLICT DO NOTHING",
+            {"c": country, "s": side, "p": passage, "kt": kt, "sh": share},
+        )
+    operator = await sign_in(app, "ops@acme-atlas.com")
+    body = (
+        await operator.get("/api/v1/impact/scenario", params={"closed": "hormuz", "brent": 70.9})
+    ).json()
+    lng = body["lng"]
+    assert lng["trapped_mt_year"] == 4.2
+    assert [(h["name"], h["share"], h["mt_year"]) for h in lng["cut_off_importers"]] == [
+        ("Gasbuyland", 0.5, 8.0)
+    ]
+    assert [h["name"] for h in lng["stranded_exporters"]] == ["Gasgulfland"]
+    crude = body["everywhere"]
+    assert "Gasbuyland" not in [h["name"] for h in crude["cut_off_importers"]]
+    member = await sign_in(app, "lng-member@bolt-atlas.com")
+    hidden = (
+        await member.get("/api/v1/impact/scenario", params={"closed": "hormuz", "brent": 70.9})
+    ).json()
+    assert hidden["lng"] is None  # routed flows are personal-use data

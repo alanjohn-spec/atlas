@@ -950,4 +950,17 @@
   good_direction: neutral
   importance: 4
   commodity: crude_oil
+- id: lng_imports_by_origin
+  name: LNG imports from one origin
+  description: Liquefied natural gas a country imported from one origin country in the month, by weight.
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: "UN Comtrade, HS 271111 (natural gas, liquefied), as reported by the importing country's customs: net weight, all customs procedures and transport modes."
+  good_direction: neutral
+  importance: 3
+  commodity: lng
 

@@ -1677,6 +1677,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Mt Year
+             * @default 0
+             */
+            mt_year: number;
             /** Name */
             name: string;
             /** Share */
@@ -2424,6 +2429,27 @@ export interface components {
             /** Value */
             value: number | null;
         };
+        /**
+         * LngView
+         * @description LNG in the scenario: physical exposure from routed Comtrade flows, and what was observed.
+         *     ATLAS has no cited gas-price elasticity, so it does not model the gas price.
+         */
+        LngView: {
+            /** Cut Off Importers */
+            cut_off_importers: components["schemas"]["CountryHit"][];
+            /** Delayed Importers */
+            delayed_importers: components["schemas"]["CountryHit"][];
+            /** Note */
+            note: string;
+            /** Observed */
+            observed: components["schemas"]["Observed"][];
+            /** Routed Mt Year */
+            routed_mt_year: number;
+            /** Stranded Exporters */
+            stranded_exporters: components["schemas"]["CountryHit"][];
+            /** Trapped Mt Year */
+            trapped_mt_year: number;
+        };
         /** MapLayer */
         MapLayer: {
             /** Count */
@@ -2710,6 +2736,18 @@ export interface components {
             rule_name: string;
             /** Title */
             title: string;
+        };
+        /**
+         * Observed
+         * @description A fact from loaded data shown beside the model, not produced by it.
+         */
+        Observed: {
+            /** Label */
+            label: string;
+            /** Source */
+            source: string;
+            /** Value */
+            value: string;
         };
         /** OrganizationOut */
         OrganizationOut: {
@@ -3267,6 +3305,7 @@ export interface components {
             everywhere?: components["schemas"]["Everywhere"] | null;
             /** Evidence */
             evidence: components["schemas"]["EvidenceRef"][];
+            lng?: components["schemas"]["LngView"] | null;
             result: components["schemas"]["ScenarioResult"];
         };
         /** ScenarioResult */
