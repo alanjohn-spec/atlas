@@ -8,6 +8,7 @@ never use a magnitude the product could not show the citation for."""
 
 from __future__ import annotations
 
+import calendar
 from datetime import date
 from typing import Any
 from uuid import UUID
@@ -27,6 +28,7 @@ from atlas_core.causal.scenario import (
     Range,
     Reserves,
     ScenarioResult,
+    Shock,
     Step,
     Stocks,
     Transit,
@@ -34,6 +36,7 @@ from atlas_core.causal.scenario import (
 )
 from atlas_core.causal.stocks import StockFit, fit
 from atlas_core.errors import InvalidInputError, NotFoundError
+from atlas_core.ontology.ppac_refineries import BARRELS_PER_TONNE
 
 
 class EvidenceRef(BaseModel):
@@ -92,6 +95,16 @@ class LngView(BaseModel):
     note: str
 
 
+class ShockTarget(BaseModel):
+    """Something a shock can hit, with the size it starts from."""
+
+    model_config = ConfigDict(frozen=True)
+    id: UUID
+    name: str
+    mbd: float  # its production or capacity, million b/d
+    as_of: str  # the month of the production figure, or "capacity (GEM)"
+
+
 class ScenarioOut(BaseModel):
     model_config = ConfigDict(frozen=True)
     result: ScenarioResult
@@ -102,6 +115,155 @@ class ScenarioOut(BaseModel):
     companies: CompaniesView | None = None  # fuel-heavy companies' extra fuel bill
     place: PlaceImpact | None = None  # Event -> one place, when a place was asked for
     places: list[PlaceOption] = []  # what can be asked for
+    producers: list[ShockTarget] = []  # countries a production outage can hit
+    pipelines: list[ShockTarget] = []  # the largest oil pipelines an outage can hit
+
+
+PIPELINE_FLOW_SHARE = (0.5, 1.0)  # GEM gives capacity, not flow: an assumption, stated
+OPEC_DELIVERED = (0.5, 1.0)  # members do not always adhere (EIA): an assumption, stated
+
+
+async def producers(db: AsyncSession) -> list[ShockTarget]:
+    """Every producing country's latest monthly crude production, million b/d: EIA's rate where
+    it has one, otherwise JODI's tonnes at BARRELS_PER_TONNE (as the country map does)."""
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT DISTINCT ON (e.id, x.metric_id) e.id, e.name, x.metric_id,
+                       o.period_start, o.value
+                  FROM series x JOIN datasets_visible d ON d.id = x.dataset_id
+                  JOIN entities e ON e.id = x.entity_id AND e.type_id = 'country'
+                  JOIN observations_current o ON o.series_id = x.id
+                 WHERE x.metric_id IN ('crude_production_monthly_rate', 'crude_production_volume')
+                   AND o.value IS NOT NULL
+                 ORDER BY e.id, x.metric_id, o.period_start DESC
+                """
+            )
+        )
+    ).all()
+    found: dict[UUID, ShockTarget] = {}
+    for r in rows:
+        if r.metric_id == "crude_production_monthly_rate":
+            mbd = float(r.value) / 1000
+        elif r.id in found:
+            continue  # EIA's rate wins
+        else:
+            days = calendar.monthrange(r.period_start.year, r.period_start.month)[1]
+            mbd = float(r.value) * BARRELS_PER_TONNE / days / 1000
+        if mbd >= 0.01:
+            found[r.id] = ShockTarget(
+                id=r.id, name=r.name, mbd=round(mbd, 3), as_of=r.period_start.strftime("%b %Y")
+            )
+    return sorted(found.values(), key=lambda t: -t.mbd)
+
+
+MIN_PRODUCER_MBD = 0.25
+
+
+async def oil_pipelines(db: AsyncSession, limit: int = 60) -> list[ShockTarget]:
+    """The largest operating oil pipelines that start in a producing country (at least
+    MIN_PRODUCER_MBD of crude): their outage strands a producer's oil. Pipelines that move
+    imported crude inside a consuming country (Rotterdam-Rhine) are left out: their outage
+    does not take oil off the world market."""
+    producing = {t.id for t in await producers(db) if t.mbd >= MIN_PRODUCER_MBD}
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT e.id, e.name, e.country_id, (e.metadata->>'capacity_bpd')::float AS bpd
+                  FROM entities e JOIN sources_visible s ON s.id = e.source_id
+                 WHERE e.type_id = 'pipeline' AND NOT s.is_demo
+                   AND e.metadata->>'carries' IN ('crude oil', 'NGL')
+                   AND e.metadata->>'status' = 'operating'
+                   AND (e.metadata->>'capacity_bpd')::float > 0
+                 ORDER BY bpd DESC
+                """
+            )
+        )
+    ).all()
+    return [
+        ShockTarget(id=r.id, name=r.name, mbd=round(r.bpd / 1e6, 3), as_of="capacity (GEM)")
+        for r in rows
+        if r.country_id in producing
+    ][:limit]
+
+
+async def _shocks(
+    db: AsyncSession,
+    outage: UUID | None,
+    outage_share: float,
+    pipeline: UUID | None,
+    opec_cut_mbd: float | None,
+) -> list[Shock]:
+    shocks: list[Shock] = []
+    if outage is not None:
+        hit = next((t for t in await producers(db) if t.id == outage), None)
+        if hit is None:
+            raise InvalidInputError("ATLAS has no crude production figure for that country.")
+        mbd = hit.mbd * outage_share
+        shocks.append(
+            Shock(
+                kind="outage",
+                label=f"{hit.name} production outage ({outage_share:.0%})",
+                low_mbd=mbd,
+                high_mbd=mbd,
+                sized=(
+                    f"{outage_share:.0%} of {hit.name}'s crude production, {hit.mbd:.2f} million "
+                    f"b/d in {hit.as_of} (EIA international, or JODI tonnes at "
+                    f"{BARRELS_PER_TONNE} barrels a tonne)."
+                ),
+            )
+        )
+    if pipeline is not None:
+        row = (
+            await db.execute(
+                text(
+                    "SELECT e.name, e.metadata->>'carries' AS carries, "
+                    "(e.metadata->>'capacity_bpd')::float AS bpd FROM entities e "
+                    "JOIN sources_visible s ON s.id = e.source_id "
+                    "WHERE e.id = :id AND e.type_id = 'pipeline'"
+                ),
+                {"id": pipeline},
+            )
+        ).first()
+        if row is None or not row.bpd or row.carries not in ("crude oil", "NGL"):
+            raise InvalidInputError(
+                "That pipeline has no oil capacity ATLAS can size (gas pipelines wait for a gas "
+                "price model)."
+            )
+        cap = row.bpd / 1e6
+        low, high = PIPELINE_FLOW_SHARE
+        shocks.append(
+            Shock(
+                kind="pipeline",
+                label=f"{row.name} outage",
+                low_mbd=cap * low,
+                high_mbd=cap * high,
+                sized=(
+                    f"Capacity {cap:.2f} million b/d (GEM). Its flow is not published, so ATLAS "
+                    f"takes {low:.0%} to {high:.0%} of capacity, and counts all of it as lost: no "
+                    "storage or other route is assumed. An upper bound, and an assumption; it "
+                    "overstates for lines that also carry imports (LOOP) or have a parallel route."
+                ),
+            )
+        )
+    if opec_cut_mbd:
+        low, high = OPEC_DELIVERED
+        shocks.append(
+            Shock(
+                kind="opec_cut",
+                label=f"OPEC+ cut of {opec_cut_mbd:g} million b/d",
+                low_mbd=opec_cut_mbd * low,
+                high_mbd=opec_cut_mbd * high,
+                sized=(
+                    f"The announced cut, delivered {low:.0%} to {high:.0%}: members do not always "
+                    "adhere to targets (EIA), and no compliance rate is cited. Spare capacity "
+                    "does not replace it: the cut is held back by choice."
+                ),
+            )
+        )
+    return shocks
 
 
 async def _edges(db: AsyncSession) -> Edges:
@@ -516,6 +678,10 @@ async def scenario(
     start_month: date | None = None,
     place: UUID | None = None,
     release: list[str] | None = None,
+    outage: UUID | None = None,
+    outage_share: float = 1.0,
+    pipeline: UUID | None = None,
+    opec_cut_mbd: float | None = None,
 ) -> ScenarioOut:
     """`start_month`: start from that month's Brent average and OPEC spare capacity (e.g.
     February 2026, before the Hormuz closure); otherwise the latest of each, or `base_brent_usd`."""
@@ -544,6 +710,7 @@ async def scenario(
             spare_mbd=spare[0],
             spare_behind_hormuz_mbd=spare[1],
             stocks=stocks_for(fit_stocks(oecd, monthly_brent, withdrawals)),
+            shocks=await _shocks(db, outage, outage_share, pipeline, opec_cut_mbd),
             reserves=Reserves(
                 us_spr_mb=await _spr_level(db) if "us_spr" in (release or []) else None,
                 india="india_spr" in (release or []),
@@ -586,6 +753,8 @@ async def scenario(
             else None
         ),
         places=await place_options(db),
+        producers=await producers(db),
+        pipelines=await oil_pipelines(db),
         base_brent_date=as_of,
         evidence=[
             EvidenceRef(

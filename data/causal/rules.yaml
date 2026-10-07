@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-07.1
+version: 2026-10-07.2
 
 evidence:
   - id: eia-gasoline-factors
@@ -315,6 +315,8 @@ evidence:
       - "Spare capacity, as defined by EIA, is the volume of production that can be brought online within 30 days and sustained for at least 90 days."
       - "OPEC’s spare capacity provides an indicator of the global oil market’s ability to respond to potential crises that reduce oil supplies that could lead to price spikes."
       - "Ultimately, OPEC spare capacity acts as a buffer, dampening or amplifying price fluctuations based on its level and perceived accessibility."
+      - "Historically, oil prices tend to increase when OPEC reduces these production targets."
+      - "Despite OPEC’s efforts to manage production, its member countries don’t always adhere to the agreed-upon production targets."
   - id: eia-steo-2019-10
     title: Short-Term Energy Outlook, October 2019 (archived edition)
     publisher: U.S. Energy Information Administration
@@ -364,6 +366,9 @@ nodes:
   - {id: bab_el_mandeb, name: Bab el-Mandeb Strait, kind: place, entity: {scheme: portwatch, value: chokepoint4}, description: "Southern exit of the Red Sea; Saudi exports from Yanbu (the Hormuz bypass) pass it to reach Asia."}
   - {id: hormuz_bypass, name: Hormuz bypass pipelines, kind: asset, description: "Saudi East-West pipeline to Yanbu on the Red Sea and the UAE's Habshan-Fujairah line."}
   - {id: gulf_oil_exports, name: Persian Gulf oil exports, kind: flow, description: "Crude, condensate and products shipped from Saudi Arabia, Iraq, the UAE, Kuwait, Iran, Qatar and Bahrain."}
+  - {id: production_outage, name: Crude production outage, kind: event, description: "Oil fields in one country stop producing: attack, strike, accident, war or sanctions. Sized as a share of the country's latest production."}
+  - {id: oil_pipeline_outage, name: Oil pipeline outage, kind: event, description: "An oil or NGL pipeline stops flowing. Sized from its capacity (GEM); its actual flow is not published."}
+  - {id: opec_plus_cut, name: OPEC+ production cut, kind: event, description: "OPEC+ lowers its production targets. The cut is held back by choice, so spare capacity does not replace it."}
   - {id: world_oil_supply, name: World oil supply, kind: flow, description: "Oil reaching the world market; a loss here is what moves the world price."}
   - {id: opec_spare_capacity, name: OPEC spare production capacity, kind: stock, metrics: [opec_spare_capacity], description: "Production that can come online within 30 days. Almost all of it is in the Gulf, behind Hormuz."}
   - {id: global_oil_inventories, name: Global oil inventories, kind: stock, description: "Commercial and strategic stocks worldwide: the buffer that absorbs part of a supply loss, until it runs low."}
@@ -570,6 +575,15 @@ edges:
      methodology: "India's strategic caverns are a cushion during supply disruptions, on top of the oil companies' own stocks; crude reaches refineries by pipeline or coastal tanker. Released crude replaces crude India would otherwise buy, so it eases the world market by the same amount.",
      evidence: [wiki-isprl],
      params: {capacity_mt: {low: 5.03, high: 5.33, unit: "million tonnes", evidence: wiki-isprl, note: "5.33 Mt built at the three sites; ISPRL's own page (isprlindia.com/aboutus.asp, read 2026-10-07; its certificate chain fails strict checks, so ATLAS cannot re-read it) puts the strategic part at 5.03, the rest being HPCL's compartment. ISPRL publishes neither the fill level nor a drawdown rate: ATLAS assumes full and drawn evenly over the closure, an upper bound."}}}
+  - {id: production-outage-to-world-supply, from: production_outage, to: world_oil_supply, type: supplies, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 30], strength: strong, scope: global, confidence: medium,
+     methodology: "Oil a country stops producing leaves the world market, unless spare capacity elsewhere replaces it; the less spare and stocks there are, the more a disruption moves prices.",
+     evidence: [eia-oil-prices, eia-spare-capacity]}
+  - {id: pipeline-outage-to-world-supply, from: oil_pipeline_outage, to: world_oil_supply, type: supplies, class: CAUSAL_HYPOTHESIS, sign: -1, lag_days: [0, 30], strength: moderate, scope: global, confidence: low,
+     methodology: "Oil a pipeline cannot carry may affect world supply, unless it can be stored or sent another way; ATLAS counts the whole flow, an upper bound. Its flow is taken as half to all of its capacity (GEM publishes capacity, not flow): an assumption, not a cited size.",
+     evidence: [eia-oil-prices]}
+  - {id: opec-cut-to-world-supply, from: opec_plus_cut, to: world_oil_supply, type: supplies, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 60], strength: strong, scope: global, confidence: medium,
+     methodology: "A lower OPEC+ target removes supply on purpose, so spare capacity does not replace it. Members do not always adhere, so the cut is taken as half to all of what is announced: the delivered share is an assumption, not a cited size.",
+     evidence: [eia-spare-capacity]}
   - {id: spare-to-world-supply, from: opec_spare_capacity, to: world_oil_supply, type: supplies, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: global, confidence: medium,
      methodology: "Spare capacity replaces lost supply within 30 days, if it can reach the market: the part behind a closed strait cannot. Amounts are EIA's monthly estimates (STEO).",
      evidence: [eia-spare-capacity]}

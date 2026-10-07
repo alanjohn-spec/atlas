@@ -57,8 +57,8 @@ async def impact_scenario(
     _: DataRead,
     closed: Annotated[
         list[Literal["hormuz", "bab_el_mandeb", "malacca", "suez"]],
-        Query(min_length=1, description="Chokepoints shut"),
-    ],
+        Query(description="Chokepoints shut (a closure, a shock, or both)"),
+    ] = [],  # noqa: B006 - FastAPI copies query defaults
     closure: Annotated[float, Query(gt=0, le=1, description="Share of normal flow stopped")] = 1.0,
     brent: Annotated[
         float | None, Query(gt=0, le=1000, description="Starting Brent, $/b; latest if unset")
@@ -79,6 +79,18 @@ async def impact_scenario(
         list[Literal["us_spr", "india_spr"]],
         Query(description="Strategic reserves released: the US SPR, India's ISPRL caverns"),
     ] = [],  # noqa: B006 - FastAPI copies query defaults
+    outage: Annotated[
+        UUID | None, Query(description="Production outage: a country from `producers`")
+    ] = None,
+    outage_share: Annotated[
+        float, Query(gt=0, le=1, description="Share of that country's production lost")
+    ] = 1.0,
+    pipeline: Annotated[
+        UUID | None, Query(description="Pipeline outage: an oil pipeline from `pipelines`")
+    ] = None,
+    opec_cut: Annotated[
+        float | None, Query(gt=0, le=10, description="OPEC+ cut announced, million b/d")
+    ] = None,
 ) -> scenario_service.ScenarioOut:
     """A chokepoint closure propagated through the curated, cited edges: oil lost, the world
     price, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile
@@ -94,6 +106,10 @@ async def impact_scenario(
         start_month=start,
         place=place,
         release=list(release),
+        outage=outage,
+        outage_share=outage_share,
+        pipeline=pipeline,
+        opec_cut_mbd=opec_cut,
     )
 
 

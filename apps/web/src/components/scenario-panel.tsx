@@ -339,6 +339,7 @@ function Lng({ l }: { l: Schemas["LngView"] }) {
 }
 
 type Release = "us_spr" | "india_spr";
+type ShockKind = "none" | "outage" | "pipeline" | "opec_cut";
 const RESERVES: { id: Release; label: string }[] = [
   { id: "us_spr", label: "US Strategic Petroleum Reserve" },
   { id: "india_spr", label: "India's strategic caverns (ISPRL)" },
@@ -354,16 +355,34 @@ export function ScenarioPanel() {
   const [months, setMonths] = useState<"1" | "3" | "6" | "12">("1");
   const [place, setPlace] = useState<string>("");
   const [release, setRelease] = useState<Release[]>([]);
+  const [shock, setShock] = useState<ShockKind>("none");
+  const [outage, setOutage] = useState<string>("");
+  const [outageShare, setOutageShare] = useState<"0.25" | "0.5" | "1">("1");
+  const [pipeline, setPipeline] = useState<string>("");
+  const [cut, setCut] = useState<"1" | "2" | "3">("2");
+  // The shock targets come with every reply; kept apart so they stay while nothing is chosen.
+  const [targets, setTargets] = useState<Pick<Schemas["ScenarioOut"], "producers" | "pipelines"> | null>(null);
   const [out, setOut] = useState<Schemas["ScenarioOut"] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const r = closed.includes("hormuz") ? REPLAYS.find((x) => x.value === replay)! : REPLAYS[0];
-  const query = JSON.stringify([closed, share, start, replay, months, place, release]);
+  const shockQuery =
+    shock === "outage" && outage
+      ? { outage, outage_share: Number(outageShare) }
+      : shock === "pipeline" && pipeline
+        ? { pipeline }
+        : shock === "opec_cut"
+          ? { opec_cut: Number(cut) }
+          : {};
+  const query = JSON.stringify([closed, share, start, replay, months, place, release, shockQuery]);
   useEffect(() => {
     let live = true;
-    const [c, sh, st, rp, mo, pl, rel] = JSON.parse(query) as [Closed[], string, string, Replay, string, string, Release[]];
+    const [c, sh, st, rp, mo, pl, rel, sq] = JSON.parse(query) as [
+      Closed[], string, string, Replay, string, string, Release[], Record<string, string | number>,
+    ];
     const rep = c.includes("hormuz") ? REPLAYS.find((x) => x.value === rp)! : REPLAYS[0];
-    if (!c.length) {
+    const first = targets === null;
+    if (!c.length && !Object.keys(sq).length && !first) {
       Promise.resolve().then(() => live && setOut(null));
       return () => {
         live = false;
@@ -373,7 +392,8 @@ export function ScenarioPanel() {
       .GET("/api/v1/impact/scenario", {
         params: {
           query: {
-            closed: c,
+            ...(c.length || Object.keys(sq).length ? { closed: c } : { closed: ["hormuz"] }),
+            ...sq,
             closure: Number(sh),
             months: Number(mo),
             ...(st === "before" || rep.loss !== null ? { start: "2026-02-01" } : {}),
@@ -387,7 +407,9 @@ export function ScenarioPanel() {
       .then(({ data, error: err }) => {
         if (!live) return;
         setError(data ? null : messageOf(err));
-        setOut(data ?? null);
+        if (data) setTargets({ producers: data.producers, pipelines: data.pipelines });
+        // The first load only fetches the shock targets when nothing is chosen.
+        setOut(c.length || Object.keys(sq).length ? (data ?? null) : null);
       });
     return () => {
       live = false;
@@ -400,7 +422,7 @@ export function ScenarioPanel() {
   const actual = r.brent !== null ? (r.brent / BEFORE_CRISIS - 1) * 100 : null;
 
   return (
-    <Panel title="Scenario: close a chokepoint">
+    <Panel title="Scenario: a closure or a supply shock">
       <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
         <fieldset>
           <legend className="mb-1 text-xs font-semibold uppercase tracking-wider text-faint">Close</legend>
@@ -446,6 +468,76 @@ export function ScenarioPanel() {
           value={replay === "none" ? start : "before"}
           onChange={setStart}
         />
+        <fieldset className="min-w-0">
+          <legend className="mb-1 text-xs font-semibold uppercase tracking-wider text-faint">Or a shock</legend>
+          <select
+            aria-label="Shock"
+            value={shock}
+            onChange={(e) => setShock(e.target.value as ShockKind)}
+            className="h-8 rounded-control border border-border-control bg-surface px-2 text-sm text-text"
+          >
+            <option value="none">None</option>
+            <option value="outage">Production outage in a country</option>
+            <option value="pipeline">Oil pipeline outage</option>
+            <option value="opec_cut">OPEC+ cut</option>
+          </select>
+          {shock === "outage" ? (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Country"
+                value={outage}
+                onChange={(e) => setOutage(e.target.value)}
+                className="h-8 max-w-56 rounded-control border border-border-control bg-surface px-2 text-sm text-text"
+              >
+                <option value="">Pick a producer</option>
+                {(targets?.producers ?? []).map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name} ({t.mbd.toFixed(2)} mb/d, {t.as_of})
+                  </option>
+                ))}
+              </select>
+              <Segmented
+                label="Share lost"
+                options={[
+                  { value: "0.25", label: "25%" },
+                  { value: "0.5", label: "50%" },
+                  { value: "1", label: "All" },
+                ]}
+                value={outageShare}
+                onChange={setOutageShare}
+              />
+            </div>
+          ) : null}
+          {shock === "pipeline" ? (
+            <select
+              aria-label="Pipeline"
+              value={pipeline}
+              onChange={(e) => setPipeline(e.target.value)}
+              className="mt-2 block h-8 max-w-72 rounded-control border border-border-control bg-surface px-2 text-sm text-text"
+            >
+              <option value="">Pick an oil pipeline</option>
+              {(targets?.pipelines ?? []).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name} ({t.mbd.toFixed(2)} mb/d capacity)
+                </option>
+              ))}
+            </select>
+          ) : null}
+          {shock === "opec_cut" ? (
+            <div className="mt-2">
+              <Segmented
+                label="Cut announced (million b/d)"
+                options={[
+                  { value: "1", label: "1" },
+                  { value: "2", label: "2" },
+                  { value: "3", label: "3" },
+                ]}
+                value={cut}
+                onChange={setCut}
+              />
+            </div>
+          ) : null}
+        </fieldset>
         {r.loss === null ? (
           <fieldset>
             <legend className="mb-1 text-xs font-semibold uppercase tracking-wider text-faint">Release reserves</legend>
@@ -472,7 +564,9 @@ export function ScenarioPanel() {
       </div>
 
       {error ? <p className="mt-3 text-sm text-muted">{error}</p> : null}
-      {!closed.length ? <p className="mt-3 text-sm text-muted">Pick a chokepoint to close.</p> : null}
+      {!closed.length && !Object.keys(shockQuery).length ? (
+        <p className="mt-3 text-sm text-muted">Pick a chokepoint to close, or a shock.</p>
+      ) : null}
       {out ? (
         <>
           <p className="mt-3 text-xs text-faint">

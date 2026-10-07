@@ -334,5 +334,19 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     $4.3-9.0bn a month, Japan $2.7-5.5bn (petrochemicals 20%), the US $15.9-33.2bn (cars 54%).
     Fertiliser is named but not sized (gas, item 12).
 
+### Completion plan, phase C
+- **C7a crude shocks done 2026-10-07**: the scenario takes a shock beside or instead of a
+  closure. Production outage: any of 70 countries with production data, a share of its latest
+  month (EIA rate, or JODI tonnes at 7.33). Pipeline outage: the 60 largest operating oil/NGL
+  pipelines that start in a country producing 0.25 million b/d or more (so Rotterdam-Rhine,
+  which carries imports, is out), flow 50-100% of GEM capacity (an assumption: GEM has no
+  flow), all counted as lost (an upper bound). OPEC+ cut: 1-3 million b/d announced, delivered
+  50-100% (EIA: members "don't always adhere"; no compliance rate cited), never offset by spare.
+  Three new nodes and edges, cited (EIA oil prices, EIA OPEC); 81 of 81 quotes verified. From
+  Feb 2026: a 2 million b/d cut moves Brent +3.6-8.9%; losing all of Libya (1.37) moves it 0%,
+  because 2.2 of spare outside the Gulf replaces it within 30 days (the engine's spare rule; the
+  Libya 2011 replay in phase F tests it). Without Hormuz closed, the loss step now cites the
+  edges that produced it, not the Gulf edges.
+
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

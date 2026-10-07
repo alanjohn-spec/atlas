@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 from atlas_core.causal.rules import load_rules
-from atlas_core.causal.scenario import Edges, Param, Reserves, Stocks, run
+from atlas_core.causal.scenario import Edges, Param, Reserves, Shock, Stocks, run
 
 BRENT_FEB_2026 = 70.9  # EIA Brent spot, February 2026 average (the month before the closure)
 
@@ -260,3 +260,24 @@ def test_the_spr_cannot_release_more_than_it_holds_or_before_its_lead_time() -> 
     )
     assert nearly_empty is not None
     assert nearly_empty.p90 == pytest.approx(30 / (12 * 30.4), abs=0.01)  # the stock, spread
+
+
+def test_spare_capacity_replaces_an_outage_but_never_a_deliberate_cut() -> None:
+    outage = Shock(kind="outage", label="Libya", low_mbd=1.4, high_mbd=1.4, sized="test")
+    cut = Shock(kind="opec_cut", label="OPEC+", low_mbd=1.4, high_mbd=1.4, sized="test")
+    by_outage = run(edges(), closed=[], base_brent_usd=70, shocks=[outage], spare_mbd=2.2)
+    by_cut = run(edges(), closed=[], base_brent_usd=70, shocks=[cut], spare_mbd=2.2)
+    outage_price = by_outage.step("crude_benchmarks").value
+    cut_price = by_cut.step("crude_benchmarks").value
+    assert outage_price is not None
+    assert cut_price is not None
+    assert outage_price.p90 == 0  # 2.2 of spare covers 1.4 lost
+    assert cut_price.p10 > 0  # held back on purpose: spare does not refill it
+    assert by_cut.step("opec_plus_cut").edges == ["opec-cut-to-world-supply"]
+    # Without Hormuz the Gulf edges are not cited for the loss.
+    assert by_cut.step("world_oil_supply").edges == ["opec-cut-to-world-supply"]
+
+
+def test_a_scenario_needs_a_closure_a_shock_or_an_observed_loss() -> None:
+    with pytest.raises(ValueError, match="needs a closure"):
+        run(edges(), closed=[], base_brent_usd=70)

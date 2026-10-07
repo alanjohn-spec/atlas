@@ -1,7 +1,8 @@
 # © 2026 Alan John. All rights reserved.
 # ATLAS — proprietary and confidential.
 # Unauthorized copying or distribution of this file is prohibited.
-"""Staged propagation of a chokepoint closure (causation-map plan, increment D15).
+"""Staged propagation of a chokepoint closure or another supply shock (causation-map plan,
+increment D15; completion plan C7: production outages, pipeline outages, OPEC+ cuts).
 
 Every magnitude comes from a cited parameter on a curated edge (data/causal/rules.yaml), as a
 range; the engine draws from those ranges many times and reports the 10th, 50th and 90th
@@ -24,7 +25,7 @@ closed is flagged, which a price can never show."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -187,6 +188,26 @@ class Stocks:
     observed_oecd_draw_mb: float | None = None
 
 
+SHOCK_EDGES = {
+    "outage": ("production_outage", "production-outage-to-world-supply"),
+    "pipeline": ("oil_pipeline_outage", "pipeline-outage-to-world-supply"),
+    "opec_cut": ("opec_plus_cut", "opec-cut-to-world-supply"),
+}
+
+
+@dataclass(frozen=True)
+class Shock:
+    """A supply shock beside (or instead of) closures: oil removed from the world market, as a
+    range in million b/d, with how it was sized. An OPEC+ cut is held back on purpose, so spare
+    capacity never replaces it."""
+
+    kind: Literal["outage", "pipeline", "opec_cut"]
+    label: str
+    low_mbd: float
+    high_mbd: float
+    sized: str  # how the range was reached, shown with the step
+
+
 @dataclass(frozen=True)
 class Reserves:
     """Strategic reserves released in the scenario. `us_spr_mb`: the SPR's latest stock in
@@ -227,11 +248,14 @@ def run(
     spare_behind_hormuz_mbd: float = 0.0,
     stocks: Stocks | None = None,
     reserves: Reserves | None = None,
+    shocks: Sequence[Shock] = (),
     seed: int = 7,
 ) -> ScenarioResult:
     """Propagate closing `closed` chokepoint nodes (hormuz, bab_el_mandeb) by `closure_share`
     (1 = fully shut). `observed_loss_mbd` replaces the physical stage with a measured loss
     (a replay of a past event). Deterministic for a given seed."""
+    if not closed and not shocks and observed_loss_mbd is None:
+        raise ValueError("a scenario needs a closure, a shock or an observed loss")
     if not 0 < closure_share <= 1:
         raise ValueError("closure_share must be in (0, 1]")
     if not 0 < months <= 24:
@@ -319,11 +343,46 @@ def run(
                 )
     # The one-off oil at sea, spread over the closure, counts like a flow loss for the price.
     lost = lost + held_mb / (months * 30.4)
+    # Other shocks: each its own step; a cut is kept apart so spare capacity never offsets it.
+    held_back = np.zeros(DRAWS)
+    shock_edges: list[str] = []
+    if observed_loss_mbd is None:
+        for shock in shocks:
+            node, edge = SHOCK_EDGES[shock.kind]
+            size = rng.uniform(shock.low_mbd, shock.high_mbd, DRAWS)
+            if shock.kind == "opec_cut":
+                held_back = held_back + size
+            else:
+                lost = lost + size
+            shock_edges.append(edge)
+            steps.append(
+                Step(
+                    stage="physical",
+                    place="World",
+                    node=node,
+                    label=f"{shock.label}: oil off the market",
+                    value=Range.of(size, "million b/d", 2),
+                    direction="down",
+                    edges=[edge],
+                    evidence=ev(edge),
+                    explanation=shock.sized,
+                )
+            )
     if "hormuz" not in closed and observed_loss_mbd is None:
         physical_note = (
             "No supply is trapped: the oil the detours hold at sea, spread over the closure, "
             "plus any flow with no sea route left."
+            if closed
+            else "The oil the shocks above take off the market."
         )
+        if closed and shocks:
+            physical_note += " Plus the shocks above."
+        # Without Hormuz the Gulf edges played no part: cite what did.
+        used = [e for e in used if e == "bab-el-mandeb-to-bypass"] + sorted(
+            set(transit_used + shock_edges)
+        )
+    else:
+        used = used + shock_edges
     # EIA puts 20 million b/d at about 20% of world consumption: world ~100 million b/d.
     world = flow / 0.20
     share = lost / world
@@ -333,7 +392,7 @@ def run(
             place="World",
             node="world_oil_supply",
             label="Oil that cannot reach the market (a day, on average)",
-            value=Range.of(lost, "million b/d"),
+            value=Range.of(lost + held_back, "million b/d"),
             direction="down",
             edges=used,
             evidence=sorted({x for e in used for x in ev(e)}),
@@ -366,7 +425,7 @@ def run(
                 ),
             )
         )
-    lost = lost - offset
+    lost = lost - offset + held_back  # spare offsets losses, never a deliberate cut
 
     # Strategic reserves: released only when the scenario asks for them, the US SPR first.
     if reserves is not None and (reserves.us_spr_mb or reserves.india):

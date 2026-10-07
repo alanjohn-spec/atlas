@@ -3535,12 +3535,22 @@ export interface components {
             /** Evidence */
             evidence: components["schemas"]["EvidenceRef"][];
             lng?: components["schemas"]["LngView"] | null;
+            /**
+             * Pipelines
+             * @default []
+             */
+            pipelines: components["schemas"]["ShockTarget"][];
             place?: components["schemas"]["PlaceImpact"] | null;
             /**
              * Places
              * @default []
              */
             places: components["schemas"]["PlaceOption"][];
+            /**
+             * Producers
+             * @default []
+             */
+            producers: components["schemas"]["ShockTarget"][];
             result: components["schemas"]["ScenarioResult"];
         };
         /** ScenarioResult */
@@ -3647,6 +3657,23 @@ export interface components {
             unit: string;
             /** Venue Or Benchmark */
             venue_or_benchmark: string | null;
+        };
+        /**
+         * ShockTarget
+         * @description Something a shock can hit, with the size it starts from.
+         */
+        ShockTarget: {
+            /** As Of */
+            as_of: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mbd */
+            mbd: number;
+            /** Name */
+            name: string;
         };
         /** SignalCard */
         SignalCard: {
@@ -5006,9 +5033,9 @@ export interface operations {
     };
     impact_scenario_api_v1_impact_scenario_get: {
         parameters: {
-            query: {
-                /** @description Chokepoints shut */
-                closed: ("hormuz" | "bab_el_mandeb" | "malacca" | "suez")[];
+            query?: {
+                /** @description Chokepoints shut (a closure, a shock, or both) */
+                closed?: ("hormuz" | "bab_el_mandeb" | "malacca" | "suez")[];
                 /** @description Share of normal flow stopped */
                 closure?: number;
                 /** @description Starting Brent, $/b; latest if unset */
@@ -5023,6 +5050,14 @@ export interface operations {
                 place?: string | null;
                 /** @description Strategic reserves released: the US SPR, India's ISPRL caverns */
                 release?: ("us_spr" | "india_spr")[];
+                /** @description Production outage: a country from `producers` */
+                outage?: string | null;
+                /** @description Share of that country's production lost */
+                outage_share?: number;
+                /** @description Pipeline outage: an oil pipeline from `pipelines` */
+                pipeline?: string | null;
+                /** @description OPEC+ cut announced, million b/d */
+                opec_cut?: number | null;
             };
             header?: never;
             path?: never;

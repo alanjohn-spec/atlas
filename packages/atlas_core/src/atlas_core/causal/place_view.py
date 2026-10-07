@@ -167,7 +167,7 @@ async def place_impact(
                 )
             )
 
-    # Paths: from each closed chokepoint's node to the place's own factors.
+    # Paths: from each closed chokepoint's node, and each shock's, to the place's own factors.
     g = await graph(db)
     linked = set(
         (
@@ -179,7 +179,8 @@ async def place_impact(
     mine = {n.id for n in g.nodes if n.id in linked or (place.iso2 and n.country == place.iso2)}
     paths: list[Chain] = []
     seen: set[tuple[str, ...]] = set()
-    for c in closed:
+    shocks = [s.node for s in result.steps if s.node in SHOCK_NODES]
+    for c in [*closed, *shocks]:
         for chain in chains(g, c, direction="downstream", depth=PLACE_DEPTH, limit=500):
             hits = [i for i, n in enumerate(chain.node_ids) if i and n in mine]
             if not hits:
@@ -200,7 +201,12 @@ async def place_impact(
             db, place.id, result.base_brent_usd, rise
         )
     words = verdict(
-        place.name, None if is_country else place.country_name, flows, price, len(paths), closed
+        place.name,
+        None if is_country else place.country_name,
+        flows,
+        price,
+        len(paths),
+        [*closed, *shocks],
     )
     if fuel is not None and price is not None and max(abs(price.p10), abs(price.p90)) >= 0.1:
         lo, hi = fuel.extra_usd_m_month
@@ -222,7 +228,17 @@ async def place_impact(
     )
 
 
-NAMES = {"hormuz": "Hormuz", "bab_el_mandeb": "Bab el-Mandeb", "malacca": "Malacca", "suez": "Suez"}
+NAMES = {
+    "hormuz": "Hormuz",
+    "bab_el_mandeb": "Bab el-Mandeb",
+    "malacca": "Malacca",
+    "suez": "Suez",
+    "production_outage": "the production outage",
+    "oil_pipeline_outage": "the pipeline outage",
+    "opec_plus_cut": "the OPEC+ cut",
+}
+SHOCK_NODES = {"production_outage", "oil_pipeline_outage", "opec_plus_cut"}
+CHOKEPOINTS = {"hormuz", "bab_el_mandeb", "malacca", "suez"}
 WHAT = {"crude": "crude", "lng": "LNG"}
 
 
@@ -265,7 +281,12 @@ def verdict(
         if f.side == "export" and f.cut_share >= MIN_SHARE:
             out.append(f"{f.cut_share:.0%} of its routed {what} exports cannot leave.")
             physical = True
-    if not physical:
+    if not physical and not any(c in CHOKEPOINTS for c in closed):
+        out.append(
+            "ATLAS traces physical cut-offs through chokepoints only; this shock's oil leaves "
+            f"the world market, so {name} feels it through the price."
+        )
+    elif not physical:
         out.append(
             f"No physical effect: none of {name}'s routed crude or LNG passes {where}"
             + (f" (using {country}'s routes)." if country else ".")

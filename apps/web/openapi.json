@@ -6337,6 +6337,14 @@
               }
             ]
           },
+          "pipelines": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ShockTarget"
+            },
+            "title": "Pipelines",
+            "type": "array"
+          },
           "place": {
             "anyOf": [
               {
@@ -6353,6 +6361,14 @@
               "$ref": "#/components/schemas/PlaceOption"
             },
             "title": "Places",
+            "type": "array"
+          },
+          "producers": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ShockTarget"
+            },
+            "title": "Producers",
             "type": "array"
           },
           "result": {
@@ -6713,6 +6729,36 @@
           "is_demo"
         ],
         "title": "SeriesSummary",
+        "type": "object"
+      },
+      "ShockTarget": {
+        "description": "Something a shock can hit, with the size it starts from.",
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mbd": {
+            "title": "Mbd",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mbd",
+          "as_of"
+        ],
+        "title": "ShockTarget",
         "type": "object"
       },
       "SignalCard": {
@@ -9178,12 +9224,13 @@
         "operationId": "impact_scenario_api_v1_impact_scenario_get",
         "parameters": [
           {
-            "description": "Chokepoints shut",
+            "description": "Chokepoints shut (a closure, a shock, or both)",
             "in": "query",
             "name": "closed",
-            "required": true,
+            "required": false,
             "schema": {
-              "description": "Chokepoints shut",
+              "default": [],
+              "description": "Chokepoints shut (a closure, a shock, or both)",
               "items": {
                 "enum": [
                   "hormuz",
@@ -9193,7 +9240,6 @@
                 ],
                 "type": "string"
               },
-              "minItems": 1,
               "title": "Closed",
               "type": "array"
             }
@@ -9321,6 +9367,78 @@
               },
               "title": "Release",
               "type": "array"
+            }
+          },
+          {
+            "description": "Production outage: a country from `producers`",
+            "in": "query",
+            "name": "outage",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Production outage: a country from `producers`",
+              "title": "Outage"
+            }
+          },
+          {
+            "description": "Share of that country's production lost",
+            "in": "query",
+            "name": "outage_share",
+            "required": false,
+            "schema": {
+              "default": 1.0,
+              "description": "Share of that country's production lost",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "title": "Outage Share",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Pipeline outage: an oil pipeline from `pipelines`",
+            "in": "query",
+            "name": "pipeline",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Pipeline outage: an oil pipeline from `pipelines`",
+              "title": "Pipeline"
+            }
+          },
+          {
+            "description": "OPEC+ cut announced, million b/d",
+            "in": "query",
+            "name": "opec_cut",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 10,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "OPEC+ cut announced, million b/d",
+              "title": "Opec Cut"
             }
           }
         ],
