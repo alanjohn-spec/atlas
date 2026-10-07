@@ -65,6 +65,9 @@ Keys live only in `.env` (git-ignored): EIA, Comtrade (primary, secondary), GIE,
   (`ATLAS_NEXT_DIST=.next-shared-new`), stop :3101 and :8101, swap the directory in, start both
   as `scripts/share.sh` does with the URL from `.cache/share/tunnel.log` (users sign in again: a
   new session secret). Building into a new dist dir edits `apps/web/tsconfig.json`: revert it.
+  The dist dir must be git-ignored (`.next-shared*/`): Tailwind scans every file git does not
+  ignore, and on 2026-10-07 an unignored build dir fed binary junk into the dev server's CSS,
+  so every local page returned 500 until `.next` was cleared and the dev server restarted.
 - `curl` with `[]` in a URL needs `-g`. SQLAlchemy `text()` will not bind `:x::type`: use CAST.
 - SEC: one sign-flipped fact (Southwest 2007 fuel -$2.69bn) and BNSF's revenue tag holding another
   line are handled in code; check new filers for the same.
