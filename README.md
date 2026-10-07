@@ -1,13 +1,22 @@
 # ATLAS
 
-Commodity intelligence for analysts: what changed in oil, gas and refined
-products across the US and India, plus metals, agriculture and rates as context;
-why it might have changed; and what it may affect. Every number is traceable to
-its source, and every relationship says how strong its evidence is.
+An energy causation map: it follows a disruption (a closed strait, a refinery
+outage, an OPEC+ cut) through the physical network to crude and fuel prices, and on
+to the countries, states, companies and households that pay. Underneath is the
+original commodity-intelligence app: what changed in oil, gas and refined products,
+why it might have changed, and what it may affect. Every number is traceable to its
+source, every size is a range, and every link says how strong its evidence is.
 
+Screens, in the order of the flow: Overview, Changes, Map, Why, What if, Compare,
+Ask, Watchlists.
+
+- Start here (state, how to run, history): [docs/HANDOFF.md](docs/HANDOFF.md)
+- What is built against the client's proposal: [docs/PROPOSAL_STATUS.md](docs/PROPOSAL_STATUS.md)
+- What is left, step by step: [docs/COMPLETION_PLAN.md](docs/COMPLETION_PLAN.md)
+- Detailed log with numbers: [docs/CAUSATION_PLAN.md](docs/CAUSATION_PLAN.md)
 - Product contract: [docs/PRODUCT.md](docs/PRODUCT.md)
 - Build contract: [docs/ENGINEERING_SPEC.md](docs/ENGINEERING_SPEC.md)
-- What is built and what is next: [docs/SLICE_PLAN.md](docs/SLICE_PLAN.md)
+- The original slices (0-9): [docs/SLICE_PLAN.md](docs/SLICE_PLAN.md)
 - Architecture and decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/adr/](docs/adr/)
 - Open questions for the product owner: [docs/QUESTIONS.md](docs/QUESTIONS.md)
 - Quality records: [performance](docs/PERFORMANCE.md), [security review](docs/SECURITY_REVIEW.md), [Gate B validation](docs/validation/feasibility.md)

@@ -1,6 +1,6 @@
 # ATLAS causation map: what is built against the proposal
 
-Status on 2026-10-07, against `ATLAS_Causation_Map_Proposal.docx` (the client's concept paper).
+Status on 2026-10-07 (phases A-C done, Overview revised; what is left: `docs/COMPLETION_PLAN.md` > Remaining steps), against `ATLAS_Causation_Map_Proposal.docx` (the client's concept paper).
 **Done** means live in the app with tests and cited evidence; **Partial** means part of what
 the proposal describes; **Not started** means nothing built yet. Detail and numbers for every row
 are in `docs/CAUSATION_PLAN.md`; every source and its licence is in
@@ -55,6 +55,7 @@ queues). Code paths are relative to the repo:
 | Shortage kept apart from price | Done | Physical and price effects reported separately everywhere | | What if > Scenario > "Does it reach one place?" (physical, then price, then paths) |
 | Event -> everywhere | Done | Ranked lists for crude, LNG and companies | A region and a horizon filter (the ranked list filters who, losers or gainers, size or burden, country) | What if > Scenario > "Who is hit, who gains", "LNG", "Companies hit" |
 | Event -> one place | Done | Any country, US or Indian state, consumer group in a country, or company (the SEC fuel users and the 40 largest GEM owners of oil pipelines): physical, price, its bill, and every cited path; a company shows its extra fuel bill and the oil pipelines it owns in countries the closure strands, bypass pipelines marked as in use | Companies outside SEC filings and GEM ownership (Indian oil marketing companies: phase D) | What if > Scenario > "Does it reach one place?" (and the consumer-group picker under a country). `core/causal/place_view.py`, `core/causal/company_place.py` |
+| Product overview | Done | The Overview explains the product to clients: Today (top changes, the benchmark Hormuz scenario), five numbered modules with live numbers and links into each view, replays and data health, and greyed "Coming soon" boxes for phases D-G | Event playbooks as Overview cards (G17) | Overview. `web/app/(app)/overview/overview.tsx` |
 | Place -> upstream | Done | The "Why" tab on every map place | | Map > click a place > Why tab. `core/causal/service.py` (for_entity) |
 
 ## Validation (section 7.3)

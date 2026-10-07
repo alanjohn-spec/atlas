@@ -11,6 +11,9 @@ A commodity-intelligence app (FastAPI + PostGIS + Next.js) turned, over 2026-10-
 client's "causation map" (`~/Downloads/ATLAS_Causation_Map_Proposal.docx`): a chokepoint closure
 propagated through cited links to world prices, countries, companies and consumers, every number
 a range, every link cited, misses against history kept and explained. Personal use for now.
+The menu follows the product's flow: Overview (what ATLAS is, today's changes, the benchmark
+scenario, each module with live numbers, Coming next), Changes, Map, Why, What if, Compare, Ask,
+Watchlists.
 
 ## 2. Standing rules from the owner (still in force)
 
@@ -32,11 +35,12 @@ a range, every link cited, misses against history kept and explained. Personal u
 | Web (local) | Next.js dev on :3100 (`make web`); proxies `/api/*` to :8100 |
 | Worker | `make worker` (or `nohup .venv/bin/atlas worker > .cache/worker.log &` with `.env` loaded). Runs dataset schedules, alerts, news count (01:20 UTC), events (07:30 and 17:30), publishes confirmed news spikes. Reads dataset configs only at start: **restart it after adding a dataset** |
 | Shared copy | `scripts/share.sh` (API :8101, web :3101, Cloudflare quick tunnel). The address is random and **dies when Cloudflare retires the quick tunnel**; Chrome may also flag new `trycloudflare.com` addresses as dangerous (a sign-in form on an anonymous domain). Fix: a named tunnel on the owner's domain (plan item 18). Stop it before re-running (ports 8101/3101 must be free) |
-| Checks (all must pass) | `export PATH=/usr/bin:/bin:/usr/sbin:/opt/homebrew/bin && set -o pipefail && make api-client && .venv/bin/ruff check . -q && .venv/bin/ruff format --check -q . && .venv/bin/mypy && env -i HOME=$HOME PATH=$PATH .venv/bin/pytest -q && (cd apps/web && npx tsc --noEmit -p . && npx eslint . --quiet)` |
+| Shared copy, refresh | After a web-only change, keep the shared API (sessions survive): `cd apps/web && ATLAS_NEXT_DIST=.next-shared-new ATLAS_API_ORIGIN=http://localhost:8101 npx next build`, `git checkout -- apps/web/tsconfig.json` (the build rewrites it), stop :3101, swap `.next-shared-new` into `.next-shared`, then `ATLAS_NEXT_DIST=.next-shared ATLAS_API_ORIGIN=http://localhost:8101 nohup npx next start -p 3101`. After a backend change also restart :8101 with the environment `scripts/share.sh` sets (a new session secret signs everyone out) |
+| Checks (all must pass) | `export PATH=/usr/bin:/bin:/usr/sbin:/opt/homebrew/bin:/usr/local/bin && set -o pipefail && make api-client && .venv/bin/ruff check . -q && .venv/bin/ruff format --check -q . && .venv/bin/mypy && env -i HOME=$HOME PATH=$PATH .venv/bin/pytest -q && (cd apps/web && npx tsc --noEmit -p . && npx eslint . --quiet)` |
 | CI | `.github/workflows/ci.yml`: api (lint, mypy, migrations up/down/up, pytest, pip-audit), web (tsc, eslint, build, npm audit), secrets (gitleaks with `.gitleaks.toml` + `.gitleaksignore`) |
 | Push | `GIT_TERMINAL_PROMPT=0 timeout 90 git push -q` (gh credential helper) |
 | Browser checks | Playwright with system Chrome (`chromium.launch({ channel: 'chrome' })`), dev-login as the operator, `localStorage atlas-theme` = light/dark |
-| Evidence | `atlas causal verify` re-reads every cited quote from its URL: **79 of 79** found (2026-10-07) |
+| Evidence | `atlas causal verify` re-reads every cited quote from its URL: **81 of 81** found (2026-10-07) |
 
 Keys live only in `.env` (git-ignored): EIA, Comtrade (primary, secondary), GIE, aisstream
 (unused: no Gulf coverage), GFW. `Settings` rejects unknown `.env` keys: declare a new key in
@@ -75,7 +79,7 @@ Keys live only in `.env` (git-ignored): EIA, Comtrade (primary, secondary), GIE,
 - A dataset's metric `kind` must be one of physical_flow, stock, price, index, rate, activity;
   a `price` kind needs a `price:` block on its series.
 
-## 5. History of the causation-map build (2026-10-05/06)
+## 5. History of the causation-map build (2026-10-05 to 07)
 
 Commits are on `main` (`git log`). In order:
 
@@ -149,6 +153,8 @@ Commits are on `main` (`git log`). In order:
   The Overview's "hit hardest" sorts by burden while the What if ranking opens sorted by size
   (the reader switches to Burden there); the Overview has no unit test (a page of existing
   endpoints; checked in Chrome light and dark, at 1440 and 390 px).
+- Everything left is in `docs/COMPLETION_PLAN.md` > **Remaining steps** (phases D-G, step by
+  step, the leftovers from A-C and the Overview, and the owner's actions in order).
 - Next: phase D (producers and refiners with sized exposure; Indian oil marketing companies;
   basins and fields once the owner downloads GEM's extraction tracker).
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);

@@ -384,6 +384,14 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   marked "bypass: in use", never stranded. Hormuz from Feb 2026: United $377-922m a month
   (8-19% of revenue); Saudi Aramco 35 exposed pipelines plus East-West in use; Kenya's road
   freight $40-83m a month. Phase C is done.
+- **Overview and menu revised 2026-10-07** (owner's request: explain the product to clients,
+  not push data). The Overview shows what ATLAS is; Today (top changes; the benchmark Hormuz
+  closure from Feb 2026 prices: Brent +54 to +112%, 17.7-19.7 million b/d lost, hardest hit
+  Iraq 54-75% of a month's GDP, Kuwait, Frontier); five numbered modules (what changed, where,
+  why, what if, who pays) with live numbers from the same endpoints as their pages; Can you
+  trust it? (4 of 5 replays inside); Tools; Coming next. The menu follows the flow: Overview,
+  Changes, Map, Why, What if (new `/scenario`), Compare, Ask, Watchlists. Every remaining step
+  is now in COMPLETION_PLAN.md > Remaining steps; phase D is next.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

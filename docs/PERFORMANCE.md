@@ -8,8 +8,8 @@ browser makes them, 30 calls each.
 
 | Budget | Measured | Result |
 |---|---|---|
-| Signal API p95 < 500 ms | `GET /signals` (Overview feed) p95 193 ms; `GET /signals/{id}` p95 30 ms | Met |
-| Overview interactive < 2.5 s on broadband | first signal row interactive: median 970 ms (5 loads) | Met |
+| Signal API p95 < 500 ms | `GET /signals` (the feed, now on Changes) p95 193 ms; `GET /signals/{id}` p95 30 ms | Met |
+| Overview interactive < 2.5 s on broadband | measured on the old Overview (now Changes): first signal row interactive, median 970 ms (5 loads). The new Overview (2026-10-07) is not measured; its benchmark scenario card takes about 4 s to fill, the rest loads first | Met for Changes; new Overview not measured |
 | Map at 60 fps with the demo dataset | 61 fps while panning (live layers) | Met |
 | Map smooth with 10,000 features | 61 fps while panning with 10,000 extra points added to the live map | Met |
 | (no budget) Data health | `GET /datasets` p95 109 ms | — |

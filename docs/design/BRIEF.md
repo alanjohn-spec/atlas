@@ -13,11 +13,12 @@ data table.
 
 - **Figures are the interface.** Every number is set in a tabular monospace (IBM Plex
   Mono), right-aligned in its column, with its unit. Words are in Inter.
-- **Scan, then dive.** The Overview is a table you can read in seconds: severity bar,
+- **Scan, then dive.** The Changes feed (the Overview until 2026-10-07) is a table you can read in seconds: severity bar,
   market, last value, change (in σ or %), a trend sparkline, period, cadence. Each row
   opens its evidence.
-- **Keyboard-first.** `j`/`k` move, `Enter` opens, `⌘K` searches, `g o` / `g e` /
-  `g d` jump between Overview, Explore and Data health, and `?` shows every shortcut.
+- **Keyboard-first.** `j`/`k` move, `Enter` opens, `⌘K` searches, `g o` / `g n` / `g e` /
+  `g i` / `g s` / `g c` / `g d` / `g w` jump between Overview, Changes, Map, Why, What if,
+  Compare, Data health and Watchlists, and `?` shows every shortcut.
 - **Density with air.** 13 px body text and 36 px rows in tables, but generous gutters
   between regions. One accent. Thin rules instead of boxes inside boxes.
 - **Trust in the chrome.** The top bar shows how fresh each source is at a glance.
@@ -81,10 +82,14 @@ where behaviour matters (menus, dialogs), and styled only through tokens.
 
 ## Layout
 
-- **App shell:** a slim top bar with the wordmark, the four navigation items, a
+- **App shell:** a slim top bar with the wordmark, the navigation items (eight since
+  2026-10-07, in the order of the product's flow; six on the phone bar), a
   search trigger (⌘K, Slice 1), and the account menu. Content has a maximum width
   of 1200 px on Overview, Ask and Watchlists. Explore is full-bleed.
-- **Overview:** the main column (signal cards) plus a 320 px right column (events,
+- **Overview (since 2026-10-07):** a product map for clients: what ATLAS is, Today (top
+  changes, the benchmark scenario), five numbered modules with live numbers and links, Can
+  you trust it?, Tools, Coming next (dashed, "Coming soon").
+- **Changes:** the main column (signal cards) plus a 320 px right column (events,
   suggested questions, watchlist highlights). The right column stacks below on
   narrow screens.
 - **Breakpoints:** phone below 640 px, where nav becomes a bottom tab bar;
