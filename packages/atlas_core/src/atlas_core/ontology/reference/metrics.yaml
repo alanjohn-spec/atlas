@@ -685,6 +685,19 @@
   good_direction: neutral
   importance: 3
   commodity: crude_oil
+- id: oil_products_exports_volume
+  name: Oil products exports
+  description: Refined oil products exported in the month (JODI, all products).
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: monthly
+  aggregation: sum
+  geography_level: country
+  methodology: "JODI total products, flow TOTEXPSB (total exports), thousand tonnes."
+  good_direction: neutral
+  importance: 3
+  commodity: crude_oil
 - id: oil_products_stocks_closing
   name: Oil products closing stocks
   description: Refined oil products held in the country at the end of the month (JODI, all products).

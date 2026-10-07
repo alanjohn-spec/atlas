@@ -6327,6 +6327,22 @@
             "title": "Evidence",
             "type": "array"
           },
+          "exporters": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ShockTarget"
+            },
+            "title": "Exporters",
+            "type": "array"
+          },
+          "hurricanes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Hurricanes",
+            "type": "array"
+          },
           "lng": {
             "anyOf": [
               {
@@ -6369,6 +6385,14 @@
               "$ref": "#/components/schemas/ShockTarget"
             },
             "title": "Producers",
+            "type": "array"
+          },
+          "refineries": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ShockTarget"
+            },
+            "title": "Refineries",
             "type": "array"
           },
           "result": {
@@ -9439,6 +9463,63 @@
               ],
               "description": "OPEC+ cut announced, million b/d",
               "title": "Opec Cut"
+            }
+          },
+          {
+            "description": "Refinery outage: a refinery from `refineries`",
+            "in": "query",
+            "name": "refinery",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Refinery outage: a refinery from `refineries`",
+              "title": "Refinery"
+            }
+          },
+          {
+            "description": "Hurricane: a region from `hurricanes`",
+            "in": "query",
+            "name": "hurricane",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Hurricane: a region from `hurricanes`",
+              "title": "Hurricane"
+            }
+          },
+          {
+            "description": "Fuel export ban: a country from `exporters`",
+            "in": "query",
+            "name": "export_ban",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fuel export ban: a country from `exporters`",
+              "title": "Export Ban"
             }
           }
         ],

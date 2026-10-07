@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 from atlas_core.causal.rules import load_rules
-from atlas_core.causal.scenario import Edges, Param, Reserves, Shock, Stocks, run
+from atlas_core.causal.scenario import Edges, Param, ProductShock, Reserves, Shock, Stocks, run
 
 BRENT_FEB_2026 = 70.9  # EIA Brent spot, February 2026 average (the month before the closure)
 
@@ -281,3 +281,35 @@ def test_spare_capacity_replaces_an_outage_but_never_a_deliberate_cut() -> None:
 def test_a_scenario_needs_a_closure_a_shock_or_an_observed_loss() -> None:
     with pytest.raises(ValueError, match="needs a closure"):
         run(edges(), closed=[], base_brent_usd=70)
+
+
+def test_stopped_refineries_ease_crude_and_tighten_products_unsized() -> None:
+    storm = ProductShock(
+        kind="refinery",
+        label="Hurricane",
+        products_mbd=(2.1, 2.1),
+        crude_runs_mbd=(2.1, 2.1),
+        sized="test",
+        stock_days=246,
+    )
+    result = run(edges(), closed=[], base_brent_usd=70, products=[storm], spare_mbd=2.2)
+    price = result.step("crude_benchmarks").value
+    assert price is not None
+    assert price.p90 < 0  # crude not run stays on the market
+    assert result.step("world_oil_supply").label.startswith("Crude left over")
+    assert result.step("refining_margins").value is None  # direction only: no cited size
+    assert result.step("refining_margins").direction == "up"
+    spare = result.step("opec_spare_capacity").value
+    assert spare is not None
+    assert spare.p90 == 0  # a surplus needs no spare
+
+
+def test_an_export_ban_moves_products_not_crude() -> None:
+    ban = ProductShock(
+        kind="export_ban", label="Ban", products_mbd=(1.1, 1.1), crude_runs_mbd=(0, 0), sized="t"
+    )
+    result = run(edges(), closed=[], base_brent_usd=70, products=[ban])
+    price = result.step("crude_benchmarks").value
+    assert price is not None
+    assert price.p10 == price.p90 == 0
+    assert result.step("product_export_ban").edges == ["export-ban-to-margins"]

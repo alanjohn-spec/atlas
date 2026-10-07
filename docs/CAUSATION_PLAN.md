@@ -347,6 +347,20 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   because 2.2 of spare outside the Gulf replaces it within 30 days (the engine's spare rule; the
   Libya 2011 replay in phase F tests it). Without Hormuz closed, the loss step now cites the
   edges that produced it, not the Gulf edges.
+- **C7b product shocks done 2026-10-07**: a refinery outage (145 refineries with a capacity:
+  EIA's US and PPAC's Indian), a hurricane (every such refinery within 90 km of one of four
+  Gulf Coast points: Houston/Galveston, Port Arthur/Lake Charles, Baton Rouge/New Orleans,
+  Corpus Christi; 60 km for Corpus) and a fuel export ban (40 countries exporting 0.05 million
+  b/d or more of products, JODI exports now loaded). Refinery runs = capacity x utilisation (US:
+  EIA weekly, 92%; India: PPAC crude processed over installed capacity, capped at 100%). Three
+  steps each: products off the market (sized; plus the country's product stocks in days of the
+  loss, JODI, with the caveat that much is working minimum), product prices over crude (up,
+  direction only: no cited product price response; the Harvey replay is to give one), and for
+  refineries the crude not run, which stays on the market and eases crude through the same
+  elasticities. Houston/Galveston: 10 refineries, 2.11 million b/d not run, Brent -5.6 to -12%,
+  likely an overstatement (a Gulf outage strands crude locally, WTI more than Brent; stated).
+  India's export ban: 1.08 million b/d of products kept home, no crude effect. Crude-priced
+  fuel steps now carry an assumption that product prices move the other way, unsized.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

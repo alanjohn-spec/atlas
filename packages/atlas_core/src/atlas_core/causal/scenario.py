@@ -209,6 +209,26 @@ class Shock:
 
 
 @dataclass(frozen=True)
+class ProductShock:
+    """Refined products taken off a market: refineries stopped (crude runs lost eases crude) or a
+    fuel export ban (no crude effect). Products are sized physically; their price only by
+    direction until a replay gives an observed size."""
+
+    kind: Literal["refinery", "export_ban"]
+    label: str
+    products_mbd: tuple[float, float]
+    crude_runs_mbd: tuple[float, float]  # (0, 0) for an export ban
+    sized: str
+    stock_days: float | None = None  # days the country's product stocks would cover the loss
+
+
+PRODUCT_EDGES = {
+    "refinery": ("refinery_outage", "refinery-outage-to-margins"),
+    "export_ban": ("product_export_ban", "export-ban-to-margins"),
+}
+
+
+@dataclass(frozen=True)
 class Reserves:
     """Strategic reserves released in the scenario. `us_spr_mb`: the SPR's latest stock in
     million barrels (EIA weekly), or None when it is not released."""
@@ -249,12 +269,13 @@ def run(
     stocks: Stocks | None = None,
     reserves: Reserves | None = None,
     shocks: Sequence[Shock] = (),
+    products: Sequence[ProductShock] = (),
     seed: int = 7,
 ) -> ScenarioResult:
     """Propagate closing `closed` chokepoint nodes (hormuz, bab_el_mandeb) by `closure_share`
     (1 = fully shut). `observed_loss_mbd` replaces the physical stage with a measured loss
     (a replay of a past event). Deterministic for a given seed."""
-    if not closed and not shocks and observed_loss_mbd is None:
+    if not closed and not shocks and not products and observed_loss_mbd is None:
         raise ValueError("a scenario needs a closure, a shock or an observed loss")
     if not 0 < closure_share <= 1:
         raise ValueError("closure_share must be in (0, 1]")
@@ -346,6 +367,73 @@ def run(
     # Other shocks: each its own step; a cut is kept apart so spare capacity never offsets it.
     held_back = np.zeros(DRAWS)
     shock_edges: list[str] = []
+    # Product shocks: refineries that stop free the crude they would have run.
+    for ps in products:
+        node, edge = PRODUCT_EDGES[ps.kind]
+        size = rng.uniform(*ps.products_mbd, DRAWS)
+        steps.append(
+            Step(
+                stage="physical",
+                place="World",
+                node=node,
+                label=f"{ps.label}: refined products off the market",
+                value=Range.of(size, "million b/d", 2),
+                direction="down",
+                edges=[edge],
+                evidence=ev(edge),
+                explanation=ps.sized
+                + (
+                    f" The country's product stocks equal about {ps.stock_days:.0f} days of the "
+                    "lost output (JODI); not all of it is usable: much of any stock is the "
+                    "minimum the supply system needs to keep running."
+                    if ps.stock_days
+                    else ""
+                ),
+            )
+        )
+        steps.append(
+            Step(
+                stage="market",
+                place="World",
+                node="refining_margins",
+                label=f"{ps.label}: product prices over crude",
+                value=None,
+                direction="up",
+                edges=[edge],
+                evidence=ev(edge),
+                explanation=(
+                    "Up where the products were sold"
+                    + (", down in the banning country" if ps.kind == "export_ban" else "")
+                    + ". Not sized: ATLAS has no cited product price response yet; the Hurricane "
+                    "Harvey replay (completion plan F16) is to give one."
+                ),
+            )
+        )
+        if ps.crude_runs_mbd[1] > 0:
+            runs = rng.uniform(*ps.crude_runs_mbd, DRAWS)
+            lost = lost - runs  # crude not run stays on the market
+            shock_edges.append("refinery-outage-to-world-supply")
+            steps.append(
+                Step(
+                    stage="physical",
+                    place="World",
+                    node="refinery_outage",
+                    label=f"{ps.label}: crude not run, left on the market",
+                    value=Range.of(runs, "million b/d", 2),
+                    direction="up",
+                    edges=["refinery-outage-to-world-supply"],
+                    evidence=ev("refinery-outage-to-world-supply"),
+                    explanation="The refineries' crude runs, which other buyers can take: crude "
+                    "eases while products tighten. Sized with the same short-run elasticities as "
+                    "a supply loss, for the world price; a regional outage strands crude locally "
+                    "(WTI for the US Gulf) more than it moves Brent, so this is likely an "
+                    "overstatement until the Harvey replay (F16) tests it.",
+                )
+            )
+        assumptions.append(
+            "Crude-priced fuel steps below (diesel, trucking, air cargo) show crude's move only; "
+            "a refinery outage or export ban pushes product prices the other way, unsized."
+        )
     if observed_loss_mbd is None:
         for shock in shocks:
             node, edge = SHOCK_EDGES[shock.kind]
@@ -386,14 +474,17 @@ def run(
     # EIA puts 20 million b/d at about 20% of world consumption: world ~100 million b/d.
     world = flow / 0.20
     share = lost / world
+    surplus = bool(np.median(lost + held_back) < 0)  # refineries stopped, nothing else lost
     steps.append(
         Step(
             stage="physical",
             place="World",
             node="world_oil_supply",
-            label="Oil that cannot reach the market (a day, on average)",
-            value=Range.of(lost + held_back, "million b/d"),
-            direction="down",
+            label="Oil that cannot reach the market (a day, on average)"
+            if not surplus
+            else "Crude left over on the market (a day, on average)",
+            value=Range.of(-(lost + held_back) if surplus else lost + held_back, "million b/d"),
+            direction="up" if surplus else "down",
             edges=used,
             evidence=sorted({x for e in used for x in ev(e)}),
             explanation=physical_note,
@@ -403,7 +494,7 @@ def run(
     # Spare capacity: what OPEC can add, unless it sits behind the closed strait.
     trapped = spare_behind_hormuz_mbd if "hormuz" in closed else 0.0
     accessible = max(spare_mbd - trapped, 0.0)
-    offset = np.minimum(lost, accessible)
+    offset = np.clip(np.minimum(lost, accessible), 0, None)  # a crude surplus needs no spare
     if spare_mbd > 0:
         steps.append(
             Step(
@@ -448,7 +539,7 @@ def run(
                 ("india_spr", "India's caverns released", "india-spr-to-world-supply", rate, text)
             )
         for node, label, edge, rate, text in offers:
-            used_now = np.minimum(lost, rate)
+            used_now = np.clip(np.minimum(lost, rate), 0, None)
             steps.append(
                 Step(
                     stage="physical",
@@ -477,9 +568,10 @@ def run(
             stage="physical",
             place="World",
             node="global_oil_inventories",
-            label=f"Inventories drawn over {months:g} month{'s' if months != 1 else ''}",
-            value=Range.of(drawn, "million barrels", 0),
-            direction="down",
+            label=f"Inventories {'built' if surplus else 'drawn'} over {months:g} "
+            f"month{'s' if months != 1 else ''}",
+            value=Range.of(-drawn if surplus else drawn, "million barrels", 0),
+            direction="up" if surplus else "down",
             edges=["world-supply-to-inventories"],
             evidence=ev("world-supply-to-inventories"),
             explanation=STOCKS,

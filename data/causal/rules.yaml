@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-07.2
+version: 2026-10-07.3
 
 evidence:
   - id: eia-gasoline-factors
@@ -369,6 +369,8 @@ nodes:
   - {id: production_outage, name: Crude production outage, kind: event, description: "Oil fields in one country stop producing: attack, strike, accident, war or sanctions. Sized as a share of the country's latest production."}
   - {id: oil_pipeline_outage, name: Oil pipeline outage, kind: event, description: "An oil or NGL pipeline stops flowing. Sized from its capacity (GEM); its actual flow is not published."}
   - {id: opec_plus_cut, name: OPEC+ production cut, kind: event, description: "OPEC+ lowers its production targets. The cut is held back by choice, so spare capacity does not replace it."}
+  - {id: refinery_outage, name: Refinery outage, kind: event, description: "Refineries stop running: fire, strike, storm or attack. Sized from their capacity (EIA, PPAC) times how full they run."}
+  - {id: product_export_ban, name: Fuel export ban, kind: event, description: "A country stops exporting refined products to keep them at home. Sized from its product exports (JODI)."}
   - {id: world_oil_supply, name: World oil supply, kind: flow, description: "Oil reaching the world market; a loss here is what moves the world price."}
   - {id: opec_spare_capacity, name: OPEC spare production capacity, kind: stock, metrics: [opec_spare_capacity], description: "Production that can come online within 30 days. Almost all of it is in the Gulf, behind Hormuz."}
   - {id: global_oil_inventories, name: Global oil inventories, kind: stock, description: "Commercial and strategic stocks worldwide: the buffer that absorbs part of a supply loss, until it runs low."}
@@ -584,6 +586,15 @@ edges:
   - {id: opec-cut-to-world-supply, from: opec_plus_cut, to: world_oil_supply, type: supplies, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 60], strength: strong, scope: global, confidence: medium,
      methodology: "A lower OPEC+ target removes supply on purpose, so spare capacity does not replace it. Members do not always adhere, so the cut is taken as half to all of what is announced: the delivered share is an assumption, not a cited size.",
      evidence: [eia-spare-capacity]}
+  - {id: refinery-outage-to-world-supply, from: refinery_outage, to: world_oil_supply, type: supplies, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: moderate, scope: global, confidence: medium,
+     methodology: "Crude a refinery cannot run stays on the market: supply and disposition subtract refinery inputs, so lost runs leave more crude for everyone else. The crude price eases while products tighten.",
+     evidence: [eia-supply-disposition]}
+  - {id: refinery-outage-to-margins, from: refinery_outage, to: refining_margins, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: global, confidence: medium,
+     methodology: "Products made by the refineries that stop are missing until other refineries, imports or stocks fill the gap, so product prices rise over crude. ATLAS does not size this until a replay gives an observed size (Hurricane Harvey, completion plan F16).",
+     evidence: [eia-oil-prices, eia-diesel-factors]}
+  - {id: export-ban-to-margins, from: product_export_ban, to: refining_margins, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: moderate, scope: global, confidence: medium,
+     methodology: "Products a country stops exporting are missing for its buyers, whose prices rise over crude; at home they fall. Not sized: no cited product price response.",
+     evidence: [eia-diesel-factors]}
   - {id: spare-to-world-supply, from: opec_spare_capacity, to: world_oil_supply, type: supplies, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: global, confidence: medium,
      methodology: "Spare capacity replaces lost supply within 30 days, if it can reach the market: the part behind a closed strait cannot. Amounts are EIA's monthly estimates (STEO).",
      evidence: [eia-spare-capacity]}

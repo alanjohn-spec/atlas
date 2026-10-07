@@ -3534,6 +3534,16 @@ export interface components {
             everywhere?: components["schemas"]["Everywhere"] | null;
             /** Evidence */
             evidence: components["schemas"]["EvidenceRef"][];
+            /**
+             * Exporters
+             * @default []
+             */
+            exporters: components["schemas"]["ShockTarget"][];
+            /**
+             * Hurricanes
+             * @default []
+             */
+            hurricanes: string[];
             lng?: components["schemas"]["LngView"] | null;
             /**
              * Pipelines
@@ -3551,6 +3561,11 @@ export interface components {
              * @default []
              */
             producers: components["schemas"]["ShockTarget"][];
+            /**
+             * Refineries
+             * @default []
+             */
+            refineries: components["schemas"]["ShockTarget"][];
             result: components["schemas"]["ScenarioResult"];
         };
         /** ScenarioResult */
@@ -5058,6 +5073,12 @@ export interface operations {
                 pipeline?: string | null;
                 /** @description OPEC+ cut announced, million b/d */
                 opec_cut?: number | null;
+                /** @description Refinery outage: a refinery from `refineries` */
+                refinery?: string | null;
+                /** @description Hurricane: a region from `hurricanes` */
+                hurricane?: string | null;
+                /** @description Fuel export ban: a country from `exporters` */
+                export_ban?: string | null;
             };
             header?: never;
             path?: never;

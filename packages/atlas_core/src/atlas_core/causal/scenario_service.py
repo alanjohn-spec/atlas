@@ -25,6 +25,7 @@ from atlas_core.causal.place_view import options as place_options
 from atlas_core.causal.scenario import (
     Edges,
     Param,
+    ProductShock,
     Range,
     Reserves,
     ScenarioResult,
@@ -117,6 +118,9 @@ class ScenarioOut(BaseModel):
     places: list[PlaceOption] = []  # what can be asked for
     producers: list[ShockTarget] = []  # countries a production outage can hit
     pipelines: list[ShockTarget] = []  # the largest oil pipelines an outage can hit
+    refineries: list[ShockTarget] = []  # refineries with a capacity (US: EIA, India: PPAC)
+    hurricanes: list[str] = []  # regions a hurricane can hit, by name
+    exporters: list[ShockTarget] = []  # countries whose fuel exports a ban can stop
 
 
 PIPELINE_FLOW_SHARE = (0.5, 1.0)  # GEM gives capacity, not flow: an assumption, stated
@@ -187,6 +191,199 @@ async def oil_pipelines(db: AsyncSession, limit: int = 60) -> list[ShockTarget]:
         for r in rows
         if r.country_id in producing
     ][:limit]
+
+
+# Hurricane regions: a point and a radius; every refinery with a capacity inside is stopped.
+# The storms named are where each region was hit, for orientation; nothing is fitted to them.
+HURRICANES: dict[str, tuple[float, float, float]] = {
+    "Houston and Galveston Bay (as Harvey, 2017)": (29.70, -95.10, 90),
+    "Port Arthur, Beaumont and Lake Charles (as Rita, 2005)": (30.05, -93.70, 90),
+    "Baton Rouge to New Orleans (as Ida, 2021)": (30.15, -90.70, 90),
+    "Corpus Christi": (27.80, -97.40, 60),
+}
+
+
+async def refineries(db: AsyncSession) -> list[ShockTarget]:
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT e.id, e.name, c.name AS country,
+                       (e.metadata->>'capacity_bpd')::float AS bpd
+                  FROM entities e JOIN sources_visible s ON s.id = e.source_id
+                  JOIN entities c ON c.id = e.country_id
+                 WHERE e.type_id = 'refinery' AND NOT s.is_demo
+                   AND e.metadata ? 'capacity_source'
+                   AND (e.metadata->>'capacity_bpd')::float > 0
+                 ORDER BY bpd DESC
+                """
+            )
+        )
+    ).all()
+    return [
+        ShockTarget(
+            id=r.id, name=f"{r.name}, {r.country}", mbd=round(r.bpd / 1e6, 3), as_of="capacity"
+        )
+        for r in rows
+    ]
+
+
+async def _latest_value(db: AsyncSession, metric: str, entity: UUID | None = None) -> float | None:
+    found = await db.scalar(
+        text(
+            """
+            SELECT o.value FROM series x
+              JOIN datasets_visible d ON d.id = x.dataset_id
+              JOIN data_sources s ON s.id = d.source_id AND NOT s.is_demo
+              JOIN observations_current o ON o.series_id = x.id
+             WHERE x.metric_id = :m AND o.value IS NOT NULL
+               AND (CAST(:e AS uuid) IS NULL OR x.entity_id = CAST(:e AS uuid))
+             ORDER BY o.period_start DESC LIMIT 1
+            """
+        ),
+        {"m": metric, "e": entity},
+    )
+    return float(found) if found is not None else None
+
+
+async def _utilisation(db: AsyncSession, iso2: str) -> tuple[float, str]:
+    """How full a country's refineries run: the US from EIA's weekly utilisation, India from
+    PPAC's crude processed against installed capacity (both the latest figure)."""
+    if iso2 == "US":
+        got = await _latest_value(db, "refinery_utilization")
+        if got:
+            return got / 100, "EIA weekly utilisation"
+    if iso2 == "IN":
+        kt = await _latest_value(db, "refinery_crude_processed_volume")
+        cap = await db.scalar(
+            text(
+                "SELECT sum((metadata->>'capacity_kt_y')::float) FROM entities "
+                "WHERE type_id = 'refinery' AND metadata ? 'capacity_kt_y'"
+            )
+        )
+        if kt and cap:
+            return min(kt * 12 / float(cap), 1.0), "PPAC crude processed / installed capacity"
+    raise InvalidInputError("ATLAS has no refinery utilisation for that country.")
+
+
+async def _product_stocks_days(
+    db: AsyncSession, country: UUID, products_mbd: float
+) -> float | None:
+    """Days the country's product stocks (JODI, latest) would cover `products_mbd` lost."""
+    kt = await _latest_value(db, "oil_products_stocks_closing", country)
+    if not kt or products_mbd <= 0:
+        return None
+    return kt * BARRELS_PER_TONNE / 1000 / products_mbd
+
+
+async def exporters(db: AsyncSession) -> list[ShockTarget]:
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT DISTINCT ON (e.id) e.id, e.name, o.period_start, o.value
+                  FROM series x JOIN datasets_visible d ON d.id = x.dataset_id
+                  JOIN entities e ON e.id = x.entity_id AND e.type_id = 'country'
+                  JOIN observations_current o ON o.series_id = x.id
+                 WHERE x.metric_id = 'oil_products_exports_volume' AND o.value IS NOT NULL
+                 ORDER BY e.id, o.period_start DESC
+                """
+            )
+        )
+    ).all()
+    out = []
+    for r in rows:
+        days = calendar.monthrange(r.period_start.year, r.period_start.month)[1]
+        mbd = float(r.value) * BARRELS_PER_TONNE / days / 1000
+        if mbd >= 0.05:
+            out.append(
+                ShockTarget(
+                    id=r.id, name=r.name, mbd=round(mbd, 3), as_of=r.period_start.strftime("%b %Y")
+                )
+            )
+    return sorted(out, key=lambda t: -t.mbd)
+
+
+async def _refinery_shock(
+    db: AsyncSession, label: str, rows: list[Any], where: str
+) -> ProductShock:
+    """Stopped refineries (rows: name, iso2, country_id, bpd): products and crude runs lost."""
+    if not rows:
+        raise InvalidInputError(f"No refinery with a known capacity in {where}.")
+    util, util_source = await _utilisation(db, rows[0].iso2)
+    cap = sum(r.bpd for r in rows) / 1e6
+    runs = cap * util
+    days = await _product_stocks_days(db, rows[0].country_id, runs)
+    more = f" and {len(rows) - 4} more" if len(rows) > 4 else ""
+    names = ", ".join(r.name for r in rows[:4]) + more
+    return ProductShock(
+        kind="refinery",
+        label=label,
+        products_mbd=(runs, runs),
+        crude_runs_mbd=(runs, runs),
+        sized=(
+            f"{len(rows)} refiner{'ies' if len(rows) != 1 else 'y'} ({names}): {cap:.2f} million "
+            f"b/d of capacity running {util:.0%} full ({util_source}), so {runs:.2f} million b/d "
+            "of crude not run and about as much product not made (a barrel of crude taken as a "
+            "barrel of products), for the whole closure: restarts take time."
+        ),
+        stock_days=days,
+    )
+
+
+REFINERY_SELECT = (
+    "SELECT e.name, (e.metadata->>'capacity_bpd')::float AS bpd, e.country_id, k.value AS iso2 "
+    "FROM entities e JOIN sources_visible s ON s.id = e.source_id "
+    "JOIN entity_external_ids k ON k.entity_id = e.country_id AND k.scheme = 'iso3166_1_alpha2' "
+    "WHERE e.type_id = 'refinery' AND NOT s.is_demo AND e.metadata ? 'capacity_source' "
+    "AND (e.metadata->>'capacity_bpd')::float > 0 "
+)
+
+
+async def _product_shocks(
+    db: AsyncSession, refinery: UUID | None, hurricane: str | None, export_ban: UUID | None
+) -> list[ProductShock]:
+    found: list[ProductShock] = []
+    if refinery is not None:
+        rows = (await db.execute(text(REFINERY_SELECT + "AND e.id = :id"), {"id": refinery})).all()
+        name = rows[0].name if rows else "That refinery"
+        found.append(await _refinery_shock(db, f"{name} outage", list(rows), "that refinery"))
+    if hurricane is not None:
+        if hurricane not in HURRICANES:
+            raise InvalidInputError(f"No hurricane region called {hurricane!r}.")
+        lat, lon, km = HURRICANES[hurricane]
+        rows = (
+            await db.execute(
+                text(
+                    REFINERY_SELECT + "AND ST_DWithin(e.geom::geography, "
+                    "ST_SetSRID(ST_MakePoint(:lon, :lat), 4326)::geography, :m) ORDER BY bpd DESC"
+                ),
+                {"lat": lat, "lon": lon, "m": km * 1000},
+            )
+        ).all()
+        found.append(
+            await _refinery_shock(
+                db, f"Hurricane: {hurricane.split(' (')[0]}", list(rows), f"{km:.0f} km of there"
+            )
+        )
+    if export_ban is not None:
+        hit = next((t for t in await exporters(db) if t.id == export_ban), None)
+        if hit is None:
+            raise InvalidInputError("ATLAS has no fuel export figure for that country.")
+        found.append(
+            ProductShock(
+                kind="export_ban",
+                label=f"{hit.name} fuel export ban",
+                products_mbd=(hit.mbd, hit.mbd),
+                crude_runs_mbd=(0.0, 0.0),
+                sized=(
+                    f"{hit.name}'s refined product exports, {hit.mbd:.2f} million b/d in "
+                    f"{hit.as_of} (JODI tonnes at {BARRELS_PER_TONNE} barrels a tonne), kept at "
+                    "home. Its refineries keep running, so crude is not affected."
+                ),
+            )
+        )
+    return found
 
 
 async def _shocks(
@@ -682,6 +879,9 @@ async def scenario(
     outage_share: float = 1.0,
     pipeline: UUID | None = None,
     opec_cut_mbd: float | None = None,
+    refinery: UUID | None = None,
+    hurricane: str | None = None,
+    export_ban: UUID | None = None,
 ) -> ScenarioOut:
     """`start_month`: start from that month's Brent average and OPEC spare capacity (e.g.
     February 2026, before the Hormuz closure); otherwise the latest of each, or `base_brent_usd`."""
@@ -711,6 +911,7 @@ async def scenario(
             spare_behind_hormuz_mbd=spare[1],
             stocks=stocks_for(fit_stocks(oecd, monthly_brent, withdrawals)),
             shocks=await _shocks(db, outage, outage_share, pipeline, opec_cut_mbd),
+            products=await _product_shocks(db, refinery, hurricane, export_ban),
             reserves=Reserves(
                 us_spr_mb=await _spr_level(db) if "us_spr" in (release or []) else None,
                 india="india_spr" in (release or []),
@@ -755,6 +956,9 @@ async def scenario(
         places=await place_options(db),
         producers=await producers(db),
         pipelines=await oil_pipelines(db),
+        refineries=await refineries(db),
+        hurricanes=list(HURRICANES),
+        exporters=await exporters(db),
         base_brent_date=as_of,
         evidence=[
             EvidenceRef(

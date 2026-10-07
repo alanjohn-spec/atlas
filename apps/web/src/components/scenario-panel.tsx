@@ -339,11 +339,35 @@ function Lng({ l }: { l: Schemas["LngView"] }) {
 }
 
 type Release = "us_spr" | "india_spr";
-type ShockKind = "none" | "outage" | "pipeline" | "opec_cut";
+type ShockKind = "none" | "outage" | "pipeline" | "opec_cut" | "refinery" | "hurricane" | "export_ban";
 const RESERVES: { id: Release; label: string }[] = [
   { id: "us_spr", label: "US Strategic Petroleum Reserve" },
   { id: "india_spr", label: "India's strategic caverns (ISPRL)" },
 ];
+
+function ShockPick({ label, value, onChange, placeholder, options }: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+  options: [string, string][];
+}) {
+  return (
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="mt-2 block h-8 max-w-80 rounded-control border border-border-control bg-surface px-2 text-sm text-text"
+    >
+      <option value="">{placeholder}</option>
+      {options.map(([v, l]) => (
+        <option key={v} value={v}>
+          {l}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 /** "If a chokepoint closes, what happens, to whom, and how strongly?" The staged engine over
  * the curated, cited links, as ranges; or a replay of 2026 with what actually happened. */
@@ -360,8 +384,14 @@ export function ScenarioPanel() {
   const [outageShare, setOutageShare] = useState<"0.25" | "0.5" | "1">("1");
   const [pipeline, setPipeline] = useState<string>("");
   const [cut, setCut] = useState<"1" | "2" | "3">("2");
+  const [refinery, setRefinery] = useState<string>("");
+  const [hurricane, setHurricane] = useState<string>("");
+  const [exporter, setExporter] = useState<string>("");
   // The shock targets come with every reply; kept apart so they stay while nothing is chosen.
-  const [targets, setTargets] = useState<Pick<Schemas["ScenarioOut"], "producers" | "pipelines"> | null>(null);
+  const [targets, setTargets] = useState<Pick<
+    Schemas["ScenarioOut"],
+    "producers" | "pipelines" | "refineries" | "hurricanes" | "exporters"
+  > | null>(null);
   const [out, setOut] = useState<Schemas["ScenarioOut"] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -373,7 +403,13 @@ export function ScenarioPanel() {
         ? { pipeline }
         : shock === "opec_cut"
           ? { opec_cut: Number(cut) }
-          : {};
+          : shock === "refinery" && refinery
+            ? { refinery }
+            : shock === "hurricane" && hurricane
+              ? { hurricane }
+              : shock === "export_ban" && exporter
+                ? { export_ban: exporter }
+                : {};
   const query = JSON.stringify([closed, share, start, replay, months, place, release, shockQuery]);
   useEffect(() => {
     let live = true;
@@ -407,7 +443,14 @@ export function ScenarioPanel() {
       .then(({ data, error: err }) => {
         if (!live) return;
         setError(data ? null : messageOf(err));
-        if (data) setTargets({ producers: data.producers, pipelines: data.pipelines });
+        if (data)
+          setTargets({
+            producers: data.producers,
+            pipelines: data.pipelines,
+            refineries: data.refineries,
+            hurricanes: data.hurricanes,
+            exporters: data.exporters,
+          });
         // The first load only fetches the shock targets when nothing is chosen.
         setOut(c.length || Object.keys(sq).length ? (data ?? null) : null);
       });
@@ -480,7 +523,22 @@ export function ScenarioPanel() {
             <option value="outage">Production outage in a country</option>
             <option value="pipeline">Oil pipeline outage</option>
             <option value="opec_cut">OPEC+ cut</option>
+            <option value="refinery">Refinery outage</option>
+            <option value="hurricane">Hurricane on Gulf Coast refineries</option>
+            <option value="export_ban">Fuel export ban</option>
           </select>
+          {shock === "refinery" ? (
+            <ShockPick label="Refinery" value={refinery} onChange={setRefinery} placeholder="Pick a refinery (US and India: capacity known)"
+              options={(targets?.refineries ?? []).map((t) => [t.id, `${t.name} (${t.mbd.toFixed(2)} mb/d)`])} />
+          ) : null}
+          {shock === "hurricane" ? (
+            <ShockPick label="Region" value={hurricane} onChange={setHurricane} placeholder="Pick a region"
+              options={(targets?.hurricanes ?? []).map((h) => [h, h])} />
+          ) : null}
+          {shock === "export_ban" ? (
+            <ShockPick label="Exporter" value={exporter} onChange={setExporter} placeholder="Pick a fuel exporter"
+              options={(targets?.exporters ?? []).map((t) => [t.id, `${t.name} (${t.mbd.toFixed(2)} mb/d, ${t.as_of})`])} />
+          ) : null}
           {shock === "outage" ? (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <select
@@ -586,7 +644,7 @@ export function ScenarioPanel() {
                 {out.result.steps
                   .filter((s) => s.place === place)
                   .map((s) => (
-                    <Stage key={`${s.stage}-${s.node}`} step={s} cite={cite} />
+                    <Stage key={`${s.stage}-${s.node}-${s.label}`} step={s} cite={cite} />
                   ))}
               </ol>
             </section>

@@ -91,6 +91,15 @@ async def impact_scenario(
     opec_cut: Annotated[
         float | None, Query(gt=0, le=10, description="OPEC+ cut announced, million b/d")
     ] = None,
+    refinery: Annotated[
+        UUID | None, Query(description="Refinery outage: a refinery from `refineries`")
+    ] = None,
+    hurricane: Annotated[
+        str | None, Query(max_length=120, description="Hurricane: a region from `hurricanes`")
+    ] = None,
+    export_ban: Annotated[
+        UUID | None, Query(description="Fuel export ban: a country from `exporters`")
+    ] = None,
 ) -> scenario_service.ScenarioOut:
     """A chokepoint closure propagated through the curated, cited edges: oil lost, the world
     price, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile
@@ -110,6 +119,9 @@ async def impact_scenario(
         outage_share=outage_share,
         pipeline=pipeline,
         opec_cut_mbd=opec_cut,
+        refinery=refinery,
+        hurricane=hurricane,
+        export_ban=export_ban,
     )
 
 
