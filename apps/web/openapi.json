@@ -5337,6 +5337,27 @@
         "title": "Range",
         "type": "object"
       },
+      "Ranking": {
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ScoreRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows",
+          "note"
+        ],
+        "title": "Ranking",
+        "type": "object"
+      },
       "RelatedSeries": {
         "properties": {
           "alignment": {
@@ -6387,6 +6408,16 @@
             "title": "Producers",
             "type": "array"
           },
+          "ranking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ranking"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "refineries": {
             "default": [],
             "items": {
@@ -6447,6 +6478,128 @@
           "assumptions"
         ],
         "title": "ScenarioResult",
+        "type": "object"
+      },
+      "ScoreRow": {
+        "properties": {
+          "burden_pct": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Burden Pct"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "enum": [
+              "country",
+              "group",
+              "state",
+              "company"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lag_days": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lag Days",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "physical": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Physical"
+          },
+          "side": {
+            "enum": [
+              "loses",
+              "gains"
+            ],
+            "title": "Side",
+            "type": "string"
+          },
+          "usd_m_month": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Usd M Month",
+            "type": "array"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Where"
+          },
+          "yardstick": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yardstick"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "where",
+          "side",
+          "usd_m_month",
+          "yardstick",
+          "burden_pct",
+          "channel",
+          "lag_days",
+          "confidence"
+        ],
+        "title": "ScoreRow",
         "type": "object"
       },
       "SeaRouteOut": {

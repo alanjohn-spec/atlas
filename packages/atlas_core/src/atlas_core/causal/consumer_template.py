@@ -56,35 +56,65 @@ TOTAL = [("4652", "NA"), ("4670", "NA"), ("4630", "NA"), ("4640", "NA"), ("4680"
          ("4661", "1223"), ("4661", "052"), ("4670", "088"), ("4680", "088")]  # fmt: skip
 
 
-async def country_bill(
-    db: AsyncSession, entity_id: UUID, base_brent: float, rise_pct: tuple[float, float]
-) -> FuelBill | None:
-    """None when the UN has no diesel figure for the country."""
+async def _figures(
+    db: AsyncSession, entity_id: UUID | None
+) -> dict[UUID, tuple[str, dict[date, dict[tuple[str, str], float]]]]:
+    """Country -> (name, year -> {(product, sector): kt}); one country, or every one."""
     rows = (
         await db.execute(
             text(
                 """
-                SELECT x.source_key, o.period_start, o.value FROM series x
+                SELECT x.entity_id, e.name, x.source_key, o.period_start, o.value FROM series x
                   JOIN datasets_visible d ON d.id = x.dataset_id AND d.id = :ds
+                  JOIN entities e ON e.id = x.entity_id
                   JOIN observations_current o ON o.series_id = x.id
-                 WHERE x.entity_id = :e AND o.value IS NOT NULL
+                 WHERE (CAST(:e AS uuid) IS NULL OR x.entity_id = CAST(:e AS uuid))
+                   AND o.value IS NOT NULL
                 """
             ),
             {"e": entity_id, "ds": DATASET},
         )
     ).all()
-    by_year: dict[date, dict[tuple[str, str], float]] = defaultdict(dict)
+    found: dict[UUID, tuple[str, dict[date, dict[tuple[str, str], float]]]] = {}
     for r in rows:
         _, product, sector = r.source_key.split(".")
+        _, by_year = found.setdefault(r.entity_id, (r.name, defaultdict(dict)))
         by_year[r.period_start][(product, sector)] = float(r.value)
+    return found
+
+
+def pick_year(by_year: dict[date, dict[tuple[str, str], float]]) -> date | None:
+    """The latest year about as complete as the country's best: a first release can carry the
+    totals before the sector split (Japan's 2024 had diesel in total but not by road)."""
     years = {y: len(got) for y, got in by_year.items() if ("4670", "NA") in got}
     if not years:
         return None
-    # The latest year about as complete as the country's best: a first release can carry the
-    # totals before the sector split (Japan's 2024 had diesel in total but not by road).
     best = max(years.values())
-    year = max(y for y, n in years.items() if n >= COMPLETE * best)
-    return build(year, by_year[year], base_brent, rise_pct)
+    return max(y for y, n in years.items() if n >= COMPLETE * best)
+
+
+async def country_bill(
+    db: AsyncSession, entity_id: UUID, base_brent: float, rise_pct: tuple[float, float]
+) -> FuelBill | None:
+    """None when the UN has no diesel figure for the country."""
+    found = (await _figures(db, entity_id)).get(entity_id)
+    year = pick_year(found[1]) if found else None
+    if found is None or year is None:
+        return None
+    return build(year, found[1][year], base_brent, rise_pct)
+
+
+async def every_country_bill(
+    db: AsyncSession, base_brent: float, rise_pct: tuple[float, float]
+) -> dict[UUID, tuple[str, FuelBill]]:
+    """The template for every country with UN figures, in one query."""
+    out: dict[UUID, tuple[str, FuelBill]] = {}
+    for eid, (name, by_year) in (await _figures(db, None)).items():
+        year = pick_year(by_year)
+        bill_ = build(year, by_year[year], base_brent, rise_pct) if year else None
+        if bill_ is not None:
+            out[eid] = (name, bill_)
+    return out
 
 
 def build(

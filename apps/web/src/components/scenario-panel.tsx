@@ -345,6 +345,103 @@ const RESERVES: { id: Release; label: string }[] = [
   { id: "india_spr", label: "India's strategic caverns (ISPRL)" },
 ];
 
+const KINDS: { value: "all" | Schemas["ScoreRow"]["kind"]; label: string }[] = [
+  { value: "all", label: "Everyone" },
+  { value: "country", label: "Countries" },
+  { value: "group", label: "Consumer groups" },
+  { value: "state", label: "US and Indian states" },
+  { value: "company", label: "Companies" },
+];
+const fmtRange = (r: number[], f: (x: number) => string) => `${f(r[0])} to ${f(r[1])}`;
+const pctOf = (x: number) => (Math.abs(x) >= 10 ? `${x.toFixed(0)}%` : Math.abs(x) >= 1 ? `${x.toFixed(1)}%` : `${x.toFixed(2)}%`);
+
+/** The scoring stage: one ranked list of everyone the scenario reaches, filterable. */
+function Ranked({ r }: { r: Schemas["Ranking"] }) {
+  const [kind, setKind] = useState<(typeof KINDS)[number]["value"]>("all");
+  const [side, setSide] = useState<"loses" | "gains">("loses");
+  const [by, setBy] = useState<"size" | "burden">("size");
+  const [country, setCountry] = useState<string>("");
+  const [shown, setShown] = useState(25);
+  const countries = [...new Set(r.rows.map((x) => x.where ?? (x.kind === "country" ? x.name : null)).filter(Boolean) as string[])].sort();
+  const rows = r.rows
+    .filter((x) => x.side === side && (kind === "all" || x.kind === kind))
+    .filter((x) => !country || x.where === country || (x.kind === "country" && x.name === country))
+    .filter((x) => by === "size" || x.burden_pct)
+    .sort((a, b) =>
+      by === "size"
+        ? b.usd_m_month[0] + b.usd_m_month[1] - (a.usd_m_month[0] + a.usd_m_month[1])
+        : (b.burden_pct![0] + b.burden_pct![1]) - (a.burden_pct![0] + a.burden_pct![1]),
+    );
+  return (
+    <section className="mt-4 border-t border-border pt-3" aria-labelledby="ranked-title">
+      <h3 id="ranked-title" className="text-xs font-semibold uppercase tracking-wider text-faint">
+        Ranked: who is hit most
+      </h3>
+      <div className="mt-2 flex flex-wrap items-end gap-3">
+        <Segmented label="Who" options={KINDS} value={kind} onChange={(v) => { setKind(v); setShown(25); }} />
+        <Segmented label="Side" options={[{ value: "loses", label: "Losers" }, { value: "gains", label: "Gainers" }]} value={side} onChange={setSide} />
+        <Segmented
+          label="Rank by"
+          options={[{ value: "size", label: "Size ($ a month)" }, { value: "burden", label: "Burden (% of GDP or revenue)" }]}
+          value={by}
+          onChange={setBy}
+        />
+        <select
+          aria-label="Country filter"
+          value={country}
+          onChange={(e) => setCountry(e.target.value)}
+          className="h-8 rounded-control border border-border-control bg-surface px-2 text-sm text-text"
+        >
+          <option value="">All countries</option>
+          {countries.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
+      </div>
+      <table className="mt-2 w-full text-sm">
+        <thead>
+          <tr className="text-left text-xs text-faint">
+            <th className="w-8 pr-2 font-medium">#</th>
+            <th className="pr-4 font-medium">Who</th>
+            <th className="pr-4 text-right font-medium">Extra a month</th>
+            <th className="pr-4 text-right font-medium">Burden</th>
+            <th className="pr-4 font-medium">Through</th>
+            <th className="text-right font-medium">Lag, confidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.slice(0, shown).map((x, i) => (
+            <tr key={`${x.kind}-${x.id}-${x.name}-${x.channel}`} className="border-t border-border/60 align-top">
+              <td className="num pr-2 text-faint">{i + 1}</td>
+              <td className="pr-4 text-text">
+                {x.name}
+                {x.where ? <span className="text-muted">, {x.where}</span> : null}
+                <span className="ml-1 text-xs text-faint">({x.kind})</span>
+                {x.physical ? <div className="text-xs text-muted">{x.physical}</div> : null}
+              </td>
+              <td className="num whitespace-nowrap pr-4 text-right text-text">{fmtRange(x.usd_m_month, usdM)}</td>
+              <td className="num whitespace-nowrap pr-4 text-right text-muted">
+                {x.burden_pct ? `${fmtRange(x.burden_pct, pctOf)} of ${x.yardstick}` : "no yardstick"}
+              </td>
+              <td className="pr-4 text-xs text-muted">{x.channel}</td>
+              <td className="num text-right text-xs text-muted">
+                {x.lag_days[0]}-{x.lag_days[1]} days, {x.confidence}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {rows.length > shown ? (
+        <button type="button" onClick={() => setShown((n) => n + 50)} className="mt-2 text-sm text-accent underline underline-offset-2">
+          Show more ({rows.length - shown} left)
+        </button>
+      ) : null}
+      {!rows.length ? <p className="mt-2 text-sm text-muted">Nothing reached in this filter.</p> : null}
+      <p className="mt-2 text-xs text-muted">{r.note}</p>
+    </section>
+  );
+}
+
 function ShockPick({ label, value, onChange, placeholder, options }: {
   label: string;
   value: string;
@@ -650,6 +747,7 @@ export function ScenarioPanel() {
             </section>
           ))}
           <OnePlace places={out.places} value={place} onChange={setPlace} p={out.place ?? null} />
+          {out.ranking ? <Ranked r={out.ranking} /> : null}
           {out.everywhere ? <Everywhere e={out.everywhere} /> : null}
           {out.companies ? <Companies c={out.companies} /> : null}
           {out.lng ? <Lng l={out.lng} /> : null}

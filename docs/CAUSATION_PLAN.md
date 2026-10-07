@@ -361,6 +361,20 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   likely an overstatement (a Gulf outage strands crude locally, WTI more than Brent; stated).
   India's export ban: 1.08 million b/d of products kept home, no crude effect. Crude-priced
   fuel steps now carry an assumption that product prices move the other way, unsized.
+- **C8 scoring done 2026-10-07**: one ranked list per scenario (`scoring.py`), at its 10th-90th
+  percentile price: countries by the crude cost of their oil use (the UN template total), with
+  their routed import cut-off beside it; every template consumer group; every US and Indian
+  state's fuel bill; the SEC fuel-bill companies; exporters losing routed crude that cannot
+  leave (valued at Brent at the scenario price: sales lost) and exporters gaining on exports
+  that still sail. Each row: $ a month, burden as % of a month of GDP (World Bank
+  NY.GDP.MKTP.CD, now loaded with WDI) or revenue (companies), channel, lag and confidence from
+  the curated edges (world supply to crude; plus crude to jet fuel for companies). Rows under
+  $1 million a month are dropped. Hormuz from Feb 2026, by size: the US $15.9-33.2bn a month
+  (oil use), Saudi Arabia $15.9-21.9bn (81% of routed exports stranded), China, Iraq; by
+  burden: Iraq 54-75% of a month's GDP, Kuwait 23-32%, Saudi Arabia 15-21%, then US airlines
+  (Frontier 10-24% of revenue) and oil-heavy small economies (Lebanon 8-17% of GDP). States have
+  no yardstick (state GDP not loaded) and rank by size only; there is no region filter (no region
+  data on countries). Burden mixes GDP and revenue in one order: stated on the page.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

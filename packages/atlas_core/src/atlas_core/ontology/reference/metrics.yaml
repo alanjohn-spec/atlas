@@ -724,6 +724,18 @@
   good_direction: neutral
   importance: 3
   commodity: crude_oil
+- id: gdp_current_usd
+  name: GDP (current US$)
+  description: "Gross domestic product at purchasers' prices, in current US dollars."
+  domain: macro
+  kind: activity
+  unit: usd_m
+  frequency: annual
+  aggregation: last
+  geography_level: country
+  methodology: "World Bank WDI NY.GDP.MKTP.CD: national currency GDP converted at official annual average exchange rates. ATLAS uses it as the yardstick for a scenario's cost to a country."
+  good_direction: up
+  importance: 2
 - id: population_total
   name: Population
   description: "Midyear population: all residents regardless of legal status or citizenship."

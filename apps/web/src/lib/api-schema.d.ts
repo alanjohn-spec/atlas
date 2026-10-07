@@ -3187,6 +3187,13 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /** Ranking */
+        Ranking: {
+            /** Note */
+            note: string;
+            /** Rows */
+            rows: components["schemas"]["ScoreRow"][];
+        };
         /** RelatedSeries */
         RelatedSeries: {
             /** Alignment */
@@ -3561,6 +3568,7 @@ export interface components {
              * @default []
              */
             producers: components["schemas"]["ShockTarget"][];
+            ranking?: components["schemas"]["Ranking"] | null;
             /**
              * Refineries
              * @default []
@@ -3580,6 +3588,39 @@ export interface components {
             closure_share: number;
             /** Steps */
             steps: components["schemas"]["Step"][];
+        };
+        /** ScoreRow */
+        ScoreRow: {
+            /** Burden Pct */
+            burden_pct: number[] | null;
+            /** Channel */
+            channel: string;
+            /** Confidence */
+            confidence: string;
+            /** Id */
+            id: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "country" | "group" | "state" | "company";
+            /** Lag Days */
+            lag_days: number[];
+            /** Name */
+            name: string;
+            /** Physical */
+            physical?: string | null;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "loses" | "gains";
+            /** Usd M Month */
+            usd_m_month: number[];
+            /** Where */
+            where: string | null;
+            /** Yardstick */
+            yardstick: string | null;
         };
         /** SeaRouteOut */
         SeaRouteOut: {

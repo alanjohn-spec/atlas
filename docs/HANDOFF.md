@@ -125,7 +125,7 @@ Commits are on `main` (`git log`). In order:
   row, with no estimated split; Indian states are by fuel, not sector (PPAC has no sector split
   by state); industry in Texas and Louisiana is mostly gas-priced feedstock, so its crude cost
   is an overstatement (stated on the page).
-- Phase C in progress: C7a (crude shocks) and C7b (product shocks) done 2026-10-07.
+- Phase C in progress: C7a (crude shocks), C7b (product shocks) and C8 (scoring) done 2026-10-07.
 - Next: phase C (engine generalised: more trigger types, the scoring stage, Event -> one place
   for companies and consumer groups), stopping for review after it.
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);

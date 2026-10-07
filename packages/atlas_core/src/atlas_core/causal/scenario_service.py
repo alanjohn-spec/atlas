@@ -35,6 +35,7 @@ from atlas_core.causal.scenario import (
     Transit,
     run,
 )
+from atlas_core.causal.scoring import Ranking, ranking
 from atlas_core.causal.stocks import StockFit, fit
 from atlas_core.errors import InvalidInputError, NotFoundError
 from atlas_core.ontology.ppac_refineries import BARRELS_PER_TONNE
@@ -121,6 +122,7 @@ class ScenarioOut(BaseModel):
     refineries: list[ShockTarget] = []  # refineries with a capacity (US: EIA, India: PPAC)
     hurricanes: list[str] = []  # regions a hurricane can hit, by name
     exporters: list[ShockTarget] = []  # countries whose fuel exports a ban can stop
+    ranking: Ranking | None = None  # the scoring stage: everyone reached, ranked
 
 
 PIPELINE_FLOW_SHARE = (0.5, 1.0)  # GEM gives capacity, not flow: an assumption, stated
@@ -943,11 +945,39 @@ async def scenario(
         if price is not None
         else None
     )
+    companies_out = await companies_hit(db, (price.p10, price.p90)) if price is not None else None
+    ranked = None
+    if price is not None:
+        crude = await exposure(db, closed, closure_share, "crude")
+        cut_off = (
+            {k[0]: v for k, v in crude.cut.items() if k[1] == "import"} if crude is not None else {}
+        )
+        gainers = [
+            (h.id, h.name, h.usd_m_month)
+            for h in (everywhere.gaining_exporters if everywhere else [])
+            if h.usd_m_month
+        ]
+        ranked = await ranking(
+            db,
+            base_brent=brent,
+            rise_pct=(price.p10, price.p90),
+            cut_off=cut_off,
+            gainers=gainers,
+            stranded=[
+                (k[0], crude.names[k], v, crude.total.get(k, 0.0))
+                for k, v in crude.cut.items()
+                if k[1] == "export" and v > 0.005
+            ]
+            if crude is not None
+            else [],
+            companies=companies_out,
+        )
     return ScenarioOut(
         result=result,
+        ranking=ranked,
         everywhere=everywhere,
         lng=await _lng(db, closed, closure_share),
-        companies=(await companies_hit(db, (price.p10, price.p90)) if price is not None else None),
+        companies=companies_out,
         place=(
             await place_impact(db, place, closed=closed, share=closure_share, result=result)
             if place

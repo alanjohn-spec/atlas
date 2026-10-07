@@ -49,11 +49,13 @@ units:
   - {id: index, name: index points, dimension: index, symbol: pts}
   - {id: persons, name: people, dimension: count, symbol: people}
   - {id: usd_m, name: million US dollars, dimension: money_usd, symbol: $m}
+  - {id: usd, name: US dollars, dimension: money_usd, symbol: $}
   - {id: vessels, name: vessels, dimension: vessel_count, symbol: vessels}
   - {id: vessel_hours, name: vessel hours, dimension: vessel_time, symbol: vessel h}
 
 conversions:
   - {from: kbbl, to: bbl, factor: 1000, citation: "SI prefix (definition)"}
+  - {from: usd, to: usd_m, factor: 0.000001, citation: "SI prefix (definition)"}
   - {from: Mbbl, to: bbl, factor: 1000000, citation: "SI prefix (definition)"}
   - {from: bbl, to: gal, factor: 42, citation: "US oil barrel = 42 US gallons (definition)"}
   - {from: gal, to: m3, factor: 0.003785411784, citation: "US gallon = 3.785411784 L (NIST, exact)"}
