@@ -322,6 +322,17 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     month (transport 89%), Kerala $169-351 million, Texas $5.4-11.2 billion (industry 65%,
     largely petrochemical feedstocks priced off gas: stated as an overstatement). It is the
     crude cost only, before margins, taxes, currency and India's pump-price gate.
+    **Consumer template for every country done 2026-10-07** (phase B6): the proposal's endpoints
+    from the UN Energy Statistics Database (UNdata SDMX; free to redistribute with citation):
+    households (LPG, kerosene, heating oil), cars (road petrol), road freight and buses (road
+    diesel), aviation (domestic and international bunkers), farming (agricultural diesel less
+    fishing), fishing, power plants (diesel and fuel oil burned) and petrochemicals (naphtha,
+    chemical LPG), for 221 countries, each with its crude cost added a month. Diesel a country
+    does not split stays its own row (India 2023: 91% unspecified, so its road-freight row is
+    small and says so); the year is the latest about as complete as the country's best (Japan's
+    2024 release had totals without the split, so 2023 is used). Hormuz from Feb 2026: India
+    $4.3-9.0bn a month, Japan $2.7-5.5bn (petrochemicals 20%), the US $15.9-33.2bn (cars 54%).
+    Fertiliser is named but not sized (gas, item 12).
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

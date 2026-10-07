@@ -13,8 +13,9 @@ Three kinds of answer, kept apart because being cut off and paying more are diff
   crude price, which reaches everyone.
 - Paths: every curated chain from the closed chokepoint to the place's own factors, with its
   confidence, lag and evidence, cut where it reaches the place.
-- Fuel users (any US or Indian state): who uses the state's fuel, and the crude cost a price
-  rise adds to each group's bill (state_fuel.py).
+- Fuel users: who uses the place's oil, and the crude cost a price rise adds to each group's
+  bill: by sector or fuel for any US or Indian state (state_fuel.py), by the standard consumer
+  template for a country (consumer_template.py).
 
 The verdict is written from those counts by template, never by a model."""
 
@@ -26,6 +27,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from atlas_core.causal.consumer_template import country_bill
 from atlas_core.causal.exposure_shares import exposure
 from atlas_core.causal.scenario import Range, ScenarioResult, Step
 from atlas_core.causal.service import (
@@ -73,7 +75,8 @@ class PlaceImpact(BaseModel):
 
 async def options(db: AsyncSession) -> list[PlaceOption]:
     """Places a closure can be asked about: countries with routed flows, the states the curated
-    graph reaches (Kerala, Tennessee), and every state with fuel-use data (US and India)."""
+    graph reaches (Kerala, Tennessee), every state with fuel-use data (US and India) and every
+    country in the consumer template (UN data)."""
     rows = (
         await db.execute(
             text(
@@ -87,7 +90,8 @@ async def options(db: AsyncSession) -> list[PlaceOption]:
                     OR e.id IN (SELECT x.entity_id FROM series x
                                   JOIN datasets_visible d ON d.id = x.dataset_id
                                  WHERE x.metric_id IN ('state_petroleum_use_total',
-                                                       'state_products_sales'))
+                                                       'state_products_sales',
+                                                       'oil_use_by_sector'))
                  ORDER BY e.name
                 """
             )
@@ -189,11 +193,12 @@ async def place_impact(
     label = STEP_PLACES.get(place.iso2 or "")
     steps = [s for s in result.steps if label and s.place == label]
     price = next((s.value for s in result.steps if s.node == "crude_benchmarks"), None)
-    fuel = (
-        await fuel_bill(db, place.id, result.base_brent_usd, (price.p10, price.p90))
-        if price is not None and not is_country
-        else None
-    )
+    fuel = None
+    if price is not None:
+        rise = (price.p10, price.p90)
+        fuel = await (country_bill if is_country else fuel_bill)(
+            db, place.id, result.base_brent_usd, rise
+        )
     words = verdict(
         place.name, None if is_country else place.country_name, flows, price, len(paths), closed
     )
@@ -201,7 +206,7 @@ async def place_impact(
         lo, hi = fuel.extra_usd_m_month
         words.insert(
             -1,
-            f"Its fuel users pay ${lo:,.0f}-{hi:,.0f} million a month more for the crude in their "
+            f"Its fuel users pay {_usd_m(lo)} to {_usd_m(hi)} a month more for the crude in their "
             f"fuel ({fuel.period} use; before refining margins and taxes).",
         )
     return PlaceImpact(
@@ -219,6 +224,11 @@ async def place_impact(
 
 NAMES = {"hormuz": "Hormuz", "bab_el_mandeb": "Bab el-Mandeb", "malacca": "Malacca", "suez": "Suez"}
 WHAT = {"crude": "crude", "lng": "LNG"}
+
+
+def _usd_m(x: float) -> str:
+    """$ million as the tables show it: $432m, $4.3bn."""
+    return f"${x / 1000:.1f}bn" if x >= 1000 else f"${x:,.0f}m"
 
 
 def _pct(x: float) -> str:

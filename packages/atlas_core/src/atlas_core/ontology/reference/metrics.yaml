@@ -1101,6 +1101,19 @@
   good_direction: neutral
   importance: 3
   commodity: refined_products
+- id: oil_use_by_sector
+  name: Oil product use by sector (UN)
+  description: "One oil product used by one sector of a country in the year (diesel by road, LPG by households...). The series name says which."
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: annual
+  aggregation: sum
+  geography_level: country
+  methodology: "UN Energy Statistics Database (UNdata SDMX, dataflow DF_UNDATA_ENERGY), thousand metric tons. Countries split their use by sector very unevenly; much can sit in 'not elsewhere specified'."
+  good_direction: neutral
+  importance: 2
+  commodity: refined_products
 - id: crude_production_monthly_rate
   name: Crude oil production (monthly, daily rate)
   description: Crude oil including lease condensate produced in the month, as an average daily rate.

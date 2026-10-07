@@ -108,18 +108,25 @@ Commits are on `main` (`git log`). In order:
     JODI crude and products (new dataset jodi_world_products), a country layer. Strategic
     reserves (US SPR, India's ISPRL caverns) as a release lever in the scenario engine.
 13. Phase B (2026-10-07): every US state (EIA SEDS, by sector) and Indian state (PPAC, by fuel)
-    in Event -> one place, with each user group's extra crude cost a month.
+    in Event -> one place, with each user group's extra crude cost a month. The consumer
+    template for every country from UN energy statistics (221 countries), same view.
 
 ## 6. Where things stand and what is next
 
 - All work committed and pushed; CI green; tree clean.
 - **Phase A done 2026-10-07** (gas pipelines, refinery capacity, days of cover, strategic
-  reserves), waiting for the owner's review. Open from A: an IEA collective action is not sized;
-  EI's India refining capacity disagrees with PPAC's by about 8% (unexplained); whether each
-  country's JODI stocks include government stocks is unresolved (the US figure sits between
-  EIA's commercial and commercial-plus-SPR); days of cover is not yet an engine input.
-- Next: phase B (US and Indian states, the consumer template), then C to G, stopping for
-  review after each phase.
+  reserves). Open from A: an IEA collective action is not sized; EI's India refining capacity
+  disagrees with PPAC's by about 8% (unexplained); whether each country's JODI stocks include
+  government stocks is unresolved (the US figure sits between EIA's commercial and
+  commercial-plus-SPR); days of cover is not yet an engine input.
+- **Phase B done 2026-10-07** (every US and Indian state's fuel users; the consumer template
+  for every country), waiting for the owner's review. Open from B: fertiliser is not sized (gas
+  price, item 12); countries that leave most diesel unspecified (India 91%) show it as its own
+  row, with no estimated split; Indian states are by fuel, not sector (PPAC has no sector split
+  by state); industry in Texas and Louisiana is mostly gas-priced feedstock, so its crude cost
+  is an overstatement (stated on the page).
+- Next: phase C (engine generalised: more trigger types, the scoring stage, Event -> one place
+  for companies and consumer groups), stopping for review after it.
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
   hosting decision (fixed address); licensing and compliance before anything is sold; review the
   56 news spikes (Admin > News watches).

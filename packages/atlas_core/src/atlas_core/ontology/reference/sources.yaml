@@ -79,6 +79,21 @@ licences:
     reviewed_on: 2026-10-02
     reviewer: Alan John (product owner)
     notes: The adapter reads the current file link from the official commodity-markets page; the product owner accepted this link discovery on 2026-10-02.
+  - id: undata-cite
+    name: UNdata terms of use (free to copy and redistribute, citing UNdata)
+    url: https://data.un.org/Host.aspx?Content=UNdataUse
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: true
+    attribution: "Source: UNdata, UN Energy Statistics Database"
+    reviewed_on: 2026-10-07
+    reviewer: Alan John (product owner)
+    notes: >-
+      "All data and metadata provided on UNdata's website are available free of charge and may
+      be copied freely, duplicated and further distributed provided that UNdata is cited as the
+      reference." (read 2026-10-07).
   - id: jodi-owner-accepted
     name: JODI Oil World Database (terms accepted by the product owner)
     url: https://www.jodidata.org/oil/database/data-downloads.aspx
@@ -396,6 +411,12 @@ sources:
     homepage_url: https://comtradeplus.un.org/
     licence: un-comtrade-personal-use
     description: International trade by reporter, partner and commodity as reported by customs; ATLAS loads monthly crude oil (HS 2709) imports by origin.
+  - id: undata
+    name: UNdata (UN Statistics Division)
+    publisher: United Nations Statistics Division
+    homepage_url: https://data.un.org/
+    licence: undata-cite
+    description: UN Energy Statistics Database via UNdata's SDMX service; ATLAS loads oil products used by sector for every country.
   - id: energy_institute
     name: Energy Institute Statistical Review of World Energy
     publisher: Energy Institute
