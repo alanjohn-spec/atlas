@@ -312,6 +312,16 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
     UPS, FedEx, BNSF. Gross, before hedges and surcharges; marine fuel not sized (no free price).
     Curated Indian and Asian names are still to do.
 20. US states (SEDS) and Indian states (PPAC); Kerala specials (fishing, remittances, rubber).
+    **Every state's fuel users done 2026-10-07** (completion plan, phase B5): EIA SEDS petroleum
+    use by sector for the 50 states and DC (transport split into gasoline, diesel and jet) and
+    PPAC's petrol, diesel and all-products sales for India's 36 states and UTs. Event -> one
+    place now accepts any of them (158 places, from countries plus two states) and adds "Who
+    uses this state's fuel": each group's barrels a year and the crude cost the scenario adds a
+    month (a month's barrels x starting Brent x the 10th and 90th percentile rise; Indian
+    tonnes at 7.33 barrels of crude a tonne). Hormuz from Feb 2026: Tennessee $432-900 million a
+    month (transport 89%), Kerala $169-351 million, Texas $5.4-11.2 billion (industry 65%,
+    largely petrochemical feedstocks priced off gas: stated as an overstatement). It is the
+    crude cost only, before margins, taxes, currency and India's pump-price gate.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

@@ -2273,6 +2273,39 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** FuelBill */
+        FuelBill: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Extra Usd M Month */
+            extra_usd_m_month: number[];
+            /** Note */
+            note: string;
+            /** Period */
+            period: string;
+            /** Rows */
+            rows: components["schemas"]["FuelUse"][];
+            /** Source */
+            source: string;
+            /** Total Mbbl Year */
+            total_mbbl_year: number;
+        };
+        /** FuelUse */
+        FuelUse: {
+            /** Extra Usd M Month */
+            extra_usd_m_month: number[];
+            /** Label */
+            label: string;
+            /** Mbbl Year */
+            mbbl_year: number;
+            /** Parent */
+            parent: string | null;
+            /** Share */
+            share: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -3001,6 +3034,7 @@ export interface components {
             country: string | null;
             /** Flows */
             flows: components["schemas"]["PlaceFlow"][];
+            fuel?: components["schemas"]["FuelBill"] | null;
             /**
              * Id
              * Format: uuid

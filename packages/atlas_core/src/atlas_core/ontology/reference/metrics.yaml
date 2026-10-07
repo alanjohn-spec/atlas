@@ -945,6 +945,162 @@
   good_direction: neutral
   importance: 3
   commodity: crude_oil
+- id: state_petroleum_use_total
+  name: Petroleum use, all sectors (state)
+  description: "All petroleum products consumed in the state in the year."
+  domain: energy
+  kind: physical_flow
+  unit: kbbl
+  frequency: annual
+  aggregation: sum
+  geography_level: state
+  methodology: "EIA State Energy Data System (SEDS), physical units: all petroleum products consumed, thousand barrels in the calendar year. Final data run about 18 months behind. SEDS series PATCP."
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
+- id: state_petroleum_use_transport
+  name: Petroleum use, transport (state)
+  description: "Petroleum products consumed by transport in the state: road, air, rail, water and pipelines."
+  domain: energy
+  kind: physical_flow
+  unit: kbbl
+  frequency: annual
+  aggregation: sum
+  geography_level: state
+  methodology: "EIA State Energy Data System (SEDS), physical units: all petroleum products consumed, thousand barrels in the calendar year. Final data run about 18 months behind. SEDS series PAACP."
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
+- id: state_petroleum_use_industrial
+  name: Petroleum use, industry (state)
+  description: "Petroleum products consumed by industry in the state, including farming, mining, construction and feedstocks."
+  domain: energy
+  kind: physical_flow
+  unit: kbbl
+  frequency: annual
+  aggregation: sum
+  geography_level: state
+  methodology: "EIA State Energy Data System (SEDS), physical units: all petroleum products consumed, thousand barrels in the calendar year. Final data run about 18 months behind. SEDS series PAICP."
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
+- id: state_petroleum_use_commercial
+  name: Petroleum use, commercial (state)
+  description: "Petroleum products consumed by businesses and public buildings in the state."
+  domain: energy
+  kind: physical_flow
+  unit: kbbl
+  frequency: annual
+  aggregation: sum
+  geography_level: state
+  methodology: "EIA State Energy Data System (SEDS), physical units: all petroleum products consumed, thousand barrels in the calendar year. Final data run about 18 months behind. SEDS series PACCP."
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
+- id: state_petroleum_use_residential
+  name: Petroleum use, households (state)
+  description: "Petroleum products consumed in homes in the state (heating oil, propane, kerosene)."
+  domain: energy
+  kind: physical_flow
+  unit: kbbl
+  frequency: annual
+  aggregation: sum
+  geography_level: state
+  methodology: "EIA State Energy Data System (SEDS), physical units: all petroleum products consumed, thousand barrels in the calendar year. Final data run about 18 months behind. SEDS series PARCP."
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
+- id: state_petroleum_use_power
+  name: Petroleum use, power plants (state)
+  description: "Petroleum products burned to generate electricity in the state."
+  domain: energy
+  kind: physical_flow
+  unit: kbbl
+  frequency: annual
+  aggregation: sum
+  geography_level: state
+  methodology: "EIA State Energy Data System (SEDS), physical units: all petroleum products consumed, thousand barrels in the calendar year. Final data run about 18 months behind. SEDS series PAEIP."
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
+- id: state_gasoline_use_transport
+  name: Gasoline use, transport (state)
+  description: "Motor gasoline consumed by transport in the state."
+  domain: energy
+  kind: physical_flow
+  unit: kbbl
+  frequency: annual
+  aggregation: sum
+  geography_level: state
+  methodology: "EIA State Energy Data System (SEDS), physical units: all petroleum products consumed, thousand barrels in the calendar year. Final data run about 18 months behind. SEDS series MGACP."
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
+- id: state_diesel_use_transport
+  name: Diesel use, transport (state)
+  description: "Distillate fuel oil (mostly diesel) consumed by transport in the state."
+  domain: energy
+  kind: physical_flow
+  unit: kbbl
+  frequency: annual
+  aggregation: sum
+  geography_level: state
+  methodology: "EIA State Energy Data System (SEDS), physical units: all petroleum products consumed, thousand barrels in the calendar year. Final data run about 18 months behind. SEDS series DFACP."
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
+- id: state_jet_fuel_use_transport
+  name: Jet fuel use, transport (state)
+  description: "Jet fuel consumed by transport in the state."
+  domain: energy
+  kind: physical_flow
+  unit: kbbl
+  frequency: annual
+  aggregation: sum
+  geography_level: state
+  methodology: "EIA State Energy Data System (SEDS), physical units: all petroleum products consumed, thousand barrels in the calendar year. Final data run about 18 months behind. SEDS series JFACP."
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
+- id: state_products_sales
+  name: Petroleum products sales (state, India)
+  description: "All petroleum products sold in the state in the financial year."
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: annual
+  aggregation: sum
+  geography_level: state
+  methodology: "PPAC state-wise annual industry sales (oil companies' sales by state), thousand tonnes in the financial year April-March. Sales where fuel is sold, not where it is used: a state on a highway corridor sells fuel burned elsewhere."
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
+- id: state_petrol_sales
+  name: Petrol sales (state, India)
+  description: "Petrol (motor spirit) sold in the state in the financial year."
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: annual
+  aggregation: sum
+  geography_level: state
+  methodology: "PPAC state-wise annual industry sales (oil companies' sales by state), thousand tonnes in the financial year April-March. Sales where fuel is sold, not where it is used: a state on a highway corridor sells fuel burned elsewhere."
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
+- id: state_diesel_sales
+  name: Diesel sales (state, India)
+  description: "High-speed diesel sold in the state in the financial year."
+  domain: energy
+  kind: physical_flow
+  unit: kt
+  frequency: annual
+  aggregation: sum
+  geography_level: state
+  methodology: "PPAC state-wise annual industry sales (oil companies' sales by state), thousand tonnes in the financial year April-March. Sales where fuel is sold, not where it is used: a state on a highway corridor sells fuel burned elsewhere."
+  good_direction: neutral
+  importance: 3
+  commodity: refined_products
 - id: crude_production_monthly_rate
   name: Crude oil production (monthly, daily rate)
   description: Crude oil including lease condensate produced in the month, as an average daily rate.

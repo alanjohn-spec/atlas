@@ -2797,6 +2797,99 @@
         "title": "EvidenceRef",
         "type": "object"
       },
+      "FuelBill": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "extra_usd_m_month": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Extra Usd M Month",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/FuelUse"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "total_mbbl_year": {
+            "title": "Total Mbbl Year",
+            "type": "number"
+          }
+        },
+        "required": [
+          "period",
+          "as_of",
+          "source",
+          "total_mbbl_year",
+          "extra_usd_m_month",
+          "rows",
+          "note"
+        ],
+        "title": "FuelBill",
+        "type": "object"
+      },
+      "FuelUse": {
+        "properties": {
+          "extra_usd_m_month": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Extra Usd M Month",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mbbl_year": {
+            "title": "Mbbl Year",
+            "type": "number"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "parent",
+          "mbbl_year",
+          "share",
+          "extra_usd_m_month"
+        ],
+        "title": "FuelUse",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -4817,6 +4910,16 @@
             },
             "title": "Flows",
             "type": "array"
+          },
+          "fuel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FuelBill"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "id": {
             "format": "uuid",

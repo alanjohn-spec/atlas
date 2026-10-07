@@ -107,6 +107,8 @@ Commits are on `main` (`git log`). In order:
     operator only); a Refining capacity country layer. Days of oil cover for 56 countries from
     JODI crude and products (new dataset jodi_world_products), a country layer. Strategic
     reserves (US SPR, India's ISPRL caverns) as a release lever in the scenario engine.
+13. Phase B (2026-10-07): every US state (EIA SEDS, by sector) and Indian state (PPAC, by fuel)
+    in Event -> one place, with each user group's extra crude cost a month.
 
 ## 6. Where things stand and what is next
 

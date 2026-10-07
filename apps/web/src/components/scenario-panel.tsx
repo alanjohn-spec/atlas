@@ -170,6 +170,48 @@ function Companies({ c }: { c: Schemas["CompaniesView"] }) {
 
 /** Event -> one place: pick any country (or a state the graph reaches) and see every way the
  * closure gets there: physical flows, the price steps for it, and the curated paths. */
+/** Who uses the state's fuel, and the crude cost the scenario's price range adds to each. */
+function FuelUsers({ f, name }: { f: Schemas["FuelBill"]; name: string }) {
+  return (
+    <div className="mt-3">
+      <table className="w-full text-sm">
+        <caption className="mb-1 text-left text-xs font-semibold uppercase tracking-wider text-faint">
+          Who uses {name}&apos;s fuel ({f.period}, {f.source})
+        </caption>
+        <thead>
+          <tr className="text-left text-xs text-faint">
+            <th className="pr-4 font-medium">Users</th>
+            <th className="pr-4 text-right font-medium">Million barrels a year</th>
+            <th className="pr-4 text-right font-medium">Share</th>
+            <th className="text-right font-medium">Extra crude cost a month</th>
+          </tr>
+        </thead>
+        <tbody>
+          {f.rows.map((r) => (
+            <tr key={r.label} className="border-t border-border/60">
+              <td className={r.parent ? "pl-4 pr-4 text-muted" : "pr-4 text-text"}>{r.label}</td>
+              <td className="num pr-4 text-right text-muted">{r.mbbl_year.toFixed(1)}</td>
+              <td className="num pr-4 text-right text-muted">{Math.round(r.share * 100)}%</td>
+              <td className="num text-right text-text">
+                {usdM(r.extra_usd_m_month[0])} to {usdM(r.extra_usd_m_month[1])}
+              </td>
+            </tr>
+          ))}
+          <tr className="border-t border-border font-medium">
+            <td className="pr-4 text-text">All users</td>
+            <td className="num pr-4 text-right text-text">{f.total_mbbl_year.toFixed(1)}</td>
+            <td className="num pr-4 text-right text-muted">100%</td>
+            <td className="num text-right text-text">
+              {usdM(f.extra_usd_m_month[0])} to {usdM(f.extra_usd_m_month[1])}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="mt-1 text-xs text-muted">{f.note}</p>
+    </div>
+  );
+}
+
 function OnePlace({
   places,
   value,
@@ -234,6 +276,7 @@ function OnePlace({
               </tbody>
             </table>
           ) : null}
+          {p.fuel ? <FuelUsers f={p.fuel} name={p.name} /> : null}
           {p.steps.length ? (
             <p className="mt-2 text-xs text-muted">
               The engine&apos;s own figures for this place ({p.steps.map((s) => s.label.split(":")[0]).join("; ")}) are above, with

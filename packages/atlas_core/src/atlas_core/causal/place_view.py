@@ -13,6 +13,8 @@ Three kinds of answer, kept apart because being cut off and paying more are diff
   crude price, which reaches everyone.
 - Paths: every curated chain from the closed chokepoint to the place's own factors, with its
   confidence, lag and evidence, cut where it reaches the place.
+- Fuel users (any US or Indian state): who uses the state's fuel, and the crude cost a price
+  rise adds to each group's bill (state_fuel.py).
 
 The verdict is written from those counts by template, never by a model."""
 
@@ -33,6 +35,7 @@ from atlas_core.causal.service import (
     chains,
     graph,
 )
+from atlas_core.causal.state_fuel import FuelBill, fuel_bill
 
 STEP_PLACES = {"IN": "India and Kerala", "US": "US and Tennessee"}
 MIN_SHARE = 0.005
@@ -65,11 +68,12 @@ class PlaceImpact(BaseModel):
     price: Range | None
     steps: list[Step]
     paths: list[Chain]
+    fuel: FuelBill | None = None
 
 
 async def options(db: AsyncSession) -> list[PlaceOption]:
-    """Places a closure can be asked about: countries with routed flows, and the states the
-    curated graph reaches (Kerala, Tennessee)."""
+    """Places a closure can be asked about: countries with routed flows, the states the curated
+    graph reaches (Kerala, Tennessee), and every state with fuel-use data (US and India)."""
     rows = (
         await db.execute(
             text(
@@ -80,6 +84,10 @@ async def options(db: AsyncSession) -> list[PlaceOption]:
                     OR e.id IN (SELECT n.entity_id FROM causal_nodes n
                                   JOIN entities x ON x.id = n.entity_id
                                  WHERE x.type_id = 'state')
+                    OR e.id IN (SELECT x.entity_id FROM series x
+                                  JOIN datasets_visible d ON d.id = x.dataset_id
+                                 WHERE x.metric_id IN ('state_petroleum_use_total',
+                                                       'state_products_sales'))
                  ORDER BY e.name
                 """
             )
@@ -181,17 +189,31 @@ async def place_impact(
     label = STEP_PLACES.get(place.iso2 or "")
     steps = [s for s in result.steps if label and s.place == label]
     price = next((s.value for s in result.steps if s.node == "crude_benchmarks"), None)
+    fuel = (
+        await fuel_bill(db, place.id, result.base_brent_usd, (price.p10, price.p90))
+        if price is not None and not is_country
+        else None
+    )
+    words = verdict(
+        place.name, None if is_country else place.country_name, flows, price, len(paths), closed
+    )
+    if fuel is not None and price is not None and max(abs(price.p10), abs(price.p90)) >= 0.1:
+        lo, hi = fuel.extra_usd_m_month
+        words.insert(
+            -1,
+            f"Its fuel users pay ${lo:,.0f}-{hi:,.0f} million a month more for the crude in their "
+            f"fuel ({fuel.period} use; before refining margins and taxes).",
+        )
     return PlaceImpact(
         id=place.id,
         name=place.name,
         country=None if is_country else place.country_name,
-        verdict=verdict(
-            place.name, None if is_country else place.country_name, flows, price, len(paths), closed
-        ),
+        verdict=words,
         flows=flows,
         price=price,
         steps=steps,
         paths=paths[:20],
+        fuel=fuel,
     )
 
 
