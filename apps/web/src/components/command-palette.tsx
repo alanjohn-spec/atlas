@@ -10,8 +10,11 @@ import { useEffect, useState } from "react";
 import { api, type Schemas } from "@/lib/api";
 
 const PAGES = [
-  { label: "Overview — what changed?", href: "/overview" },
-  { label: "Explore — the map", href: "/explore" },
+  { label: "Overview — what ATLAS does", href: "/overview" },
+  { label: "Changes — what changed?", href: "/changes" },
+  { label: "Map — where is it happening?", href: "/explore" },
+  { label: "Why — what does it affect?", href: "/impact" },
+  { label: "What if — run a scenario", href: "/scenario" },
   { label: "Data health", href: "/data-health" },
   { label: "Team", href: "/team" },
 ];

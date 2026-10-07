@@ -9,8 +9,10 @@ import { createPortal } from "react-dom";
 
 const JUMPS: Record<string, { href: string; label: string }> = {
   o: { href: "/overview", label: "Overview" },
-  e: { href: "/explore", label: "Explore" },
-  i: { href: "/impact", label: "Impact" },
+  n: { href: "/changes", label: "Changes" },
+  e: { href: "/explore", label: "Map" },
+  i: { href: "/impact", label: "Why" },
+  s: { href: "/scenario", label: "What if" },
   c: { href: "/compare", label: "Compare" },
   d: { href: "/data-health", label: "Data health" },
   w: { href: "/watchlists", label: "Watchlists" },

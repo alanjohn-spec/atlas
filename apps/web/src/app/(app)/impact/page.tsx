@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ImpactView } from "./impact-view";
 
-export const metadata: Metadata = { title: "Impact" };
+export const metadata: Metadata = { title: "Why" };
 
 export default function Page() {
   return (

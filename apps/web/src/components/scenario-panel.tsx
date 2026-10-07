@@ -268,7 +268,7 @@ function OnePlace({
   return (
     <section className="mt-4 border-t border-border pt-3" aria-labelledby="one-place-title">
       <div className="flex flex-wrap items-center gap-3">
-        <h3 id="one-place-title" className="text-xs font-semibold uppercase tracking-wider text-faint">
+        <h3 id="one-place-title" className="scroll-mt-16 text-xs font-semibold uppercase tracking-wider text-faint">
           Does it reach one place?
         </h3>
         <select
@@ -431,7 +431,7 @@ function Ranked({ r }: { r: Schemas["Ranking"] }) {
     );
   return (
     <section className="mt-4 border-t border-border pt-3" aria-labelledby="ranked-title">
-      <h3 id="ranked-title" className="text-xs font-semibold uppercase tracking-wider text-faint">
+      <h3 id="ranked-title" className="scroll-mt-16 text-xs font-semibold uppercase tracking-wider text-faint">
         Ranked: who is hit most
       </h3>
       <div className="mt-2 flex flex-wrap items-end gap-3">
@@ -614,6 +614,14 @@ export function ScenarioPanel() {
       live = false;
     };
   }, [query]);
+
+  // A link from the Overview names a section (#ranked-title, #one-place-title, #replays): go
+  // there once the first result has drawn it.
+  const arrived = out !== null;
+  useEffect(() => {
+    const id = arrived ? window.location.hash.slice(1) : "";
+    if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });
+  }, [arrived]);
 
   const evidence = out?.evidence ?? [];
   const cite = (id: string) => evidence.findIndex((e) => e.id === id) + 1;

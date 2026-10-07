@@ -114,6 +114,14 @@ Commits are on `main` (`git log`). In order:
     refinery outage, Gulf Coast hurricane, fuel export ban); the scoring stage (one ranked list,
     GDP from the World Bank as the yardstick); Event -> one place for companies and consumer
     groups.
+15. Overview rebuilt (2026-10-07, owner's request, for clients seeing the product): it now says
+    what ATLAS is, shows Today (top changes; the benchmark Hormuz closure from February 2026
+    prices with the hardest hit), "How ATLAS works" as five numbered modules with live numbers
+    from the same endpoints as the pages they open, "Can you trust it?" (replays, data health)
+    and "Coming next" (greyed). The menu follows that flow: Overview, Changes (the old Overview
+    feed, `/changes`, no first-run gate), Map (`/explore`), Why (`/impact`, the graph only),
+    What if (`/scenario`, the Scenario panel and replays moved off Impact), Compare, Ask,
+    Watchlists. Shortcuts g n (Changes) and g s (What if) added.
 
 ## 6. Where things stand and what is next
 
@@ -137,6 +145,10 @@ Commits are on `main` (`git log`). In order:
   refinery capacities exist only for the US and India; the ranking has no region filter and no
   state yardstick; C9's company view has no unit test (database-bound; checked through the API
   and in Chrome).
+- **Overview and menu revised 2026-10-07** (history item 15), waiting for the owner's review.
+  The Overview's "hit hardest" sorts by burden while the What if ranking opens sorted by size
+  (the reader switches to Burden there); the Overview has no unit test (a page of existing
+  endpoints; checked in Chrome light and dark, at 1440 and 390 px).
 - Next: phase D (producers and refiners with sized exposure; Indian oil marketing companies;
   basins and fields once the owner downloads GEM's extraction tracker).
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);

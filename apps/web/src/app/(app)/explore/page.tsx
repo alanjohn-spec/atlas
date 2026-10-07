@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import { Explore } from "./explore";
 
-export const metadata: Metadata = { title: "Explore" };
+export const metadata: Metadata = { title: "Map" };
 
 export default function ExplorePage() {
   return <Explore />;

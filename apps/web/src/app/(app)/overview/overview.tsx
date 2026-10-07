@@ -3,275 +3,394 @@
 // Unauthorized copying or distribution of this file is prohibited.
 "use client";
 
-import { Activity, CalendarClock, Eye } from "lucide-react";
+import { ArrowRight, ChevronRight, Clock } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { CsvButton } from "@/components/csv-button";
-import { GetStarted } from "@/components/get-started";
-import { ResourceView } from "@/components/resource-view";
-import { SignalTable } from "@/components/signal-table";
-import { DemoBadge } from "@/components/ui/badge";
-import { Button, buttonStyles } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
-import { Panel } from "@/components/ui/panel";
-import { Segmented } from "@/components/ui/segmented";
+import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { api, type Schemas } from "@/lib/api";
-import { formatDate } from "@/lib/format";
-import { useResource } from "@/lib/use-resource";
+import { cn } from "@/lib/cn";
+import { formatCount } from "@/lib/format";
+import { useResource, type Resource } from "@/lib/use-resource";
 
-const REGIONS = [
-  { value: "both", label: "All countries" },
-  { value: "us", label: "US" },
-  { value: "in", label: "India" },
-] as const;
-const COMMODITIES = [
-  { value: "all", label: "All" },
-  { value: "crude", label: "Crude" },
-  { value: "products", label: "Products" },
-  { value: "gas", label: "Gas" },
-  { value: "metals", label: "Metals" },
-  { value: "agriculture", label: "Agriculture" },
-] as const;
-const RANGES = [
-  { value: "7d", label: "7d" },
-  { value: "30d", label: "30d" },
-  { value: "90d", label: "90d" },
-  { value: "1y", label: "1y" },
-] as const;
+// The feed as Changes shows it by default, so the counts match what "All changes" opens.
+const FEED = { region: "both" as const, commodity: "all" as const, range: "30d" as const, limit: 10 };
+// The benchmark scenario is the What if page's default, so its numbers match what a click opens.
+const BENCHMARK = { closed: ["hormuz" as const], closure: 1, months: 1, start: "2026-02-01" };
+const BEFORE_CRISIS = 70.9; // EIA Brent spot, February 2026 average (as on What if)
 
-type Option<T extends readonly { value: string }[]> = T[number]["value"];
+const loadDatasets = () => api.GET("/api/v1/datasets");
+const loadReplays = () => api.GET("/api/v1/impact/replays");
+type Datasets = NonNullable<Awaited<ReturnType<typeof loadDatasets>>["data"]>;
+type Replays = NonNullable<Awaited<ReturnType<typeof loadReplays>>["data"]>;
 
-function pick<T extends readonly { value: string }[]>(options: T, raw: string | null, fallback: Option<T>): Option<T> {
-  return (options.find((o) => o.value === raw)?.value ?? fallback) as Option<T>;
-}
+/** What ATLAS is, how its parts connect, and where each one lives: every box carries live numbers
+ * from the same endpoints as the page it opens, so a figure here is the figure there. */
+export function Overview() {
+  const datasets = useResource(loadDatasets);
+  const signals = useResource(() => api.GET("/api/v1/signals", { params: { query: FEED } }));
+  const layers = useResource(() => api.GET("/api/v1/map/layers"));
+  const graph = useResource(() => api.GET("/api/v1/impact/graph"));
+  const replays = useResource(loadReplays);
+  const scenario = useResource(() => api.GET("/api/v1/impact/scenario", { params: { query: BENCHMARK } }));
 
-const DEFAULTS_KEY = "atlas-overview-defaults";
+  const sets = ready(datasets);
+  const clusters = ready(signals)?.data;
+  const layer = (id: string) => ready(layers)?.data.find((l) => l.id === id);
+  const g = ready(graph);
+  const sc = ready(scenario);
+  const flagged = clusters?.flatMap((c) => c.signals);
+  const places = sc?.places;
+  const kinds = (k: string) => places?.filter((p) => p.kind === k).length ?? 0;
+  const demo = ready(layers)?.data.reduce((n, l) => n + l.demo_count, 0) ?? 0;
 
-function readDefaults(): string | null {
-  try {
-    return localStorage.getItem(DEFAULTS_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function subscribeDefaults(onChange: () => void): () => void {
-  window.addEventListener("storage", onChange);
-  return () => window.removeEventListener("storage", onChange);
-}
-
-/** First run: what to show, in one step, then straight to a populated Overview. */
-function FirstRun({ onDone }: { onDone: (region: string, commodity: string) => void }) {
-  const [region, setRegion] = useState<string>("both");
-  const [commodity, setCommodity] = useState<string>("all");
   return (
-    <div className="mx-auto max-w-xl py-10">
-      <h1 className="text-2xl font-semibold tracking-tight text-text">What would you like to follow?</h1>
-      <p className="mt-2 text-md text-muted">ATLAS shows what changed, why, and what it may affect. You can change this any time with the filters.</p>
-      <div className="mt-6 space-y-4">
-        <div>
-          <div className="mb-1.5 text-sm font-medium text-text">Region</div>
-          <Segmented label="Region" options={[...REGIONS]} value={region} onChange={setRegion} />
+    <div className="space-y-10 pb-6">
+      <header className="max-w-3xl pt-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-accent">ATLAS · energy causation map</p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-text sm:text-3xl">From an event to who pays</h1>
+        <p className="mt-3 text-md text-muted">
+          ATLAS follows an energy disruption, such as a closed strait, a refinery outage or an OPEC+ cut,
+          through the physical network to crude and fuel prices, and on to the countries, states,
+          companies and households that pay. Every link is cited and every size is a range.
+        </p>
+      </header>
+
+      <section aria-labelledby="today-title">
+        <SectionTitle id="today-title" hint="Live">Today</SectionTitle>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <TodayCard
+            title="What changed in the last 30 days"
+            link={{ href: "/changes", label: "All changes" }}
+          >
+            {clusters === undefined ? (
+              <Lines n={3} />
+            ) : clusters.length === 0 ? (
+              <p className="text-base text-muted">Nothing unusual in the last 30 days.</p>
+            ) : (
+              <>
+                <ul className="space-y-2.5">
+                  {clusters.slice(0, 3).map((c) => (
+                    <li key={c.signals[0]!.id} className="flex gap-2 text-base">
+                      <span className={cn("mt-2 h-1.5 w-1.5 shrink-0 rounded-full", c.signals.some((s) => s.severity === "high") ? "bg-warn" : "bg-idle")} aria-hidden />
+                      <Link href={`/signals/${c.signals[0]!.id}`} className="text-text underline-offset-2 hover:underline">{c.headline}</Link>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-sm text-faint">
+                  The top <span className="num">{formatCount(flagged!.length)}</span> unusual moves, <span className="num">{flagged!.filter((s) => s.severity === "high").length}</span> of them high, in <span className="num">{clusters.filter((c) => c.signals.length > 1).length}</span> stories of related moves.
+                </p>
+              </>
+            )}
+          </TodayCard>
+          <TodayCard
+            title="Benchmark: the Strait of Hormuz closed for a month"
+            link={{ href: "/scenario", label: "Run it yourself" }}
+          >
+            {scenario.state === "error" ? (
+              <p className="text-base text-muted">The scenario did not load. <Link href="/scenario" className="text-accent underline underline-offset-2">Open What if</Link>.</p>
+            ) : sc === undefined ? (
+              <Lines n={3} />
+            ) : (
+              <Benchmark sc={sc} />
+            )}
+          </TodayCard>
         </div>
-        <div>
-          <div className="mb-1.5 text-sm font-medium text-text">Commodities</div>
-          <Segmented label="Commodities" options={[...COMMODITIES]} value={commodity} onChange={setCommodity} />
+      </section>
+
+      <section aria-labelledby="how-title">
+        <SectionTitle id="how-title" hint="Each step opens where its details live">How ATLAS works</SectionTitle>
+        <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-5 xl:gap-6">
+          <Step
+            n={1}
+            question="What changed?"
+            module="Changes"
+            arrow
+            text="Reads public datasets as they update and flags moves unusual for each series' own history, grouping related moves into one story."
+            stats={[
+              ["Datasets", sets && formatCount(sets.length)],
+              ["On time", sets && `${formatCount(sets.filter((d) => d.status === "fresh").length)} of ${formatCount(sets.length)}`],
+              ["Top unusual moves, 30 days", flagged && formatCount(flagged.length)],
+            ]}
+            links={[{ href: "/changes", label: "See what changed" }, { href: "/watchlists", label: "Watch a market" }]}
+          />
+          <Step
+            n={2}
+            question="Where is it happening?"
+            module="Map"
+            arrow
+            text="The physical network oil and gas moves through, with the sea routes between places and what a closure does to them."
+            stats={[
+              ["Chokepoints", count(layer("chokepoint"))],
+              ["Refineries", count(layer("refinery"))],
+              ["LNG terminals", count(layer("lng_terminal"))],
+              ["Pipelines", count(layer("pipeline"))],
+            ]}
+            note={demo ? `Includes ${formatCount(demo)} demo places, marked on the map.` : undefined}
+            links={[{ href: "/explore", label: "Open the map" }]}
+          />
+          <Step
+            n={3}
+            question="Why?"
+            module="Why"
+            arrow
+            text="Curated cause-and-effect links, each with a quote from its source, timing and confidence. Statistical co-movement is never shown as cause."
+            stats={[
+              ["Cited links", g && formatCount(g.edges.length)],
+              ["Factors", g && formatCount(g.nodes.length)],
+              ["Rules version", g && (g.rules_version ?? "—")],
+            ]}
+            links={[{ href: "/impact?node=crude_benchmarks", label: "What the crude price affects" }, { href: "/impact", label: "All the links" }]}
+          />
+          <Step
+            n={4}
+            question="What if?"
+            module="What if"
+            arrow
+            text="Close a chokepoint or start a supply shock. The engine runs 2,000 draws through lost supply, stocks, spare capacity and reserves to the crude price."
+            stats={[
+              ["Chokepoints to close", "4"],
+              ["Producers to cut", sc && formatCount(sc.producers.length)],
+              ["Pipelines to stop", sc && formatCount(sc.pipelines.length)],
+              ["Refineries to stop", sc && formatCount(sc.refineries.length)],
+            ]}
+            note="Also OPEC+ cuts, Gulf Coast hurricanes, fuel export bans and strategic reserve releases."
+            links={[{ href: "/scenario", label: "Run a scenario" }]}
+          />
+          <Step
+            n={5}
+            question="Who pays?"
+            module="What if · ranking"
+            text="One ranked list of everyone a scenario reaches, by dollars a month or as a share of GDP or revenue, or the whole story for one place."
+            stats={[
+              ["Ranked in the benchmark", sc?.ranking && formatCount(sc.ranking.rows.length)],
+              ["Countries", places && formatCount(kinds("country"))],
+              ["US and Indian states", places && formatCount(kinds("state"))],
+              ["Companies", places && formatCount(kinds("company"))],
+            ]}
+            links={[{ href: "/scenario#ranked-title", label: "Who is hit most" }, { href: "/scenario#one-place-title", label: "Pick one place" }]}
+          />
+        </ol>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <Trust replays={replays} sets={sets} />
+          <Box>
+            <h3 className="text-md font-semibold text-text">Tools</h3>
+            <ul className="mt-3 space-y-3 text-base">
+              <Tool href="/compare" name="Compare">Up to six series on one chart, each set to 100 at a common start.</Tool>
+              <Tool href="/ask" name="Ask">Ask a question; answers come only from ATLAS data, every number cited.</Tool>
+              <Tool href="/watchlists" name="Watchlists">Follow markets and places, and get an alert when they move.</Tool>
+            </ul>
+          </Box>
         </div>
-      </div>
-      <Button className="mt-6" onClick={() => onDone(region, commodity)}>Show what changed</Button>
+      </section>
+
+      <section aria-labelledby="next-title">
+        <SectionTitle id="next-title" hint="Being built">Coming next</SectionTitle>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {COMING.map(([name, text]) => (
+            <li key={name} className="rounded-panel border border-dashed border-border-strong p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-text">{name}</span>
+                <Badge><Clock size={11} className="mr-1" aria-hidden />Coming soon</Badge>
+              </div>
+              <p className="mt-1.5 text-sm text-muted">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
 
-/** "What changed?" — ranked signals, related moves told as one story (Part 2). */
-export function Overview() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const region = pick(REGIONS, params.get("region"), "both");
-  const commodity = pick(COMMODITIES, params.get("commodity"), "all");
-  const range = pick(RANGES, params.get("range"), "30d");
-  const query = { region, commodity, range };
-  const key = JSON.stringify(query);
-  const bare = !params.get("region") && !params.get("commodity");
-  const saved = useSyncExternalStore(subscribeDefaults, readDefaults, () => undefined);
-  const [picked, setPicked] = useState(false);
-  useEffect(() => {
-    // First run (PRODUCT.md): the viewer's own defaults, remembered per browser.
-    if (saved && bare) router.replace(`${pathname}?${saved}`, { scroll: false });
-  }, [saved, bare, pathname, router]);
-  const chosen = saved === undefined ? null : Boolean(saved) || picked;
-  if (chosen === false && bare) {
-    return (
-      <FirstRun
-        onDone={(r, c) => {
-          const next = new URLSearchParams({ region: r, commodity: c });
-          try {
-            localStorage.setItem(DEFAULTS_KEY, next.toString());
-          } catch {
-            /* storage unavailable: the choice applies to this visit */
-          }
-          setPicked(true);
-          router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-        }}
-      />
-    );
-  }
-  return <Feed key={key} query={query} onChange={(k, v) => {
-    const next = new URLSearchParams(params);
-    next.set(k, v);
-    try {
-      const defaults = new URLSearchParams({ region: next.get("region") ?? "both", commodity: next.get("commodity") ?? "all" });
-      localStorage.setItem(DEFAULTS_KEY, defaults.toString());
-    } catch {
-      /* not remembered */
-    }
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-  }} />;
+const COMING: [string, string][] = [
+  ["Producers and refiners", "US refiners and producers from their SEC filings, and India's oil marketing companies, each with a sized exposure."],
+  ["Oil and gas fields", "Fields with their owners and output, so an outage has an owner."],
+  ["Gas prices", "Lost LNG moving European and Asian gas prices, and through them fertiliser."],
+  ["Freight", "A tanker-pressure index from ATLAS's own routing: tanker-days needed against normal."],
+  ["Price controls", "Administered fuel prices and subsidies beyond India, and export bans as events."],
+  ["Substitutes", "Ethanol, electric vehicles and coal-for-gas switching, each sized from cited studies."],
+  ["More back-tests", "Hurricane Harvey 2017, Libya 2011 and the 2022 US reserve release."],
+  ["Event playbooks", "A ready-made scenario for every chokepoint and terminal."],
+];
+
+function ready<T>(r: Resource<T>): T | undefined {
+  return r.state === "ready" ? r.data : undefined;
 }
 
-function Feed({ query, onChange }: {
-  query: { region: Option<typeof REGIONS>; commodity: Option<typeof COMMODITIES>; range: Option<typeof RANGES> };
-  onChange: (key: string, value: string) => void;
-}) {
-  const feed = useResource(() => api.GET("/api/v1/signals", { params: { query: { ...query, limit: 10 } } }));
-  const events = useResource(() => api.GET("/api/v1/events", { params: { query: { region: query.region, range: query.range } } }));
-  const scope = [
-    REGIONS.find((r) => r.value === query.region)?.label,
-    query.commodity === "all" ? "energy, metals, agriculture and context" : COMMODITIES.find((c) => c.value === query.commodity)?.label.toLowerCase(),
-    `last ${query.range}`,
-  ].join(" · ");
+function count(l: Schemas["MapLayer"] | undefined): string | undefined {
+  return l && formatCount(l.count);
+}
 
+const pct = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(0)}%`;
+const share = (v: number) => (v >= 10 ? v.toFixed(0) : v.toFixed(1));
+
+function Benchmark({ sc }: { sc: Schemas["ScenarioOut"] }) {
+  const brent = sc.result.steps.find((s) => s.node === "crude_benchmarks" && s.stage === "market")?.value;
+  const lost = sc.result.steps.find((s) => s.node === "world_oil_supply" && s.stage === "physical")?.value;
+  const worst = (sc.ranking?.rows ?? [])
+    .filter((r) => r.side === "loses" && r.burden_pct && r.kind !== "group")
+    .sort((a, b) => b.burden_pct![1] - a.burden_pct![1])
+    .slice(0, 3);
   return (
     <>
-      <PageHeader
-        question="What changed?"
-        subtitle={scope}
-        controls={
-          <>
-            <Segmented label="Region" options={REGIONS} value={query.region} onChange={(v) => onChange("region", v)} />
-            <Segmented label="Commodity" options={COMMODITIES} value={query.commodity} onChange={(v) => onChange("commodity", v)} />
-            <Segmented label="Time range" options={RANGES} value={query.range} onChange={(v) => onChange("range", v)} />
-          </>
-        }
-      />
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <section aria-label="Signals" className="space-y-3">
-          <ResourceView resource={feed} rows={4}>
-            {(envelope) =>
-              envelope.data.length === 0 ? (
-                <EmptyState
-                  icon={<Activity size={18} />}
-                  title="Nothing unusual in this view"
-                  action={<Link href="/data-health" className={buttonStyles({ variant: "secondary" })}>See what data is loaded</Link>}
-                >
-                  No Notable or High signals for these filters. Try a longer time range, or check Data health for what is loaded and how fresh it is.
-                </EmptyState>
-              ) : (
-                <>
-                  <GetStarted firstSignal={envelope.data[0]?.signals[0]?.id ?? null} />
-                  <Summary clusters={envelope.data} range={query.range} />
-                  <SignalTable clusters={envelope.data} />
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <p className="text-xs text-faint">
-                      <kbd>j</kbd> <kbd>k</kbd> to move, <kbd>Enter</kbd> to open, <kbd>?</kbd> for all shortcuts.
-                      Changes are robust scores (σ) where history allows, otherwise percent.
-                    </p>
-                    <CsvButton
-                      size="sm"
-                      label="Export these signals"
-                      fallbackName="atlas-signals.csv"
-                      fetch={() => api.GET("/api/v1/signals/export", { params: { query }, parseAs: "blob" })}
-                    />
-                  </div>
-                </>
-              )
-            }
-          </ResourceView>
-        </section>
-        <aside className="space-y-4" aria-label="Context">
-          <Panel title="Events">
-            <ResourceView resource={events} rows={2}>
-              {(envelope) =>
-                envelope.data.length === 0 ? (
-                  <SideEmpty icon={<CalendarClock size={16} />}>No events recorded for this period.</SideEmpty>
-                ) : (
-                  <ul className="space-y-3">
-                    {envelope.data.map((e) => (
-                      <li key={e.id} className="text-base">
-                        <div className="flex flex-wrap items-center gap-2 font-medium text-text">{e.title} {e.is_demo ? <DemoBadge /> : null}</div>
-                        <div className="text-sm text-muted">{formatDate(e.starts_on)}{e.ends_on ? ` – ${formatDate(e.ends_on)}` : ""}{e.entity_names.length ? ` · ${e.entity_names.slice(0, 3).join(", ")}` : ""}</div>
-                      </li>
-                    ))}
-                  </ul>
-                )
-              }
-            </ResourceView>
-          </Panel>
-          <WatchlistHighlights />
-        </aside>
-      </div>
+      <p className="text-sm text-faint">From February 2026 prices (Brent ${BEFORE_CRISIS}), 10th to 90th percentile.</p>
+      <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div>
+          <dt className="text-xs text-faint">Brent</dt>
+          <dd className="num text-xl font-semibold text-text">{brent ? `${pct(brent.p10)} to ${pct(brent.p90)}` : "—"}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-faint">Oil that cannot reach the market</dt>
+          <dd className="num text-xl font-semibold text-text">{lost ? `${lost.p10.toFixed(1)}–${lost.p90.toFixed(1)}` : "—"} <span className="text-sm font-normal text-muted">million b/d</span></dd>
+        </div>
+      </dl>
+      {worst.length ? (
+        <div className="mt-3">
+          <div className="text-xs text-faint">Hit hardest, as a share of a month of GDP or revenue</div>
+          <ul className="mt-1 space-y-0.5 text-base">
+            {worst.map((r) => (
+              <li key={`${r.kind}-${r.name}`} className="flex justify-between gap-3">
+                <span className="text-text">{r.name}</span>
+                <span className="num text-muted">{share(r.burden_pct![0])}–{share(r.burden_pct![1])}%</span>
+              </li>
+            ))}
+          </ul>
+          <Link href="/scenario#ranked-title" className="mt-2 inline-block text-sm text-accent underline underline-offset-2">See all {formatCount(sc.ranking!.rows.length)} ranked</Link>
+        </div>
+      ) : null}
     </>
   );
 }
 
-function Summary({ clusters, range }: { clusters: Schemas["Cluster"][]; range: string }) {
-  const signals = clusters.flatMap((c) => c.signals);
-  const high = signals.filter((s) => s.severity === "high").length;
-  const stories = clusters.filter((c) => c.signals.length > 1).length;
-  const stats: [string, string][] = [
-    ["High", String(high)],
-    ["Notable", String(signals.length - high)],
-    ["Stories", String(stories)],
-    ["Window", range],
-  ];
+function Trust({ replays, sets }: { replays: Resource<Replays>; sets: Datasets | undefined }) {
+  const rs = ready(replays);
+  const scored = rs?.filter((r) => r.verdict !== "not replayed") ?? [];
+  const inside = scored.filter((r) => r.verdict === "inside").length;
   return (
-    <dl className="grid grid-cols-4 overflow-hidden rounded-panel border border-border bg-surface">
-      {stats.map(([k, v]) => (
-        <div key={k} className="border-r border-border px-3 py-2 last:border-r-0">
-          <dt className="text-xs font-medium uppercase tracking-wider text-faint">{k}</dt>
-          <dd className="num text-lg text-text">{v}</dd>
+    <Box>
+      <h3 className="text-md font-semibold text-text">Can you trust it?</h3>
+      <p className="mt-1 text-base text-muted">
+        The engine is run on past events and scored against the Brent price that followed. Misses are kept and explained, not tuned away.
+      </p>
+      {rs === undefined ? (
+        <Lines n={2} />
+      ) : (
+        <>
+          <p className="mt-3 text-base text-text">
+            <span className="num font-semibold">{inside} of {scored.length}</span> past events inside the predicted range
+          </p>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {rs.map((r) => (
+              <li key={r.replay.id}>
+                <Badge tone={r.verdict === "inside" ? "ok" : r.verdict === "not replayed" ? "idle" : "warn"}>
+                  {r.replay.name}: {r.verdict}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="mt-3 text-sm text-faint">
+        {sets ? `${formatCount(sets.length)} datasets, each with its source and licence. ` : ""}Every figure opens its source trail.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+        <Go href="/scenario#replays">Past events</Go>
+        <Go href="/data-health">Data health and sources</Go>
+      </div>
+    </Box>
+  );
+}
+
+function Step({ n, question, module, text, stats, links, note, arrow }: {
+  n: number;
+  question: string;
+  module: string;
+  text: string;
+  stats: [string, string | undefined | null | 0][];
+  links: { href: string; label: string }[];
+  note?: string;
+  arrow?: boolean;
+}) {
+  return (
+    <li className="relative flex">
+      <Box className="flex w-full flex-col">
+        <div className="flex items-center gap-2">
+          <span className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent">{n}</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-faint">{module}</span>
         </div>
+        <h3 className="mt-2 text-lg font-semibold text-text">{question}</h3>
+        <p className="mt-1 text-sm text-muted">{text}</p>
+        <dl className="mt-3 space-y-1 border-t border-border pt-3">
+          {stats.map(([k, v]) => (
+            <div key={k} className="flex items-baseline justify-between gap-3 text-sm">
+              <dt className="text-faint">{k}</dt>
+              <dd className="num text-right text-text">{v ?? <Skeleton className="h-3.5 w-10" />}</dd>
+            </div>
+          ))}
+        </dl>
+        {note ? <p className="mt-2 text-xs text-faint">{note}</p> : null}
+        <div className="mt-auto flex flex-col gap-1 pt-3">
+          {links.map((l) => (
+            <Go key={l.href} href={l.href}>{l.label}</Go>
+          ))}
+        </div>
+      </Box>
+      {arrow ? (
+        <ChevronRight size={18} aria-hidden className="absolute -right-[21px] top-1/2 hidden -translate-y-1/2 text-faint xl:block" />
+      ) : null}
+    </li>
+  );
+}
+
+function TodayCard({ title, link, children }: { title: string; link: { href: string; label: string }; children: ReactNode }) {
+  return (
+    <Box className="flex flex-col">
+      <h3 className="text-md font-semibold text-text">{title}</h3>
+      <div className="mt-2 flex-1">{children}</div>
+      <div className="mt-3 border-t border-border pt-2">
+        <Go href={link.href}>{link.label}</Go>
+      </div>
+    </Box>
+  );
+}
+
+function Tool({ href, name, children }: { href: string; name: string; children: ReactNode }) {
+  return (
+    <li>
+      <Link href={href} className="font-medium text-accent underline-offset-2 hover:underline">{name}</Link>
+      <span className="text-muted"> — {children}</span>
+    </li>
+  );
+}
+
+function Go({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="inline-flex items-center gap-1 text-sm font-medium text-accent underline-offset-2 hover:underline">
+      {children} <ArrowRight size={13} aria-hidden />
+    </Link>
+  );
+}
+
+function Box({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("rounded-panel border border-border bg-surface p-4", className)}>{children}</div>;
+}
+
+function SectionTitle({ id, hint, children }: { id: string; hint: string; children: ReactNode }) {
+  return (
+    <div className="mb-3 flex items-baseline gap-3">
+      <h2 id={id} className="text-lg font-semibold tracking-tight text-text">{children}</h2>
+      <span className="text-sm text-faint">{hint}</span>
+    </div>
+  );
+}
+
+function Lines({ n }: { n: number }) {
+  return (
+    <div role="status" aria-label="Loading" className="mt-2 space-y-2">
+      {Array.from({ length: n }, (_, i) => (
+        <Skeleton key={i} className="h-4 w-full" />
       ))}
-    </dl>
-  );
-}
-
-function SideEmpty({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <p className="flex items-start gap-2 text-base text-muted">
-      <span className="mt-0.5 text-faint" aria-hidden>{icon}</span>
-      <span>{children}</span>
-    </p>
-  );
-}
-
-/** The right column's watchlist panel: unread alerts first, else how to start watching. */
-function WatchlistHighlights() {
-  const alerts = useResource(() => api.GET("/api/v1/notifications", { params: { query: { unread: true, limit: 5 } } }));
-  const lists = useResource(() => api.GET("/api/v1/watchlists"));
-  return (
-    <Panel title="Watchlist highlights" aside={<Link href="/watchlists" className="text-xs text-accent underline underline-offset-2">Open</Link>}>
-      <ResourceView resource={alerts} rows={2}>
-        {(items) =>
-          items.length ? (
-            <ul className="space-y-2">
-              {items.map((n) => (
-                <li key={n.id} className="text-sm">
-                  <Link href={n.link ?? "/watchlists"} className="text-text underline-offset-2 hover:underline">{n.title}</Link>
-                  <div className="text-xs text-faint">{n.rule_name}</div>
-                </li>
-              ))}
-            </ul>
-          ) : lists.state === "ready" && lists.data.some((l) => l.items.length) ? (
-            <SideEmpty icon={<Eye size={16} />}>No new alerts on what you watch. Watched markets are marked with an eye in the table.</SideEmpty>
-          ) : (
-            <SideEmpty icon={<Eye size={16} />}>You are not watching anything yet. Use Watch on any signal, series or place.</SideEmpty>
-          )
-        }
-      </ResourceView>
-    </Panel>
+    </div>
   );
 }

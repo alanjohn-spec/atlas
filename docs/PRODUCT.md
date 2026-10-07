@@ -141,20 +141,27 @@ below, and follow it.
 
 ### Information architecture
 
-Customer navigation has four items; everything else lives inside them.
+Customer navigation follows the product's flow (revised 2026-10-07, when the causation map had
+outgrown the four-item menu): event -> where -> why -> what if -> who pays.
 
 | Area | Question it answers | Contains |
 |---|---|---|
-| Overview | What changed? | Ranked signal feed by commodity, important events, watchlist highlights, suggested questions |
-| Explore | Where is it happening? | Map, time slider, layers, entity search, entity pages |
-| Ask | Why, and what does it affect? | Natural-language investigation with cited answers, saved investigations |
+| Overview | What is ATLAS, and what is happening? | One-paragraph description; Today (top changes, the benchmark Hormuz scenario with the hardest hit); How ATLAS works (five numbered modules, each with live numbers from the endpoint its page uses and links into the exact view); Can you trust it? (replays, data health); Tools; Coming next (greyed, "Coming soon") |
+| Changes | What changed? | Ranked signal feed by commodity, important events, watchlist highlights; region and commodity are remembered filters, not a first-run gate |
+| Map (`/explore`) | Where is it happening? | Map, time slider, layers, entity search, entity pages |
+| Why (`/impact`) | Why, and what does it affect? | The curated causal graph and chains, one factor at a time |
+| What if (`/scenario`) | What if, and who pays? | The scenario engine, the ranking, one place, past-event replays |
+| Compare, Ask | Tools | Series side by side; cited natural-language answers |
 | Watchlists | What should I monitor? | Watchlists, alert rules, alert history |
+
+On a phone the bottom bar keeps Overview, Changes, Map, Why, What if and Watchlists. Overview
+links into What if by section (`#ranked-title`, `#one-place-title`, `#replays`).
 
 In the account menu: Data health (sources, coverage, cadence, freshness, licence
 and attribution, read-only for everyone), Settings, Team, Usage, API access, Sign
 out. Admin (role-gated): pipelines, runs, quarantine, source configuration,
-licence records, users. The causal graph appears as an Impact tab inside signals
-and entities, never as a top-level destination.
+licence records, users. The causal graph also appears as an Impact tab inside signals and
+entities.
 
 ### Screens
 

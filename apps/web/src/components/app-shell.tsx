@@ -4,7 +4,7 @@
 "use client";
 
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Bell, ChartLine, Check, ChevronDown, Compass, Gauge, Keyboard, LogOut, MessageSquareText, Network, Search } from "lucide-react";
+import { Activity, Bell, ChartLine, Check, ChevronDown, FlaskConical, Gauge, Keyboard, LogOut, Map as MapIcon, MessageSquareText, Network, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -18,14 +18,19 @@ import { Shortcuts } from "./shortcuts";
 import { setTheme, useTheme, type ThemeChoice } from "./theme";
 import { Wordmark } from "./wordmark";
 
+// In the order of the product's flow (the Overview's boxes): what changed, where, why, what if.
+// `phone`: kept in the bottom bar on a phone, where eight do not fit.
 const NAV = [
-  { href: "/overview", label: "Overview", icon: Gauge, key: "g o" },
-  { href: "/explore", label: "Explore", icon: Compass, key: "g e" },
-  { href: "/impact", label: "Impact", icon: Network, key: "g i" },
-  { href: "/compare", label: "Compare", icon: ChartLine, key: "g c" },
-  { href: "/ask", label: "Ask", icon: MessageSquareText, key: null },
-  { href: "/watchlists", label: "Watchlists", icon: Bell, key: "g w" },
+  { href: "/overview", label: "Overview", icon: Gauge, key: "g o", phone: true },
+  { href: "/changes", label: "Changes", icon: Activity, key: "g n", phone: true },
+  { href: "/explore", label: "Map", icon: MapIcon, key: "g e", phone: true },
+  { href: "/impact", label: "Why", icon: Network, key: "g i", phone: true },
+  { href: "/scenario", label: "What if", icon: FlaskConical, key: "g s", phone: true },
+  { href: "/compare", label: "Compare", icon: ChartLine, key: "g c", phone: false },
+  { href: "/ask", label: "Ask", icon: MessageSquareText, key: null, phone: false },
+  { href: "/watchlists", label: "Watchlists", icon: Bell, key: "g w", phone: true },
 ] as const;
+const PHONE_NAV = NAV.filter((n) => n.phone);
 
 const ACCOUNT_LINKS = [
   { href: "/data-health", label: "Data health" },
@@ -63,10 +68,10 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
       <div className="min-h-dvh pb-14 sm:pb-0">
         <header className="sticky top-0 z-20 border-b border-border bg-bg/95 backdrop-blur">
           <div className={cn("flex h-11 items-center gap-5 px-4", fullBleed ? "" : "mx-auto max-w-[1320px]")}>
-            <Link href="/overview" className="text-text" aria-label="ATLAS home">
+            <Link href="/overview" className="shrink-0 text-text" aria-label="ATLAS home">
               <Wordmark />
             </Link>
-            <nav aria-label="Main" className="hidden h-full items-stretch sm:flex">
+            <nav aria-label="Main" className="hidden h-full min-w-0 items-stretch overflow-x-auto [scrollbar-width:none] sm:flex">
               {NAV.map(({ href, label, key }) => {
                 const active = pathname.startsWith(href);
                 return (
@@ -76,7 +81,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
                     aria-current={active ? "page" : undefined}
                     title={key ? `${label} (${key})` : label}
                     className={cn(
-                      "flex items-center border-b-2 px-3 text-sm font-medium uppercase tracking-[0.08em] transition-colors",
+                      "flex items-center whitespace-nowrap border-b-2 px-2.5 text-sm font-medium uppercase tracking-[0.08em] transition-colors xl:px-3",
                       active ? "border-accent text-text" : "border-transparent text-faint hover:text-text",
                     )}
                   >
@@ -85,7 +90,7 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
                 );
               })}
             </nav>
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex shrink-0 items-center gap-2">
               <Freshness />
               <button
                 type="button"
@@ -170,8 +175,8 @@ export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
           {children}
         </main>
 
-        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid border-t border-border bg-surface sm:hidden" style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }}>
-          {NAV.map(({ href, label, icon: Icon }) => {
+        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid border-t border-border bg-surface sm:hidden" style={{ gridTemplateColumns: `repeat(${PHONE_NAV.length}, minmax(0, 1fr))` }}>
+          {PHONE_NAV.map(({ href, label, icon: Icon }) => {
             const active = pathname.startsWith(href);
             return (
               <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn("flex flex-col items-center gap-0.5 py-2 text-xs", active ? "text-accent" : "text-muted")}>

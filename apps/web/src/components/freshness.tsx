@@ -23,9 +23,9 @@ export function Freshness() {
     <Link
       href="/data-health"
       title={sets.map((d) => `${d.name}: ${WORD[d.status]}`).join("\n")}
-      className="hidden h-7 items-center gap-2 rounded-control border border-border px-2 text-sm text-muted hover:border-border-strong hover:text-text lg:flex"
+      className="hidden h-7 items-center gap-2 whitespace-nowrap rounded-control border border-border px-2 text-sm text-muted hover:border-border-strong hover:text-text xl:flex"
     >
-      <span className="flex gap-0.5" aria-hidden>
+      <span className="hidden gap-0.5 2xl:flex" aria-hidden>
         {sets.map((d) => (
           <span key={d.id} className={cn("h-2 w-1 rounded-sm", d.status === "fresh" ? "bg-ok" : d.status === "late" ? "bg-warn" : d.status === "failed" ? "bg-bad" : "bg-idle")} />
         ))}
