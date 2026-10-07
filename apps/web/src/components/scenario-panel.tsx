@@ -170,6 +170,42 @@ function Companies({ c }: { c: Schemas["CompaniesView"] }) {
 
 /** Event -> one place: pick any country (or a state the graph reaches) and see every way the
  * closure gets there: physical flows, the price steps for it, and the curated paths. */
+/** A company as the place: the pipelines it owns that the scenario strands, or that bypass it. */
+function CompanyAssets({ c }: { c: Schemas["CompanyPlace"] }) {
+  return (
+    <div className="mt-3">
+      {c.assets.length ? (
+        <table className="w-full text-sm">
+          <caption className="mb-1 text-left text-xs font-semibold uppercase tracking-wider text-faint">
+            Oil pipelines it owns in countries the closure strands ({c.assets_total})
+          </caption>
+          <thead>
+            <tr className="text-left text-xs text-faint">
+              <th className="pr-4 font-medium">Pipeline</th>
+              <th className="pr-4 font-medium">Country</th>
+              <th className="pr-4 text-right font-medium">Capacity, mb/d</th>
+              <th className="pr-4 text-right font-medium">Its share</th>
+              <th className="text-right font-medium">Country&apos;s exports stranded</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.assets.map((a) => (
+              <tr key={a.name} className="border-t border-border/60">
+                <td className="pr-4 text-text">{a.name}</td>
+                <td className="pr-4 text-muted">{a.country}</td>
+                <td className="num pr-4 text-right text-muted">{a.capacity_mbd?.toFixed(2) ?? "unknown"}</td>
+                <td className="num pr-4 text-right text-muted">{a.owner_share !== null ? `${Math.round(a.owner_share * 100)}%` : "unknown"}</td>
+                <td className="num text-right text-text">{a.bypass ? "bypass: in use" : `${Math.round(a.stranded_share * 100)}%`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+      <p className="mt-1 text-xs text-muted">{c.note}</p>
+    </div>
+  );
+}
+
 /** Who uses the state's fuel, and the crude cost the scenario's price range adds to each. */
 function FuelUsers({ f, name }: { f: Schemas["FuelBill"]; name: string }) {
   return (
@@ -216,13 +252,18 @@ function OnePlace({
   places,
   value,
   onChange,
+  group,
+  onGroup,
   p,
 }: {
   places: Schemas["PlaceOption"][];
   value: string;
   onChange: (v: string) => void;
+  group: string;
+  onGroup: (v: string) => void;
   p: Schemas["PlaceImpact"] | null;
 }) {
+  const groups = p && !p.country && p.fuel ? p.fuel.rows.filter((r) => !r.label.startsWith("Diesel the country")) : [];
   if (!places.length) return null;
   return (
     <section className="mt-4 border-t border-border pt-3" aria-labelledby="one-place-title">
@@ -236,15 +277,30 @@ function OnePlace({
           onChange={(e) => onChange(e.target.value)}
           className="h-8 rounded-control border border-border-control bg-surface px-2 text-sm text-text"
         >
-          <option value="">Pick a country or state</option>
+          <option value="">Pick a country, state or company</option>
           {places.map((o) => (
             <option key={o.id} value={o.id}>
               {o.name}
-              {o.kind === "state" ? " (state)" : ""}
+              {o.kind === "state" ? " (state)" : o.kind === "company" ? " (company)" : ""}
             </option>
           ))}
         </select>
       </div>
+      {groups.length && p?.fuel?.source.startsWith("UN") ? (
+        <select
+          aria-label="Consumer group"
+          value={group}
+          onChange={(e) => onGroup(e.target.value)}
+          className="mt-2 h-8 rounded-control border border-border-control bg-surface px-2 text-sm text-text"
+        >
+          <option value="">The whole country, or one consumer group</option>
+          {groups.map((r) => (
+            <option key={r.label} value={r.label}>
+              {r.label}
+            </option>
+          ))}
+        </select>
+      ) : null}
       {p ? (
         <div className="mt-2">
           <ul className="space-y-1 text-sm text-text">
@@ -276,7 +332,8 @@ function OnePlace({
               </tbody>
             </table>
           ) : null}
-          {p.fuel ? <FuelUsers f={p.fuel} name={p.name} /> : null}
+          {p.fuel && !p.group ? <FuelUsers f={p.fuel} name={p.name} /> : null}
+          {p.company ? <CompanyAssets c={p.company} /> : null}
           {p.steps.length ? (
             <p className="mt-2 text-xs text-muted">
               The engine&apos;s own figures for this place ({p.steps.map((s) => s.label.split(":")[0]).join("; ")}) are above, with
@@ -475,6 +532,7 @@ export function ScenarioPanel() {
   const [replay, setReplay] = useState<Replay>("none");
   const [months, setMonths] = useState<"1" | "3" | "6" | "12">("1");
   const [place, setPlace] = useState<string>("");
+  const [group, setGroup] = useState<string>("");
   const [release, setRelease] = useState<Release[]>([]);
   const [shock, setShock] = useState<ShockKind>("none");
   const [outage, setOutage] = useState<string>("");
@@ -507,11 +565,11 @@ export function ScenarioPanel() {
               : shock === "export_ban" && exporter
                 ? { export_ban: exporter }
                 : {};
-  const query = JSON.stringify([closed, share, start, replay, months, place, release, shockQuery]);
+  const query = JSON.stringify([closed, share, start, replay, months, place, release, shockQuery, group]);
   useEffect(() => {
     let live = true;
-    const [c, sh, st, rp, mo, pl, rel, sq] = JSON.parse(query) as [
-      Closed[], string, string, Replay, string, string, Release[], Record<string, string | number>,
+    const [c, sh, st, rp, mo, pl, rel, sq, gr] = JSON.parse(query) as [
+      Closed[], string, string, Replay, string, string, Release[], Record<string, string | number>, string,
     ];
     const rep = c.includes("hormuz") ? REPLAYS.find((x) => x.value === rp)! : REPLAYS[0];
     const first = targets === null;
@@ -532,6 +590,7 @@ export function ScenarioPanel() {
             ...(st === "before" || rep.loss !== null ? { start: "2026-02-01" } : {}),
             ...(rep.loss !== null ? { observed_loss: rep.loss } : {}),
             ...(pl ? { place: pl } : {}),
+            ...(pl && gr ? { group: gr } : {}),
             // A replay uses the loss that happened, which already includes any reserves released.
             ...(rel.length && rep.loss === null ? { release: rel } : {}),
           },
@@ -746,7 +805,17 @@ export function ScenarioPanel() {
               </ol>
             </section>
           ))}
-          <OnePlace places={out.places} value={place} onChange={setPlace} p={out.place ?? null} />
+          <OnePlace
+            places={out.places}
+            value={place}
+            onChange={(v) => {
+              setPlace(v);
+              setGroup("");
+            }}
+            group={group}
+            onGroup={setGroup}
+            p={out.place ?? null}
+          />
           {out.ranking ? <Ranked r={out.ranking} /> : null}
           {out.everywhere ? <Everywhere e={out.everywhere} /> : null}
           {out.companies ? <Companies c={out.companies} /> : null}

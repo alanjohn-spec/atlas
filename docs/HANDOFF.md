@@ -110,6 +110,10 @@ Commits are on `main` (`git log`). In order:
 13. Phase B (2026-10-07): every US state (EIA SEDS, by sector) and Indian state (PPAC, by fuel)
     in Event -> one place, with each user group's extra crude cost a month. The consumer
     template for every country from UN energy statistics (221 countries), same view.
+14. Phase C (2026-10-07): shocks beside closures (production outage, pipeline outage, OPEC+ cut,
+    refinery outage, Gulf Coast hurricane, fuel export ban); the scoring stage (one ranked list,
+    GDP from the World Bank as the yardstick); Event -> one place for companies and consumer
+    groups.
 
 ## 6. Where things stand and what is next
 
@@ -125,9 +129,16 @@ Commits are on `main` (`git log`). In order:
   row, with no estimated split; Indian states are by fuel, not sector (PPAC has no sector split
   by state); industry in Texas and Louisiana is mostly gas-priced feedstock, so its crude cost
   is an overstatement (stated on the page).
-- Phase C in progress: C7a (crude shocks), C7b (product shocks) and C8 (scoring) done 2026-10-07.
-- Next: phase C (engine generalised: more trigger types, the scoring stage, Event -> one place
-  for companies and consumer groups), stopping for review after it.
+- **Phase C done 2026-10-07** (supply and product shocks, the scoring stage, one place for
+  companies and consumer groups), waiting for the owner's review. Open from C: product prices
+  are direction only (no cited response; the Harvey replay in F16 is to give one); a refinery
+  outage's crude effect is sized at world level and likely overstates Brent for a regional
+  outage; pipeline flow is assumed 50-100% of capacity and OPEC+ delivery 50-100% (stated);
+  refinery capacities exist only for the US and India; the ranking has no region filter and no
+  state yardstick; C9's company view has no unit test (database-bound; checked through the API
+  and in Chrome).
+- Next: phase D (producers and refiners with sized exposure; Indian oil marketing companies;
+  basins and fields once the owner downloads GEM's extraction tracker).
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
   hosting decision (fixed address); licensing and compliance before anything is sold; review the
   56 news spikes (Admin > News watches).

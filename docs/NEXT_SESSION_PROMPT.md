@@ -12,17 +12,17 @@ Before anything else, read `CLAUDE.md`, then `docs/HANDOFF.md` (state, how to ru
 history), `docs/COMPLETION_PLAN.md` (the plan to finish), and `docs/PROPOSAL_STATUS.md` (what is
 built and where to find it). `docs/CAUSATION_PLAN.md` is the detailed log with numbers.
 
-Phases A and B are done (2026-10-07; HANDOFF.md section 6 lists what each left open). Once I
-have reviewed them, start **phase C** of the completion plan: generalise the engine input to "a
-shock at a node with a size" (refinery or pipeline outage, OPEC+ cut, reserve release,
-hurricane, export ban), then the scoring stage (one ranked list of every endpoint), then
-Event -> one place for companies and consumer groups.
+Phases A, B and C are done (2026-10-07; HANDOFF.md section 6 lists what each left open). Once
+I have reviewed them, start **phase D** of the completion plan: producers and refiners with
+sized exposure (SEC filings for US refiners and producers; Indian oil marketing companies from
+cited annual reports; link GEM and OpenStreetMap owners to companies), and basins and fields if
+I have downloaded GEM's Global Oil and Gas Extraction Tracker.
 
 Rules (also in CLAUDE.md): work only in this repo; no Claude API key without asking me; personal-
 use data stays operator-only; every size cited or labelled as fitted; each increment checked in
 Chrome light and dark, docs updated in the same commit, pushed, and GitHub CI watched to green;
 keep `docs/HANDOFF.md`, `docs/PROPOSAL_STATUS.md` and `docs/CAUSATION_PLAN.md` current. Work
-autonomously, stop for my review at the end of phase C, and report honestly what was and was
+autonomously, stop for my review at the end of phase D, and report honestly what was and was
 not verified.
 
 Check first that the database container `atlas-db-1` and the worker are running (see HANDOFF.md

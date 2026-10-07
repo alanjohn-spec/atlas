@@ -1707,6 +1707,16 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** CompanyPlace */
+        CompanyPlace: {
+            /** Assets */
+            assets: components["schemas"]["OwnedAsset"][];
+            /** Assets Total */
+            assets_total: number;
+            fuel: components["schemas"]["CompanyHit"] | null;
+            /** Note */
+            note: string;
+        };
         /** ComparePoint */
         ComparePoint: {
             /** Index */
@@ -2951,6 +2961,24 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** OwnedAsset */
+        OwnedAsset: {
+            /**
+             * Bypass
+             * @default false
+             */
+            bypass: boolean;
+            /** Capacity Mbd */
+            capacity_mbd: number | null;
+            /** Country */
+            country: string;
+            /** Name */
+            name: string;
+            /** Owner Share */
+            owner_share: number | null;
+            /** Stranded Share */
+            stranded_share: number;
+        };
         /** Ownership */
         Ownership: {
             /** Owners */
@@ -3030,11 +3058,13 @@ export interface components {
         };
         /** PlaceImpact */
         PlaceImpact: {
+            company?: components["schemas"]["CompanyPlace"] | null;
             /** Country */
             country: string | null;
             /** Flows */
             flows: components["schemas"]["PlaceFlow"][];
             fuel?: components["schemas"]["FuelBill"] | null;
+            group?: components["schemas"]["FuelUse"] | null;
             /**
              * Id
              * Format: uuid
@@ -5120,6 +5150,8 @@ export interface operations {
                 hurricane?: string | null;
                 /** @description Fuel export ban: a country from `exporters` */
                 export_ban?: string | null;
+                /** @description With a country `place`: one of its consumer groups */
+                group?: string | null;
             };
             header?: never;
             path?: never;

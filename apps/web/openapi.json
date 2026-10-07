@@ -1087,6 +1087,43 @@
         "title": "CompanyHit",
         "type": "object"
       },
+      "CompanyPlace": {
+        "properties": {
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/OwnedAsset"
+            },
+            "title": "Assets",
+            "type": "array"
+          },
+          "assets_total": {
+            "title": "Assets Total",
+            "type": "integer"
+          },
+          "fuel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyHit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fuel",
+          "assets",
+          "assets_total",
+          "note"
+        ],
+        "title": "CompanyPlace",
+        "type": "object"
+      },
       "ComparePoint": {
         "properties": {
           "index": {
@@ -4655,6 +4692,58 @@
         "title": "OrganizationUpdate",
         "type": "object"
       },
+      "OwnedAsset": {
+        "properties": {
+          "bypass": {
+            "default": false,
+            "title": "Bypass",
+            "type": "boolean"
+          },
+          "capacity_mbd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity Mbd"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Share"
+          },
+          "stranded_share": {
+            "title": "Stranded Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "country",
+          "capacity_mbd",
+          "owner_share",
+          "stranded_share"
+        ],
+        "title": "OwnedAsset",
+        "type": "object"
+      },
       "Ownership": {
         "properties": {
           "owners": {
@@ -4893,6 +4982,16 @@
       },
       "PlaceImpact": {
         "properties": {
+          "company": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "country": {
             "anyOf": [
               {
@@ -4915,6 +5014,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/FuelBill"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FuelUse"
               },
               {
                 "type": "null"
@@ -9673,6 +9782,25 @@
               ],
               "description": "Fuel export ban: a country from `exporters`",
               "title": "Export Ban"
+            }
+          },
+          {
+            "description": "With a country `place`: one of its consumer groups",
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "With a country `place`: one of its consumer groups",
+              "title": "Group"
             }
           }
         ],

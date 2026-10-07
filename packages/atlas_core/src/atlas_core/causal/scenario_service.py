@@ -884,6 +884,7 @@ async def scenario(
     refinery: UUID | None = None,
     hurricane: str | None = None,
     export_ban: UUID | None = None,
+    group: str | None = None,
 ) -> ScenarioOut:
     """`start_month`: start from that month's Brent average and OPEC spare capacity (e.g.
     February 2026, before the Hormuz closure); otherwise the latest of each, or `base_brent_usd`."""
@@ -946,9 +947,14 @@ async def scenario(
         else None
     )
     companies_out = await companies_hit(db, (price.p10, price.p90)) if price is not None else None
+    crude = await exposure(db, closed, closure_share, "crude")
+    stranded_share = (
+        {k[0]: v for k, v in crude.cut.items() if k[1] == "export" and v > 0.005}
+        if crude is not None
+        else {}
+    )
     ranked = None
     if price is not None:
-        crude = await exposure(db, closed, closure_share, "crude")
         cut_off = (
             {k[0]: v for k, v in crude.cut.items() if k[1] == "import"} if crude is not None else {}
         )
@@ -979,11 +985,20 @@ async def scenario(
         lng=await _lng(db, closed, closure_share),
         companies=companies_out,
         place=(
-            await place_impact(db, place, closed=closed, share=closure_share, result=result)
+            await place_impact(
+                db,
+                place,
+                closed=closed,
+                share=closure_share,
+                result=result,
+                companies=companies_out,
+                stranded=stranded_share,
+                group=group,
+            )
             if place
             else None
         ),
-        places=await place_options(db),
+        places=await place_options(db, companies_out),
         producers=await producers(db),
         pipelines=await oil_pipelines(db),
         refineries=await refineries(db),

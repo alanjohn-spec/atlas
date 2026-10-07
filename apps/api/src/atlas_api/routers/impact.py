@@ -100,6 +100,10 @@ async def impact_scenario(
     export_ban: Annotated[
         UUID | None, Query(description="Fuel export ban: a country from `exporters`")
     ] = None,
+    group: Annotated[
+        str | None,
+        Query(max_length=120, description="With a country `place`: one of its consumer groups"),
+    ] = None,
 ) -> scenario_service.ScenarioOut:
     """A chokepoint closure propagated through the curated, cited edges: oil lost, the world
     price, India's retail diesel (gated) and Kerala's exposures, each as a 10th-90th percentile
@@ -122,6 +126,7 @@ async def impact_scenario(
         refinery=refinery,
         hurricane=hurricane,
         export_ban=export_ban,
+        group=group,
     )
 
 

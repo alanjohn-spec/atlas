@@ -375,6 +375,15 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   (Frontier 10-24% of revenue) and oil-heavy small economies (Lebanon 8-17% of GDP). States have
   no yardstick (state GDP not loaded) and rank by size only; there is no region filter (no region
   data on countries). Burden mixes GDP and revenue in one order: stated on the page.
+- **C9 one place for companies and groups done 2026-10-07**: the place picker adds 55 companies
+  (the SEC fuel users and the 40 largest GEM owners by owned oil pipeline capacity), and under a
+  country a consumer-group picker (its template rows). A company shows its extra fuel bill (SEC)
+  and the oil pipelines it owns in countries whose routed crude exports are stranded, with its
+  effective share and the country's stranded share (the country's, not the pipeline's: stated);
+  the bypass pipelines EIA names (East-West, Habshan-Fujairah for Hormuz; SUMED for Suez) are
+  marked "bypass: in use", never stranded. Hormuz from Feb 2026: United $377-922m a month
+  (8-19% of revenue); Saudi Aramco 35 exposed pipelines plus East-West in use; Kenya's road
+  freight $40-83m a month. Phase C is done.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

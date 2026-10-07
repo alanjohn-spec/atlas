@@ -13,6 +13,8 @@ Three kinds of answer, kept apart because being cut off and paying more are diff
   crude price, which reaches everyone.
 - Paths: every curated chain from the closed chokepoint to the place's own factors, with its
   confidence, lag and evidence, cut where it reaches the place.
+- A company (C9): its extra fuel bill and the pipelines it owns in stranded countries
+  (company_place.py); a consumer group in a country: that group's row of the template.
 - Fuel users: who uses the place's oil, and the crude cost a price rise adds to each group's
   bill: by sector or fuel for any US or Indian state (state_fuel.py), by the standard consumer
   template for a country (consumer_template.py).
@@ -27,6 +29,8 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from atlas_core.causal.companies_view import CompaniesView
+from atlas_core.causal.company_place import CompanyPlace, company_options, company_place
 from atlas_core.causal.consumer_template import country_bill
 from atlas_core.causal.exposure_shares import exposure
 from atlas_core.causal.scenario import Range, ScenarioResult, Step
@@ -37,7 +41,7 @@ from atlas_core.causal.service import (
     chains,
     graph,
 )
-from atlas_core.causal.state_fuel import FuelBill, fuel_bill
+from atlas_core.causal.state_fuel import FuelBill, FuelUse, fuel_bill
 
 STEP_PLACES = {"IN": "India and Kerala", "US": "US and Tennessee"}
 MIN_SHARE = 0.005
@@ -71,9 +75,11 @@ class PlaceImpact(BaseModel):
     steps: list[Step]
     paths: list[Chain]
     fuel: FuelBill | None = None
+    company: CompanyPlace | None = None
+    group: FuelUse | None = None  # the consumer group asked about, in this country
 
 
-async def options(db: AsyncSession) -> list[PlaceOption]:
+async def options(db: AsyncSession, companies: CompaniesView | None = None) -> list[PlaceOption]:
     """Places a closure can be asked about: countries with routed flows, the states the curated
     graph reaches (Kerala, Tennessee), every state with fuel-use data (US and India) and every
     country in the consumer template (UN data)."""
@@ -97,7 +103,12 @@ async def options(db: AsyncSession) -> list[PlaceOption]:
             )
         )
     ).all()
-    return [PlaceOption(id=r.id, name=r.name, kind=r.type_id) for r in rows]
+    found = [PlaceOption(id=r.id, name=r.name, kind=r.type_id) for r in rows]
+    found += [
+        PlaceOption(id=cid, name=name, kind="company")
+        for cid, name in await company_options(db, companies)
+    ]
+    return found
 
 
 def _cut(chain: Chain, upto: int) -> Chain:
@@ -123,8 +134,12 @@ async def place_impact(
     closed: list[str],
     share: float,
     result: ScenarioResult,
+    companies: CompaniesView | None = None,
+    stranded: dict[UUID, float] | None = None,
+    group: str | None = None,
 ) -> PlaceImpact | None:
-    """None when the place is not visible to the caller."""
+    """None when the place is not visible to the caller. `stranded`: country -> share of its
+    routed crude exports that cannot leave. `group`: a consumer group label in a country."""
     place = (
         await db.execute(
             text(
@@ -145,6 +160,8 @@ async def place_impact(
     ).first()
     if place is None:
         return None
+    if place.type_id == "company":
+        return await _company(db, place.id, place.name, result, companies, stranded or {}, closed)
     is_country = place.type_id == "country"
     country_id = place.id if is_country else place.country_id
 
@@ -208,7 +225,16 @@ async def place_impact(
         len(paths),
         [*closed, *shocks],
     )
-    if fuel is not None and price is not None and max(abs(price.p10), abs(price.p90)) >= 0.1:
+    picked = next((r for r in fuel.rows if r.label == group), None) if fuel and group else None
+    if picked is not None:
+        lo, hi = picked.extra_usd_m_month
+        words.insert(
+            -1,
+            f"{picked.label} in {place.name}: {picked.mbbl_year:,.1f} million barrels a year, "
+            f"{picked.share:.0%} of its oil use; {_usd_m(lo)} to {_usd_m(hi)} a month more for "
+            "the crude in that fuel.",
+        )
+    elif fuel is not None and price is not None and max(abs(price.p10), abs(price.p90)) >= 0.1:
         lo, hi = fuel.extra_usd_m_month
         words.insert(
             -1,
@@ -225,6 +251,63 @@ async def place_impact(
         steps=steps,
         paths=paths[:20],
         fuel=fuel,
+        group=picked,
+    )
+
+
+async def _company(
+    db: AsyncSession,
+    company: UUID,
+    name: str,
+    result: ScenarioResult,
+    companies: CompaniesView | None,
+    stranded: dict[UUID, float],
+    closed: list[str],
+) -> PlaceImpact:
+    found = await company_place(db, company, companies, stranded, closed)
+    price = next((s.value for s in result.steps if s.node == "crude_benchmarks"), None)
+    words: list[str] = []
+    if found.fuel is not None and found.fuel.extra_usd_m_month:
+        lo, hi = found.fuel.extra_usd_m_month
+        rev = found.fuel.extra_share_of_revenue
+        words.append(
+            f"Its fuel bill rises {_usd_m(lo)} to {_usd_m(hi)} a month"
+            + (f" ({rev[0]:.0%} to {rev[1]:.0%} of a month's revenue)" if rev else "")
+            + ": crude's share of the fuel price, before hedges and surcharges."
+        )
+    bypasses = [a for a in found.assets if a.bypass]
+    exposed = [a for a in found.assets if not a.bypass]
+    n_exposed = found.assets_total - len(bypasses)
+    if exposed:
+        top = exposed[0]
+        words.append(
+            f"It owns part of {n_exposed} oil pipeline{'s' if n_exposed != 1 else ''} in "
+            f"countries whose routed crude exports cannot leave; the largest is {top.name} "
+            f"({top.country}, {top.stranded_share:.0%} of exports stranded)."
+        )
+    if bypasses:
+        words.append(
+            f"It also owns {', '.join(a.name for a in bypasses)}, which carr"
+            f"{'ies' if len(bypasses) == 1 else 'y'} oil around the closure: in use, not "
+            "stranded."
+        )
+    if not words:
+        words.append(
+            f"ATLAS finds no fuel bill or stranded asset for {name} in this scenario: it reports "
+            "no fuel cost to the SEC, and owns no oil pipeline in a stranded country."
+        )
+    if price is not None:
+        words.append(f"The world crude price: Brent {_pct(price.p10)} to {_pct(price.p90)}.")
+    return PlaceImpact(
+        id=company,
+        name=name,
+        country=None,
+        verdict=words,
+        flows=[],
+        price=price,
+        steps=[],
+        paths=[],
+        company=found,
     )
 
 
