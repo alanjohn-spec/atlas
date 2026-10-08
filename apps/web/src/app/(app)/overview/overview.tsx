@@ -36,7 +36,14 @@ export function Overview() {
 
   const sets = ready(datasets);
   const clusters = ready(signals)?.data;
-  const layer = (id: string) => ready(layers)?.data.find((l) => l.id === id);
+  // A layer the viewer cannot see (personal-use data is operator-only) shows a dash, not a
+  // placeholder that never fills.
+  const layer = (id: string) => {
+    const all = ready(layers)?.data;
+    if (all === undefined) return undefined;
+    const found = all.find((l) => l.id === id);
+    return found ? formatCount(found.count) : "—";
+  };
   const g = ready(graph);
   const sc = ready(scenario);
   const flagged = clusters?.flatMap((c) => c.signals);
@@ -121,10 +128,10 @@ export function Overview() {
             arrow
             text="The physical network oil and gas moves through, with the sea routes between places and what a closure does to them."
             stats={[
-              ["Chokepoints", count(layer("chokepoint"))],
-              ["Refineries", count(layer("refinery"))],
-              ["LNG terminals", count(layer("lng_terminal"))],
-              ["Pipelines", count(layer("pipeline"))],
+              ["Chokepoints", layer("chokepoint")],
+              ["Refineries", layer("refinery")],
+              ["LNG terminals", layer("lng_terminal")],
+              ["Pipelines", layer("pipeline")],
             ]}
             note={demo ? `Includes ${formatCount(demo)} demo places, marked on the map.` : undefined}
             links={[{ href: "/explore", label: "Open the map" }]}
@@ -216,10 +223,6 @@ const COMING: [string, string][] = [
 
 function ready<T>(r: Resource<T>): T | undefined {
   return r.state === "ready" ? r.data : undefined;
-}
-
-function count(l: Schemas["MapLayer"] | undefined): string | undefined {
-  return l && formatCount(l.count);
 }
 
 const pct = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(0)}%`;

@@ -125,7 +125,10 @@ Commits are on `main` (`git log`). In order:
     and "Coming next" (greyed). The menu follows that flow: Overview, Changes (the old Overview
     feed, `/changes`, no first-run gate), Map (`/explore`), Why (`/impact`, the graph only),
     What if (`/scenario`, the Scenario panel and replays moved off Impact), Compare, Ask,
-    Watchlists. Shortcuts g n (Changes) and g s (What if) added.
+    Watchlists. Shortcuts g n (Changes) and g s (What if) added. A viewer who is not an operator
+    sees no personal-use data on it (checked 2026-10-08 with a non-operator account): no
+    chokepoints layer (a dash), no routed cut-offs or stranded exporters, so the hardest hit are
+    US airlines, not Iraq and Kuwait; 3 of 4 replays (the Red Sea one needs PortWatch).
 
 ## 6. Where things stand and what is next
 
