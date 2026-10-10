@@ -157,6 +157,8 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     if not books:
                         raise SystemExit(f"No GEM ownership workbook in {GEM_DIR}")
                     results[step] = await load_ownership(db, books[-1])
+                    # GEM's links were rebuilt: give the energy companies their holdings back.
+                    results["energy_companies"] = await _energy_companies(db)
                 elif step == "ports":
                     results[step] = await load_ports(db, read_ports(PORTS_FILE))
                 elif step == "lng":

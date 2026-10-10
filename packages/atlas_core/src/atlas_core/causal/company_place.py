@@ -93,6 +93,12 @@ async def company_options(
                   JOIN entities p ON p.id = l.object_id AND p.type_id = 'pipeline'
                   JOIN sources_visible s ON s.id = p.source_id
                  WHERE l.relation = 'owns' AND p.metadata->>'carries' IN ('crude oil', 'NGL')
+                   -- a GEM owner that one of ATLAS's companies stands for is offered as that
+                   -- company, not twice
+                   AND NOT EXISTS (
+                     SELECT 1 FROM entity_external_ids x JOIN entities a
+                         ON a.metadata->'gem_entities' ? x.value
+                      WHERE x.entity_id = c.id AND x.scheme = 'gem_entity')
                  GROUP BY c.id, c.name
                  ORDER BY owned DESC NULLS LAST
                  LIMIT :n

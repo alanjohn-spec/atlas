@@ -288,7 +288,7 @@ async def _company(
         words.append(
             f"It {verb} {_usd_m(lo)} to {_usd_m(hi)} a month"
             + (f" ({rev[0]:.1%} to {rev[1]:.1%} of a month's revenue)" if rev else "")
-            + f": {hit.channel.lower()}. {hit.sized}"
+            + f": {hit.channel[:1].lower() + hit.channel[1:]}. {hit.sized}"
         )
     elif hit is not None:
         words.append(f"{hit.channel}: {hit.sized}")

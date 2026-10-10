@@ -142,6 +142,8 @@ Commits are on `main` (`git log`). In order:
     rise a held pump price leaves with them (0-70% held, from the India diesel pass-through), a
     step beside the India gate, and their 14 refineries by PPAC operator. The World Bank's
     official exchange rate is now loaded for 205 countries (WDI). 117 of 117 quotes verified.
+18. Phase D, D10d (2026-10-10): GEM pipeline owners merged into the energy companies by a
+    reviewed id list (213 holdings, 12 companies); `atlas seed owners` re-applies them.
 
 ## 6. Where things stand and what is next
 
@@ -172,7 +174,7 @@ Commits are on `main` (`git log`). In order:
 - Everything left is in `docs/COMPLETION_PLAN.md` > **Remaining steps** (phases D-G, step by
   step, the leftovers from A-C and the Overview, and the owner's actions in order).
 - **Phase D in progress (2026-10-10)**: D10a US refiners, D10b US producers, D10c Indian oil
-  marketing companies and the EIA and PPAC parts of D10d done (history items 16-17). Open from D so far: refiners under a crude shock are listed, not
+  marketing companies and D10d owners to companies done (history items 16-18). Open from D so far: refiners under a crude shock are listed, not
   sized (margin direction needs product prices, F16); ExxonMobil and Chevron file no margin per
   barrel, so their refinery outages are not sized; owners outside the 14 companies (Pemex Deer
   Park, Kinder Morgan, Shell, Motiva/Aramco, Citgo...) have no figures; producer revenue is gross
@@ -180,8 +182,8 @@ Commits are on `main` (`git log`). In order:
   total in its 10-K).
 - D10c open items: the OMCs' refining gain, LPG and tax cuts are not sized; an Indian refinery
   outage lists its owner without a loss (no margin per barrel loaded).
-- Next: the GEM part of D10d (pipeline and LNG owners to these companies), then D11 fields once
-  the owner downloads GEM's extraction tracker.
+- Next: D11 fields, once the owner downloads GEM's Global Oil and Gas Extraction Tracker (and
+  its licence is checked); meanwhile phase E (E12 gas price first).
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
   hosting decision (fixed address); licensing and compliance before anything is sold; review the
   56 news spikes (Admin > News watches).

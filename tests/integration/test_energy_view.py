@@ -137,3 +137,91 @@ async def test_no_shock_and_no_price_move_is_no_view(
     async with database.sessions() as db:
         assert await energy_view(db, [], 80.0, None) is None
     await database.dispose()
+
+
+async def test_a_company_takes_its_gem_owners_pipeline_holdings(
+    test_database: ScratchDatabase,
+) -> None:
+    from shapely.geometry import LineString
+
+    from atlas_core.ontology.energy_companies import (
+        EnergyCompaniesFile,
+        EnergyCompany,
+        Production,
+        ProductionYear,
+        _copy_gem_holdings,
+    )
+
+    database = Database(test_database.worker_url)
+    async with database.sessions() as db, db.begin():
+        await seed_reference(db, load())
+        pipe = await upsert_entity(
+            db,
+            EntityWrite(
+                source_id="global_energy_monitor",
+                natural_key="gem:TEST-ENERGY-PIPE",
+                type_id="pipeline",
+                name="Test energy pipeline",
+                geometry=LineString([(10, 10), (11, 10)]),
+            ),
+        )
+        gem = await upsert_entity(
+            db,
+            EntityWrite(
+                source_id="global_energy_monitor",
+                natural_key="gem:TEST-ENERGY-OWNER",
+                type_id="company",
+                name="Test GEM Owner",
+                external_ids=[("gem_entity", "E199999999999")],
+            ),
+        )
+        ours = await upsert_entity(
+            db,
+            EntityWrite(
+                source_id="atlas_reference",
+                natural_key="company:test_energy_gem",
+                type_id="company",
+                name="Test Energy Co",
+            ),
+        )
+    await database.dispose()
+    owner_sql(
+        test_database,
+        "INSERT INTO entity_links (subject_id, object_id, relation, share, path, source_id) "
+        "VALUES (%(a)s, %(b)s, 'owns', 40, 'Test GEM Owner -> pipe [40%%]', "
+        "'global_energy_monitor')",
+        {"a": gem, "b": pipe},
+    )
+    data = EnergyCompaniesFile(
+        companies=[
+            EnergyCompany(
+                key="test_energy_gem",
+                name="Test Energy Co",
+                country="US",
+                role="producer",
+                gem_entities=["E199999999999"],
+                production=Production(
+                    evidence="x", basis="x", years=[ProductionYear(year=2025, crude_kbd=[1])]
+                ),
+            )
+        ]
+    )
+    database = Database(test_database.worker_url)
+    async with database.sessions() as db, db.begin():
+        assert await _copy_gem_holdings(db, data, {"test_energy_gem": ours}) == 1
+        # Run twice: the copy replaces, it does not add up.
+        assert await _copy_gem_holdings(db, data, {"test_energy_gem": ours}) == 1
+    await database.dispose()
+    rows = owner_sql(
+        test_database,
+        "SELECT share, path FROM entity_links WHERE subject_id = %(a)s",
+        {"a": ours},
+    )
+    assert len(rows) == 1
+    assert rows[0][0] == 40
+    assert rows[0][1] == "GEM ownership (as Test GEM Owner): Test GEM Owner -> pipe [40%]"
+    owner_sql(
+        test_database,
+        "DELETE FROM entities WHERE id = ANY(%(ids)s)",
+        {"ids": [pipe, gem, ours]},
+    )

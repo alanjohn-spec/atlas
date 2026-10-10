@@ -14,6 +14,11 @@
 # - `eia_corporations`: the parent names in EIA's Refinery Capacity Report whose refineries the
 #   company controls (data/facilities/eia_us_refineries.yaml). No name matching: each is listed
 #   here by hand, and a refinery whose corporation is not listed stays unlinked.
+# - `gem_entities`: the Global Energy Monitor owner ids that are this company or a wholly owned
+#   part of it (GEM lists ConocoPhillips twice; ExxonMobil Gas Marketing Deutschland and Chevron
+#   Global Energy are subsidiaries). Their pipeline holdings, with GEM's share and path, become
+#   the company's. Separately listed affiliates are not merged: MPLX (Marathon holds a majority),
+#   Delek Logistics Partners; Delek Group (Israel) is a different company from Delek US.
 
 companies:
   # ---- independent refiners
@@ -24,6 +29,7 @@ companies:
     exchange: NYSE
     sec_cik: "0001510295"
     role: refiner
+    gem_entities: [E100000001254]
     eia_corporations: [MARATHON PETROLEUM CORP]
     refining:
       evidence: sec-10k-2025-mpc
@@ -41,6 +47,7 @@ companies:
     exchange: NYSE
     sec_cik: "0001035002"
     role: refiner
+    gem_entities: [E100000001321]
     eia_corporations: [VALERO ENERGY CORP]
     refining:
       evidence: sec-10k-2025-vlo
@@ -57,6 +64,7 @@ companies:
     exchange: NYSE
     sec_cik: "0001534701"
     role: refiner
+    gem_entities: [E100000001282]
     # WRB Refining LP (Wood River, Borger): Phillips 66 bought the remaining 50% in 2025 (quoted).
     eia_corporations: [PHILLIPS 66 COMPANY, WRB REFINING LP]
     refining:
@@ -108,6 +116,7 @@ companies:
     exchange: NYSE
     sec_cik: "0001694426"
     role: refiner
+    gem_entities: [E100001014572]
     # EIA still names Delek Group Ltd as the parent of Tyler, El Dorado, Big Spring and Krotz
     # Springs; Delek US's 10-K says it owns and operates those four (quoted).
     eia_corporations: [DELEK GROUP LTD]
@@ -144,6 +153,7 @@ companies:
     exchange: NYSE
     sec_cik: "0000821483"
     role: refiner
+    gem_entities: [E100001012038]
     eia_corporations: [PAR PETROLEUM INC]
     refining:
       evidence: sec-10k-2025-parr
@@ -164,6 +174,7 @@ companies:
     exchange: NYSE
     sec_cik: "0000034088"
     role: integrated
+    gem_entities: [E100000001213, E100002022372]
     eia_corporations: [EXXON MOBIL CORP]
     production:
       evidence: sec-10k-2025-xom
@@ -179,6 +190,7 @@ companies:
     exchange: NYSE
     sec_cik: "0000093410"
     role: integrated
+    gem_entities: [E100000001179, E100002027158]
     eia_corporations: [CHEVRON CORP]
     production:
       evidence: sec-10k-2025-cvx
@@ -193,6 +205,7 @@ companies:
     exchange: NYSE
     sec_cik: "0001163165"
     role: producer
+    gem_entities: [E100001011247, E100000192429]
     production:
       evidence: sec-10k-2025-cop
       basis: crude oil, consolidated operations and equity affiliates (NGLs and bitumen not counted)
@@ -221,6 +234,7 @@ companies:
     exchange: NYSE
     sec_cik: "0000797468"
     role: producer
+    gem_entities: [E100000001270]
     production:
       evidence: sec-10k-2025-oxy
       basis: oil sales a day, United States plus international (the filing's sales volumes)
@@ -253,6 +267,7 @@ companies:
     ticker: IOC
     exchange: NSE
     role: oil_marketing
+    gem_entities: [E100000001918]
     ppac_operators: [IOC]
     marketing:
       evidence: ioc-investor-2025-26
@@ -269,6 +284,7 @@ companies:
     ticker: BPCL
     exchange: NSE
     role: oil_marketing
+    gem_entities: [E100000000509]
     ppac_operators: [BPC]
     marketing:
       evidence: bpcl-ar-2025-26
@@ -285,6 +301,7 @@ companies:
     ticker: HINDPETRO
     exchange: NSE
     role: oil_marketing
+    gem_entities: [E100000001917]
     ppac_operators: [HPC]
     marketing:
       evidence: hpcl-results-fy26

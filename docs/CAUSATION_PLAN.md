@@ -428,6 +428,14 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   the excise cuts. Their 14 refineries are linked by PPAC operator; an Indian refinery outage
   lists IOC, BPCL or HPCL as owner, not sized (no margin per barrel loaded; HPCL publishes a
   GRM, a later step).
+- **Phase D, D10d done 2026-10-10**: GEM pipeline owners tied to the energy companies by a
+  reviewed list of GEM owner ids (13 ids for 12 companies: ConocoPhillips appears twice in GEM;
+  ExxonMobil Gas Marketing Deutschland and Chevron Global Energy are subsidiaries). Their
+  holdings are copied with GEM's share and path (213 links: Chevron 53, ExxonMobil 43,
+  ConocoPhillips 27, IOC 27, Marathon 19...), and the GEM duplicate is no longer offered as a
+  place. Not merged: MPLX and Delek Logistics (separately listed affiliates) and Delek Group
+  (Israel, a different company). ATLAS loads no LNG terminal owners, so there are none to tie.
+  Under Hormuz neither ExxonMobil nor Chevron owns an oil pipeline in a stranded country.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

@@ -16,7 +16,11 @@ Ownership (plan D10d): a company owns the map refineries whose parent corporatio
 Refinery Capacity Report it lists in `eia_corporations` (the share is its EIA capacity at that
 map refinery over the refinery's total, so a plant with sites under two parents is split), and
 the Indian refineries whose PPAC name starts with one of its `ppac_operators` ("IOC, Panipat").
-Links carry the EIA or PPAC source, so they show wherever that source does."""
+Links carry the EIA or PPAC source, so they show wherever that source does. Pipelines: the
+company takes the holdings of the Global Energy Monitor owners listed in `gem_entities` (the
+same share and ownership path, under GEM's source), so its place lists its pipelines and the
+GEM duplicate is not offered beside it. `atlas seed owners` rebuilds GEM's links, so it puts
+these back at the end."""
 
 from __future__ import annotations
 
@@ -36,6 +40,7 @@ from atlas_core.causal.rules import RuleSet
 from atlas_core.ontology.companies import COMPANY_SOURCE, SEC_CIK_SCHEME, TICKER_SCHEME
 from atlas_core.ontology.eia_refineries import EIA_SOURCE, EiaRefineriesFile
 from atlas_core.ontology.entities_write import EntityWrite, entity_id_by_external, upsert_entity
+from atlas_core.ontology.gem_pipelines import GEM_SOURCE
 from atlas_core.ontology.osm_refineries import OSM_SOURCE
 from atlas_core.ontology.ppac_refineries import PpacCapacityFile
 
@@ -141,6 +146,7 @@ class EnergyCompany(_Strict):
     role: Literal["refiner", "producer", "integrated", "oil_marketing"]
     eia_corporations: list[str] = Field(default_factory=list)
     ppac_operators: list[str] = Field(default_factory=list)
+    gem_entities: list[str] = Field(default_factory=list, max_length=5)
     refining: Refining | None = None
     production: Production | None = None
     marketing: Marketing | None = None
@@ -193,7 +199,7 @@ def read_energy_companies(path: Path, rules: RuleSet) -> EnergyCompaniesFile:
         values = [v for c in parsed.companies if (v := getattr(c, field)) is not None]
         if len(values) != len(set(values)):
             raise ValueError(f"energy company {field}s must be unique")
-    for field in ("eia_corporations", "ppac_operators"):
+    for field in ("eia_corporations", "ppac_operators", "gem_entities"):
         names = [n for c in parsed.companies for n in getattr(c, field)]
         if len(names) != len(set(names)):
             raise ValueError(f"a name in {field} is listed under two companies")
@@ -269,6 +275,7 @@ def _metadata(c: EnergyCompany) -> dict[str, object]:
         "ticker": c.ticker,
         "exchange": c.exchange,
         "role": c.role,
+        "gem_entities": c.gem_entities,
     }
     if c.refining is not None:
         r = c.refining
@@ -379,4 +386,44 @@ async def load_energy_companies(
             },
         )
         links += 1
-    return {"energy_companies": len(ids), "refinery_links": links, "refineries_not_on_map": missing}
+    pipes = await _copy_gem_holdings(db, data, ids)
+    return {
+        "energy_companies": len(ids),
+        "refinery_links": links,
+        "refineries_not_on_map": missing,
+        "pipeline_links_from_gem": pipes,
+    }
+
+
+async def _copy_gem_holdings(
+    db: AsyncSession, data: EnergyCompaniesFile, ids: dict[str, UUID]
+) -> int:
+    """Give each company the pipeline holdings of its GEM owner ids (largest share wins when two
+    of its ids hold the same pipeline)."""
+    await db.execute(
+        text(
+            "DELETE FROM entity_links WHERE source_id = :s AND subject_id = ANY(CAST(:c AS uuid[]))"
+        ),
+        {"s": GEM_SOURCE, "c": [str(i) for i in ids.values()]},
+    )
+    copied = 0
+    for c in data.companies:
+        if not c.gem_entities:
+            continue
+        row = await db.execute(
+            text(
+                """
+                INSERT INTO entity_links (subject_id, object_id, relation, share, path, source_id)
+                SELECT DISTINCT ON (l.object_id) :me, l.object_id, 'owns', l.share,
+                       'GEM ownership (as ' || g.name || '): ' || coalesce(l.path, ''), l.source_id
+                  FROM entity_links l
+                  JOIN entities g ON g.id = l.subject_id
+                  JOIN entity_external_ids x ON x.entity_id = g.id AND x.scheme = 'gem_entity'
+                 WHERE x.value = ANY(:gem) AND l.relation = 'owns' AND l.source_id = :s
+                 ORDER BY l.object_id, l.share DESC NULLS LAST
+                """
+            ),
+            {"me": ids[c.key], "gem": c.gem_entities, "s": GEM_SOURCE},
+        )
+        copied += row.rowcount or 0  # type: ignore[attr-defined]
+    return copied
