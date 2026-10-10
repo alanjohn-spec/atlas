@@ -412,6 +412,22 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   +$394-840m (gross of hedges and its discount to Brent). Refiners under a crude shock: listed,
   not sized. Note: the hurricane alone moves Brent down 6-12% (refineries buying less crude),
   so producers lose in it; the C7 caveat (likely overstated, F16) applies.
+- **Phase D, D10c done 2026-10-10**: IOC, BPCL and HPCL. Petrol and diesel sold at home in
+  FY 2025-26 from each company's own publication (IOC 16.5 + 38.3 Mt, its investor deck's
+  chart, whose ten products add to its 89.0 total; BPCL 11.35 + 21.77 Mt, annual report; HPCL
+  31.06 Mt combined, results page), revenue in rupees crore converted at the World Bank's
+  official rate (PA.NUS.FCRF, new in the WDI dataset for every country: Rs 87.16 per $ in
+  2025). Loss a month = sales x 7.33 barrels a tonne x the Brent rise x the share held, 0-70%
+  (1 minus the crude-to-india-diesel pass-through, 0.3-1.2), low paired with low. Edge
+  india-gate-to-omcs (BPCL: its April-June 2026 loss came from high crude and suppressed
+  marketing margins). Hormuz from Feb 2026: IOC $0-1.9bn a month (up to 22% of a month's
+  revenue), BPCL $0-1.1bn, HPCL $0-1.1bn, $0-4.0bn together, a step beside the India gate.
+  Not a test: BPCL's reported Q1 FY 2026-27 net loss (Rs 3,962 crore) is after refining gains,
+  the March 2026 levy cut and any price moves, so it cannot be set against this gross figure.
+  Not sized: their refining gain, LPG (priced off Saudi CP, compensated by the ministry), and
+  the excise cuts. Their 14 refineries are linked by PPAC operator; an Indian refinery outage
+  lists IOC, BPCL or HPCL as owner, not sized (no margin per barrel loaded; HPCL publishes a
+  GRM, a later step).
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

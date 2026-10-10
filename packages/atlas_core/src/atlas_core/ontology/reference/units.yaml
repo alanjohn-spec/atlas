@@ -45,6 +45,7 @@ units:
   - {id: usd_dmtu, name: US dollars per dry metric tonne unit, dimension: price_iron_ore, symbol: $/dmtu}
   - {id: inr_bbl, name: Indian rupees per barrel, dimension: price_volume_inr, symbol: ₹/bbl}
   - {id: inr_l, name: Indian rupees per litre, dimension: price_volume_inr, symbol: ₹/L}
+  - {id: lcu_usd, name: local currency units per US dollar, dimension: fx_rate, symbol: LCU/$}
   - {id: percent, name: percent, dimension: ratio, symbol: "%"}
   - {id: index, name: index points, dimension: index, symbol: pts}
   - {id: persons, name: people, dimension: count, symbol: people}

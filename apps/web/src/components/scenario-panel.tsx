@@ -32,6 +32,7 @@ const fmt = (v: number, unit: string) => {
   if (unit === "million barrels") return `${v.toFixed(0)} million barrels`;
   if (unit === "US cents per litre") return `${v.toFixed(0)}¢/litre`;
   if (unit === "US cents per gallon") return `${v.toFixed(0)}¢/gal`;
+  if (unit === "US$ million a month") return `${v >= 1000 ? `$${(v / 1000).toFixed(1)}bn` : `$${Math.round(v)}m`} a month`;
   return `${v} ${unit}`;
 };
 
@@ -168,13 +169,13 @@ function Companies({ c }: { c: Schemas["CompaniesView"] }) {
   );
 }
 
-const ROLE: Record<string, string> = { refiner: "Refiner", producer: "Producer", integrated: "Integrated" };
+const ROLE: Record<string, string> = { refiner: "Refiner", producer: "Producer", integrated: "Integrated", oil_marketing: "Oil marketing" };
 
 /** A company's money effect, signed from its own side: a loss shows as −, a gain as +. */
 function signedRange(r: number[], side: string): string {
   const v = side === "gains" ? r : r.map((x) => -x);
-  const f = (x: number) => (x < 0 ? `−${usdM(-x)}` : `+${usdM(x)}`);
-  const [a, b] = [...v].sort((x, y) => x - y);
+  const f = (x: number) => (x === 0 ? "$0" : x < 0 ? `−${usdM(-x)}` : `+${usdM(x)}`);
+  const [a, b] = [...v].sort((x, y) => Math.abs(x) - Math.abs(y));
   return `${f(a)} to ${f(b)}`;
 }
 
@@ -185,7 +186,7 @@ function Energy({ e }: { e: Schemas["EnergyView"] }) {
   return (
     <section className="mt-4 border-t border-border pt-3" aria-labelledby="energy-title">
       <h3 id="energy-title" className="text-xs font-semibold uppercase tracking-wider text-faint">
-        Refiners and producers
+        Refiners, producers and oil marketing companies
       </h3>
       {e.outage_owned_share !== null && e.outage_owned_share !== undefined ? (
         <p className="mt-1 text-xs text-muted">

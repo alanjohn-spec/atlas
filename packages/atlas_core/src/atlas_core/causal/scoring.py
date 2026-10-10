@@ -214,7 +214,7 @@ async def ranking(
         if not h.usd_m_month:
             continue
         lag, conf = await _edge(db, h.edge)
-        if h.edge == "crude-to-us-producers":  # reached through the world price first
+        if h.edge in ("crude-to-us-producers", "india-gate-to-omcs"):  # through the world price
             lag = [price_lag[0] + lag[0], price_lag[1] + lag[1]]
             conf = min(price_conf, conf, key=_rank)
         rows.append(

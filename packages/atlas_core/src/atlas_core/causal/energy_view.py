@@ -14,8 +14,15 @@
   gas are not counted. Edge crude-to-us-producers.
 - Refiners that keep running through a crude shock are not sized: the margin's direction is not
   known until product prices are (plan F16). Edge margins-to-us-refiners.
+- India's oil marketing companies (IOC, BPCL, HPCL) pay the crude rise on the petrol and diesel
+  they sell when the pump price is held: their sales (own report) x the rise a tonne (7.33
+  barrels a tonne, as everywhere in ATLAS) x the share not passed on, which is 1 minus the
+  pass-through on crude-to-india-diesel (0.3 to 1.2, so 0 to 70% held). Low pairs the low price
+  move with nothing held, high the high move with 70% held. Edge india-gate-to-omcs.
 
-Revenue (SEC XBRL, sec_energy_companies) is the yardstick, as for the fuel users."""
+Revenue is the yardstick: SEC XBRL (sec_energy_companies) for US filers; for an Indian company
+its own report's rupees at the World Bank's official rate for the year the financial year
+starts in (FY 2025-26 at the 2025 rate), as for the fuel users."""
 
 from __future__ import annotations
 
@@ -28,6 +35,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 DAYS_A_MONTH = 365 / 12
+BARRELS_PER_TONNE = 7.33  # EI approximate conversion, as ppac_refineries.py
+CRORE = 1e7
 
 
 class StoppedRefinery(BaseModel):
@@ -44,7 +53,7 @@ class EnergyHit(BaseModel):
     model_config = ConfigDict(frozen=True)
     id: UUID
     name: str
-    role: str  # refiner, producer, integrated
+    role: str  # refiner, producer, integrated, oil_marketing
     side: Literal["loses", "gains"]
     channel: str
     usd_m_month: list[float] | None  # [low, high]; None when listed but not sized
@@ -74,7 +83,10 @@ NOTE = (
     "producer's crude production x the price move, gross of hedges, royalties and its discount "
     "to Brent; NGLs and gas are not counted. Refiners still running through a crude shock are "
     "not sized: whether their margin rises or falls depends on product prices, which ATLAS sizes "
-    "by direction only."
+    "by direction only. India's oil marketing companies pay the crude rise on their petrol and "
+    "diesel that a held pump price does not pass on (0 to 70% held, the pass-through on "
+    "crude-to-india-diesel), before any tax cut and before their refining gain; their revenue "
+    "is converted at the World Bank's official rupee rate."
 )
 
 
@@ -89,6 +101,24 @@ def crude_gain(crude_bpd: float, base_brent: float, rise_pct: tuple[float, float
     """[low, high] extra crude revenue a month, $ million, at the starting Brent price."""
     month = crude_bpd * DAYS_A_MONTH * base_brent / 1e6
     return [round(month * rise_pct[0] / 100, 1), round(month * rise_pct[1] / 100, 1)]
+
+
+def held_loss(
+    mt_year: float,
+    base_brent: float,
+    rise_pct: tuple[float, float],
+    pass_through: tuple[float, float],
+) -> list[float]:
+    """[low, high] crude rise a month on `mt_year` tonnes of fuel that the pump price does not
+    pass on, $ million. `pass_through` is the crude-to-india-diesel range (cents at the pump per
+    cent of crude a litre): held = 1 - pass-through, never below 0."""
+    held_lo = max(0.0, 1 - pass_through[1])
+    held_hi = max(0.0, 1 - pass_through[0])
+    month = mt_year / 12 * BARRELS_PER_TONNE * base_brent / 1e6
+    return [
+        round(month * max(rise_pct[0], 0) / 100 * held_lo, 1),
+        round(month * max(rise_pct[1], 0) / 100 * held_hi, 1),
+    ]
 
 
 def revenue_share(usd: list[float] | None, revenue_year_m: float | None) -> list[float] | None:
@@ -118,7 +148,8 @@ async def _companies(db: AsyncSession, ids: Iterable[UUID] | None = None) -> lis
                          ORDER BY o.period_start DESC LIMIT 1
                       ) r ON true
                      WHERE e.type_id = 'company'
-                       AND (e.metadata ? 'refining' OR e.metadata ? 'production')
+                       AND (e.metadata ? 'refining' OR e.metadata ? 'production'
+                            OR e.metadata ? 'marketing')
                        AND (CAST(:ids AS uuid[]) IS NULL OR e.id = ANY(CAST(:ids AS uuid[])))
                      ORDER BY e.name
                     """
@@ -222,11 +253,92 @@ async def producer_gains(
     return sorted(hits, key=lambda h: -(h.usd_m_month[1] if h.usd_m_month else 0))
 
 
+async def _fx(db: AsyncSession, country: UUID | None, year: int) -> float | None:
+    """Local currency per US$ for `country` in `year` (World Bank PA.NUS.FCRF), or its latest
+    earlier year."""
+    if country is None:
+        return None
+    found = await db.scalar(
+        text(
+            """
+            SELECT o.value FROM series x
+              JOIN datasets_visible d ON d.id = x.dataset_id
+              JOIN observations_current o ON o.series_id = x.id
+             WHERE x.metric_id = 'exchange_rate_lcu_per_usd' AND x.entity_id = :c
+               AND extract(year FROM o.period_start) <= :y AND o.value > 0
+             ORDER BY o.period_start DESC LIMIT 1
+            """
+        ),
+        {"c": country, "y": year},
+    )
+    return float(found) if found is not None else None
+
+
+async def held_price_losses(
+    db: AsyncSession,
+    base_brent: float,
+    rise_pct: tuple[float, float],
+    pass_through: tuple[float, float],
+) -> list[EnergyHit]:
+    """India's oil marketing companies: the crude rise on their petrol and diesel that a held
+    pump price leaves with them, a month. Nothing when crude does not rise: a fall held at the
+    pump is a gain to them that ATLAS does not size."""
+    if rise_pct[1] <= 0:
+        return []
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT e.id, e.name, e.country_id, e.metadata->>'role' AS role,
+                       e.metadata->'marketing' AS marketing, e.metadata->'revenue' AS revenue
+                  FROM entities e JOIN sources_visible s ON s.id = e.source_id
+                 WHERE e.type_id = 'company' AND e.metadata ? 'marketing'
+                 ORDER BY e.name
+                """
+            )
+        )
+    ).all()
+    hits: list[EnergyHit] = []
+    for r in rows:
+        m = r.marketing
+        usd = held_loss(float(m["petrol_diesel_mt"]), base_brent, rise_pct, pass_through)
+        revenue_m = None
+        if r.revenue:
+            fx = await _fx(db, r.country_id, int(str(r.revenue["fy"])[:4]))
+            if fx:
+                revenue_m = round(float(r.revenue["inr_crore"]) * CRORE / fx / 1e6, 1)
+        held = (max(0.0, 1 - pass_through[1]), max(0.0, 1 - pass_through[0]))
+        hits.append(
+            EnergyHit(
+                id=r.id,
+                name=r.name,
+                role=r.role,
+                side="loses",
+                channel="Crude rise held off the pump price on its petrol and diesel",
+                usd_m_month=usd,
+                revenue_usd_m=revenue_m,
+                revenue_year=int(str(r.revenue["fy"])[:4]) + 1 if r.revenue else None,
+                share_of_revenue=revenue_share(usd, revenue_m),
+                sized=(
+                    f"{m['petrol_diesel_mt'] / 1e6:.2f} million tonnes of petrol and diesel sold "
+                    f"in FY {m['fy']} (its report), at ${base_brent:.0f} Brent moved "
+                    f"{rise_pct[0]:+.0f}% to {rise_pct[1]:+.0f}%, {held[0]:.0%} to {held[1]:.0%} "
+                    "of it held off the pump (crude-to-india-diesel pass-through). Before any tax "
+                    "cut and before its own refining gain."
+                ),
+                edge="india-gate-to-omcs",
+                evidence=str(m["evidence"]),
+            )
+        )
+    return sorted(hits, key=lambda h: -(h.usd_m_month[1] if h.usd_m_month else 0))
+
+
 async def energy_view(
     db: AsyncSession,
     stopped: list[StoppedRefinery],
     base_brent: float,
     rise_pct: tuple[float, float] | None,
+    pass_through: tuple[float, float] | None = None,
 ) -> EnergyView | None:
     hits = await outage_losses(db, stopped)
     owned_share = None
@@ -236,6 +348,8 @@ async def energy_view(
         owned_share = round(min(owned / runs, 1.0), 3) if runs else None
     if rise_pct is not None:
         hits += await producer_gains(db, base_brent, rise_pct)
+        if pass_through is not None:
+            hits += await held_price_losses(db, base_brent, rise_pct, pass_through)
     return EnergyView(hits=hits, outage_owned_share=owned_share, note=NOTE) if hits else None
 
 

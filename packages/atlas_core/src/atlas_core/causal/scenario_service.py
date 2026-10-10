@@ -795,6 +795,16 @@ EXPORT_DUTY = (
 )
 
 
+OMC_STEP = (
+    "{names} sell most of India's petrol and diesel. While the pump price is held, the crude "
+    "rise on what they sell stays with them: their own sales x the rise a tonne x the share not "
+    "passed on (0 to 70%, from the pass-through above). The low end assumes the rise is passed "
+    "on; the high end that it is held as in 2020-22. Before any tax cut, which moves part of it "
+    "to the budget, and before their own refining gain. The range ends are paired, not "
+    "percentiles: the middle is their midpoint."
+)
+
+
 async def export_duty_step(db: AsyncSession) -> Step | None:
     """India's diesel export duty in force (PPAC), as a gate step; None without the data."""
     rows = (
@@ -956,9 +966,47 @@ async def scenario(
         else None
     )
     companies_out = await companies_hit(db, (price.p10, price.p90)) if price is not None else None
+    passed = edges.get("crude-to-india-diesel", "pass_through")
     energy = await energy_view(
-        db, stopped, brent, (price.p10, price.p90) if price is not None else None
+        db,
+        stopped,
+        brent,
+        (price.p10, price.p90) if price is not None else None,
+        (passed.low, passed.high),
     )
+    omcs = [h for h in (energy.hits if energy else []) if h.edge == "india-gate-to-omcs"]
+    if omcs and all(h.usd_m_month and h.usd_m_month[1] > 0 for h in omcs):
+        lo = sum(h.usd_m_month[0] for h in omcs if h.usd_m_month)
+        hi = sum(h.usd_m_month[1] for h in omcs if h.usd_m_month)
+        at = max(
+            (
+                i + 1
+                for i, st in enumerate(result.steps)
+                if st.place == "India and Kerala" and st.stage == "exposure"
+            ),
+            default=len(result.steps),
+        )
+        step = Step(
+            stage="exposure",
+            place="India and Kerala",
+            node="india_omcs",
+            label="India's oil marketing companies: crude rise held off the pump",
+            value=Range(
+                p10=round(lo, 1),
+                p50=round((lo + hi) / 2, 1),
+                p90=round(hi, 1),
+                unit="US$ million a month",
+            ),
+            direction="up",
+            edges=["india-gate-to-omcs"],
+            evidence=sorted(
+                {e for h in omcs if h.evidence for e in [h.evidence]} | {"bpcl-ar-2025-26"}
+            ),
+            explanation=OMC_STEP.format(
+                names=", ".join(h.name.split(" Corporation")[0] for h in omcs)
+            ),
+        )
+        result = result.model_copy(update={"steps": [*result.steps[:at], step, *result.steps[at:]]})
     crude = await exposure(db, closed, closure_share, "crude")
     stranded_share = (
         {k[0]: v for k, v in crude.cut.items() if k[1] == "export" and v > 0.005}

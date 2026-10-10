@@ -241,3 +241,56 @@ companies:
       years:
         - {year: 2025, crude_kbd: [389]}
         - {year: 2024, crude_kbd: [347]}
+
+  # ---- India's public-sector oil marketing companies (plan D10c). Petrol and diesel sold at
+  # home in FY 2025-26 (April 2025 to March 2026), million tonnes, and revenue in rupees crore,
+  # from each company's own report. IOC's figures are its investor deck's chart: the ten
+  # products add up to its 89.0 total. `ppac_operators`: the operator prefix of PPAC's refinery
+  # names ("IOC, Panipat"); subsidiaries (CPCL, NRL) are not counted.
+  - key: indian_oil
+    name: Indian Oil Corporation Limited
+    country: IN
+    ticker: IOC
+    exchange: NSE
+    role: oil_marketing
+    ppac_operators: [IOC]
+    marketing:
+      evidence: ioc-investor-2025-26
+      fy: 2025-26
+      petrol_mmt: 16.5
+      diesel_mmt: 38.3
+    revenue:
+      evidence: ioc-investor-2025-26
+      fy: 2025-26
+      inr_crore: 886224
+  - key: bharat_petroleum
+    name: Bharat Petroleum Corporation Limited
+    country: IN
+    ticker: BPCL
+    exchange: NSE
+    role: oil_marketing
+    ppac_operators: [BPC]
+    marketing:
+      evidence: bpcl-ar-2025-26
+      fy: 2025-26
+      petrol_mmt: 11.35
+      diesel_mmt: 21.77
+    revenue:
+      evidence: bpcl-results-fy26
+      fy: 2025-26
+      inr_crore: 522820
+  - key: hindustan_petroleum
+    name: Hindustan Petroleum Corporation Limited
+    country: IN
+    ticker: HINDPETRO
+    exchange: NSE
+    role: oil_marketing
+    ppac_operators: [HPC]
+    marketing:
+      evidence: hpcl-results-fy26
+      fy: 2025-26
+      petrol_diesel_mmt: 31.06
+    revenue:
+      evidence: hpcl-results-fy26
+      fy: 2025-26
+      inr_crore: 478543

@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-10.1
+version: 2026-10-10.2
 
 evidence:
   - id: eia-gasoline-factors
@@ -439,6 +439,40 @@ evidence:
       - "Our net earnings and operating cash flow are highly dependent upon oil, gas and NGL prices, which can be volatile due to several varying factors."
       - "Oil (MBbls/d) Delaware Basin 225 58 % 220 2 % Rockies 107 28 % 65 64 % Eagle Ford 41 10 % 46 -11 % Anadarko Basin 12 3 % 13 -9 % Other 4 1 % 3 N/M Total 389 100 % 347 12 %"
 
+  # ---- phase D: India's oil marketing companies (each figure is in a quote)
+  - id: ioc-investor-2025-26
+    title: Indian Oil Corporation investor presentation, FY 2025-26
+    publisher: Indian Oil Corporation Limited
+    url: https://iocl.com/uploads/IOCL_Investor_Presentation_25-26.pdf
+    accessed: 2026-10-10
+    quotes:
+      - "Domestic POL Sales (MMT) Others Lubes Bitumen FO/LSHS HSD SKO ATF MS Naptha LPG 2025-26 4.9 0.9 3.4 3.3 38.3 0.3 4.9 16.5 0.7 15.8 89.0"
+      - "Revenue from operations for FY 2025–26 has been recorded at Rs 8,86,224 crore."
+  - id: bpcl-ar-2025-26
+    title: Bharat Petroleum Corporation annual report 2025-26
+    publisher: Bharat Petroleum Corporation Limited
+    url: https://www.bharatpetroleum.in/pdf/ourfinancial/annual-report-2025-26.pdf
+    accessed: 2026-10-10
+    quotes:
+      - "Sales of Motor Spirit (MS or Petrol) grew by 5.7%, rising to 11.35 MMT in FY 2025-26 from 10.74 MMT in FY 2024- 25."
+      - "Diesel (HSD) sales grew by 1.0% to reach 21.77 MMT compared to 21.56 MMT in the previous year."
+      - "due to elevated crude oil prices driven by geopolitical tensions in the Middle East and suppressed marketing margins"
+  - id: bpcl-results-fy26
+    title: "BPCL reports increase in PAT: results for FY 2025-26 (press release, 19 May 2026)"
+    publisher: Bharat Petroleum Corporation Limited
+    url: https://www.bharatpetroleum.in/images/files/190526-press-release-bpcl-reports-increase-in-pat.pdf
+    accessed: 2026-10-10
+    quotes:
+      - "FY26 FINANCIAL HIGHLIGHTS (Rs. Cr.) Consolidated Standalone FY26 FY25 % Change FY26 FY25 % Change Revenue from Operations 5,22,820 5,00,517"
+  - id: hpcl-results-fy26
+    title: HPCL results for FY 2025-26 (newsroom)
+    publisher: Hindustan Petroleum Corporation Limited
+    url: https://www.hindustanpetroleum.com/NewsroomDetails/459
+    accessed: 2026-10-10
+    quotes:
+      - "Combined sale of Petrol (MS) and Diesel (HSD): 31.06 MMT"
+      - "Revenue from Operations o FY26: ₹ 4,78,543 crore (₹ 4,66,346 crore in FY25)"
+
 nodes:
   - {id: crude_benchmarks, name: Crude oil benchmark prices, kind: price, metrics: [crude_spot_price, crude_monthly_average_price], commodities: [brent, wti, dubai], description: "Brent, WTI and Dubai."}
   - {id: indian_basket, name: Indian crude basket price, kind: price, metrics: [crude_monthly_average_price], commodities: [indian_basket], description: "PPAC's monthly average of Brent Dated and Oman/Dubai, weighted by Indian refiners' imports."}
@@ -504,6 +538,7 @@ nodes:
   - {id: oil_in_transit, name: Oil at sea (in transit), kind: stock, description: "Crude on tankers between ports. A detour keeps more oil at sea for longer, which the market must supply once."}
   - {id: us_refiners, name: US independent refiners, kind: company, country: US, description: "Marathon, Valero, Phillips 66, HF Sinclair, PBF, Delek, CVR and Par Pacific: they earn the margin between product prices and crude on every barrel they run (data/companies/energy_companies.yaml)."}
   - {id: us_oil_producers, name: US oil producers, kind: company, country: US, description: "ExxonMobil, Chevron, ConocoPhillips, EOG, Occidental and Devon: they sell the crude they produce, so a higher crude price is more revenue (data/companies/energy_companies.yaml)."}
+  - {id: india_omcs, name: India's public-sector oil marketing companies, kind: company, country: IN, description: "Indian Oil, BPCL and HPCL: they refine and sell most of India's petrol and diesel, and decide when pump prices move (data/companies/energy_companies.yaml)."}
 edges:
   # ---- prices: crude to products
   - {id: crude-to-us-gasoline, from: crude_benchmarks, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
@@ -725,3 +760,6 @@ edges:
   - {id: crude-to-us-producers, from: crude_benchmarks, to: us_oil_producers, type: exposes, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: global, confidence: medium,
      methodology: "Producers' cash flows depend on the crude price (ConocoPhillips, Devon). ATLAS sizes the extra revenue as crude production a day (10-K) times the scenario's crude move at the starting Brent price: gross of hedges, of royalties and of each producer's discount to Brent; NGLs and gas are not counted.",
      evidence: [sec-10k-2025-cop, sec-10k-2025-dvn]}
+  - {id: india-gate-to-omcs, from: india_retail_fuel_gate, to: india_omcs, type: gated_by, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 90], strength: strong, scope: IN, confidence: medium,
+     methodology: "When the pump price is held, the oil marketing companies pay the higher crude cost on what they sell: BPCL lost money in April-June 2026 on high crude prices and suppressed marketing margins. ATLAS sizes it as each company's petrol and diesel sales (its own report) x the crude rise a tonne (7.33 barrels a tonne) x the share not passed to the pump, 0 to 70%: the pass-through on crude-to-india-diesel is 0.3 (measured in 2020-22, prices held) to 1.2 (passed in full). Before any tax cut that moves part of it to the budget, and before the gain on their own refining.",
+     evidence: [bpcl-ar-2025-26, wb-global-fuel-prices]}

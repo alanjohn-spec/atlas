@@ -75,7 +75,8 @@ async def company_options(
             text(
                 "SELECT e.id, e.name FROM entities e JOIN sources_visible s ON s.id = e.source_id "
                 "WHERE e.type_id = 'company' "
-                "AND (e.metadata ? 'refining' OR e.metadata ? 'production')"
+                "AND (e.metadata ? 'refining' OR e.metadata ? 'production' "
+                "OR e.metadata ? 'marketing')"
             )
         )
     ).all()
@@ -191,9 +192,10 @@ async def company_place(
         assets_total=len(assets),
         note=(
             "Fuel bill: SEC filings, crude's share of the fuel price, gross of hedges and "
-            "surcharges. Refining margin and crude production: its 10-K, each figure quoted. "
-            "Refineries: the map refineries whose parent in EIA's Refinery Capacity Report is "
-            "this company. Assets: oil pipelines it owns (GEM, effective share through the "
+            "surcharges. Refining margin, crude production, petrol and diesel sales: its 10-K or "
+            "annual report, each figure quoted. Refineries: the map refineries whose parent in "
+            "EIA's Refinery Capacity Report, or whose operator in PPAC's capacity list, is this "
+            "company. Assets: oil pipelines it owns (GEM, effective share through the "
             "ownership chain) in countries whose routed crude exports cannot leave; the share "
             "stranded is the country's, not the pipeline's own."
         ),

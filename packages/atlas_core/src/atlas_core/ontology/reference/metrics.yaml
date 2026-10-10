@@ -736,6 +736,18 @@
   methodology: "World Bank WDI NY.GDP.MKTP.CD: national currency GDP converted at official annual average exchange rates. ATLAS uses it as the yardstick for a scenario's cost to a country."
   good_direction: up
   importance: 2
+- id: exchange_rate_lcu_per_usd
+  name: Exchange rate (local currency per US$)
+  description: "Official exchange rate, local currency units per US dollar, annual average."
+  domain: macro
+  kind: rate
+  unit: lcu_usd
+  frequency: annual
+  aggregation: last
+  geography_level: country
+  methodology: "World Bank WDI PA.NUS.FCRF: the annual average of the rate the national authority sets or the legally sanctioned market rate. ATLAS uses it to put a company's local-currency figures (an Indian annual report's rupees) in US dollars, the year's own rate."
+  good_direction: neutral
+  importance: 3
 - id: population_total
   name: Population
   description: "Midyear population: all residents regardless of legal status or citizenship."

@@ -4,7 +4,7 @@ Written 2026-10-06, from `PROPOSAL_STATUS.md` (what is built) and the client's p
 
 **Status 2026-10-07:** phases A, B and C are done (items 1-9), and the Overview and menu were
 revised to explain the product to clients. Everything left, step by step, is in **Remaining
-steps** at the end of this file; phase D is in progress (D10a, D10b and the EIA part of D10d done 2026-10-10; next D10c).
+steps** at the end of this file; phase D is in progress (D10a-c and the EIA and PPAC parts of D10d done 2026-10-10; next the GEM part of D10d, then D11).
 Same rules as `CAUSATION_PLAN.md`: free data, personal use for now; every size cited or, where
 ATLAS fits it, labelled as fitted and tested out of sample; each increment shipped, checked in
 the browser (light and dark), CI green, docs updated, then stop for review.
@@ -76,13 +76,13 @@ commit, pushed, CI watched to green, the shared app refreshed. Stop for the owne
 end of each phase. When a step lands, update the Overview: move its "Coming next" box into the
 module it belongs to and give it live numbers.
 
-### Phase D. Companies (1-2 sessions) — in progress (D10a, D10b, D10d EIA part done 2026-10-10)
+### Phase D. Companies (1-2 sessions) — in progress (D10a, D10b, D10c, D10d EIA and PPAC parts done 2026-10-10; left: GEM owners, D11)
 
 | Step | What | Data and sizing | Shown where |
 |---|---|---|---|
 | D10a. US refiners (**done 2026-10-10**: 8 refiners, 2023-2025 margin per barrel and throughput quoted from each 10-K; a refinery outage or hurricane costs each owner its share of the stopped runs x its own margin range; under a crude shock listed, not sized) | The large independent refiners (Marathon, Valero, Phillips 66, HF Sinclair, PBF, Delek, CVR, Par Pacific): throughput, margin per barrel, refineries owned, linked to the map's refineries | SEC 10-K figures (cited per filing); a refinery outage costs throughput x margin; a crude rise moves margins by direction only until F16 sizes product prices | What if > one place (company); ranking (refiners as losers or gainers) |
 | D10b. US producers (**done 2026-10-10**: ExxonMobil, Chevron, ConocoPhillips, EOG, Occidental, Devon; Diamondback left out, its 10-K gives no quotable oil-a-day total) | The largest oil and gas producers (ExxonMobil, Chevron, ConocoPhillips, EOG, Occidental, Devon, Diamondback...): production a day | SEC 10-K production; extra revenue = production x the scenario's price rise, gross of hedges (stated) | Ranking (gainers); one place |
-| D10c. Indian oil marketing companies | IOC, BPCL, HPCL: throughput, retail sales, the loss when retail prices are held (the PPAC gate already in the engine) | Cited annual reports; loss = volume x (cost rise - pass-through allowed), a range | Ranking; one place; the India gate step |
+| D10c. Indian oil marketing companies (**done 2026-10-10**: petrol and diesel sales FY 2025-26 from IOC's investor deck, BPCL's annual report and HPCL's results; revenue in rupees at the World Bank official rate; held share 0-70% from the crude-to-india-diesel pass-through; a step beside the India gate; their 14 refineries linked by PPAC operator; refining gain and LPG not sized) | IOC, BPCL, HPCL: throughput, retail sales, the loss when retail prices are held (the PPAC gate already in the engine) | Cited annual reports; loss = volume x (cost rise - pass-through allowed), a range | Ranking; one place; the India gate step |
 | D10d. Owners to companies (**EIA part done 2026-10-10**: 67 US map refineries linked to 10 companies by EIA parent name, reviewed list, JV WRB to Phillips 66 as quoted; GEM pipeline and LNG owners still to tie) | Tie GEM pipeline and LNG owners and OpenStreetMap refinery operators to D10a-c's companies, so a company's place lists its assets | Name matching with a reviewed list (no guessing; unmatched owners stay unlinked) | Map > asset > owners; one place |
 | D11. Fields | Oil and gas fields with owners, production and status, so an outage at a field has an owner | GEM Global Oil and Gas Extraction Tracker (**the owner downloads it**; check its licence first) | Map layer; shock selector; one place |
 

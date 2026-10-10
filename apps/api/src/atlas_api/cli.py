@@ -100,6 +100,7 @@ async def _energy_companies(db: AsyncSession) -> dict[str, int]:
         db,
         read_energy_companies(ENERGY_COMPANIES_FILE, load_rules()),
         read_eia_refineries(EIA_REFINERIES_FILE),
+        read_ppac_capacity(PPAC_CAPACITY_FILE),
     )
 
 

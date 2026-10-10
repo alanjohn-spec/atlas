@@ -8,10 +8,15 @@ are copied from its 10-K, and each figure must appear, as printed, in a quote of
 item it names in the curated rule set: a figure that is not in its quote is a load error, so a
 typo cannot reach a scenario. `atlas causal verify` re-reads those quotes from the filings.
 
-Ownership (plan D10d, the EIA part): a company owns the map refineries whose parent corporation
-in EIA's Refinery Capacity Report it lists in `eia_corporations`. The share is the company's
-EIA capacity at that map refinery over the refinery's total, so a plant with sites under two
-parents is split by capacity. Links carry the EIA source, so they show wherever EIA does."""
+India's oil marketing companies (plan D10c) carry their petrol and diesel sales and their
+revenue in rupees crore, from their own reports, checked against the quotes the same way;
+Indian reports group digits in lakhs and crores (8,86,224), so both groupings are matched.
+
+Ownership (plan D10d): a company owns the map refineries whose parent corporation in EIA's
+Refinery Capacity Report it lists in `eia_corporations` (the share is its EIA capacity at that
+map refinery over the refinery's total, so a plant with sites under two parents is split), and
+the Indian refineries whose PPAC name starts with one of its `ppac_operators` ("IOC, Panipat").
+Links carry the EIA or PPAC source, so they show wherever that source does."""
 
 from __future__ import annotations
 
@@ -32,6 +37,9 @@ from atlas_core.ontology.companies import COMPANY_SOURCE, SEC_CIK_SCHEME, TICKER
 from atlas_core.ontology.eia_refineries import EIA_SOURCE, EiaRefineriesFile
 from atlas_core.ontology.entities_write import EntityWrite, entity_id_by_external, upsert_entity
 from atlas_core.ontology.osm_refineries import OSM_SOURCE
+from atlas_core.ontology.ppac_refineries import PpacCapacityFile
+
+PPAC_SOURCE = "ppac"
 
 
 class _Strict(BaseModel):
@@ -87,6 +95,42 @@ class Production(_Strict):
         return max(self.years, key=lambda y: y.year)
 
 
+class Marketing(_Strict):
+    """Petrol and diesel sold at home in a financial year, million tonnes: each, or combined
+    when the report gives only the total."""
+
+    evidence: str
+    fy: str = Field(pattern=r"^\d{4}-\d{2}$")  # Indian financial year, e.g. 2025-26
+    petrol_mmt: float | None = Field(default=None, gt=0)
+    diesel_mmt: float | None = Field(default=None, gt=0)
+    petrol_diesel_mmt: float | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def _one_way(self) -> Marketing:
+        parts = [self.petrol_mmt is not None, self.diesel_mmt is not None]
+        combined = self.petrol_diesel_mmt is not None
+        if not (all(parts) and not combined) and not (not any(parts) and combined):
+            raise ValueError("give petrol_mmt and diesel_mmt, or petrol_diesel_mmt alone")
+        return self
+
+    @property
+    def total_mmt(self) -> float:
+        if self.petrol_diesel_mmt is not None:
+            return self.petrol_diesel_mmt
+        return (self.petrol_mmt or 0.0) + (self.diesel_mmt or 0.0)
+
+    def figures(self) -> list[float]:
+        return [v for v in (self.petrol_mmt, self.diesel_mmt, self.petrol_diesel_mmt) if v]
+
+
+class Revenue(_Strict):
+    """Revenue from operations in a local currency, for a company that files no XBRL."""
+
+    evidence: str
+    fy: str = Field(pattern=r"^\d{4}-\d{2}$")
+    inr_crore: float = Field(gt=0)
+
+
 class EnergyCompany(_Strict):
     key: str = Field(pattern=r"^[a-z0-9_]+$")
     name: str
@@ -96,13 +140,16 @@ class EnergyCompany(_Strict):
     sec_cik: str | None = Field(default=None, pattern=r"^\d{10}$")
     role: Literal["refiner", "producer", "integrated", "oil_marketing"]
     eia_corporations: list[str] = Field(default_factory=list)
+    ppac_operators: list[str] = Field(default_factory=list)
     refining: Refining | None = None
     production: Production | None = None
+    marketing: Marketing | None = None
+    revenue: Revenue | None = None
 
     @model_validator(mode="after")
     def _has_figures(self) -> EnergyCompany:
-        if self.refining is None and self.production is None:
-            raise ValueError(f"{self.key}: a company needs refining or production figures")
+        if self.refining is None and self.production is None and self.marketing is None:
+            raise ValueError(f"{self.key}: a company needs refining, production or sales figures")
         for part in (self.refining, self.production):
             if part is not None and len({y.year for y in part.years}) != len(part.years):
                 raise ValueError(f"{self.key}: a year is listed twice")
@@ -113,11 +160,25 @@ class EnergyCompaniesFile(_Strict):
     companies: list[EnergyCompany]
 
 
+def _lakh(n: int) -> str:
+    """Indian digit grouping: 886224 -> 8,86,224 (thousands, then pairs)."""
+    s = str(n)
+    if len(s) <= 3:
+        return s
+    head, tail = s[:-3], s[-3:]
+    pairs: list[str] = []
+    while len(head) > 2:
+        pairs.insert(0, head[-2:])
+        head = head[:-2]
+    return ",".join([head, *pairs, tail])
+
+
 def printed(value: float) -> set[str]:
-    """The ways a filing prints a number: 2989 -> 2,989; 832.9 -> 832.9; 16.0 -> 16.00."""
+    """The ways a filing prints a number: 2989 -> 2,989; 832.9 -> 832.9; 16.0 -> 16.00;
+    886224 -> 8,86,224 (an Indian report)."""
     out = {f"{value:,.2f}", f"{value:,.1f}"}
     if float(value).is_integer():
-        out.add(f"{int(value):,}")
+        out |= {f"{int(value):,}", _lakh(int(value))}
     return out
 
 
@@ -132,9 +193,10 @@ def read_energy_companies(path: Path, rules: RuleSet) -> EnergyCompaniesFile:
         values = [v for c in parsed.companies if (v := getattr(c, field)) is not None]
         if len(values) != len(set(values)):
             raise ValueError(f"energy company {field}s must be unique")
-    corps = [n for c in parsed.companies for n in c.eia_corporations]
-    if len(corps) != len(set(corps)):
-        raise ValueError("an EIA corporation is listed under two companies")
+    for field in ("eia_corporations", "ppac_operators"):
+        names = [n for c in parsed.companies for n in getattr(c, field)]
+        if len(names) != len(set(names)):
+            raise ValueError(f"a name in {field} is listed under two companies")
     evidence = {e.id: e for e in rules.evidence}
     for c in parsed.companies:
         if c.refining is not None:
@@ -153,13 +215,26 @@ def read_energy_companies(path: Path, rules: RuleSet) -> EnergyCompaniesFile:
                 for v in p.crude_kbd:
                     if not _in_quotes(v, ev.quotes):
                         raise ValueError(f"{c.key} {p.year}: {v} is not in {ev.id}'s quotes")
+        checks: list[tuple[str, str, list[float]]] = []
+        if c.marketing is not None:
+            checks.append(("sales", c.marketing.evidence, c.marketing.figures()))
+        if c.revenue is not None:
+            checks.append(("revenue", c.revenue.evidence, [c.revenue.inr_crore]))
+        for label, ev_id, values in checks:
+            ev = evidence.get(ev_id)
+            if ev is None:
+                raise ValueError(f"{c.key}: unknown evidence {ev_id}")
+            for v in values:
+                if not _in_quotes(v, ev.quotes):
+                    raise ValueError(f"{c.key} {label}: {v} is not in {ev.id}'s quotes")
     return parsed
 
 
 def owned_refineries(
     companies: EnergyCompaniesFile, eia: EiaRefineriesFile
 ) -> dict[str, dict[tuple[str, str], float]]:
-    """company key -> {(source, natural key) of a map refinery: share of its EIA capacity, %}."""
+    """company key -> {(entity source, natural key) of a map refinery: share of its EIA
+    capacity, %}."""
     by_corp = {n: c.key for c in companies.companies for n in c.eia_corporations}
     total: dict[tuple[str, str], float] = defaultdict(float)
     owned: dict[str, dict[tuple[str, str], float]] = defaultdict(lambda: defaultdict(float))
@@ -172,6 +247,20 @@ def owned_refineries(
         key: {w: round(cap / total[w] * 100, 1) if total[w] else 100.0 for w, cap in sites.items()}
         for key, sites in owned.items()
     }
+
+
+def ppac_owned(
+    companies: EnergyCompaniesFile, ppac: PpacCapacityFile
+) -> dict[str, list[tuple[str, str]]]:
+    """company key -> (entity source, natural key) of the Indian refineries (PPAC) it operates,
+    by the operator prefix of PPAC's name; refineries with no capacity yet are left out."""
+    by_prefix = {n: c.key for c in companies.companies for n in c.ppac_operators}
+    found: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    for r in ppac.refineries:
+        prefix = r.ppac_name.split(",", 1)[0].strip()
+        if prefix in by_prefix and r.capacity_kt_y > 0:
+            found[by_prefix[prefix]].append((r.source, r.key))
+    return dict(found)
 
 
 def _metadata(c: EnergyCompany) -> dict[str, object]:
@@ -201,11 +290,28 @@ def _metadata(c: EnergyCompany) -> dict[str, object]:
             "year": last_p.year,
             "crude_bpd": round(last_p.total_kbd * 1000),
         }
+    if c.marketing is not None:
+        m = c.marketing
+        meta["marketing"] = {
+            "evidence": m.evidence,
+            "fy": m.fy,
+            "petrol_diesel_mt": round(m.total_mmt * 1e6),
+            "split": m.petrol_diesel_mmt is None,
+        }
+    if c.revenue is not None:
+        meta["revenue"] = {
+            "evidence": c.revenue.evidence,
+            "fy": c.revenue.fy,
+            "inr_crore": c.revenue.inr_crore,
+        }
     return meta
 
 
 async def load_energy_companies(
-    db: AsyncSession, data: EnergyCompaniesFile, eia: EiaRefineriesFile
+    db: AsyncSession,
+    data: EnergyCompaniesFile,
+    eia: EiaRefineriesFile,
+    ppac: PpacCapacityFile | None = None,
 ) -> dict[str, int]:
     countries: dict[str, UUID] = {}
     for code in {c.country for c in data.companies}:
@@ -233,36 +339,44 @@ async def load_energy_companies(
         )
     await db.execute(
         text(
-            "DELETE FROM entity_links WHERE source_id = :s AND relation = 'owns' "
+            "DELETE FROM entity_links WHERE source_id = ANY(:s) AND relation = 'owns' "
             "AND subject_id = ANY(CAST(:c AS uuid[]))"
         ),
-        {"s": EIA_SOURCE, "c": [str(i) for i in ids.values()]},
+        {"s": [EIA_SOURCE, PPAC_SOURCE], "c": [str(i) for i in ids.values()]},
     )
+    sites_by: list[tuple[str, tuple[str, str], float, str]] = [
+        (key, where, share, EIA_SOURCE)
+        for key, sites in owned_refineries(data, eia).items()
+        for where, share in sites.items()
+    ]
+    for key, wheres in (ppac_owned(data, ppac) if ppac is not None else {}).items():
+        sites_by += [(key, where, 100.0, PPAC_SOURCE) for where in wheres]
     links = missing = 0
-    for key, sites in owned_refineries(data, eia).items():
-        for (source, natural_key), share in sites.items():
-            refinery = await db.scalar(
-                text(
-                    "SELECT id FROM entities WHERE source_id = :s AND natural_key = :k "
-                    "AND type_id = 'refinery'"
-                ),
-                {"s": source, "k": natural_key},
-            )
-            if refinery is None:
-                missing += 1  # not on the map here (e.g. outside every country polygon)
-                continue
-            await db.execute(
-                text(
-                    "INSERT INTO entity_links (subject_id, object_id, relation, share, path, "
-                    "source_id) VALUES (:a, :b, 'owns', :share, :path, :src)"
-                ),
-                {
-                    "a": ids[key],
-                    "b": refinery,
-                    "share": share,
-                    "path": "EIA Refinery Capacity Report: parent corporation",
-                    "src": EIA_SOURCE,
-                },
-            )
-            links += 1
+    for key, (source, natural_key), share, link_source in sites_by:
+        refinery = await db.scalar(
+            text(
+                "SELECT id FROM entities WHERE source_id = :s AND natural_key = :k "
+                "AND type_id = 'refinery'"
+            ),
+            {"s": source, "k": natural_key},
+        )
+        if refinery is None:
+            missing += 1  # not on the map here (e.g. outside every country polygon)
+            continue
+        await db.execute(
+            text(
+                "INSERT INTO entity_links (subject_id, object_id, relation, share, path, "
+                "source_id) VALUES (:a, :b, 'owns', :share, :path, :src)"
+            ),
+            {
+                "a": ids[key],
+                "b": refinery,
+                "share": share,
+                "path": "PPAC installed refinery capacity: operator"
+                if link_source == PPAC_SOURCE
+                else "EIA Refinery Capacity Report: parent corporation",
+                "src": link_source,
+            },
+        )
+        links += 1
     return {"energy_companies": len(ids), "refinery_links": links, "refineries_not_on_map": missing}

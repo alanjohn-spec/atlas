@@ -1,6 +1,6 @@
 # ATLAS handoff (continuation brief)
 
-Last updated 2026-10-10 (phase D in progress: US refiners and producers done). Read this first, then
+Last updated 2026-10-10 (phase D in progress: US refiners and producers, Indian oil marketing companies done). Read this first, then
 `docs/COMPLETION_PLAN.md` (what to build next), `docs/PROPOSAL_STATUS.md` (what is built against
 the client's proposal, and where to find it), `docs/CAUSATION_PLAN.md` (the detailed log of every
 increment, with numbers), `docs/SOURCES_AND_LICENCES.md` and `docs/API_MAP.md`.
@@ -137,6 +137,11 @@ Commits are on `main` (`git log`). In order:
     owner its gross margin on the stopped runs; producers gain crude revenue from the price
     move; both in the ranking, the new "Refiners and producers" table and a company's place
     (its refineries, stopped or running). 109 of 109 quotes verified.
+17. Phase D, D10c (2026-10-10): IOC, BPCL and HPCL with their petrol and diesel sales and
+    rupee revenue from their own reports (quoted; Indian digit grouping matched), the crude
+    rise a held pump price leaves with them (0-70% held, from the India diesel pass-through), a
+    step beside the India gate, and their 14 refineries by PPAC operator. The World Bank's
+    official exchange rate is now loaded for 205 countries (WDI). 117 of 117 quotes verified.
 
 ## 6. Where things stand and what is next
 
@@ -166,14 +171,16 @@ Commits are on `main` (`git log`). In order:
   endpoints; checked in Chrome light and dark, at 1440 and 390 px).
 - Everything left is in `docs/COMPLETION_PLAN.md` > **Remaining steps** (phases D-G, step by
   step, the leftovers from A-C and the Overview, and the owner's actions in order).
-- **Phase D in progress (2026-10-10)**: D10a US refiners, D10b US producers and the EIA part of
-  D10d done (history item 16). Open from D so far: refiners under a crude shock are listed, not
+- **Phase D in progress (2026-10-10)**: D10a US refiners, D10b US producers, D10c Indian oil
+  marketing companies and the EIA and PPAC parts of D10d done (history items 16-17). Open from D so far: refiners under a crude shock are listed, not
   sized (margin direction needs product prices, F16); ExxonMobil and Chevron file no margin per
   barrel, so their refinery outages are not sized; owners outside the 14 companies (Pemex Deer
   Park, Kinder Morgan, Shell, Motiva/Aramco, Citgo...) have no figures; producer revenue is gross
   of hedges, royalties and the discount to Brent; Diamondback is left out (no quotable oil-a-day
   total in its 10-K).
-- Next: D10c (Indian oil marketing companies), then the GEM part of D10d, then D11 fields once
+- D10c open items: the OMCs' refining gain, LPG and tax cuts are not sized; an Indian refinery
+  outage lists its owner without a loss (no margin per barrel loaded).
+- Next: the GEM part of D10d (pipeline and LNG owners to these companies), then D11 fields once
   the owner downloads GEM's extraction tracker.
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
   hosting decision (fixed address); licensing and compliance before anything is sold; review the

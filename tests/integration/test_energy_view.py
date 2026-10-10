@@ -17,6 +17,7 @@ from atlas_core.causal.energy_view import (
     StoppedRefinery,
     crude_gain,
     energy_view,
+    held_loss,
     margin_loss,
 )
 from atlas_core.db.engine import Database
@@ -32,6 +33,12 @@ REFINING = {
     "throughput_bpd": 150_000,
     "margin_usd_bbl": [10.0, 20.0],
     "margin_years": [2024, 2025],
+}
+MARKETING = {
+    "evidence": "bpcl-ar-2025-26",
+    "fy": "2025-26",
+    "petrol_diesel_mt": 12_000_000,
+    "split": True,
 }
 PRODUCTION = {
     "evidence": "sec-10k-2025-eog",
@@ -63,6 +70,7 @@ async def energy(test_database: ScratchDatabase) -> AsyncIterator[dict[str, UUID
             ("refiner", "Test Refiner Co", {"role": "refiner", "refining": REFINING}),
             ("integrated", "Test Integrated Co", {"role": "integrated"}),
             ("producer", "Test Producer Co", {"role": "producer", "production": PRODUCTION}),
+            ("omc", "Test Marketing Co", {"role": "oil_marketing", "marketing": MARKETING}),
         ]:
             ids[key] = await upsert_entity(
                 db,
@@ -102,7 +110,7 @@ async def test_an_outage_reaches_its_owner_and_producers_gain(
         StoppedRefinery(id=energy["r2"], name="Test refinery r2", bpd=100_000, utilisation=0.9),
     ]
     async with database.sessions() as db:
-        view = await energy_view(db, stopped, 80.0, (-5.0, 10.0))
+        view = await energy_view(db, stopped, 80.0, (-5.0, 10.0), (0.3, 1.2))
     await database.dispose()
     assert view is not None
     by = {h.name: h for h in view.hits}
@@ -115,6 +123,9 @@ async def test_an_outage_reaches_its_owner_and_producers_gain(
     assert producer.side == "gains"
     assert producer.usd_m_month == crude_gain(100_000, 80.0, (-5.0, 10.0))
     assert producer.usd_m_month[0] < 0 < producer.usd_m_month[1]  # a fall is a negative gain
+    omc = by["Test Marketing Co"]
+    assert omc.usd_m_month == held_loss(12e6, 80.0, (-5.0, 10.0), (0.3, 1.2))
+    assert omc.revenue_usd_m is None  # no revenue figure: no burden, not a guess
     # Owners listed run 90k of the 270k b/d stopped.
     assert view.outage_owned_share == pytest.approx(1 / 3, abs=0.001)
 
