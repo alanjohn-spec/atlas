@@ -34,6 +34,7 @@ from atlas_core.causal.company_place import CompanyPlace, company_options, compa
 from atlas_core.causal.consumer_template import country_bill
 from atlas_core.causal.energy_view import EnergyView
 from atlas_core.causal.exposure_shares import exposure
+from atlas_core.causal.pump import PumpGate, pump_gate
 from atlas_core.causal.scenario import Range, ScenarioResult, Step
 from atlas_core.causal.service import (
     CONFIDENCE_RANK,
@@ -78,6 +79,7 @@ class PlaceImpact(BaseModel):
     fuel: FuelBill | None = None
     company: CompanyPlace | None = None
     group: FuelUse | None = None  # the consumer group asked about, in this country
+    pump: PumpGate | None = None  # its measured pump pass-through (a state: its country's)
 
 
 async def options(db: AsyncSession, companies: CompaniesView | None = None) -> list[PlaceOption]:
@@ -229,6 +231,28 @@ async def place_impact(
         len(paths),
         [*closed, *shocks],
     )
+    pump = (
+        await pump_gate(
+            db, country_id, result.base_brent_usd, (price.p10, price.p90) if price else None
+        )
+        if country_id is not None
+        else None
+    )
+    if pump is not None and pump.pump_cents_litre is not None:
+        lo_c, hi_c = pump.pump_cents_litre
+        where = place.name if is_country else place.country_name
+        words.insert(
+            -1,
+            f"At the pump in {where}: diesel {lo_c:+.0f} to {hi_c:+.0f} US cents a litre if it "
+            f"passes the rise as it did in 2020-22 ({pump.pass_through:.2f} of crude's rise "
+            f"reached the pump then: {pump.reading})"
+            + (
+                "; while the pump is held, most of the crude cost below falls on the budget or "
+                "state companies, not on the fuel's users."
+                if pump.reading == "held"
+                else "."
+            ),
+        )
     picked = next((r for r in fuel.rows if r.label == group), None) if fuel and group else None
     if picked is not None:
         lo, hi = picked.extra_usd_m_month
@@ -256,6 +280,7 @@ async def place_impact(
         paths=paths[:20],
         fuel=fuel,
         group=picked,
+        pump=pump,
     )
 
 

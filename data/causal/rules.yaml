@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-11.2
+version: 2026-10-11.3
 
 evidence:
   - id: eia-gasoline-factors
@@ -584,6 +584,7 @@ nodes:
   - {id: lng_gas_price, name: Gas price where LNG sets it (TTF and JKM), kind: price, metrics: [european_gas_futures_price], description: "Europe's TTF and Asia's JKM: the markets that import LNG compete for the same cargoes, so a lost cargo raises both."}
   - {id: nitrogen_fertiliser_price, name: "Nitrogen fertiliser price (urea, ammonia)", kind: price, metrics: [commodity_benchmark_price], commodities: [urea], description: "Ammonia is made from natural gas, and urea from ammonia; where the marginal plant buys LNG-priced gas, the gas price sets the fertiliser price."}
   - {id: tanker_demand, name: Tanker demand (tonne-days at sea), kind: flow, description: "How many tanker-days the world's crude trade needs: a detour raises it, a cargo that cannot sail lowers it. ATLAS's own routing sizes it; it is a pressure on freight, not a rate."}
+  - {id: retail_diesel_prices, name: Retail diesel prices by country, kind: price, metrics: [retail_diesel_price], description: "Pump diesel in each country (World Bank Global Fuel Prices Database): how much of a crude rise arrives depends on the country's taxes, subsidies and administered prices."}
 edges:
   # ---- prices: crude to products
   - {id: crude-to-us-gasoline, from: crude_benchmarks, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
@@ -827,3 +828,8 @@ edges:
   - {id: transit-to-tanker-demand, from: oil_in_transit, to: tanker_demand, type: influences, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: global, confidence: medium,
      methodology: "Detours keep crude at sea for longer, so more tanker-days are needed for the same trade, and shipping costs rise (EIA on the Red Sea: longer, more costly routes round the Cape). ATLAS sizes the extra tanker-days from its own routing against the routed fleet's normal tonne-days; a cargo with no sea route left frees its tanker-days. War-risk premiums, insurance and replacement voyages are not priced.",
      evidence: [eia-red-sea-2024]}
+
+  # ---- phase E14: price controls in every country
+  - {id: crude-to-retail-diesel, from: crude_benchmarks, to: retail_diesel_prices, type: prices_into, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 180], strength: moderate, scope: global, confidence: medium,
+     methodology: "Retail fuel follows crude with a lag, fully where prices are free and partly where they are managed (IMF). ATLAS measures each country's own pass-through over the 2020-22 rise from the World Bank's prices (pump cents a litre per cent of crude), shown as the map's diesel pass-through layer, and applies it to the scenario's crude move: a measure of what the country did then, not a rule for what it must do next.",
+     evidence: [imf-wp-16-254, wb-global-fuel-prices]}

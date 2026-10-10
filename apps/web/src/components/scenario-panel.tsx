@@ -427,6 +427,12 @@ function OnePlace({
           ) : null}
           {p.fuel && !p.group ? <FuelUsers f={p.fuel} name={p.name} /> : null}
           {p.company ? <CompanyAssets c={p.company} /> : null}
+          {p.pump ? (
+            <p className="mt-2 text-xs text-muted">
+              <span className="font-semibold uppercase tracking-wider text-faint">Pump pass-through </span>
+              <span className="num text-text">{p.pump.pass_through.toFixed(2)}</span> ({p.pump.reading}). {p.pump.note}
+            </p>
+          ) : null}
           {p.steps.length ? (
             <p className="mt-2 text-xs text-muted">
               The engine&apos;s own figures for this place ({p.steps.map((s) => s.label.split(":")[0]).join("; ")}) are above, with

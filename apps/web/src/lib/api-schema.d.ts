@@ -3148,6 +3148,7 @@ export interface components {
             /** Paths */
             paths: components["schemas"]["Chain"][];
             price: components["schemas"]["Range"] | null;
+            pump?: components["schemas"]["PumpGate"] | null;
             /** Steps */
             steps: components["schemas"]["Step"][];
             /** Verdict */
@@ -3225,6 +3226,28 @@ export interface components {
             dev: boolean;
             /** Google */
             google: boolean;
+        };
+        /** PumpGate */
+        PumpGate: {
+            /** Brent End */
+            brent_end: number;
+            /** Brent Start */
+            brent_start: number;
+            /** Diesel End */
+            diesel_end: number;
+            /** Diesel Start */
+            diesel_start: number;
+            /** Note */
+            note: string;
+            /** Pass Through */
+            pass_through: number;
+            /** Pump Cents Litre */
+            pump_cents_litre: number[] | null;
+            /**
+             * Reading
+             * @enum {string}
+             */
+            reading: "held" | "partly passed" | "passed in full";
         };
         /** QualityOut */
         QualityOut: {

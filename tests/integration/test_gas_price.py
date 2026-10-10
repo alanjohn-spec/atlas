@@ -34,3 +34,16 @@ async def test_without_market_or_ttf_data_there_is_nothing_to_show(
         assert await _urea_mean(db, "2026-02-01", "2026-02-28") is None
         assert await urea_checks(db, step) == []
     await database.dispose()
+
+
+async def test_a_country_without_world_bank_prices_has_no_pump_gate(
+    test_database: ScratchDatabase,
+) -> None:
+    from uuid import uuid4
+
+    from atlas_core.causal.pump import pump_gate
+
+    database = Database(test_database.worker_url)
+    async with database.sessions() as db:
+        assert await pump_gate(db, uuid4(), 70.0, (10.0, 20.0)) is None
+    await database.dispose()

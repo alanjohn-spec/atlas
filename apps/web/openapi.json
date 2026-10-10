@@ -5292,6 +5292,16 @@
               }
             ]
           },
+          "pump": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PumpGate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "steps": {
             "items": {
               "$ref": "#/components/schemas/Step"
@@ -5528,6 +5538,69 @@
           "dev"
         ],
         "title": "Providers",
+        "type": "object"
+      },
+      "PumpGate": {
+        "properties": {
+          "brent_end": {
+            "title": "Brent End",
+            "type": "number"
+          },
+          "brent_start": {
+            "title": "Brent Start",
+            "type": "number"
+          },
+          "diesel_end": {
+            "title": "Diesel End",
+            "type": "number"
+          },
+          "diesel_start": {
+            "title": "Diesel Start",
+            "type": "number"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "pass_through": {
+            "title": "Pass Through",
+            "type": "number"
+          },
+          "pump_cents_litre": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pump Cents Litre"
+          },
+          "reading": {
+            "enum": [
+              "held",
+              "partly passed",
+              "passed in full"
+            ],
+            "title": "Reading",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pass_through",
+          "diesel_start",
+          "diesel_end",
+          "brent_start",
+          "brent_end",
+          "reading",
+          "pump_cents_litre",
+          "note"
+        ],
+        "title": "PumpGate",
         "type": "object"
       },
       "QualityOut": {

@@ -150,6 +150,8 @@ Commits are on `main` (`git log`). In order:
     nitrogen fertiliser price (0.7-0.9 of the gas move), scored on World Bank urea.
 20. Phase E, E13 (2026-10-11): freight pressure, tanker-days against normal from ATLAS's own
     routing (migration 0022), checked by direction on tanker owners' shares.
+21. Phase E, E14 (2026-10-11): every country's pump gate, its measured 2020-22 diesel
+    pass-through (123 countries), in Event -> one place.
 
 ## 6. Where things stand and what is next
 
@@ -192,7 +194,8 @@ Commits are on `main` (`git log`). In order:
   stranded by Hormuz are not modelled; storage is not a buffer in the gas step; Henry Hub is not moved (US gas is not LNG-priced).
 - E13 open: freight rates and war-risk premiums are not priced; replacement voyages are not
   routed (why Hormuz reads as less tanker demand while owners' shares rose).
-- Next: E14 price controls beyond India, E15 substitutes, F16 replays; D11 fields once the owner downloads GEM's Global Oil and
+- E14 open: subsidy amounts (IMF database not loaded) and export bans as events.
+- Next: E15 substitutes, F16 replays; D11 fields once the owner downloads GEM's Global Oil and
   Gas Extraction Tracker (and its licence is checked).
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
   hosting decision (fixed address); licensing and compliance before anything is sold; review the

@@ -465,6 +465,15 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   2024 +5%, the same direction; the Hormuz closure Mar-Jun 2026 +12%, the opposite, kept: buyers
   replaced Gulf crude with longer voyages from elsewhere and war risk was priced, neither of
   which ATLAS routes or prices. A pressure, never a rate; war-risk premiums are not priced.
+- **E14 pump gates done 2026-10-11**: one measurement, shared by the map's diesel pass-through
+  layer and the scenario (`country_measures.pass_through_values`): retail diesel December 2020
+  to June 2022 over Brent's change a litre ($50 to $123). 123 countries; median 1.22; 36 below
+  0.5 (held: Saudi Arabia 0.06, India 0.32 as the India edge says, Indonesia 0.46), 70 at 1 or
+  more (Germany 1.77, Brazil 1.58). Event -> one place now says the pump move for the
+  scenario (Hormuz from Feb 2026: Germany +42 to +88 US cents a litre, India +8 to +16, Saudi
+  Arabia +1 to +3) and, where held, that the crude cost falls on the budget or state companies.
+  Edge crude-to-retail-diesel (IMF, World Bank). In dollars (currency moves inside) and one
+  episode (what the country did then). Not done: IMF subsidy amounts, export bans as events.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

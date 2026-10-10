@@ -378,10 +378,10 @@ EPISODE = (date(2020, 12, 1), date(2022, 6, 1))
 BARREL_LITRES = 158.987  # US oil barrel = 42 US gallons (definition)
 
 
-async def _pass_through(db: AsyncSession) -> Envelope[CountryMeasure]:
-    """How many US cents a litre of pump diesel rose per cent of crude, over the 2020-22 oil rise.
-    Both in US dollars, so a currency that fell against the dollar shows as lower pass-through
-    (the local price may still have risen). Computed from stored series; nothing is fitted."""
+async def pass_through_values(db: AsyncSession) -> tuple[dict[date, float], list[CountryValue]]:
+    """Brent's average in each EPISODE month, and each country's diesel pass-through over the
+    episode (CountryValue: value, and the diesel price at both ends). Shared by the map layer and
+    the scenario's pump gate (causal/pump.py), so both say the same number."""
     brent = (
         await db.execute(
             text(
@@ -437,6 +437,14 @@ async def _pass_through(db: AsyncSession) -> Envelope[CountryMeasure]:
                         unit="usd_l",
                     )
                 )
+    return crude, values
+
+
+async def _pass_through(db: AsyncSession) -> Envelope[CountryMeasure]:
+    """How many US cents a litre of pump diesel rose per cent of crude, over the 2020-22 oil rise.
+    Both in US dollars, so a currency that fell against the dollar shows as lower pass-through
+    (the local price may still have risen). Computed from stored series; nothing is fitted."""
+    crude, values = await pass_through_values(db)
     note = (
         "Cents a litre that pump diesel rose per cent of crude, December 2020 to June 2022 "
         + (
