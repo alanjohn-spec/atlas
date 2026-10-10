@@ -15,8 +15,8 @@ Endpoints and the UN quantities behind them (product code . sector code):
 - Fishing: diesel used by fishing.
 - Power plants: diesel and fuel oil burned for electricity and heat.
 - Petrochemicals: all naphtha, and LPG used by the chemical industry.
-Fertiliser is made from natural gas, not oil, so it is named but not sized until ATLAS prices gas
-(completion plan item 12).
+Fertiliser is made from natural gas, not oil: its world price is a scenario step (gas_price.py),
+but no farmer's fertiliser bill is sized here, since no fertiliser use by country is loaded.
 
 Each country reports what it can: diesel it does not split by sector is shown as its own row,
 never shared out, so a country like India (most diesel unspecified) shows a small road-freight
@@ -162,7 +162,8 @@ def build(
                 if unspecified >= 0.2
                 else ""
             )
-            + "Fertiliser is made from natural gas and is not sized until ATLAS prices gas. "
+            + "Fertiliser is made from natural gas: its world price is a step of the scenario, but "
+            "farmers' fertiliser bills are not sized (no fertiliser use by country is loaded). "
             "The extra bill is the crude cost inside the fuel, before refining margins, taxes "
             "and currency."
         ),

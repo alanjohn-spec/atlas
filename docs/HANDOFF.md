@@ -146,7 +146,8 @@ Commits are on `main` (`git log`). In order:
     reviewed id list (213 holdings, 12 companies); `atlas seed owners` re-applies them.
 19. Phase E, E12 (2026-10-11): the gas price where LNG sets it (TTF, JKM), a world step: lost
     LNG over the LNG-priced market's gas use (EI, 42 countries) over a cited short-run demand
-    elasticity; scored against TTF in 2026 (March-June inside, September above, kept).
+    elasticity; scored against TTF in 2026 (March-June inside, September above, kept). Then the
+    nitrogen fertiliser price (0.7-0.9 of the gas move), scored on World Bank urea.
 
 ## 6. Where things stand and what is next
 
@@ -185,9 +186,9 @@ Commits are on `main` (`git log`). In order:
   total in its 10-K).
 - D10c open items: the OMCs' refining gain, LPG and tax cuts are not sized; an Indian refinery
   outage lists its owner without a loss (no margin per barrel loaded).
-- E12 open: fertiliser (E12b: needs gas used for ammonia by country and a cited gas cost share);
-  storage is not a buffer in the gas step; Henry Hub is not moved (US gas is not LNG-priced).
-- Next: E12b fertiliser, E13 freight; D11 fields once the owner downloads GEM's Global Oil and
+- E12 open: farmers' fertiliser bills (no fertiliser use by country loaded); Gulf urea exports
+  stranded by Hormuz are not modelled; storage is not a buffer in the gas step; Henry Hub is not moved (US gas is not LNG-priced).
+- Next: E13 freight, E14 price controls beyond India, E15 substitutes, F16 replays; D11 fields once the owner downloads GEM's Global Oil and
   Gas Extraction Tracker (and its licence is checked).
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
   hosting decision (fixed address); licensing and compliance before anything is sold; review the

@@ -41,3 +41,15 @@ def test_the_edge_carries_its_cited_parameters() -> None:
     )
     assert edge.params["bcm_per_mt"].low == 1.36
     assert {"bancaditalia-qef-941", "oapec-conversion"} <= set(edge.evidence)
+
+
+def test_fertiliser_moves_by_gas_cost_share_of_the_gas_move() -> None:
+    from atlas_core.causal.gas_price import fertiliser_rise
+
+    gas = np.full(2000, 50.0)
+    fert = fertiliser_rise(gas, (0.7, 0.9))
+    assert 35.0 <= fert.min() <= fert.max() <= 45.0
+    assert np.array_equal(fert, fertiliser_rise(gas, (0.7, 0.9)))  # same seed, same draws
+    edge = next(e for e in load_rules().edges if e.id == "gas-to-fertiliser")
+    share = edge.params["gas_cost_share"]
+    assert (share.low, share.high) == (0.7, 0.9)

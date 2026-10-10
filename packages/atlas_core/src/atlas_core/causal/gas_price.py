@@ -87,9 +87,9 @@ async def lng_market(db: AsyncSession) -> tuple[float, int, int] | None:
 
 async def gas_price_step(
     db: AsyncSession, edges: Edges, trapped_mt: float, routed_mt: float
-) -> Step | None:
-    """The TTF and JKM step for LNG kept in by a closure; None with nothing kept in, or when
-    the routed flows or the market data are not visible."""
+) -> tuple[Step, np.ndarray] | None:
+    """The TTF and JKM step for LNG kept in by a closure, with its draws; None with nothing kept
+    in, or when the routed flows or the market data are not visible."""
     if trapped_mt <= 0 or routed_mt <= 0:
         return None
     market = await lng_market(db)
@@ -100,7 +100,7 @@ async def gas_price_step(
     per_mt = edges.get("lng-to-gas-price", "bcm_per_mt").low
     lost = (trapped_mt, trapped_mt * max(WORLD_LNG_MT_2025 / routed_mt, 1.0))
     draws = price_rise(lost, bcm, (elasticity.low, elasticity.high), per_mt)
-    return Step(
+    step = Step(
         stage="market",
         place="World",
         node="lng_gas_price",
@@ -124,6 +124,7 @@ async def gas_price_step(
             e_hi=elasticity.high,
         ),
     )
+    return step, draws
 
 
 # Windows of the 2026 Hormuz closure against February 2026, the month before it; the engine's
@@ -172,6 +173,90 @@ async def _ttf_mean(db: AsyncSession, start: str, end: str) -> float | None:
               JOIN datasets_visible d ON d.id = x.dataset_id
               JOIN observations_current o ON o.series_id = x.id
              WHERE x.metric_id = 'european_gas_futures_price'
+               AND o.period_start BETWEEN :a AND :b
+            """
+        ),
+        {"a": date.fromisoformat(start), "b": date.fromisoformat(end)},
+    )
+    return float(found) if found is not None else None
+
+
+FERTILISER = (
+    "Gas is {lo:.0%} to {hi:.0%} of the cost of making ammonia (2003-05 figures; GAO: up to 90%), "
+    "and nitrogen fertiliser prices rise when gas prices do (GAO). The fertiliser price moves by "
+    "that share of the gas price step above, as if the marginal plant buys LNG-priced gas. Not "
+    "modelled: where urea is made (most of it outside Europe, on cheaper gas or coal) and Gulf "
+    "urea exports a Hormuz closure also strands."
+)
+
+
+def fertiliser_rise(
+    gas_draws: np.ndarray, share: tuple[float, float], seed: int = SEED
+) -> np.ndarray:
+    """Draws of the nitrogen fertiliser price change, %: gas's cost share x the gas move."""
+    rng = np.random.default_rng(seed + 1)
+    return np.asarray(gas_draws * rng.uniform(share[0], share[1], gas_draws.size))
+
+
+def fertiliser_step(edges: Edges, gas_draws: np.ndarray) -> Step:
+    """The fertiliser step that follows the gas price step, from that step's draws."""
+    p = edges.get("gas-to-fertiliser", "gas_cost_share")
+    return Step(
+        stage="market",
+        place="World",
+        node="nitrogen_fertiliser_price",
+        label="Nitrogen fertiliser price (urea, ammonia)",
+        value=Range.of(fertiliser_rise(gas_draws, (p.low, p.high)), "%"),
+        direction="up",
+        edges=["gas-to-fertiliser"],
+        evidence=sorted(edges.evidence.get("gas-to-fertiliser", [])),
+        explanation=FERTILISER.format(lo=p.low, hi=p.high),
+    )
+
+
+UREA_MISS_BELOW = (
+    "below: urea fell back while Europe's gas stayed high; most urea is made outside Europe on "
+    "cheaper gas or coal, which the pass-through does not model"
+)
+UREA_MISS_ABOVE = "above: Gulf urea exports were stranded too, which the gas channel does not count"
+
+
+async def urea_checks(db: AsyncSession, step: Step) -> list[tuple[str, str]]:
+    """(label, value) lines scoring the fertiliser step against the World Bank urea price's move
+    from February 2026; empty without the Pink Sheet series."""
+    if step.value is None:
+        return []
+    feb = await _urea_mean(db, "2026-02-01", "2026-02-28")
+    if not feb:
+        return []
+    out = []
+    for label, start, end in CHECKS:
+        mean = await _urea_mean(db, start, end)
+        if not mean:
+            continue
+        move = (mean / feb - 1) * 100
+        lo, hi = step.value.p10, step.value.p90
+        verdict = (
+            "inside" if lo <= move <= hi else UREA_MISS_ABOVE if move > hi else UREA_MISS_BELOW
+        )
+        out.append(
+            (
+                f"Engine against urea, {label} (Hormuz closed)",
+                f"Urea {move:+.0f}% on February (${feb:.0f} to ${mean:.0f} a tonne); the engine "
+                f"{lo:+.0f}% to {hi:+.0f}%: {verdict}",
+            )
+        )
+    return out
+
+
+async def _urea_mean(db: AsyncSession, start: str, end: str) -> float | None:
+    found = await db.scalar(
+        text(
+            """
+            SELECT avg(o.value) FROM series x
+              JOIN datasets_visible d ON d.id = x.dataset_id
+              JOIN observations_current o ON o.series_id = x.id
+             WHERE x.dataset_id = 'world_bank_pink_sheet' AND x.source_key = 'Urea'
                AND o.period_start BETWEEN :a AND :b
             """
         ),

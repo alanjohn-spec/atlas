@@ -449,6 +449,13 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   which a one-month price-out does not model. Operator only (EI and Yahoo are private use).
   New: nodes lng_supply, lng_gas_price; edges hormuz-to-lng, lng-to-gas-price (params
   demand_elasticity, bcm_per_mt); metric gas_consumption_annual.
+- **E12b fertiliser price done 2026-10-11**: a world step after the gas price, the nitrogen
+  fertiliser price moving by gas's share of ammonia's cost (0.7-0.9: 2005 House testimony; GAO
+  2003: up to 90%) times the gas draws. Hormuz from Feb 2026: +16% to +66%. Scored on the World
+  Bank urea price against February 2026 ($472): March-June +49%, inside; September -14%, below,
+  kept: urea fell back while Europe's gas stayed high, as most urea is made outside Europe on
+  cheaper gas or coal. Not modelled: Gulf urea exports stranded by Hormuz; farmers' fertiliser
+  bills (no fertiliser use by country loaded).
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

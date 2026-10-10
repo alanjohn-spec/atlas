@@ -6,7 +6,7 @@ Institute market or TTF data loaded there is no step and no check, rather than a
 
 from __future__ import annotations
 
-from atlas_core.causal.gas_price import _ttf_mean, lng_market, ttf_checks
+from atlas_core.causal.gas_price import _ttf_mean, _urea_mean, lng_market, ttf_checks, urea_checks
 from atlas_core.causal.scenario import Range, Step
 from atlas_core.db.engine import Database
 from tests.integration.conftest import ScratchDatabase
@@ -31,4 +31,6 @@ async def test_without_market_or_ttf_data_there_is_nothing_to_show(
         assert await lng_market(db) is None
         assert await _ttf_mean(db, "2026-02-01", "2026-02-28") is None
         assert await ttf_checks(db, step) == []
+        assert await _urea_mean(db, "2026-02-01", "2026-02-28") is None
+        assert await urea_checks(db, step) == []
     await database.dispose()

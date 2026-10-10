@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-10.3
+version: 2026-10-11.1
 
 evidence:
   - id: eia-gasoline-factors
@@ -497,6 +497,23 @@ evidence:
     quotes:
       - "1 million tons LNG 1.3600 48.0279 1.2240 1 48.5722 8.9719"
 
+  # ---- phase E12b: fertiliser
+  - id: gao-03-1148
+    title: "Natural Gas: Domestic Nitrogen Fertilizer Production Depends on Natural Gas Availability and Prices (GAO-03-1148, 2003)"
+    publisher: "U.S. Government Accountability Office"
+    url: https://www.govinfo.gov/content/pkg/GAOREPORTS-GAO-03-1148/html/GAOREPORTS-GAO-03-1148.htm
+    accessed: 2026-10-11
+    quotes:
+      - "Natural gas is a key component in the production of nitrogen, and the cost of natural gas can account for up to 90 percent of nitrogen fertilizer production costs."
+      - "nitrogen fertilizer prices tend to increase when gas prices increase."
+  - id: house-schmalshof-2005
+    title: "Testimony on natural gas and agriculture, House Committee on Resources (19 May 2005)"
+    publisher: "U.S. House of Representatives, Committee on Resources"
+    url: https://naturalresources.house.gov/UploadedFiles/SchmalshofTestimony05.19.05.pdf
+    accessed: 2026-10-11
+    quotes:
+      - "Natural gas accounts for 70 to 90 percent of the cost of producing anhydrous ammonia, a key source of nitrogen fertilizer."
+
 nodes:
   - {id: crude_benchmarks, name: Crude oil benchmark prices, kind: price, metrics: [crude_spot_price, crude_monthly_average_price], commodities: [brent, wti, dubai], description: "Brent, WTI and Dubai."}
   - {id: indian_basket, name: Indian crude basket price, kind: price, metrics: [crude_monthly_average_price], commodities: [indian_basket], description: "PPAC's monthly average of Brent Dated and Oman/Dubai, weighted by Indian refiners' imports."}
@@ -565,6 +582,7 @@ nodes:
   - {id: india_omcs, name: India's public-sector oil marketing companies, kind: company, country: IN, description: "Indian Oil, BPCL and HPCL: they refine and sell most of India's petrol and diesel, and decide when pump prices move (data/companies/energy_companies.yaml)."}
   - {id: lng_supply, name: LNG reaching importers, kind: flow, description: "Liquefied natural gas shipped to the markets that import it: 437 million tonnes in 2025 (IGU). Qatar and the UAE ship theirs through Hormuz."}
   - {id: lng_gas_price, name: Gas price where LNG sets it (TTF and JKM), kind: price, metrics: [european_gas_futures_price], description: "Europe's TTF and Asia's JKM: the markets that import LNG compete for the same cargoes, so a lost cargo raises both."}
+  - {id: nitrogen_fertiliser_price, name: "Nitrogen fertiliser price (urea, ammonia)", kind: price, metrics: [commodity_benchmark_price], commodities: [urea], description: "Ammonia is made from natural gas, and urea from ammonia; where the marginal plant buys LNG-priced gas, the gas price sets the fertiliser price."}
 edges:
   # ---- prices: crude to products
   - {id: crude-to-us-gasoline, from: crude_benchmarks, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
@@ -799,3 +817,7 @@ edges:
      evidence: [bancaditalia-qef-941, oapec-conversion],
      params: {demand_elasticity: {low: 0.05, high: 0.38, unit: "magnitude, short run", evidence: bancaditalia-qef-941, note: "Static short-run elasticities in Asche et al. (2008), Labandeira et al. (2017) and Huntington et al. (2019), as the Bank of Italy reports them."},
               bcm_per_mt: {low: 1.36, high: 1.36, unit: "bcm per million tonnes of LNG", evidence: oapec-conversion}}}
+  - {id: gas-to-fertiliser, from: lng_gas_price, to: nitrogen_fertiliser_price, type: prices_into, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 60], strength: strong, scope: global, confidence: low,
+     methodology: "Gas is 70 to 90 percent of the cost of making ammonia (2003-05 figures), and nitrogen fertiliser prices rise when gas prices do (GAO). ATLAS moves the fertiliser price by that share of the gas price step, as if the marginal plant buys LNG-priced gas. It does not model where urea is made (most of it outside Europe, on cheaper gas or coal) or Gulf urea exports a Hormuz closure also strands.",
+     evidence: [gao-03-1148, house-schmalshof-2005],
+     params: {gas_cost_share: {low: 0.7, high: 0.9, unit: "share of ammonia's production cost", evidence: house-schmalshof-2005, note: "70-90% (testimony, 2005); GAO: up to 90% (2003). The share is higher when gas is dear."}}}
