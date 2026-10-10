@@ -45,6 +45,7 @@ from atlas_core.causal.scenario import (
 )
 from atlas_core.causal.scoring import Ranking, ranking
 from atlas_core.causal.stocks import StockFit, fit
+from atlas_core.causal.substitutes import substitute_steps
 from atlas_core.errors import InvalidInputError, NotFoundError
 from atlas_core.ontology.ppac_refineries import BARRELS_PER_TONNE
 
@@ -1005,6 +1006,19 @@ async def scenario(
         )
         result = result.model_copy(
             update={"steps": [*result.steps[:at], gas, fert, *result.steps[at:]]}
+        )
+    crude_step = next((s for s in result.steps if s.node == "crude_benchmarks"), None)
+    gas_step = next((s for s in result.steps if s.node == "lng_gas_price"), None)
+    subs = substitute_steps(
+        edges, crude_step.value.p50 if crude_step and crude_step.value else None, gas_step
+    )
+    if subs:  # after the world's market steps
+        at = max(
+            (i + 1 for i, st in enumerate(result.steps) if st.place == "World"),
+            default=len(result.steps),
+        )
+        result = result.model_copy(
+            update={"steps": [*result.steps[:at], *subs, *result.steps[at:]]}
         )
     tankers = await freight_step(db, edges, closed, closure_share)
     if tankers is not None:  # the last physical world step, before the crude price

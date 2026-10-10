@@ -474,6 +474,13 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   Arabia +1 to +3) and, where held, that the crude cost falls on the budget or state companies.
   Edge crude-to-retail-diesel (IMF, World Bank). In dollars (currency moves inside) and one
   episode (what the country did then). Not done: IMF subsidy amounts, export bans as events.
+- **E15 substitutes done 2026-10-11, by direction only**: three cited edges and direction-only
+  world steps (no value): gasoline -> ethanol blending (EIA: record 10.5% in summer 2022 when
+  ethanol was cheaper), crude -> EV sales (CAUSAL_HYPOTHESIS: a bank's report of record 2026 EV
+  sales after the fuel shortages, an association), LNG gas price -> coal for power (Bank of
+  Italy: switching in acute spikes; already inside the gas elasticity, so never added). No
+  cited short-run size exists for any, so ATLAS shows the direction and the reason, not a number.
+  Phase E is done.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

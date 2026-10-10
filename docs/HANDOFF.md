@@ -152,6 +152,8 @@ Commits are on `main` (`git log`). In order:
     routing (migration 0022), checked by direction on tanker owners' shares.
 21. Phase E, E14 (2026-10-11): every country's pump gate, its measured 2020-22 diesel
     pass-through (123 countries), in Event -> one place.
+22. Phase E, E15 (2026-10-11): substitutes (ethanol, EV sales, coal for gas) as cited,
+    direction-only steps. Phase E is done.
 
 ## 6. Where things stand and what is next
 
@@ -195,7 +197,7 @@ Commits are on `main` (`git log`). In order:
 - E13 open: freight rates and war-risk premiums are not priced; replacement voyages are not
   routed (why Hormuz reads as less tanker demand while owners' shares rose).
 - E14 open: subsidy amounts (IMF database not loaded) and export bans as events.
-- Next: E15 substitutes, F16 replays; D11 fields once the owner downloads GEM's Global Oil and
+- Next: F16 replays (Harvey 2017, Libya 2011, the 2022 SPR release); D11 fields once the owner downloads GEM's Global Oil and
   Gas Extraction Tracker (and its licence is checked).
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
   hosting decision (fixed address); licensing and compliance before anything is sold; review the

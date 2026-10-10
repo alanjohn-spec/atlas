@@ -222,7 +222,7 @@ const COMING: [string, string][] = [
   ["Oil and gas fields", "Fields with their owners and output, so an outage has an owner."],
   ["Farmers' fertiliser bills", "The fertiliser price ATLAS now moves with gas, reaching each country's farmers through what they use."],
   ["Subsidies and export bans", "What a held pump price costs each budget (IMF data), and export bans as events."],
-  ["Substitutes", "Ethanol, electric vehicles and coal-for-gas switching, each sized from cited studies."],
+  ["Sized substitutes", "Ethanol, electric cars and coal-for-gas switching, now shown by direction, sized once a cited size exists."],
   ["More back-tests", "Hurricane Harvey 2017, Libya 2011 and the 2022 US reserve release."],
   ["Event playbooks", "A ready-made scenario for every chokepoint and terminal."],
 ];

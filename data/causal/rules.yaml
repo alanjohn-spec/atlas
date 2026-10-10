@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-11.3
+version: 2026-10-11.4
 
 evidence:
   - id: eia-gasoline-factors
@@ -480,6 +480,7 @@ evidence:
     url: https://www.bancaditalia.it/pubblicazioni/qef/2025-0941/QEF_941_25.pdf
     accessed: 2026-10-10
     quotes:
+      - "complementing short-term mechanisms like switching to coal or oil during acute price spikes."
       - "Looking at the estimated elasticities, we find that Italy’s total gas consumption is unresponsive to price shocks in the first year, with elasticity peaking at -0.13 after two years (and -0.07 pre-COVID-19) with clear sectoral differences."
       - "report static short- run elasticities between−0.05 and−0.38"
   - id: igu-wlr-2026
@@ -513,6 +514,23 @@ evidence:
     accessed: 2026-10-11
     quotes:
       - "Natural gas accounts for 70 to 90 percent of the cost of producing anhydrous ammonia, a key source of nitrogen fertilizer."
+
+  # ---- phase E15: substitutes
+  - id: eia-ethanol-blend-2022
+    title: "Record ethanol blending in summer 2022 (Today in Energy)"
+    publisher: "U.S. Energy Information Administration"
+    url: https://www.eia.gov/todayinenergy/detail.php?id=54839
+    accessed: 2026-10-11
+    quotes:
+      - "Last summer, when the price of fuel ethanol was lower than the petroleum component of gasoline, record amounts of ethanol were blended into the gasoline sold in the United States"
+  - id: cba-ev-sales-2026
+    title: "Petrol prices fuel record electric vehicle sales (May 2026)"
+    publisher: "Commonwealth Bank of Australia (Newsroom)"
+    url: https://www.commbank.com.au/articles/newsroom/2026/05/petrol-prices-fuel-record-electric-vehicle-sales.html
+    accessed: 2026-10-11
+    quotes:
+      - "Rising petrol prices are helping drive record electric vehicle sales, with global EV demand forecast to climb again in 2026."
+      - "Australians bought a record number of electric and hybrid vehicles in March and April following fuel shortages caused by conflict in the Middle East."
 
 nodes:
   - {id: crude_benchmarks, name: Crude oil benchmark prices, kind: price, metrics: [crude_spot_price, crude_monthly_average_price], commodities: [brent, wti, dubai], description: "Brent, WTI and Dubai."}
@@ -585,6 +603,9 @@ nodes:
   - {id: nitrogen_fertiliser_price, name: "Nitrogen fertiliser price (urea, ammonia)", kind: price, metrics: [commodity_benchmark_price], commodities: [urea], description: "Ammonia is made from natural gas, and urea from ammonia; where the marginal plant buys LNG-priced gas, the gas price sets the fertiliser price."}
   - {id: tanker_demand, name: Tanker demand (tonne-days at sea), kind: flow, description: "How many tanker-days the world's crude trade needs: a detour raises it, a cargo that cannot sail lowers it. ATLAS's own routing sizes it; it is a pressure on freight, not a rate."}
   - {id: retail_diesel_prices, name: Retail diesel prices by country, kind: price, metrics: [retail_diesel_price], description: "Pump diesel in each country (World Bank Global Fuel Prices Database): how much of a crude rise arrives depends on the country's taxes, subsidies and administered prices."}
+  - {id: ethanol_blending, name: Ethanol blended into US gasoline, kind: flow, country: US, description: "Refiners and blenders add more ethanol when it is cheaper than gasoline's petroleum part: a substitute that grows when oil is dear."}
+  - {id: ev_sales, name: Electric vehicle sales, kind: flow, description: "Cars bought instead of petrol or diesel ones; higher fuel prices make their running costs look better."}
+  - {id: coal_for_power, name: Coal burned for power instead of gas, kind: flow, description: "Power plants that can switch burn more coal (or oil) when gas spikes: a short-term substitute in the LNG-priced markets."}
 edges:
   # ---- prices: crude to products
   - {id: crude-to-us-gasoline, from: crude_benchmarks, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
@@ -833,3 +854,14 @@ edges:
   - {id: crude-to-retail-diesel, from: crude_benchmarks, to: retail_diesel_prices, type: prices_into, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 180], strength: moderate, scope: global, confidence: medium,
      methodology: "Retail fuel follows crude with a lag, fully where prices are free and partly where they are managed (IMF). ATLAS measures each country's own pass-through over the 2020-22 rise from the World Bank's prices (pump cents a litre per cent of crude), shown as the map's diesel pass-through layer, and applies it to the scenario's crude move: a measure of what the country did then, not a rule for what it must do next.",
      evidence: [imf-wp-16-254, wb-global-fuel-prices]}
+
+  # ---- phase E15: substitutes (direction only: no cited short-run size)
+  - {id: gasoline-to-ethanol, from: us_gasoline_price, to: ethanol_blending, type: substitutes_for, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 90], strength: moderate, scope: US, confidence: medium,
+     methodology: "When ethanol is cheaper than gasoline's petroleum part, blenders use more of it (EIA: a record 10.5% in summer 2022). Not sized: the blend wall and mandates cap it, and no short-run elasticity is cited.",
+     evidence: [eia-ethanol-blend-2022]}
+  - {id: crude-to-ev-sales, from: crude_benchmarks, to: ev_sales, type: substitutes_for, class: CAUSAL_HYPOTHESIS, sign: 1, lag_days: [30, 365], strength: weak, scope: global, confidence: low,
+     methodology: "Higher fuel prices may raise electric car sales by improving their running costs; in 2026 Australians bought a record number after the Middle East fuel shortages. An association reported by a bank, not a measured cause, so it is worded may affect and not sized.",
+     evidence: [cba-ev-sales-2026]}
+  - {id: gas-to-coal-for-power, from: lng_gas_price, to: coal_for_power, type: substitutes_for, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 90], strength: moderate, scope: global, confidence: medium,
+     methodology: "During acute gas price spikes, power plants that can switch burn coal or oil instead (Bank of Italy); it is part of why gas demand bends at all in the short run, so it sits inside the gas price step's elasticity and is not added again.",
+     evidence: [bancaditalia-qef-941]}
