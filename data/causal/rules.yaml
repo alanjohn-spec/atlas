@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-11.1
+version: 2026-10-11.2
 
 evidence:
   - id: eia-gasoline-factors
@@ -583,6 +583,7 @@ nodes:
   - {id: lng_supply, name: LNG reaching importers, kind: flow, description: "Liquefied natural gas shipped to the markets that import it: 437 million tonnes in 2025 (IGU). Qatar and the UAE ship theirs through Hormuz."}
   - {id: lng_gas_price, name: Gas price where LNG sets it (TTF and JKM), kind: price, metrics: [european_gas_futures_price], description: "Europe's TTF and Asia's JKM: the markets that import LNG compete for the same cargoes, so a lost cargo raises both."}
   - {id: nitrogen_fertiliser_price, name: "Nitrogen fertiliser price (urea, ammonia)", kind: price, metrics: [commodity_benchmark_price], commodities: [urea], description: "Ammonia is made from natural gas, and urea from ammonia; where the marginal plant buys LNG-priced gas, the gas price sets the fertiliser price."}
+  - {id: tanker_demand, name: Tanker demand (tonne-days at sea), kind: flow, description: "How many tanker-days the world's crude trade needs: a detour raises it, a cargo that cannot sail lowers it. ATLAS's own routing sizes it; it is a pressure on freight, not a rate."}
 edges:
   # ---- prices: crude to products
   - {id: crude-to-us-gasoline, from: crude_benchmarks, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
@@ -821,3 +822,8 @@ edges:
      methodology: "Gas is 70 to 90 percent of the cost of making ammonia (2003-05 figures), and nitrogen fertiliser prices rise when gas prices do (GAO). ATLAS moves the fertiliser price by that share of the gas price step, as if the marginal plant buys LNG-priced gas. It does not model where urea is made (most of it outside Europe, on cheaper gas or coal) or Gulf urea exports a Hormuz closure also strands.",
      evidence: [gao-03-1148, house-schmalshof-2005],
      params: {gas_cost_share: {low: 0.7, high: 0.9, unit: "share of ammonia's production cost", evidence: house-schmalshof-2005, note: "70-90% (testimony, 2005); GAO: up to 90% (2003). The share is higher when gas is dear."}}}
+
+  # ---- phase E13: freight
+  - {id: transit-to-tanker-demand, from: oil_in_transit, to: tanker_demand, type: influences, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: global, confidence: medium,
+     methodology: "Detours keep crude at sea for longer, so more tanker-days are needed for the same trade, and shipping costs rise (EIA on the Red Sea: longer, more costly routes round the Cape). ATLAS sizes the extra tanker-days from its own routing against the routed fleet's normal tonne-days; a cargo with no sea route left frees its tanker-days. War-risk premiums, insurance and replacement voyages are not priced.",
+     evidence: [eia-red-sea-2024]}

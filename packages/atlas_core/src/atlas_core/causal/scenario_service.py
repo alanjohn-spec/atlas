@@ -21,6 +21,7 @@ from atlas_core.causal.companies_view import CompaniesView
 from atlas_core.causal.companies_view import companies as companies_hit
 from atlas_core.causal.energy_view import EnergyView, StoppedRefinery, energy_view
 from atlas_core.causal.exposure_shares import BLOCKING, KEYS, NODES, exposure
+from atlas_core.causal.freight import freight_step
 from atlas_core.causal.gas_price import (
     fertiliser_step,
     gas_price_step,
@@ -1004,6 +1005,15 @@ async def scenario(
         )
         result = result.model_copy(
             update={"steps": [*result.steps[:at], gas, fert, *result.steps[at:]]}
+        )
+    tankers = await freight_step(db, edges, closed, closure_share)
+    if tankers is not None:  # the last physical world step, before the crude price
+        at = next(
+            (i for i, st in enumerate(result.steps) if st.node == "crude_benchmarks"),
+            len(result.steps),
+        )
+        result = result.model_copy(
+            update={"steps": [*result.steps[:at], tankers, *result.steps[at:]]}
         )
     omcs = [h for h in (energy.hits if energy else []) if h.edge == "india-gate-to-omcs"]
     if omcs and all(h.usd_m_month and h.usd_m_month[1] > 0 for h in omcs):

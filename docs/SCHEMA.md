@@ -95,7 +95,7 @@ writes the rest. Events arrive with Slice 5.
 `investigation_steps`, `saved_views`. All organization-scoped with RLS; cascade
 behaviour is tested.
 
-## Causation map — migrations 0013 to 0021 (built 2026-10-05/06; plan in CAUSATION_PLAN.md)
+## Causation map — migrations 0013 to 0022 (built 2026-10-05/06; plan in CAUSATION_PLAN.md)
 
 | Migration | Table or change | Notes |
 |---|---|---|
@@ -105,6 +105,7 @@ behaviour is tested.
 | 0016 | `atlas_label_point` | Handles multi-part lines |
 | 0017, 0020 | `route_closures` (passage, commodity, crude_kt, rerouted_kt, blocked_kt, added_days, importers) | What closing each chokepoint does to the routed flows |
 | 0018 | `entity_links` | Ownership (`owns`, share %): GEM pipeline owners (source `global_energy_monitor`), and since phase D refiners to the map refineries whose parent in EIA's Refinery Capacity Report they are (source `eia`, share = their EIA capacity at the plant) and India's oil marketing companies to their refineries by PPAC operator (source `ppac`); an energy company also takes the GEM pipeline holdings of the GEM owner ids in its `metadata.gem_entities` (source `global_energy_monitor`, path prefixed "GEM ownership (as ...)"). `metadata.marketing` / `metadata.revenue` carry an Indian company's petrol and diesel sales and its rupee revenue. Refiners' and producers' 10-K figures sit in the company entity's `metadata.refining` / `metadata.production`, each with its evidence id |
+| 0022 | `route_closures.base_days` | Tonne-weighted normal voyage days of the flows through each chokepoint, and a `fleet` row (passage 'fleet') for every routed flow: the yardstick for a detour's extra tanker-days (freight pressure, completion plan E13) |
 | 0021 | `news_watch_days` (watch_key, day, events, mentions, top_urls, files); `news_alerts` (watch, spell dates, peak, ratio, urls, status, title, note, event_id, decided_by/at) | GDELT news watches. The app role may only UPDATE a decision; the worker writes events |
 
 ## Database roles

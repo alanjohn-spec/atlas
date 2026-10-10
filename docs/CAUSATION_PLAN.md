@@ -456,6 +456,15 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   kept: urea fell back while Europe's gas stayed high, as most urea is made outside Europe on
   cheaper gas or coal. Not modelled: Gulf urea exports stranded by Hormuz; farmers' fertiliser
   bills (no fertiliser use by country loaded).
+- **E13 freight pressure done 2026-10-11**: migration 0022 adds `route_closures.base_days`
+  (tonne-weighted normal voyage days of what passes) and a `fleet` row (all routed crude: 1,678
+  Mt a year, 17.0 days at sea). Tanker demand = (rerouted x added days - blocked x base days) /
+  fleet tonne-days. Suez closed: +11.1% (246 Mt a year rerouted 13.2 days longer). Hormuz:
+  -34.1% (580 Mt a year cannot sail). Checked by direction on the crude tanker owners' share
+  prices (mean of daily closes, against the month before): the Red Sea diversion Dec 2023-Feb
+  2024 +5%, the same direction; the Hormuz closure Mar-Jun 2026 +12%, the opposite, kept: buyers
+  replaced Gulf crude with longer voyages from elsewhere and war risk was priced, neither of
+  which ATLAS routes or prices. A pressure, never a rate; war-risk premiums are not priced.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

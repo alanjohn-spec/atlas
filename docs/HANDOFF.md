@@ -30,7 +30,7 @@ Watchlists.
 
 | What | How |
 |---|---|
-| Database | Docker container `atlas-db-1` (PostGIS) on localhost:5434; migrations at **0021** (`make migrate`) |
+| Database | Docker container `atlas-db-1` (PostGIS) on localhost:5434; migrations at **0022** (`make migrate`; after 0022 re-run `atlas routes exposure` so the fleet row exists) |
 | API (local) | `kill $(lsof -tiTCP:8100 -sTCP:LISTEN); (set -a; . ./.env; set +a; nohup .venv/bin/uvicorn --factory atlas_api.main:app --port 8100 > .cache/api-local.log 2>&1 &)`. No `--reload`: restart after backend changes |
 | Web (local) | Next.js dev on :3100 (`make web`); proxies `/api/*` to :8100 |
 | Worker | `make worker` (or `nohup .venv/bin/atlas worker > .cache/worker.log &` with `.env` loaded). Runs dataset schedules, alerts, news count (01:20 UTC), events (07:30 and 17:30), publishes confirmed news spikes. Reads dataset configs only at start: **restart it after adding a dataset** |
@@ -148,6 +148,8 @@ Commits are on `main` (`git log`). In order:
     LNG over the LNG-priced market's gas use (EI, 42 countries) over a cited short-run demand
     elasticity; scored against TTF in 2026 (March-June inside, September above, kept). Then the
     nitrogen fertiliser price (0.7-0.9 of the gas move), scored on World Bank urea.
+20. Phase E, E13 (2026-10-11): freight pressure, tanker-days against normal from ATLAS's own
+    routing (migration 0022), checked by direction on tanker owners' shares.
 
 ## 6. Where things stand and what is next
 
@@ -188,7 +190,9 @@ Commits are on `main` (`git log`). In order:
   outage lists its owner without a loss (no margin per barrel loaded).
 - E12 open: farmers' fertiliser bills (no fertiliser use by country loaded); Gulf urea exports
   stranded by Hormuz are not modelled; storage is not a buffer in the gas step; Henry Hub is not moved (US gas is not LNG-priced).
-- Next: E13 freight, E14 price controls beyond India, E15 substitutes, F16 replays; D11 fields once the owner downloads GEM's Global Oil and
+- E13 open: freight rates and war-risk premiums are not priced; replacement voyages are not
+  routed (why Hormuz reads as less tanker demand while owners' shares rose).
+- Next: E14 price controls beyond India, E15 substitutes, F16 replays; D11 fields once the owner downloads GEM's Global Oil and
   Gas Extraction Tracker (and its licence is checked).
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
   hosting decision (fixed address); licensing and compliance before anything is sold; review the

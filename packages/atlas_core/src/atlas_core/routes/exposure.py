@@ -79,6 +79,7 @@ class Closure:
     rerouted_kt: float
     blocked_kt: float  # no sea route avoids it
     added_days: float  # tonne-weighted over the rerouted crude
+    base_days: float = 0.0  # tonne-weighted normal voyage days of what passes it
 
 
 def closures(exposures: list[Exposure], vessel: VesselClass = "suezmax") -> list[Closure]:
@@ -87,8 +88,9 @@ def closures(exposures: list[Exposure], vessel: VesselClass = "suezmax") -> list
     out: list[Closure] = []
     for passage in closable():
         through = [leg for ex in exposures for leg in ex.legs if passage in leg.passages]
-        rerouted = blocked = weighted = 0.0
+        rerouted = blocked = weighted = base = 0.0
         for leg in through:
+            base += leg.kt * leg.days
             alt = route(leg.origin, leg.destination, vessel=vessel, closed=[passage])
             if alt is None:
                 blocked += leg.kt
@@ -103,9 +105,24 @@ def closures(exposures: list[Exposure], vessel: VesselClass = "suezmax") -> list
                     rerouted_kt=rerouted,
                     blocked_kt=blocked,
                     added_days=weighted / rerouted if rerouted else 0.0,
+                    base_days=base / (rerouted + blocked) if rerouted + blocked else 0.0,
                 )
             )
     return out
+
+
+FLEET = "fleet"  # the route_closures row for every routed flow, closed or not
+
+
+def fleet(exposures: list[Exposure]) -> Closure:
+    """Every routed leg: its tonnes and tonne-weighted normal voyage days, the yardstick for a
+    detour's extra tanker-days (completion plan E13)."""
+    legs = [leg for ex in exposures for leg in ex.legs]
+    kt = sum(leg.kt for leg in legs)
+    days = sum(leg.kt * leg.days for leg in legs) / kt if kt else 0.0
+    return Closure(
+        passage=FLEET, crude_kt=kt, rerouted_kt=0.0, blocked_kt=0.0, added_days=0.0, base_days=days
+    )
 
 
 def _weights(ports: PortsFile, country: str, side: str) -> list[tuple[tuple[float, float], float]]:
@@ -257,7 +274,7 @@ async def _compute(db: AsyncSession, ports: PortsFile, commodity: str) -> dict[s
             )
         stored += 1
     exporters = await _store_exports(db, computed, commodity)
-    found = closures(computed, vessel)
+    found = [*closures(computed, vessel), fleet(computed)]
     await db.execute(text("DELETE FROM route_closures WHERE commodity = :c"), {"c": commodity})
     if computed:
         first = min(ex.period_from for ex in computed)
@@ -267,8 +284,9 @@ async def _compute(db: AsyncSession, ports: PortsFile, commodity: str) -> dict[s
                 text(
                     """
                     INSERT INTO route_closures (commodity, passage, crude_kt, rerouted_kt,
-                      blocked_kt, added_days, importers, period_from, period_to, source_id)
-                    VALUES (:c, :p, :kt, :r, :b, :d, :n, :a, :z, :s)
+                      blocked_kt, added_days, base_days, importers, period_from, period_to,
+                      source_id)
+                    VALUES (:c, :p, :kt, :r, :b, :d, :base, :n, :a, :z, :s)
                     """
                 ),
                 {
@@ -277,6 +295,7 @@ async def _compute(db: AsyncSession, ports: PortsFile, commodity: str) -> dict[s
                     "r": c.rerouted_kt,
                     "b": c.blocked_kt,
                     "d": c.added_days,
+                    "base": c.base_days,
                     "n": len(computed),
                     "a": first,
                     "z": last,

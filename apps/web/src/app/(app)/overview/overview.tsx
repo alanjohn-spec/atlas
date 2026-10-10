@@ -221,7 +221,6 @@ export function Overview() {
 const COMING: [string, string][] = [
   ["Oil and gas fields", "Fields with their owners and output, so an outage has an owner."],
   ["Farmers' fertiliser bills", "The fertiliser price ATLAS now moves with gas, reaching each country's farmers through what they use."],
-  ["Freight", "A tanker-pressure index from ATLAS's own routing: tanker-days needed against normal."],
   ["Price controls", "Administered fuel prices and subsidies beyond India, and export bans as events."],
   ["Substitutes", "Ethanol, electric vehicles and coal-for-gas switching, each sized from cited studies."],
   ["More back-tests", "Hurricane Harvey 2017, Libya 2011 and the 2022 US reserve release."],
