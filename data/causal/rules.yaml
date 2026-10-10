@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-10.2
+version: 2026-10-10.3
 
 evidence:
   - id: eia-gasoline-factors
@@ -473,6 +473,30 @@ evidence:
       - "Combined sale of Petrol (MS) and Diesel (HSD): 31.06 MMT"
       - "Revenue from Operations o FY26: ₹ 4,78,543 crore (₹ 4,66,346 crore in FY25)"
 
+  # ---- phase E12: the gas price where LNG sets it
+  - id: bancaditalia-qef-941
+    title: "Unveiling natural gas consumption sectoral price elasticities (Questioni di Economia e Finanza 941, 2025)"
+    publisher: "Bank of Italy (Emiliozzi and Favero)"
+    url: https://www.bancaditalia.it/pubblicazioni/qef/2025-0941/QEF_941_25.pdf
+    accessed: 2026-10-10
+    quotes:
+      - "Looking at the estimated elasticities, we find that Italy’s total gas consumption is unresponsive to price shocks in the first year, with elasticity peaking at -0.13 after two years (and -0.07 pre-COVID-19) with clear sectoral differences."
+      - "report static short- run elasticities between−0.05 and−0.38"
+  - id: igu-wlr-2026
+    title: "World LNG Report 2026 (press release)"
+    publisher: "International Gas Union"
+    url: https://igu.org/press-releases/world-lng-report-2026
+    accessed: 2026-10-10
+    quotes:
+      - "The global liquefied natural gas (LNG) trade reached a record of 437 million tonnes in 2025, with a 6.3% increase"
+  - id: oapec-conversion
+    title: "Annual Statistical Report 2016: conversion factors (natural gas and LNG)"
+    publisher: "Organization of Arab Petroleum Exporting Countries"
+    url: https://www.oapecorg.org/Frontend/OAPEC/FlipBook/201220160300199999/files/assets/basic-html/page-163.html
+    accessed: 2026-10-10
+    quotes:
+      - "1 million tons LNG 1.3600 48.0279 1.2240 1 48.5722 8.9719"
+
 nodes:
   - {id: crude_benchmarks, name: Crude oil benchmark prices, kind: price, metrics: [crude_spot_price, crude_monthly_average_price], commodities: [brent, wti, dubai], description: "Brent, WTI and Dubai."}
   - {id: indian_basket, name: Indian crude basket price, kind: price, metrics: [crude_monthly_average_price], commodities: [indian_basket], description: "PPAC's monthly average of Brent Dated and Oman/Dubai, weighted by Indian refiners' imports."}
@@ -539,6 +563,8 @@ nodes:
   - {id: us_refiners, name: US independent refiners, kind: company, country: US, description: "Marathon, Valero, Phillips 66, HF Sinclair, PBF, Delek, CVR and Par Pacific: they earn the margin between product prices and crude on every barrel they run (data/companies/energy_companies.yaml)."}
   - {id: us_oil_producers, name: US oil producers, kind: company, country: US, description: "ExxonMobil, Chevron, ConocoPhillips, EOG, Occidental and Devon: they sell the crude they produce, so a higher crude price is more revenue (data/companies/energy_companies.yaml)."}
   - {id: india_omcs, name: India's public-sector oil marketing companies, kind: company, country: IN, description: "Indian Oil, BPCL and HPCL: they refine and sell most of India's petrol and diesel, and decide when pump prices move (data/companies/energy_companies.yaml)."}
+  - {id: lng_supply, name: LNG reaching importers, kind: flow, description: "Liquefied natural gas shipped to the markets that import it: 437 million tonnes in 2025 (IGU). Qatar and the UAE ship theirs through Hormuz."}
+  - {id: lng_gas_price, name: Gas price where LNG sets it (TTF and JKM), kind: price, metrics: [european_gas_futures_price], description: "Europe's TTF and Asia's JKM: the markets that import LNG compete for the same cargoes, so a lost cargo raises both."}
 edges:
   # ---- prices: crude to products
   - {id: crude-to-us-gasoline, from: crude_benchmarks, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
@@ -763,3 +789,13 @@ edges:
   - {id: india-gate-to-omcs, from: india_retail_fuel_gate, to: india_omcs, type: gated_by, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 90], strength: strong, scope: IN, confidence: medium,
      methodology: "When the pump price is held, the oil marketing companies pay the higher crude cost on what they sell: BPCL lost money in April-June 2026 on high crude prices and suppressed marketing margins. ATLAS sizes it as each company's petrol and diesel sales (its own report) x the crude rise a tonne (7.33 barrels a tonne) x the share not passed to the pump, 0 to 70%: the pass-through on crude-to-india-diesel is 0.3 (measured in 2020-22, prices held) to 1.2 (passed in full). Before any tax cut that moves part of it to the budget, and before the gain on their own refining.",
      evidence: [bpcl-ar-2025-26, wb-global-fuel-prices]}
+
+  # ---- phase E12: the gas price
+  - {id: hormuz-to-lng, from: hormuz, to: lng_supply, type: transits, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 7], strength: strong, scope: global, confidence: high,
+     methodology: "Qatar's and the UAE's LNG leaves through the strait (EIA: 83% of it went to Asia in 2024); a closure keeps it in. ATLAS sizes the lost LNG from routed UN Comtrade flows (the importers it routes), scaled up to world trade for the high end (IGU: 437 Mt in 2025).",
+     evidence: [eia-hormuz-2025, igu-wlr-2026]}
+  - {id: lng-to-gas-price, from: lng_supply, to: lng_gas_price, type: prices_into, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 30], strength: strong, scope: global, confidence: low,
+     methodology: "A lost share of the gas the LNG-priced markets use must be priced out of their demand: price change = lost share / demand elasticity, with no supply response within months (liquefaction runs full). Lost LNG in bcm at 1.36 bcm a million tonnes (OAPEC); the market is the gas use of Europe and of every country whose LNG is a tenth or more of its gas (Energy Institute, 2025). The elasticity is the range of static short-run estimates (-0.05 to -0.38); the Bank of Italy finds Italy's use unresponsive in the first year, so the low end (the largest price move) is the better guide to a short closure. Storage draws and switching power plants to oil are inside the elasticity, not added.",
+     evidence: [bancaditalia-qef-941, oapec-conversion],
+     params: {demand_elasticity: {low: 0.05, high: 0.38, unit: "magnitude, short run", evidence: bancaditalia-qef-941, note: "Static short-run elasticities in Asche et al. (2008), Labandeira et al. (2017) and Huntington et al. (2019), as the Bank of Italy reports them."},
+              bcm_per_mt: {low: 1.36, high: 1.36, unit: "bcm per million tonnes of LNG", evidence: oapec-conversion}}}

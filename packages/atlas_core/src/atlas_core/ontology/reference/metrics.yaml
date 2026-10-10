@@ -586,6 +586,19 @@
   good_direction: neutral
   importance: 5
   commodity: natural_gas
+- id: gas_consumption_annual
+  name: Natural gas consumption, a year
+  description: "Natural gas consumed in the year, billion cubic metres."
+  domain: energy
+  kind: physical_flow
+  unit: bcm
+  frequency: annual
+  aggregation: sum
+  geography_level: country
+  methodology: "Energy Institute Statistical Review of World Energy, 'Gas Consumption - Bcm': inland demand, including gas for power and as a feedstock. ATLAS sums it over the markets LNG prices to size a lost LNG cargo flow as a share of the gas those markets use (completion plan E12)."
+  good_direction: neutral
+  importance: 3
+  commodity: natural_gas
 - id: precious_metal_price
   name: Precious metal price, monthly average
   description: Monthly average price of a precious metal, quoted per troy ounce as the market does.

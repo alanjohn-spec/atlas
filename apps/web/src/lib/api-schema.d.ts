@@ -2655,7 +2655,7 @@ export interface components {
         /**
          * LngView
          * @description LNG in the scenario: physical exposure from routed Comtrade flows, and what was observed.
-         *     ATLAS has no cited gas-price elasticity, so it does not model the gas price.
+         *     The gas price it moves is a step of its own (gas_price.py).
          */
         LngView: {
             /** Cut Off Importers */

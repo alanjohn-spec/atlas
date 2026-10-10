@@ -3877,7 +3877,7 @@
         "type": "object"
       },
       "LngView": {
-        "description": "LNG in the scenario: physical exposure from routed Comtrade flows, and what was observed.\nATLAS has no cited gas-price elasticity, so it does not model the gas price.",
+        "description": "LNG in the scenario: physical exposure from routed Comtrade flows, and what was observed.\nThe gas price it moves is a step of its own (gas_price.py).",
         "properties": {
           "cut_off_importers": {
             "items": {

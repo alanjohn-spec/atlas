@@ -21,6 +21,7 @@ from atlas_core.causal.companies_view import CompaniesView
 from atlas_core.causal.companies_view import companies as companies_hit
 from atlas_core.causal.energy_view import EnergyView, StoppedRefinery, energy_view
 from atlas_core.causal.exposure_shares import BLOCKING, KEYS, NODES, exposure
+from atlas_core.causal.gas_price import gas_price_step, ttf_checks
 from atlas_core.causal.place_view import PlaceImpact, PlaceOption, place_impact
 from atlas_core.causal.place_view import options as place_options
 from atlas_core.causal.scenario import (
@@ -86,7 +87,7 @@ class Observed(BaseModel):
 
 class LngView(BaseModel):
     """LNG in the scenario: physical exposure from routed Comtrade flows, and what was observed.
-    ATLAS has no cited gas-price elasticity, so it does not model the gas price."""
+    The gas price it moves is a step of its own (gas_price.py)."""
 
     model_config = ConfigDict(frozen=True)
     trapped_mt_year: float  # routed LNG that cannot leave, million tonnes a year
@@ -608,8 +609,9 @@ async def _everywhere(
 
 LNG_NOTE = (
     "LNG flows from UN Comtrade (HS 271111), routed for an LNG carrier between each side's "
-    "busiest tanker ports, for the {n} importers ATLAS routes. ATLAS does not model the gas "
-    "price: no gas-price elasticity is cited yet. What happened in 2026 is shown beside it."
+    "busiest tanker ports, for the {n} importers ATLAS routes. The gas price it moves is a step "
+    "beside the crude price (TTF and JKM, operator only: the market is Energy Institute data). "
+    "What happened in 2026 is shown beside it."
 )
 
 
@@ -974,6 +976,29 @@ async def scenario(
         (price.p10, price.p90) if price is not None else None,
         (passed.low, passed.high),
     )
+    lng_view = await _lng(db, closed, closure_share)
+    gas = (
+        await gas_price_step(db, edges, lng_view.trapped_mt_year, lng_view.routed_mt_year)
+        if lng_view is not None
+        else None
+    )
+    if gas is not None and lng_view is not None and closed == ["hormuz"] and closure_share == 1:
+        checks = [
+            Observed(
+                label=a,
+                value=b,
+                source="Engine range against Dutch TTF front-month "
+                "futures (Yahoo Finance, personal use)",
+            )
+            for a, b in await ttf_checks(db, gas)
+        ]
+        lng_view = lng_view.model_copy(update={"observed": [*lng_view.observed, *checks]})
+    if gas is not None:  # beside the crude price, in the world steps
+        at = next(
+            (i + 1 for i, st in enumerate(result.steps) if st.node == "crude_benchmarks"),
+            len(result.steps),
+        )
+        result = result.model_copy(update={"steps": [*result.steps[:at], gas, *result.steps[at:]]})
     omcs = [h for h in (energy.hits if energy else []) if h.edge == "india-gate-to-omcs"]
     if omcs and all(h.usd_m_month and h.usd_m_month[1] > 0 for h in omcs):
         lo = sum(h.usd_m_month[0] for h in omcs if h.usd_m_month)
@@ -1056,7 +1081,7 @@ async def scenario(
         result=result,
         ranking=ranked,
         everywhere=everywhere,
-        lng=await _lng(db, closed, closure_share),
+        lng=lng_view,
         companies=companies_out,
         energy=energy,
         place=(

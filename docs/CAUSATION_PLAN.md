@@ -436,6 +436,19 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   place. Not merged: MPLX and Delek Logistics (separately listed affiliates) and Delek Group
   (Israel, a different company). ATLAS loads no LNG terminal owners, so there are none to tie.
   Under Hormuz neither ExxonMobil nor Chevron owns an oil pipeline in a stranded country.
+- **Phase E, E12 gas price done 2026-10-11** (fertiliser, E12b, not yet). Lost LNG: the routed
+  LNG a closure keeps in (60.2 Mt a year for Hormuz) up to that scaled to world trade (IGU:
+  437 Mt in 2025, so 78 Mt), at 1.36 bcm a tonne (OAPEC): 82-106 bcm. Market: the gas use of
+  Europe and of every country whose LNG is a tenth or more of its gas (EI 2025, 42 countries,
+  1,359 bcm; chosen by the generator from the data, so membership moves with the workbook).
+  Price change = lost share / demand elasticity, 0.05-0.38 (static short-run estimates the
+  Bank of Italy reports; it finds Italy's use unresponsive in the first year), no supply response
+  within months. Hormuz from Feb 2026: TTF and JKM +20% to +83% (middle +32%). Scored on TTF
+  against February 2026 (EUR 33): March-June +47%, inside; September +132%, above, kept: Europe
+  was refilling storage that stood well below a year earlier (73% full against 83% in October),
+  which a one-month price-out does not model. Operator only (EI and Yahoo are private use).
+  New: nodes lng_supply, lng_gas_price; edges hormuz-to-lng, lng-to-gas-price (params
+  demand_elasticity, bcm_per_mt); metric gas_consumption_annual.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

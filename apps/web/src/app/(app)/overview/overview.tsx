@@ -157,7 +157,7 @@ export function Overview() {
             question="What if?"
             module="What if"
             arrow
-            text="Close a chokepoint or start a supply shock. The engine runs 2,000 draws through lost supply, stocks, spare capacity and reserves to the crude price."
+            text="Close a chokepoint or start a supply shock. The engine runs 2,000 draws through lost supply, stocks, spare capacity and reserves to the crude price, and through lost LNG to the gas price."
             stats={[
               ["Chokepoints to close", "4"],
               ["Producers to cut", sc && formatCount(sc.producers.length)],
@@ -220,7 +220,7 @@ export function Overview() {
 
 const COMING: [string, string][] = [
   ["Oil and gas fields", "Fields with their owners and output, so an outage has an owner."],
-  ["Gas prices", "Lost LNG moving European and Asian gas prices, and through them fertiliser."],
+  ["Fertiliser", "The gas price ATLAS now moves with lost LNG, passed on to fertiliser costs from a cited cost study."],
   ["Freight", "A tanker-pressure index from ATLAS's own routing: tanker-days needed against normal."],
   ["Price controls", "Administered fuel prices and subsidies beyond India, and export bans as events."],
   ["Substitutes", "Ethanol, electric vehicles and coal-for-gas switching, each sized from cited studies."],

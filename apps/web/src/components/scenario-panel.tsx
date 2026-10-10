@@ -473,7 +473,7 @@ function Lng({ l }: { l: Schemas["LngView"] }) {
       </div>
       {l.observed.length ? (
         <div className="mt-3 rounded-control bg-surface-2 px-3 py-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-faint">Observed in 2026 (data, not the model)</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-faint">Observed in 2026, and the engine scored against it</p>
           <ul className="mt-1 space-y-0.5 text-sm text-text">
             {l.observed.map((o) => (
               <li key={o.label}>
