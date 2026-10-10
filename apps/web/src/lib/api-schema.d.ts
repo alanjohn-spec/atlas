@@ -1713,9 +1713,15 @@ export interface components {
             assets: components["schemas"]["OwnedAsset"][];
             /** Assets Total */
             assets_total: number;
+            energy?: components["schemas"]["EnergyHit"] | null;
             fuel: components["schemas"]["CompanyHit"] | null;
             /** Note */
             note: string;
+            /**
+             * Refineries
+             * @default []
+             */
+            refineries: components["schemas"]["OwnedRefinery"][];
         };
         /** ComparePoint */
         ComparePoint: {
@@ -1991,6 +1997,55 @@ export interface components {
             timing_text: string;
             /** To Node */
             to_node: string;
+        };
+        /** EnergyHit */
+        EnergyHit: {
+            /** Channel */
+            channel: string;
+            /** Edge */
+            edge: string;
+            /** Evidence */
+            evidence: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Refineries
+             * @default []
+             */
+            refineries: string[];
+            /** Revenue Usd M */
+            revenue_usd_m: number | null;
+            /** Revenue Year */
+            revenue_year: number | null;
+            /** Role */
+            role: string;
+            /** Runs Bpd */
+            runs_bpd?: number | null;
+            /** Share Of Revenue */
+            share_of_revenue: number[] | null;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "loses" | "gains";
+            /** Sized */
+            sized: string;
+            /** Usd M Month */
+            usd_m_month: number[] | null;
+        };
+        /** EnergyView */
+        EnergyView: {
+            /** Hits */
+            hits: components["schemas"]["EnergyHit"][];
+            /** Note */
+            note: string;
+            /** Outage Owned Share */
+            outage_owned_share?: number | null;
         };
         /** EntityDetail */
         EntityDetail: {
@@ -2979,6 +3034,24 @@ export interface components {
             /** Stranded Share */
             stranded_share: number;
         };
+        /** OwnedRefinery */
+        OwnedRefinery: {
+            /** Capacity Mbd */
+            capacity_mbd: number | null;
+            /** Country */
+            country: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Owner Share */
+            owner_share: number | null;
+            /** Stopped */
+            stopped: boolean;
+        };
         /** Ownership */
         Ownership: {
             /** Owners */
@@ -3568,6 +3641,7 @@ export interface components {
             /** Base Brent Date */
             base_brent_date: string | null;
             companies?: components["schemas"]["CompaniesView"] | null;
+            energy?: components["schemas"]["EnergyView"] | null;
             everywhere?: components["schemas"]["Everywhere"] | null;
             /** Evidence */
             evidence: components["schemas"]["EvidenceRef"][];

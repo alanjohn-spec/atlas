@@ -11,7 +11,8 @@ Endpoints and what sizes them, all at the scenario's 10th-90th percentile price 
   month of the country's GDP, so groups compare with countries.
 - US and Indian states: the crude cost of the state's fuel use (state_fuel.py). No yardstick yet:
   state GDP is not loaded, so they rank by size only.
-- Companies: the extra fuel bill (companies view). Yardstick: a month of revenue.
+- Companies: the extra fuel bill (companies view); refiners' margin lost in a refinery outage and
+  producers' extra crude revenue (energy_view.py). Yardstick: a month of revenue.
 - Exporters that gain: the higher price on routed crude exports that still sail (Event ->
   everywhere); a gain, never mixed into a loss. Yardstick: a month of GDP.
 - Exporters that lose: routed crude exports that cannot leave, valued at Brent at the
@@ -33,6 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from atlas_core.causal.companies_view import CompaniesView
 from atlas_core.causal.consumer_template import every_country_bill
+from atlas_core.causal.energy_view import EnergyView
 from atlas_core.causal.state_fuel import fuel_bill
 from atlas_core.ontology.ppac_refineries import BARRELS_PER_TONNE
 
@@ -109,6 +111,7 @@ async def ranking(
     gainers: list[tuple[UUID, str, list[float]]],
     stranded: list[tuple[UUID, str, float, float]],
     companies: CompaniesView | None,
+    energy: EnergyView | None = None,
 ) -> Ranking:
     """`cut_off`: country -> share of its routed crude imports with no sea route left.
     `gainers`: exporters whose routed exports still sail, with their extra revenue a month.
@@ -207,6 +210,30 @@ async def ranking(
                     confidence=min(price_conf, fuel_conf, key=_rank),
                 )
             )
+    for h in energy.hits if energy is not None else []:
+        if not h.usd_m_month:
+            continue
+        lag, conf = await _edge(db, h.edge)
+        if h.edge == "crude-to-us-producers":  # reached through the world price first
+            lag = [price_lag[0] + lag[0], price_lag[1] + lag[1]]
+            conf = min(price_conf, conf, key=_rank)
+        rows.append(
+            ScoreRow(
+                kind="company",
+                id=h.id,
+                name=h.name,
+                where=None,
+                side=h.side,
+                usd_m_month=h.usd_m_month,
+                yardstick="revenue" if h.share_of_revenue else None,
+                burden_pct=[round(x * 100, 3) for x in h.share_of_revenue]
+                if h.share_of_revenue
+                else None,
+                channel=h.channel,
+                lag_days=lag,
+                confidence=conf,
+            )
+        )
     for eid, name, usd in gainers:
         rows.append(
             ScoreRow(

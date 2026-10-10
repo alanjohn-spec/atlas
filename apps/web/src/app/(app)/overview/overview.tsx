@@ -49,6 +49,9 @@ export function Overview() {
   const flagged = clusters?.flatMap((c) => c.signals);
   const places = sc?.places;
   const kinds = (k: string) => places?.filter((p) => p.kind === k).length ?? 0;
+  // US oil producers the benchmark reaches (10-K production); refiners are sized only when a
+  // refinery stops, which the benchmark does not.
+  const energyCount = new Set(sc?.energy?.hits.filter((h) => h.side === "gains").map((h) => h.id)).size;
   const demo = ready(layers)?.data.reduce((n, l) => n + l.demo_count, 0) ?? 0;
 
   return (
@@ -175,6 +178,11 @@ export function Overview() {
               ["US and Indian states", places && formatCount(kinds("state"))],
               ["Companies", places && formatCount(kinds("company"))],
             ]}
+            note={
+              energyCount
+                ? `Includes ${formatCount(energyCount)} US oil producers' extra revenue (10-K); refiners are sized when a refinery stops.`
+                : undefined
+            }
             links={[{ href: "/scenario#ranked-title", label: "Who is hit most" }, { href: "/scenario#one-place-title", label: "Pick one place" }]}
           />
         </ol>
@@ -211,7 +219,7 @@ export function Overview() {
 }
 
 const COMING: [string, string][] = [
-  ["Producers and refiners", "US refiners and producers from their SEC filings, and India's oil marketing companies, each with a sized exposure."],
+  ["India's oil marketing companies", "IOC, BPCL and HPCL: what holding the pump price costs them, from their annual reports."],
   ["Oil and gas fields", "Fields with their owners and output, so an outage has an owner."],
   ["Gas prices", "Lost LNG moving European and Asian gas prices, and through them fertiliser."],
   ["Freight", "A tanker-pressure index from ATLAS's own routing: tanker-days needed against normal."],

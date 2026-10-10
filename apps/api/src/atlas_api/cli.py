@@ -37,6 +37,7 @@ from pathlib import Path
 
 import httpx
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from atlas_core.causal import service as causal
 from atlas_core.causal.evidence_check import report as evidence_report
@@ -49,6 +50,7 @@ from atlas_core.ontology.chokepoints import load_chokepoints, read_chokepoints
 from atlas_core.ontology.companies import load_companies, read_companies
 from atlas_core.ontology.demo import load_demo, load_demo_events, read_demo, read_events
 from atlas_core.ontology.eia_refineries import load_eia_refineries, read_eia_refineries
+from atlas_core.ontology.energy_companies import load_energy_companies, read_energy_companies
 from atlas_core.ontology.facilities import load_facilities, read_facilities
 from atlas_core.ontology.gem_lng import load_lng_terminals
 from atlas_core.ontology.gem_ownership import load_ownership
@@ -89,6 +91,16 @@ PPAC_CAPACITY_FILE = REPO / "data" / "facilities" / "ppac_refinery_capacity.yaml
 FUEL_USERS_FILE = (
     REPO / "data" / "companies" / "fuel_users.yaml"
 )  # scripts/generate_sec_fuel_users.py
+ENERGY_COMPANIES_FILE = REPO / "data" / "companies" / "energy_companies.yaml"
+
+
+async def _energy_companies(db: AsyncSession) -> dict[str, int]:
+    """Refiners and producers, and their links to the map's refineries (EIA parents)."""
+    return await load_energy_companies(
+        db,
+        read_energy_companies(ENERGY_COMPANIES_FILE, load_rules()),
+        read_eia_refineries(EIA_REFINERIES_FILE),
+    )
 
 
 async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
@@ -161,11 +173,14 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     results["ppac_capacity"] = await load_ppac_capacity(
                         db, read_ppac_capacity(PPAC_CAPACITY_FILE)
                     )
+                    # Reloading refineries drops their owner links: put them back.
+                    results["energy_companies"] = await _energy_companies(db)
                 elif step == "companies":
                     results[step] = await load_companies(db, read_companies(COMPANIES_FILE))
                     results["fuel_users"] = await load_companies(
                         db, read_companies(FUEL_USERS_FILE)
                     )
+                    results["energy_companies"] = await _energy_companies(db)
                 elif step == "causal":
                     results[step] = await causal.seed(db, load_rules())
                 else:

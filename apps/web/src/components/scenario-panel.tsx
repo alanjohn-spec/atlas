@@ -168,12 +168,104 @@ function Companies({ c }: { c: Schemas["CompaniesView"] }) {
   );
 }
 
-/** Event -> one place: pick any country (or a state the graph reaches) and see every way the
- * closure gets there: physical flows, the price steps for it, and the curated paths. */
-/** A company as the place: the pipelines it owns that the scenario strands, or that bypass it. */
+const ROLE: Record<string, string> = { refiner: "Refiner", producer: "Producer", integrated: "Integrated" };
+
+/** A company's money effect, signed from its own side: a loss shows as −, a gain as +. */
+function signedRange(r: number[], side: string): string {
+  const v = side === "gains" ? r : r.map((x) => -x);
+  const f = (x: number) => (x < 0 ? `−${usdM(-x)}` : `+${usdM(x)}`);
+  const [a, b] = [...v].sort((x, y) => x - y);
+  return `${f(a)} to ${f(b)}`;
+}
+
+/** Refiners and producers (phase D): a refinery outage's lost margin for each owner, and each
+ * producer's extra crude revenue at the scenario's price range, from their 10-K filings. */
+function Energy({ e }: { e: Schemas["EnergyView"] }) {
+  if (!e.hits.length) return null;
+  return (
+    <section className="mt-4 border-t border-border pt-3" aria-labelledby="energy-title">
+      <h3 id="energy-title" className="text-xs font-semibold uppercase tracking-wider text-faint">
+        Refiners and producers
+      </h3>
+      {e.outage_owned_share !== null && e.outage_owned_share !== undefined ? (
+        <p className="mt-1 text-xs text-muted">
+          Owners listed here run {Math.round(e.outage_owned_share * 100)}% of the refinery runs the shock stops; the rest belongs to
+          owners ATLAS has no filed figures for.
+        </p>
+      ) : null}
+      <table className="mt-2 w-full text-sm">
+        <thead>
+          <tr className="text-left text-xs text-faint">
+            <th className="py-1 pr-3 font-medium">Company</th>
+            <th className="py-1 pr-3 font-medium">Role</th>
+            <th className="py-1 pr-3 font-medium">How the scenario reaches it</th>
+            <th className="py-1 pr-3 text-right font-medium">A month</th>
+            <th className="py-1 text-right font-medium">Of a month&apos;s revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {e.hits.map((h) => (
+            <tr key={`${h.id}-${h.edge}`} className="border-t border-border/60 align-top">
+              <td className="py-1 pr-3 text-text">{h.name}</td>
+              <td className="py-1 pr-3 text-muted">{ROLE[h.role] ?? h.role}</td>
+              <td className="py-1 pr-3 text-muted">
+                {h.channel}
+                <span className="block text-xs text-faint">{h.sized}</span>
+              </td>
+              <td
+                className={`num py-1 pr-3 text-right ${
+                  h.usd_m_month && (h.side === "gains") === h.usd_m_month[1] > 0 ? "text-up" : "text-down"
+                }`}
+              >
+                {h.usd_m_month ? signedRange(h.usd_m_month, h.side) : <span className="text-muted">not sized</span>}
+              </td>
+              <td className="num py-1 text-right text-text">
+                {h.share_of_revenue
+                  ? `${(h.share_of_revenue[0] * 100).toFixed(1)}–${(h.share_of_revenue[1] * 100).toFixed(1)}%`
+                  : "–"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 text-xs text-faint">{e.note}</p>
+    </section>
+  );
+}
+
+/** A company as the place: the refineries it owns (EIA parent), and the pipelines it owns that
+ * the scenario strands, or that bypass it. */
 function CompanyAssets({ c }: { c: Schemas["CompanyPlace"] }) {
+  const refineries = c.refineries ?? [];
   return (
     <div className="mt-3">
+      {refineries.length ? (
+        <table className="mb-3 w-full text-sm">
+          <caption className="mb-1 text-left text-xs font-semibold uppercase tracking-wider text-faint">
+            Refineries it owns ({refineries.length})
+          </caption>
+          <thead>
+            <tr className="text-left text-xs text-faint">
+              <th className="pr-4 font-medium">Refinery</th>
+              <th className="pr-4 font-medium">Country</th>
+              <th className="pr-4 text-right font-medium">Capacity, mb/d</th>
+              <th className="pr-4 text-right font-medium">Its share</th>
+              <th className="text-right font-medium">In this scenario</th>
+            </tr>
+          </thead>
+          <tbody>
+            {refineries.map((r) => (
+              <tr key={r.id} className="border-t border-border/60">
+                <td className="pr-4 text-text">{r.name}</td>
+                <td className="pr-4 text-muted">{r.country}</td>
+                <td className="num pr-4 text-right text-muted">{r.capacity_mbd?.toFixed(2) ?? "unknown"}</td>
+                <td className="num pr-4 text-right text-muted">{r.owner_share !== null && r.owner_share !== undefined ? `${Math.round(r.owner_share * 100)}%` : "unknown"}</td>
+                <td className={`text-right ${r.stopped ? "text-bad" : "text-muted"}`}>{r.stopped ? "stopped" : "running"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
       {c.assets.length ? (
         <table className="w-full text-sm">
           <caption className="mb-1 text-left text-xs font-semibold uppercase tracking-wider text-faint">
@@ -827,6 +919,7 @@ export function ScenarioPanel() {
           {out.ranking ? <Ranked r={out.ranking} /> : null}
           {out.everywhere ? <Everywhere e={out.everywhere} /> : null}
           {out.companies ? <Companies c={out.companies} /> : null}
+          {out.energy ? <Energy e={out.energy} /> : null}
           {out.lng ? <Lng l={out.lng} /> : null}
           <div className="mt-2 border-t border-border pt-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-faint">Assumptions</p>

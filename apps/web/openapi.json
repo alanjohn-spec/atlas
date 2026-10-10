@@ -1100,6 +1100,16 @@
             "title": "Assets Total",
             "type": "integer"
           },
+          "energy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnergyHit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "fuel": {
             "anyOf": [
               {
@@ -1113,6 +1123,14 @@
           "note": {
             "title": "Note",
             "type": "string"
+          },
+          "refineries": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/OwnedRefinery"
+            },
+            "title": "Refineries",
+            "type": "array"
           }
         },
         "required": [
@@ -1941,6 +1959,171 @@
           "evidence"
         ],
         "title": "EdgeOut",
+        "type": "object"
+      },
+      "EnergyHit": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "edge": {
+            "title": "Edge",
+            "type": "string"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "refineries": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Refineries",
+            "type": "array"
+          },
+          "revenue_usd_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Usd M"
+          },
+          "revenue_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Year"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "runs_bpd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runs Bpd"
+          },
+          "share_of_revenue": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Of Revenue"
+          },
+          "side": {
+            "enum": [
+              "loses",
+              "gains"
+            ],
+            "title": "Side",
+            "type": "string"
+          },
+          "sized": {
+            "title": "Sized",
+            "type": "string"
+          },
+          "usd_m_month": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usd M Month"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "side",
+          "channel",
+          "usd_m_month",
+          "revenue_usd_m",
+          "revenue_year",
+          "share_of_revenue",
+          "sized",
+          "edge",
+          "evidence"
+        ],
+        "title": "EnergyHit",
+        "type": "object"
+      },
+      "EnergyView": {
+        "properties": {
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/EnergyHit"
+            },
+            "title": "Hits",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "outage_owned_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outage Owned Share"
+          }
+        },
+        "required": [
+          "hits",
+          "note"
+        ],
+        "title": "EnergyView",
         "type": "object"
       },
       "EntityDetail": {
@@ -4744,6 +4927,59 @@
         "title": "OwnedAsset",
         "type": "object"
       },
+      "OwnedRefinery": {
+        "properties": {
+          "capacity_mbd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity Mbd"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Share"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "country",
+          "capacity_mbd",
+          "owner_share",
+          "stopped"
+        ],
+        "title": "OwnedRefinery",
+        "type": "object"
+      },
       "Ownership": {
         "properties": {
           "owners": {
@@ -6434,6 +6670,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CompaniesView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "energy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnergyView"
               },
               {
                 "type": "null"

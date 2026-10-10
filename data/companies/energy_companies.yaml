@@ -1,0 +1,243 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+#
+# Refiners and producers on the causation paths (completion plan, phase D). Reviewed like code.
+# Rules:
+# - Every figure is copied from a quote of the evidence item it names (data/causal/rules.yaml),
+#   and the loader refuses a figure whose number is not in one of those quotes.
+# - Refining: throughput a day and the gross refining margin per barrel before operating costs,
+#   as each company defines it (the names differ; the quote says which). `margin_unit: usd_m`
+#   means the filing gives the margin in $ million a year, and ATLAS divides by the barrels run.
+# - Production: crude oil (and condensate) a day only. NGLs and gas are priced off other markets
+#   and are not sized until the gas price model (plan E12).
+# - `eia_corporations`: the parent names in EIA's Refinery Capacity Report whose refineries the
+#   company controls (data/facilities/eia_us_refineries.yaml). No name matching: each is listed
+#   here by hand, and a refinery whose corporation is not listed stays unlinked.
+
+companies:
+  # ---- independent refiners
+  - key: marathon_petroleum
+    name: Marathon Petroleum Corporation
+    country: US
+    ticker: MPC
+    exchange: NYSE
+    sec_cik: "0001510295"
+    role: refiner
+    eia_corporations: [MARATHON PETROLEUM CORP]
+    refining:
+      evidence: sec-10k-2025-mpc
+      throughput_unit: kbd
+      margin_unit: usd_per_bbl
+      margin_name: Refining & Marketing margin per barrel
+      years:
+        - {year: 2025, throughput: 2989, margin: 16.87}
+        - {year: 2024, throughput: 2922, margin: 16.01}
+        - {year: 2023, throughput: 2903, margin: 23.00}
+  - key: valero_energy
+    name: Valero Energy Corporation
+    country: US
+    ticker: VLO
+    exchange: NYSE
+    sec_cik: "0001035002"
+    role: refiner
+    eia_corporations: [VALERO ENERGY CORP]
+    refining:
+      evidence: sec-10k-2025-vlo
+      throughput_unit: kbd
+      margin_unit: usd_m
+      margin_name: Refining margin (Refining segment)
+      years:
+        - {year: 2025, throughput: 2988, margin: 13403}
+        - {year: 2024, throughput: 2912, margin: 11325}
+  - key: phillips_66
+    name: Phillips 66
+    country: US
+    ticker: PSX
+    exchange: NYSE
+    sec_cik: "0001534701"
+    role: refiner
+    # WRB Refining LP (Wood River, Borger): Phillips 66 bought the remaining 50% in 2025 (quoted).
+    eia_corporations: [PHILLIPS 66 COMPANY, WRB REFINING LP]
+    refining:
+      evidence: sec-10k-2025-psx
+      throughput_unit: kbd
+      margin_unit: usd_per_bbl
+      margin_name: Realized refining margin, worldwide (crude oil processed, with its share of joint ventures)
+      years:
+        - {year: 2025, throughput: 1763, margin: 10.88}
+        - {year: 2024, throughput: 1743, margin: 8.84}
+        - {year: 2023, throughput: 1766, margin: 17.26}
+  - key: hf_sinclair
+    name: HF Sinclair Corporation
+    country: US
+    ticker: DINO
+    exchange: NYSE
+    sec_cik: "0001915657"
+    role: refiner
+    eia_corporations: [HF SINCLAIR CORP]
+    refining:
+      evidence: sec-10k-2025-dino
+      throughput_unit: bpd
+      margin_unit: usd_per_bbl
+      margin_name: Adjusted refinery gross margin per barrel sold
+      years:
+        - {year: 2025, throughput: 652080, margin: 15.37}
+        - {year: 2024, throughput: 643250, margin: 10.43}
+  - key: pbf_energy
+    name: PBF Energy Inc.
+    country: US
+    ticker: PBF
+    exchange: NYSE
+    sec_cik: "0001534504"
+    role: refiner
+    eia_corporations: [PBF ENERGY CO LLC]
+    refining:
+      evidence: sec-10k-2025-pbf
+      throughput_unit: kbd
+      margin_unit: usd_per_bbl
+      margin_name: Gross refining margin, excluding special items, per barrel of throughput
+      years:
+        - {year: 2025, throughput: 832.9, margin: 8.77}
+        - {year: 2024, throughput: 904.0, margin: 7.89}
+        - {year: 2023, throughput: 909.4, margin: 16.07}
+  - key: delek_us
+    name: Delek US Holdings, Inc.
+    country: US
+    ticker: DK
+    exchange: NYSE
+    sec_cik: "0001694426"
+    role: refiner
+    # EIA still names Delek Group Ltd as the parent of Tyler, El Dorado, Big Spring and Krotz
+    # Springs; Delek US's 10-K says it owns and operates those four (quoted).
+    eia_corporations: [DELEK GROUP LTD]
+    refining:
+      evidence: sec-10k-2025-dk
+      throughput_unit: bpd
+      margin_unit: usd_m
+      margin_name: Refining margin (Refining segment)
+      years:
+        - {year: 2025, throughput: 303657, margin: 1393.9}
+        - {year: 2024, throughput: 296651, margin: 635.6}
+        - {year: 2023, throughput: 294229, margin: 1164.6}
+  - key: cvr_energy
+    name: CVR Energy, Inc.
+    country: US
+    ticker: CVI
+    exchange: NYSE
+    sec_cik: "0001376139"
+    role: refiner
+    eia_corporations: [CVR ENERGY]
+    refining:
+      evidence: sec-10k-2025-cvi
+      throughput_unit: bpd
+      margin_unit: usd_per_bbl
+      margin_name: Refining margin per total throughput barrel
+      years:
+        - {year: 2025, throughput: 181988, margin: 13.64}
+        - {year: 2024, throughput: 196278, margin: 9.53}
+        - {year: 2023, throughput: 208219, margin: 21.82}
+  - key: par_pacific
+    name: Par Pacific Holdings, Inc.
+    country: US
+    ticker: PARR
+    exchange: NYSE
+    sec_cik: "0000821483"
+    role: refiner
+    eia_corporations: [PAR PETROLEUM INC]
+    refining:
+      evidence: sec-10k-2025-parr
+      throughput_unit: kbd
+      margin_unit: usd_per_bbl
+      margin_name: Adjusted gross margin per throughput barrel, excluding the small-refinery exemption
+      years:
+        - {year: 2025, throughput: 187.8, margin: 11.64}
+        - {year: 2024, throughput: 186.7, margin: 9.05}
+        - {year: 2023, throughput: 170.3, margin: 16.01}
+
+  # ---- producers (the integrated two also refine; their margin per barrel is not filed, so a
+  # refinery outage lists them as owners without sizing their loss)
+  - key: exxonmobil
+    name: Exxon Mobil Corporation
+    country: US
+    ticker: XOM
+    exchange: NYSE
+    sec_cik: "0000034088"
+    role: integrated
+    eia_corporations: [EXXON MOBIL CORP]
+    production:
+      evidence: sec-10k-2025-xom
+      basis: crude oil, worldwide, consolidated and equity companies (NGLs, bitumen and synthetic oil not counted)
+      years:
+        - {year: 2025, crude_kbd: [2262]}
+        - {year: 2024, crude_kbd: [2068]}
+        - {year: 2023, crude_kbd: [1682]}
+  - key: chevron
+    name: Chevron Corporation
+    country: US
+    ticker: CVX
+    exchange: NYSE
+    sec_cik: "0000093410"
+    role: integrated
+    eia_corporations: [CHEVRON CORP]
+    production:
+      evidence: sec-10k-2025-cvx
+      basis: crude oil, condensate and synthetic oil, worldwide, including affiliates
+      years:
+        - {year: 2025, crude_kbd: [1827]}
+        - {year: 2024, crude_kbd: [1560]}
+  - key: conocophillips
+    name: ConocoPhillips
+    country: US
+    ticker: COP
+    exchange: NYSE
+    sec_cik: "0001163165"
+    role: producer
+    production:
+      evidence: sec-10k-2025-cop
+      basis: crude oil, consolidated operations and equity affiliates (NGLs and bitumen not counted)
+      years:
+        - {year: 2025, crude_kbd: [1145]}
+        - {year: 2024, crude_kbd: [982]}
+        - {year: 2023, crude_kbd: [936]}
+  - key: eog_resources
+    name: EOG Resources, Inc.
+    country: US
+    ticker: EOG
+    exchange: NYSE
+    sec_cik: "0000821189"
+    role: producer
+    production:
+      evidence: sec-10k-2025-eog
+      basis: crude oil and condensate (United States and Trinidad)
+      years:
+        - {year: 2025, crude_kbd: [521.9]}
+        - {year: 2024, crude_kbd: [491.4]}
+        - {year: 2023, crude_kbd: [475.8]}
+  - key: occidental
+    name: Occidental Petroleum Corporation
+    country: US
+    ticker: OXY
+    exchange: NYSE
+    sec_cik: "0000797468"
+    role: producer
+    production:
+      evidence: sec-10k-2025-oxy
+      basis: oil sales a day, United States plus international (the filing's sales volumes)
+      years:
+        - {year: 2025, crude_kbd: [620, 108]}
+        - {year: 2024, crude_kbd: [571, 104]}
+        - {year: 2023, crude_kbd: [534, 106]}
+  - key: devon_energy
+    name: Devon Energy Corporation
+    country: US
+    ticker: DVN
+    exchange: NYSE
+    sec_cik: "0001090012"
+    role: producer
+    production:
+      evidence: sec-10k-2025-dvn
+      basis: oil (United States basins)
+      years:
+        - {year: 2025, crude_kbd: [389]}
+        - {year: 2024, crude_kbd: [347]}

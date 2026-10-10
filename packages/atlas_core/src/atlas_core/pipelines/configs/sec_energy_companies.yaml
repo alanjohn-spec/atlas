@@ -1,0 +1,33 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# Calendar-year revenue of the refiners and producers in data/companies/energy_companies.yaml,
+# from SEC XBRL company facts (public domain), in millions of US dollars: the yardstick for a
+# refinery outage's lost margin and a producer's extra crude revenue. Same adapter as
+# sec_fuel_costs; these filers report no FuelCosts, so only revenue is mapped.
+id: sec_energy_companies
+name: Refiner and producer revenue (SEC filings)
+adapter: atlas_core.pipelines.adapters.companies.sec_facts:SecCompanyFactsAdapter
+source: sec_edgar
+licence: sec-public-domain
+country: US
+cadence: annual
+frequency: annual
+schedule: "10 9 * * 1"
+freshness: {expected_every_days: 366, late_after_days: 450, stale_after_days: 800}
+series:
+  - {source_key: "0001510295.revenue", metric: company_revenue, name: "Marathon Petroleum Corporation: revenue", entity: {scheme: sec_cik, value: "0001510295"}, original_unit: usd_m}
+  - {source_key: "0001035002.revenue", metric: company_revenue, name: "Valero Energy Corporation: revenue", entity: {scheme: sec_cik, value: "0001035002"}, original_unit: usd_m}
+  - {source_key: "0001534701.revenue", metric: company_revenue, name: "Phillips 66: revenue", entity: {scheme: sec_cik, value: "0001534701"}, original_unit: usd_m}
+  - {source_key: "0001915657.revenue", metric: company_revenue, name: "HF Sinclair Corporation: revenue", entity: {scheme: sec_cik, value: "0001915657"}, original_unit: usd_m}
+  - {source_key: "0001534504.revenue", metric: company_revenue, name: "PBF Energy Inc.: revenue", entity: {scheme: sec_cik, value: "0001534504"}, original_unit: usd_m}
+  - {source_key: "0001694426.revenue", metric: company_revenue, name: "Delek US Holdings, Inc.: revenue", entity: {scheme: sec_cik, value: "0001694426"}, original_unit: usd_m}
+  - {source_key: "0001376139.revenue", metric: company_revenue, name: "CVR Energy, Inc.: revenue", entity: {scheme: sec_cik, value: "0001376139"}, original_unit: usd_m}
+  - {source_key: "0000821483.revenue", metric: company_revenue, name: "Par Pacific Holdings, Inc.: revenue", entity: {scheme: sec_cik, value: "0000821483"}, original_unit: usd_m}
+  - {source_key: "0000034088.revenue", metric: company_revenue, name: "Exxon Mobil Corporation: revenue", entity: {scheme: sec_cik, value: "0000034088"}, original_unit: usd_m}
+  - {source_key: "0000093410.revenue", metric: company_revenue, name: "Chevron Corporation: revenue", entity: {scheme: sec_cik, value: "0000093410"}, original_unit: usd_m}
+  - {source_key: "0001163165.revenue", metric: company_revenue, name: "ConocoPhillips: revenue", entity: {scheme: sec_cik, value: "0001163165"}, original_unit: usd_m}
+  - {source_key: "0000821189.revenue", metric: company_revenue, name: "EOG Resources, Inc.: revenue", entity: {scheme: sec_cik, value: "0000821189"}, original_unit: usd_m}
+  - {source_key: "0000797468.revenue", metric: company_revenue, name: "Occidental Petroleum Corporation: revenue", entity: {scheme: sec_cik, value: "0000797468"}, original_unit: usd_m}
+  - {source_key: "0001090012.revenue", metric: company_revenue, name: "Devon Energy Corporation: revenue", entity: {scheme: sec_cik, value: "0001090012"}, original_unit: usd_m}
+quality: {min_value: 0, max_null_rate: 0.5, spike_sigma: 25}

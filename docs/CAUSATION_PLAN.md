@@ -392,6 +392,26 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   trust it? (4 of 5 replays inside); Tools; Coming next. The menu follows the flow: Overview,
   Changes, Map, Why, What if (new `/scenario`), Compare, Ask, Watchlists. Every remaining step
   is now in COMPLETION_PLAN.md > Remaining steps; phase D is next.
+- **Phase D, D10a/D10b/D10d (EIA part) done 2026-10-10**: refiners and producers. XBRL has no
+  throughput, margin or production tags, so each figure is copied from the company's 2025 10-K
+  into a quote in the rule set (15 new evidence items) and `data/companies/energy_companies.yaml`
+  names it; the loader refuses a figure that is not printed in its quote, and `atlas causal
+  verify` re-read all 109 quotes from their URLs (109 found). Revenue from XBRL
+  (`sec_energy_companies`, 14 companies, 2025: Marathon $132.7bn ... Par Pacific $7.5bn).
+  Ownership: the company owns the map refineries whose EIA parent corporation it lists (67
+  refineries, 10 companies; WRB to Phillips 66, which bought the other 50% in 2025; Delek US for
+  EIA's "Delek Group Ltd", its 10-K names the four plants). New graph nodes us_refiners,
+  us_oil_producers; edges refinery-outage-to-owner-margin (PBF: margin x throughput is gross
+  margin), margins-to-us-refiners (Delek), crude-to-us-producers (ConocoPhillips, Devon).
+  Houston hurricane from Feb 2026: Marathon loses $284-408m a month (2.6-3.7% of a month's
+  revenue; 584 thousand b/d stopped at $16.01-23.00), Valero $129-149m; ExxonMobil (Baytown) and
+  Chevron (Pasadena) listed, not sized (no margin per barrel filed); listed owners run 77% of the
+  stopped runs; the rest (Pemex's Deer Park, Kinder Morgan Galena Park, Hartree, Texas
+  International Terminals, Petromax) has no listed owner.
+  Hormuz from Feb 2026: ExxonMobil +$2.3-4.9bn a month on crude, Chevron +$1.9-3.9bn, Devon
+  +$394-840m (gross of hedges and its discount to Brent). Refiners under a crude shock: listed,
+  not sized. Note: the hurricane alone moves Brent down 6-12% (refineries buying less crude),
+  so producers lose in it; the C7 caveat (likely overstated, F16) applies.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

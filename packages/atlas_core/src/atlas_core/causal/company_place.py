@@ -2,8 +2,10 @@
 # ATLAS — proprietary and confidential.
 # Unauthorized copying or distribution of this file is prohibited.
 """Event -> one place for a company (completion plan C9): its extra fuel bill, when it reports
-one to the SEC, and the oil pipelines it owns in countries whose routed crude exports the
-scenario strands (GEM ownership, effective share through the ownership chain).
+one to the SEC, the oil pipelines it owns in countries whose routed crude exports the
+scenario strands (GEM ownership, effective share through the ownership chain), and for a
+refiner or producer (phase D) its refineries and what the scenario does to its margin or its
+crude revenue (energy_view.py).
 
 A pipeline in a stranded country is exposed, not necessarily idle: the share stranded is the
 country's routed crude exports with no sea route left, not the pipeline's own flow. Bypass
@@ -19,6 +21,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from atlas_core.causal.companies_view import CompaniesView, CompanyHit
+from atlas_core.causal.energy_view import EnergyHit, EnergyView
 
 TOP_OWNERS = 40  # GEM owners offered as places: the largest by owned oil pipeline capacity
 TOP_ASSETS = 10
@@ -41,9 +44,21 @@ class OwnedAsset(BaseModel):
     bypass: bool = False  # carries oil around the closure
 
 
+class OwnedRefinery(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    id: UUID
+    name: str
+    country: str
+    capacity_mbd: float | None
+    owner_share: float | None  # of the refinery's EIA capacity, 0-1
+    stopped: bool  # the scenario stops it
+
+
 class CompanyPlace(BaseModel):
     model_config = ConfigDict(frozen=True)
     fuel: CompanyHit | None
+    energy: EnergyHit | None = None  # a refiner's lost margin or a producer's extra revenue
+    refineries: list[OwnedRefinery] = []  # the map refineries it owns (EIA parent)
     assets: list[OwnedAsset]
     assets_total: int  # owned pipelines in stranded countries, before the top-N cut
     note: str
@@ -52,9 +67,19 @@ class CompanyPlace(BaseModel):
 async def company_options(
     db: AsyncSession, companies: CompaniesView | None
 ) -> list[tuple[UUID, str]]:
-    """Companies a closure can be asked about: the SEC fuel users and the largest GEM owners of
-    oil pipelines."""
+    """Companies a closure can be asked about: the SEC fuel users, the refiners and producers
+    (phase D) and the largest GEM owners of oil pipelines."""
     found = {c.id: c.name for c in (companies.companies if companies else [])}
+    energy = (
+        await db.execute(
+            text(
+                "SELECT e.id, e.name FROM entities e JOIN sources_visible s ON s.id = e.source_id "
+                "WHERE e.type_id = 'company' "
+                "AND (e.metadata ? 'refining' OR e.metadata ? 'production')"
+            )
+        )
+    ).all()
+    found.update({r.id: r.name for r in energy})
     rows = (
         await db.execute(
             text(
@@ -86,8 +111,40 @@ async def company_place(
     companies: CompaniesView | None,
     stranded: dict[UUID, float],
     closed: list[str],
+    energy: EnergyView | None = None,
 ) -> CompanyPlace:
     fuel = next((c for c in (companies.companies if companies else []) if c.id == company), None)
+    hit = next((h for h in (energy.hits if energy else []) if h.id == company), None)
+    owned = (
+        await db.execute(
+            text(
+                """
+                SELECT r.id, r.name, k.name AS country, l.share,
+                       (r.metadata->>'capacity_bpd')::float AS bpd
+                  FROM entity_links l
+                  JOIN sources_visible ls ON ls.id = l.source_id
+                  JOIN entities r ON r.id = l.object_id AND r.type_id = 'refinery'
+                  JOIN sources_visible s ON s.id = r.source_id
+                  JOIN entities k ON k.id = r.country_id
+                 WHERE l.relation = 'owns' AND l.subject_id = :c
+                 ORDER BY bpd DESC NULLS LAST
+                """
+            ),
+            {"c": company},
+        )
+    ).all()
+    stopped_names = set(hit.refineries) if hit else set()
+    refineries = [
+        OwnedRefinery(
+            id=r.id,
+            name=r.name,
+            country=r.country,
+            capacity_mbd=round(r.bpd / 1e6, 3) if r.bpd else None,
+            owner_share=round(float(r.share) / 100, 3) if r.share is not None else None,
+            stopped=r.name in stopped_names,
+        )
+        for r in owned
+    ]
     rows = (
         await db.execute(
             text(
@@ -128,11 +185,15 @@ async def company_place(
     )
     return CompanyPlace(
         fuel=fuel,
+        energy=hit,
+        refineries=refineries,
         assets=assets[:TOP_ASSETS],
         assets_total=len(assets),
         note=(
             "Fuel bill: SEC filings, crude's share of the fuel price, gross of hedges and "
-            "surcharges. Assets: oil pipelines it owns (GEM, effective share through the "
+            "surcharges. Refining margin and crude production: its 10-K, each figure quoted. "
+            "Refineries: the map refineries whose parent in EIA's Refinery Capacity Report is "
+            "this company. Assets: oil pipelines it owns (GEM, effective share through the "
             "ownership chain) in countries whose routed crude exports cannot leave; the share "
             "stranded is the country's, not the pipeline's own."
         ),

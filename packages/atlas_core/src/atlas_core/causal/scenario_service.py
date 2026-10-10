@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from atlas_core.causal.companies_view import CompaniesView
 from atlas_core.causal.companies_view import companies as companies_hit
+from atlas_core.causal.energy_view import EnergyView, StoppedRefinery, energy_view
 from atlas_core.causal.exposure_shares import BLOCKING, KEYS, NODES, exposure
 from atlas_core.causal.place_view import PlaceImpact, PlaceOption, place_impact
 from atlas_core.causal.place_view import options as place_options
@@ -115,6 +116,7 @@ class ScenarioOut(BaseModel):
     everywhere: Everywhere | None = None  # None when no routed flows are visible
     lng: LngView | None = None
     companies: CompaniesView | None = None  # fuel-heavy companies' extra fuel bill
+    energy: EnergyView | None = None  # refiners' lost margin, producers' extra crude revenue
     place: PlaceImpact | None = None  # Event -> one place, when a place was asked for
     places: list[PlaceOption] = []  # what can be asked for
     producers: list[ShockTarget] = []  # countries a production outage can hit
@@ -307,12 +309,14 @@ async def exporters(db: AsyncSession) -> list[ShockTarget]:
 
 
 async def _refinery_shock(
-    db: AsyncSession, label: str, rows: list[Any], where: str
+    db: AsyncSession, label: str, rows: list[Any], where: str, stopped: list[StoppedRefinery]
 ) -> ProductShock:
-    """Stopped refineries (rows: name, iso2, country_id, bpd): products and crude runs lost."""
+    """Stopped refineries (rows: id, name, iso2, country_id, bpd): products and crude runs lost.
+    Each one is added to `stopped`, with how full it ran, for its owner's lost margin."""
     if not rows:
         raise InvalidInputError(f"No refinery with a known capacity in {where}.")
     util, util_source = await _utilisation(db, rows[0].iso2)
+    stopped += [StoppedRefinery(id=r.id, name=r.name, bpd=r.bpd, utilisation=util) for r in rows]
     cap = sum(r.bpd for r in rows) / 1e6
     runs = cap * util
     days = await _product_stocks_days(db, rows[0].country_id, runs)
@@ -334,7 +338,8 @@ async def _refinery_shock(
 
 
 REFINERY_SELECT = (
-    "SELECT e.name, (e.metadata->>'capacity_bpd')::float AS bpd, e.country_id, k.value AS iso2 "
+    "SELECT e.id, e.name, (e.metadata->>'capacity_bpd')::float AS bpd, e.country_id, "
+    "k.value AS iso2 "
     "FROM entities e JOIN sources_visible s ON s.id = e.source_id "
     "JOIN entity_external_ids k ON k.entity_id = e.country_id AND k.scheme = 'iso3166_1_alpha2' "
     "WHERE e.type_id = 'refinery' AND NOT s.is_demo AND e.metadata ? 'capacity_source' "
@@ -343,13 +348,20 @@ REFINERY_SELECT = (
 
 
 async def _product_shocks(
-    db: AsyncSession, refinery: UUID | None, hurricane: str | None, export_ban: UUID | None
+    db: AsyncSession,
+    refinery: UUID | None,
+    hurricane: str | None,
+    export_ban: UUID | None,
+    stopped: list[StoppedRefinery],
 ) -> list[ProductShock]:
+    """The product shocks asked for; the refineries they stop are added to `stopped`."""
     found: list[ProductShock] = []
     if refinery is not None:
         rows = (await db.execute(text(REFINERY_SELECT + "AND e.id = :id"), {"id": refinery})).all()
         name = rows[0].name if rows else "That refinery"
-        found.append(await _refinery_shock(db, f"{name} outage", list(rows), "that refinery"))
+        found.append(
+            await _refinery_shock(db, f"{name} outage", list(rows), "that refinery", stopped)
+        )
     if hurricane is not None:
         if hurricane not in HURRICANES:
             raise InvalidInputError(f"No hurricane region called {hurricane!r}.")
@@ -365,7 +377,11 @@ async def _product_shocks(
         ).all()
         found.append(
             await _refinery_shock(
-                db, f"Hurricane: {hurricane.split(' (')[0]}", list(rows), f"{km:.0f} km of there"
+                db,
+                f"Hurricane: {hurricane.split(' (')[0]}",
+                list(rows),
+                f"{km:.0f} km of there",
+                stopped,
             )
         )
     if export_ban is not None:
@@ -901,6 +917,8 @@ async def scenario(
         spare_month = await _latest_spare_month(db)
     spare = await spare_in(db, spare_month) if spare_month else (0.0, 0.0)
     oecd, monthly_brent, withdrawals = await stock_history(db)
+    stopped: list[StoppedRefinery] = []
+    products = await _product_shocks(db, refinery, hurricane, export_ban, stopped)
     try:
         result = run(
             edges,
@@ -914,7 +932,7 @@ async def scenario(
             spare_behind_hormuz_mbd=spare[1],
             stocks=stocks_for(fit_stocks(oecd, monthly_brent, withdrawals)),
             shocks=await _shocks(db, outage, outage_share, pipeline, opec_cut_mbd),
-            products=await _product_shocks(db, refinery, hurricane, export_ban),
+            products=products,
             reserves=Reserves(
                 us_spr_mb=await _spr_level(db) if "us_spr" in (release or []) else None,
                 india="india_spr" in (release or []),
@@ -930,16 +948,7 @@ async def scenario(
             len(result.steps),
         )
         result = result.model_copy(update={"steps": [*result.steps[:at], duty, *result.steps[at:]]})
-    cited = sorted({e for s in result.steps for e in s.evidence})
-    rows = (
-        await db.execute(
-            text(
-                "SELECT id, title, publisher, url, last_check_ok FROM causal_evidence "
-                "WHERE id = ANY(:ids) ORDER BY id"
-            ),
-            {"ids": cited},
-        )
-    ).all()
+
     price = next(st.value for st in result.steps if st.node == "crude_benchmarks")
     everywhere = (
         await _everywhere(db, closed, brent, (price.p10, price.p90), closure_share)
@@ -947,6 +956,9 @@ async def scenario(
         else None
     )
     companies_out = await companies_hit(db, (price.p10, price.p90)) if price is not None else None
+    energy = await energy_view(
+        db, stopped, brent, (price.p10, price.p90) if price is not None else None
+    )
     crude = await exposure(db, closed, closure_share, "crude")
     stranded_share = (
         {k[0]: v for k, v in crude.cut.items() if k[1] == "export" and v > 0.005}
@@ -977,13 +989,28 @@ async def scenario(
             if crude is not None
             else [],
             companies=companies_out,
+            energy=energy,
         )
+    cited = sorted(
+        {e for s in result.steps for e in s.evidence}
+        | {h.evidence for h in (energy.hits if energy else []) if h.evidence}
+    )
+    rows = (
+        await db.execute(
+            text(
+                "SELECT id, title, publisher, url, last_check_ok FROM causal_evidence "
+                "WHERE id = ANY(:ids) ORDER BY id"
+            ),
+            {"ids": cited},
+        )
+    ).all()
     return ScenarioOut(
         result=result,
         ranking=ranked,
         everywhere=everywhere,
         lng=await _lng(db, closed, closure_share),
         companies=companies_out,
+        energy=energy,
         place=(
             await place_impact(
                 db,
@@ -994,6 +1021,7 @@ async def scenario(
                 companies=companies_out,
                 stranded=stranded_share,
                 group=group,
+                energy=energy,
             )
             if place
             else None

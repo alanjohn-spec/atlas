@@ -32,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from atlas_core.causal.companies_view import CompaniesView
 from atlas_core.causal.company_place import CompanyPlace, company_options, company_place
 from atlas_core.causal.consumer_template import country_bill
+from atlas_core.causal.energy_view import EnergyView
 from atlas_core.causal.exposure_shares import exposure
 from atlas_core.causal.scenario import Range, ScenarioResult, Step
 from atlas_core.causal.service import (
@@ -137,6 +138,7 @@ async def place_impact(
     companies: CompaniesView | None = None,
     stranded: dict[UUID, float] | None = None,
     group: str | None = None,
+    energy: EnergyView | None = None,
 ) -> PlaceImpact | None:
     """None when the place is not visible to the caller. `stranded`: country -> share of its
     routed crude exports that cannot leave. `group`: a consumer group label in a country."""
@@ -161,7 +163,9 @@ async def place_impact(
     if place is None:
         return None
     if place.type_id == "company":
-        return await _company(db, place.id, place.name, result, companies, stranded or {}, closed)
+        return await _company(
+            db, place.id, place.name, result, companies, stranded or {}, closed, energy
+        )
     is_country = place.type_id == "country"
     country_id = place.id if is_country else place.country_id
 
@@ -263,8 +267,9 @@ async def _company(
     companies: CompaniesView | None,
     stranded: dict[UUID, float],
     closed: list[str],
+    energy: EnergyView | None = None,
 ) -> PlaceImpact:
-    found = await company_place(db, company, companies, stranded, closed)
+    found = await company_place(db, company, companies, stranded, closed, energy)
     price = next((s.value for s in result.steps if s.node == "crude_benchmarks"), None)
     words: list[str] = []
     if found.fuel is not None and found.fuel.extra_usd_m_month:
@@ -274,6 +279,25 @@ async def _company(
             f"Its fuel bill rises {_usd_m(lo)} to {_usd_m(hi)} a month"
             + (f" ({rev[0]:.0%} to {rev[1]:.0%} of a month's revenue)" if rev else "")
             + ": crude's share of the fuel price, before hedges and surcharges."
+        )
+    hit = found.energy
+    if hit is not None and hit.usd_m_month:
+        lo, hi = hit.usd_m_month
+        rev = hit.share_of_revenue
+        verb = "loses" if hit.side == "loses" else "gains"
+        words.append(
+            f"It {verb} {_usd_m(lo)} to {_usd_m(hi)} a month"
+            + (f" ({rev[0]:.1%} to {rev[1]:.1%} of a month's revenue)" if rev else "")
+            + f": {hit.channel.lower()}. {hit.sized}"
+        )
+    elif hit is not None:
+        words.append(f"{hit.channel}: {hit.sized}")
+    if found.refineries and not any(r.stopped for r in found.refineries) and hit is None:
+        n = len(found.refineries)
+        words.append(
+            f"It owns {n} refiner{'ies' if n != 1 else 'y'} on the map, none stopped here; its "
+            "margin moves with product prices, which ATLAS sizes by direction only, so it is "
+            "not sized."
         )
     bypasses = [a for a in found.assets if a.bypass]
     exposed = [a for a in found.assets if not a.bypass]

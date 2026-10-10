@@ -1,6 +1,6 @@
 # ATLAS handoff (continuation brief)
 
-Last updated 2026-10-07 (end of phase A of the completion plan). Read this first, then
+Last updated 2026-10-10 (phase D in progress: US refiners and producers done). Read this first, then
 `docs/COMPLETION_PLAN.md` (what to build next), `docs/PROPOSAL_STATUS.md` (what is built against
 the client's proposal, and where to find it), `docs/CAUSATION_PLAN.md` (the detailed log of every
 increment, with numbers), `docs/SOURCES_AND_LICENCES.md` and `docs/API_MAP.md`.
@@ -129,6 +129,14 @@ Commits are on `main` (`git log`). In order:
     sees no personal-use data on it (checked 2026-10-08 with a non-operator account): no
     chokepoints layer (a dash), no routed cut-offs or stranded exporters, so the hardest hit are
     US airlines, not Iraq and Kuwait; 3 of 4 replays (the Red Sea one needs PortWatch).
+16. Phase D, first part (2026-10-10): 8 US refiners and 6 US producers
+    (`data/companies/energy_companies.yaml`), every figure quoted from the company's 2025 10-K
+    into the rule set and refused on load if the number is not in its quote; revenue from SEC
+    XBRL (`sec_energy_companies`); 67 US map refineries linked to their owner by EIA's parent
+    corporation (a reviewed list, no name matching). A refinery outage or hurricane costs each
+    owner its gross margin on the stopped runs; producers gain crude revenue from the price
+    move; both in the ranking, the new "Refiners and producers" table and a company's place
+    (its refineries, stopped or running). 109 of 109 quotes verified.
 
 ## 6. Where things stand and what is next
 
@@ -158,8 +166,15 @@ Commits are on `main` (`git log`). In order:
   endpoints; checked in Chrome light and dark, at 1440 and 390 px).
 - Everything left is in `docs/COMPLETION_PLAN.md` > **Remaining steps** (phases D-G, step by
   step, the leftovers from A-C and the Overview, and the owner's actions in order).
-- Next: phase D (producers and refiners with sized exposure; Indian oil marketing companies;
-  basins and fields once the owner downloads GEM's extraction tracker).
+- **Phase D in progress (2026-10-10)**: D10a US refiners, D10b US producers and the EIA part of
+  D10d done (history item 16). Open from D so far: refiners under a crude shock are listed, not
+  sized (margin direction needs product prices, F16); ExxonMobil and Chevron file no margin per
+  barrel, so their refinery outages are not sized; owners outside the 14 companies (Pemex Deer
+  Park, Kinder Morgan, Shell, Motiva/Aramco, Citgo...) have no figures; producer revenue is gross
+  of hedges, royalties and the discount to Brent; Diamondback is left out (no quotable oil-a-day
+  total in its 10-K).
+- Next: D10c (Indian oil marketing companies), then the GEM part of D10d, then D11 fields once
+  the owner downloads GEM's extraction tracker.
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
   hosting decision (fixed address); licensing and compliance before anything is sold; review the
   56 news spikes (Admin > News watches).
