@@ -1714,6 +1714,16 @@ export interface components {
             /** Assets Total */
             assets_total: number;
             energy?: components["schemas"]["EnergyHit"] | null;
+            /**
+             * Fields
+             * @default []
+             */
+            fields: components["schemas"]["OwnedField"][];
+            /**
+             * Fields Total
+             * @default 0
+             */
+            fields_total: number;
             fuel: components["schemas"]["CompanyHit"] | null;
             /** Note */
             note: string;
@@ -3034,6 +3044,26 @@ export interface components {
             /** Stranded Share */
             stranded_share: number;
         };
+        /** OwnedField */
+        OwnedField: {
+            /** Country */
+            country: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Liquids Mbd */
+            liquids_mbd: number | null;
+            /** Name */
+            name: string;
+            /** Owner Share */
+            owner_share: number | null;
+            /** Status */
+            status: string;
+            /** Year */
+            year: number | null;
+        };
         /** OwnedRefinery */
         OwnedRefinery: {
             /** Capacity Mbd */
@@ -3675,6 +3705,11 @@ export interface components {
              * @default []
              */
             exporters: components["schemas"]["ShockTarget"][];
+            /**
+             * Fields
+             * @default []
+             */
+            fields: components["schemas"]["ShockTarget"][];
             /**
              * Hurricanes
              * @default []
@@ -5241,6 +5276,8 @@ export interface operations {
                 outage?: string | null;
                 /** @description Share of that country's production lost */
                 outage_share?: number;
+                /** @description Field outage: an oil field from `fields` (GEM) */
+                field?: string | null;
                 /** @description Pipeline outage: an oil pipeline from `pipelines` */
                 pipeline?: string | null;
                 /** @description OPEC+ cut announced, million b/d */

@@ -52,6 +52,7 @@ from atlas_core.ontology.demo import load_demo, load_demo_events, read_demo, rea
 from atlas_core.ontology.eia_refineries import load_eia_refineries, read_eia_refineries
 from atlas_core.ontology.energy_companies import load_energy_companies, read_energy_companies
 from atlas_core.ontology.facilities import load_facilities, read_facilities
+from atlas_core.ontology.gem_fields import gem_entities, load_fields, read_fields
 from atlas_core.ontology.gem_lng import load_lng_terminals
 from atlas_core.ontology.gem_ownership import load_ownership
 from atlas_core.ontology.gem_pipelines import GAS_FUELS, load_pipelines, read_pipelines
@@ -94,6 +95,16 @@ FUEL_USERS_FILE = (
 ENERGY_COMPANIES_FILE = REPO / "data" / "companies" / "energy_companies.yaml"
 
 
+async def _fields(db: AsyncSession) -> dict[str, int]:
+    """Oil and gas fields and their GEM owners; needs the extraction tracker and the ownership
+    tracker in .data/gem (owner-downloaded)."""
+    books = sorted(GEM_DIR.glob("Global-Oil-and-Gas-Extraction-Tracker-*.xlsx"))
+    owners = sorted(GEM_DIR.glob("Global-Energy-Ownership-Tracker-*.xlsx"))
+    if not books or not owners:
+        raise SystemExit(f"No GEM extraction or ownership workbook in {GEM_DIR}")
+    return await load_fields(db, read_fields(books[-1]), gem_entities(owners[-1]))
+
+
 async def _energy_companies(db: AsyncSession) -> dict[str, int]:
     """Refiners and producers, and their links to the map's refineries (EIA parents)."""
     return await load_energy_companies(
@@ -119,6 +130,7 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
             "ports",
             "pipelines",
             "owners",
+            "fields",
             "companies",
             "causal",
             "demo",
@@ -157,8 +169,13 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     if not books:
                         raise SystemExit(f"No GEM ownership workbook in {GEM_DIR}")
                     results[step] = await load_ownership(db, books[-1])
-                    # GEM's links were rebuilt: give the energy companies their holdings back.
+                    # GEM's companies and links were rebuilt: fields' owners and the energy
+                    # companies' holdings go back on.
+                    if sorted(GEM_DIR.glob("Global-Oil-and-Gas-Extraction-Tracker-*.xlsx")):
+                        results["fields"] = await _fields(db)
                     results["energy_companies"] = await _energy_companies(db)
+                elif step == "fields":
+                    results[step] = await _fields(db)
                 elif step == "ports":
                     results[step] = await load_ports(db, read_ports(PORTS_FILE))
                 elif step == "lng":
@@ -475,6 +492,7 @@ def main(argv: list[str] | None = None) -> int:
             "ports",
             "pipelines",
             "owners",
+            "fields",
             "companies",
             "causal",
             "demo",

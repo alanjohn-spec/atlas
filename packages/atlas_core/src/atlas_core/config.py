@@ -52,6 +52,7 @@ class Settings(BaseSettings):
     raw_dir: Path = _REPO_ROOT / ".data" / "raw"
     # Source credentials, passed to adapters by name. Empty = that source cannot run.
     eia_api_key: SecretStr = SecretStr("")
+    bea_api_key: SecretStr = SecretStr("")  # US state GDP (BEA Regional), the states' yardstick
     comtrade_api_key: SecretStr = SecretStr("")  # sent as the Ocp-Apim-Subscription-Key header
     comtrade_api_key_secondary: SecretStr = SecretStr("")  # the spare, for rotating the primary
     gie_api_key: SecretStr = SecretStr("")  # GIE AGSI+/ALSI, sent as the x-key header

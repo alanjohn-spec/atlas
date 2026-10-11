@@ -33,7 +33,7 @@ export function readPalette(): MapPalette {
     route: token("--accent") || (dark ? "#8b9cff" : "#4338ca"),
     gasPipeline: dark ? "#fdba74" : "#ea580c",
     types: dark
-      ? { refinery: "#e879f9", lng_terminal: "#fb923c", port: "#22d3ee", storage_hub: "#a3e635", pipeline: "#a8a29e", chokepoint: "#fde047" }
-      : { refinery: "#a21caf", lng_terminal: "#c2410c", port: "#0e7490", storage_hub: "#4d7c0f", pipeline: "#78716c", chokepoint: "#eab308" },
+      ? { refinery: "#e879f9", lng_terminal: "#fb923c", port: "#22d3ee", storage_hub: "#a3e635", pipeline: "#a8a29e", chokepoint: "#fde047", oil_gas_field: "#34d399" }
+      : { refinery: "#a21caf", lng_terminal: "#c2410c", port: "#0e7490", storage_hub: "#4d7c0f", pipeline: "#78716c", chokepoint: "#eab308", oil_gas_field: "#047857" },
   };
 }

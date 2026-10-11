@@ -391,7 +391,7 @@ async def load_energy_companies(
         "energy_companies": len(ids),
         "refinery_links": links,
         "refineries_not_on_map": missing,
-        "pipeline_links_from_gem": pipes,
+        "holdings_from_gem": pipes,
     }
 
 

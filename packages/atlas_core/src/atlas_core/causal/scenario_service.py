@@ -19,7 +19,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from atlas_core.causal.companies_view import CompaniesView
 from atlas_core.causal.companies_view import companies as companies_hit
-from atlas_core.causal.energy_view import EnergyView, StoppedRefinery, energy_view
+from atlas_core.causal.energy_view import (
+    EnergyView,
+    StoppedField,
+    StoppedRefinery,
+    energy_view,
+)
 from atlas_core.causal.exposure_shares import BLOCKING, KEYS, NODES, exposure
 from atlas_core.causal.freight import freight_step
 from atlas_core.causal.gas_price import (
@@ -130,6 +135,7 @@ class ScenarioOut(BaseModel):
     producers: list[ShockTarget] = []  # countries a production outage can hit
     pipelines: list[ShockTarget] = []  # the largest oil pipelines an outage can hit
     refineries: list[ShockTarget] = []  # refineries with a capacity (US: EIA, India: PPAC)
+    fields: list[ShockTarget] = []  # the largest operating oil fields an outage can hit (GEM)
     hurricanes: list[str] = []  # regions a hurricane can hit, by name
     exporters: list[ShockTarget] = []  # countries whose fuel exports a ban can stop
     ranking: Ranking | None = None  # the scoring stage: everyone reached, ranked
@@ -175,6 +181,45 @@ async def producers(db: AsyncSession) -> list[ShockTarget]:
 
 
 MIN_PRODUCER_MBD = 0.25
+
+
+async def _stopped_field(db: AsyncSession, field: UUID | None) -> StoppedField | None:
+    if field is None:
+        return None
+    hit = next((t for t in await oil_fields(db, limit=100_000) if t.id == field), None)
+    return StoppedField(id=hit.id, name=hit.name, bpd=hit.mbd * 1e6) if hit else None
+
+
+FIELDS_OFFERED = 100  # the largest operating oil fields by output, for the shock picker
+
+
+async def oil_fields(db: AsyncSession, limit: int = FIELDS_OFFERED) -> list[ShockTarget]:
+    """The largest operating oil fields by their latest liquids output (GEM extraction
+    tracker), million b/d, with the year GEM's figure is for."""
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT e.id, e.name, (e.metadata->>'liquids_bpd')::float AS bpd,
+                       e.metadata->>'production_year' AS year
+                  FROM entities e JOIN sources_visible s ON s.id = e.source_id
+                 WHERE e.type_id = 'oil_gas_field' AND e.metadata->>'status' = 'operating'
+                   AND (e.metadata->>'liquids_bpd')::float > 0
+                 ORDER BY bpd DESC LIMIT :n
+                """
+            ),
+            {"n": limit},
+        )
+    ).all()
+    return [
+        ShockTarget(
+            id=r.id,
+            name=r.name,
+            mbd=round(r.bpd / 1e6, 3),
+            as_of=f"{int(float(r.year))} output (GEM)" if r.year else "output (GEM)",
+        )
+        for r in rows
+    ]
 
 
 async def oil_pipelines(db: AsyncSession, limit: int = 60) -> list[ShockTarget]:
@@ -418,8 +463,26 @@ async def _shocks(
     outage_share: float,
     pipeline: UUID | None,
     opec_cut_mbd: float | None,
+    field: UUID | None = None,
 ) -> list[Shock]:
     shocks: list[Shock] = []
+    if field is not None:
+        hit = next((t for t in await oil_fields(db, limit=100_000) if t.id == field), None)
+        if hit is None:
+            raise InvalidInputError("ATLAS has no output figure for that field.")
+        shocks.append(
+            Shock(
+                kind="outage",
+                label=f"{hit.name} outage",
+                low_mbd=hit.mbd,
+                high_mbd=hit.mbd,
+                sized=(
+                    f"The field's liquids output, {hit.mbd:.2f} million b/d ({hit.as_of}: oil and "
+                    "condensate, Global Energy Monitor). GEM's year differs by field, so this is "
+                    "its latest reported output, not this month's."
+                ),
+            )
+        )
     if outage is not None:
         hit = next((t for t in await producers(db) if t.id == outage), None)
         if hit is None:
@@ -915,6 +978,7 @@ async def scenario(
     outage: UUID | None = None,
     outage_share: float = 1.0,
     pipeline: UUID | None = None,
+    field: UUID | None = None,
     opec_cut_mbd: float | None = None,
     refinery: UUID | None = None,
     hurricane: str | None = None,
@@ -950,7 +1014,7 @@ async def scenario(
             spare_mbd=spare[0],
             spare_behind_hormuz_mbd=spare[1],
             stocks=stocks_for(fit_stocks(oecd, monthly_brent, withdrawals)),
-            shocks=await _shocks(db, outage, outage_share, pipeline, opec_cut_mbd),
+            shocks=await _shocks(db, outage, outage_share, pipeline, opec_cut_mbd, field),
             products=products,
             reserves=Reserves(
                 us_spr_mb=await _spr_level(db) if "us_spr" in (release or []) else None,
@@ -982,6 +1046,7 @@ async def scenario(
         brent,
         (price.p10, price.p90) if price is not None else None,
         (passed.low, passed.high),
+        await _stopped_field(db, field),
     )
     lng_view = await _lng(db, closed, closure_share)
     found_gas = (
@@ -1132,6 +1197,7 @@ async def scenario(
         places=await place_options(db, companies_out),
         producers=await producers(db),
         pipelines=await oil_pipelines(db),
+        fields=await oil_fields(db),
         refineries=await refineries(db),
         hurricanes=list(HURRICANES),
         exporters=await exporters(db),

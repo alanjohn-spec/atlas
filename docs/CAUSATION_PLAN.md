@@ -491,6 +491,18 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   diesel) and 18% (NY Harbor gasoline): recorded, not fitted, one event. The 2022 SPR release
   is listed, not replayed (Russia sanctions in the same months). Now 4 of 7 replayed inside.
   Phase F is done.
+- **D11 fields done 2026-10-11**: GEM's Global Oil and Gas Extraction Tracker (March 2026,
+  CC BY 4.0). 7,055 located field units as `oil_gas_field` entities (a new map layer, off by
+  default), each with status, operator, basin, onshore/offshore and its latest liquids (oil,
+  condensate; NGLs left out) and gas output: 4,265 with liquids, about 62 million b/d over
+  2020-2025 years. Owners from the units' Parent(s), linked only on an exact GEM name (All
+  Entities, Name or Full Name): 5,152 links, 1,953 parent names unmatched and left as text. The
+  17 energy companies take their fields through their GEM ids: equity liquids ExxonMobil 1.95
+  (10-K crude 2.26), Chevron 0.97 (1.83), ConocoPhillips 0.88 (1.15), Occidental 0.82 (0.73
+  oil sales): partial coverage, recorded, not corrected. A field-outage shock (the 100 largest
+  operating fields; the production-outage path) with each listed owner's lost crude sales
+  (edge field-outage-to-owners): Upper Zakum costs ExxonMobil $495m a month for its 28%. Phase D
+  is done.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

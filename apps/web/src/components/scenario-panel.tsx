@@ -269,6 +269,36 @@ function CompanyAssets({ c }: { c: Schemas["CompanyPlace"] }) {
           </tbody>
         </table>
       ) : null}
+      {c.fields?.length ? (
+        <table className="mb-3 w-full text-sm">
+          <caption className="mb-1 text-left text-xs font-semibold uppercase tracking-wider text-faint">
+            Oil and gas fields it owns (largest {c.fields.length} of {c.fields_total}, GEM)
+          </caption>
+          <thead>
+            <tr className="text-left text-xs text-faint">
+              <th className="pr-4 font-medium">Field</th>
+              <th className="pr-4 font-medium">Country</th>
+              <th className="pr-4 font-medium">Status</th>
+              <th className="pr-4 text-right font-medium">Liquids, mb/d</th>
+              <th className="text-right font-medium">Its share</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.fields.map((f) => (
+              <tr key={f.id} className="border-t border-border/60">
+                <td className="pr-4 text-text">{f.name}</td>
+                <td className="pr-4 text-muted">{f.country ?? "—"}</td>
+                <td className="pr-4 text-muted">{f.status}</td>
+                <td className="num pr-4 text-right text-muted">
+                  {f.liquids_mbd !== null && f.liquids_mbd !== undefined ? f.liquids_mbd.toFixed(2) : "unknown"}
+                  {f.year ? <span className="text-xs text-faint"> ({f.year})</span> : null}
+                </td>
+                <td className="num text-right text-muted">{f.owner_share !== null && f.owner_share !== undefined ? `${Math.round(f.owner_share * 100)}%` : "unknown"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
       {c.assets.length ? (
         <table className="w-full text-sm">
           <caption className="mb-1 text-left text-xs font-semibold uppercase tracking-wider text-faint">
@@ -497,7 +527,7 @@ function Lng({ l }: { l: Schemas["LngView"] }) {
 }
 
 type Release = "us_spr" | "india_spr";
-type ShockKind = "none" | "outage" | "pipeline" | "opec_cut" | "refinery" | "hurricane" | "export_ban";
+type ShockKind = "none" | "outage" | "field" | "pipeline" | "opec_cut" | "refinery" | "hurricane" | "export_ban";
 const RESERVES: { id: Release; label: string }[] = [
   { id: "us_spr", label: "US Strategic Petroleum Reserve" },
   { id: "india_spr", label: "India's strategic caverns (ISPRL)" },
@@ -662,6 +692,7 @@ export function ScenarioPanel() {
   const [outage, setOutage] = useState<string>("");
   const [outageShare, setOutageShare] = useState<"0.25" | "0.5" | "1">("1");
   const [pipeline, setPipeline] = useState<string>("");
+  const [field, setField] = useState<string>("");
   const [cut, setCut] = useState<"1" | "2" | "3">("2");
   const [refinery, setRefinery] = useState<string>("");
   const [hurricane, setHurricane] = useState<string>("");
@@ -669,7 +700,7 @@ export function ScenarioPanel() {
   // The shock targets come with every reply; kept apart so they stay while nothing is chosen.
   const [targets, setTargets] = useState<Pick<
     Schemas["ScenarioOut"],
-    "producers" | "pipelines" | "refineries" | "hurricanes" | "exporters"
+    "producers" | "fields" | "pipelines" | "refineries" | "hurricanes" | "exporters"
   > | null>(null);
   const [out, setOut] = useState<Schemas["ScenarioOut"] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -678,6 +709,8 @@ export function ScenarioPanel() {
   const shockQuery =
     shock === "outage" && outage
       ? { outage, outage_share: Number(outageShare) }
+      : shock === "field" && field
+        ? { field }
       : shock === "pipeline" && pipeline
         ? { pipeline }
         : shock === "opec_cut"
@@ -726,6 +759,7 @@ export function ScenarioPanel() {
         if (data)
           setTargets({
             producers: data.producers,
+            fields: data.fields,
             pipelines: data.pipelines,
             refineries: data.refineries,
             hurricanes: data.hurricanes,
@@ -809,12 +843,17 @@ export function ScenarioPanel() {
           >
             <option value="none">None</option>
             <option value="outage">Production outage in a country</option>
+            <option value="field">Oil field outage</option>
             <option value="pipeline">Oil pipeline outage</option>
             <option value="opec_cut">OPEC+ cut</option>
             <option value="refinery">Refinery outage</option>
             <option value="hurricane">Hurricane on Gulf Coast refineries</option>
             <option value="export_ban">Fuel export ban</option>
           </select>
+          {shock === "field" ? (
+            <ShockPick label="Field" value={field} onChange={setField} placeholder="Pick an oil field (the 100 largest operating, GEM)"
+              options={(targets?.fields ?? []).map((t) => [t.id, `${t.name} (${t.mbd.toFixed(2)} mb/d, ${t.as_of})`])} />
+          ) : null}
           {shock === "refinery" ? (
             <ShockPick label="Refinery" value={refinery} onChange={setRefinery} placeholder="Pick a refinery (US and India: capacity known)"
               options={(targets?.refineries ?? []).map((t) => [t.id, `${t.name} (${t.mbd.toFixed(2)} mb/d)`])} />

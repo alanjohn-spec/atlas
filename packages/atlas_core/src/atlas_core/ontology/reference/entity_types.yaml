@@ -19,6 +19,8 @@
    allowed_attributes: {operator: str}}
 - {id: storage_hub, name: Storage hub, plural: Storage hubs, geometry_kind: point, map_layer: true, sort_order: 70,
    description: "Oil or gas storage and trading hub, including pricing points such as Cushing and Henry Hub."}
+- {id: oil_gas_field, name: Oil or gas field, plural: Oil and gas fields, geometry_kind: point, map_layer: true, sort_order: 62,
+   description: "A producing, planned or closed oil or gas field, with its status, output and owners (GEM Global Oil and Gas Extraction Tracker)."}
 - {id: chokepoint, name: Chokepoint, plural: Chokepoints, geometry_kind: point, map_layer: true, sort_order: 45,
    description: "A narrow sea passage that a large share of seaborne trade must pass, such as the Strait of Hormuz, or the route ships take around one (the Cape of Good Hope)."}
 - {id: pipeline, name: Pipeline, plural: Pipelines, geometry_kind: line, map_layer: true, sort_order: 80,

@@ -1110,6 +1110,19 @@
               }
             ]
           },
+          "fields": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/OwnedField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "fields_total": {
+            "default": 0,
+            "title": "Fields Total",
+            "type": "integer"
+          },
           "fuel": {
             "anyOf": [
               {
@@ -4927,6 +4940,78 @@
         "title": "OwnedAsset",
         "type": "object"
       },
+      "OwnedField": {
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "liquids_mbd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquids Mbd"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Share"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "country",
+          "status",
+          "liquids_mbd",
+          "year",
+          "owner_share"
+        ],
+        "title": "OwnedField",
+        "type": "object"
+      },
       "OwnedRefinery": {
         "properties": {
           "capacity_mbd": {
@@ -6794,6 +6879,14 @@
               "$ref": "#/components/schemas/ShockTarget"
             },
             "title": "Exporters",
+            "type": "array"
+          },
+          "fields": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ShockTarget"
+            },
+            "title": "Fields",
             "type": "array"
           },
           "hurricanes": {
@@ -10028,6 +10121,25 @@
               "maximum": 1,
               "title": "Outage Share",
               "type": "number"
+            }
+          },
+          {
+            "description": "Field outage: an oil field from `fields` (GEM)",
+            "in": "query",
+            "name": "field",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Field outage: an oil field from `fields` (GEM)",
+              "title": "Field"
             }
           },
           {

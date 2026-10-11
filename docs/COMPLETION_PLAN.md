@@ -76,7 +76,7 @@ commit, pushed, CI watched to green, the shared app refreshed. Stop for the owne
 end of each phase. When a step lands, update the Overview: move its "Coming next" box into the
 module it belongs to and give it live numbers.
 
-### Phase D. Companies (1-2 sessions) — done but D11 (D10a-d 2026-10-10; D11 needs the owner's GEM download)
+### Phase D. Companies (1-2 sessions) — done (D10a-d 2026-10-10, D11 2026-10-11)
 
 | Step | What | Data and sizing | Shown where |
 |---|---|---|---|
@@ -84,7 +84,7 @@ module it belongs to and give it live numbers.
 | D10b. US producers (**done 2026-10-10**: ExxonMobil, Chevron, ConocoPhillips, EOG, Occidental, Devon; Diamondback left out, its 10-K gives no quotable oil-a-day total) | The largest oil and gas producers (ExxonMobil, Chevron, ConocoPhillips, EOG, Occidental, Devon, Diamondback...): production a day | SEC 10-K production; extra revenue = production x the scenario's price rise, gross of hedges (stated) | Ranking (gainers); one place |
 | D10c. Indian oil marketing companies (**done 2026-10-10**: petrol and diesel sales FY 2025-26 from IOC's investor deck, BPCL's annual report and HPCL's results; revenue in rupees at the World Bank official rate; held share 0-70% from the crude-to-india-diesel pass-through; a step beside the India gate; their 14 refineries linked by PPAC operator; refining gain and LPG not sized) | IOC, BPCL, HPCL: throughput, retail sales, the loss when retail prices are held (the PPAC gate already in the engine) | Cited annual reports; loss = volume x (cost rise - pass-through allowed), a range | Ranking; one place; the India gate step |
 | D10d. Owners to companies (**done 2026-10-10**: 67 US map refineries to 10 companies by EIA parent, 14 Indian ones to IOC, BPCL and HPCL by PPAC operator, and 213 GEM pipeline holdings to 12 companies through a reviewed list of GEM owner ids; separately listed affiliates (MPLX, Delek Logistics) not merged; LNG terminal owners are not loaded by ATLAS at all, so there is nothing to tie) | Tie GEM pipeline and LNG owners and OpenStreetMap refinery operators to D10a-c's companies, so a company's place lists its assets | Name matching with a reviewed list (no guessing; unmatched owners stay unlinked) | Map > asset > owners; one place |
-| D11. Fields | Oil and gas fields with owners, production and status, so an outage at a field has an owner | GEM Global Oil and Gas Extraction Tracker (**the owner downloads it**; check its licence first) | Map layer; shock selector; one place |
+| D11. Fields (**done 2026-10-11**: 7,055 fields from GEM's extraction tracker (CC BY 4.0, March 2026) with status and latest output, 5,152 owner links by exact GEM name, a map layer, a field-outage shock (the 100 largest operating), owners' lost crude sales, a company's fields in its place) | Oil and gas fields with owners, production and status, so an outage at a field has an owner | GEM Global Oil and Gas Extraction Tracker (**the owner downloads it**; check its licence first) | Map layer; shock selector; one place |
 
 ### Phase E. Market depth (2-3 sessions; each starts with finding a cited size)
 
@@ -128,10 +128,18 @@ module it belongs to and give it live numbers.
   2026-10-11); event playbooks (G17, the chokepoint part) done 2026-10-11, terminal playbooks not; no unit test; its load time is not measured (PERFORMANCE.md measured the
   old feed).
 
+### Later (the owner's direction, 2026-10-11)
+
+- **Licences and data in Admin.** An admin page where the people running ATLAS enter the
+  commercial licence they hold for each personal-use source (Comtrade, PortWatch, GIE, GFW, the
+  Energy Institute, a market-data feed in place of Yahoo) and, where needed, their own data or
+  key; a source whose licence record is complete then becomes visible to customers through the
+  existing licence gate. Built after the remaining functionality.
+
 ### What the owner needs to do, in order
 
 1. Review the Overview and phases A-C.
-2. Download GEM's Global Oil and Gas Extraction Tracker (for D11).
+2. ~~Download GEM's Global Oil and Gas Extraction Tracker (for D11).~~ Done 2026-10-11.
 3. Decide on hosting (G18) before relying on the shared link.
 4. Before anything is sold: commercial licences and the compliance review (G17).
 5. Keep confirming or dismissing news spikes (Admin > News watches).

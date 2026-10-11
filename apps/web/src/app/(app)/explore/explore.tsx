@@ -32,7 +32,8 @@ export function Explore() {
   const params = useSearchParams();
   const selectedId = params.get("entity");
   const layers = useResource(() => api.GET("/api/v1/map/layers"));
-  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  // Oil and gas fields start hidden: about 7,000 points would cover the other layers.
+  const [hidden, setHidden] = useState<Set<string>>(new Set(["oil_gas_field"]));
   const [showStates, setShowStates] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
   // The sea-route tool (operator-only data: shown when the chokepoint layer is visible to you).
@@ -156,7 +157,7 @@ export function Explore() {
       <div className="pointer-events-none absolute left-4 top-4 flex max-w-[calc(100%-2rem)] flex-col items-start gap-2">
         <div className="pointer-events-auto rounded-panel border border-border bg-surface/95 px-3 py-2 shadow-[var(--shadow-1)] backdrop-blur">
           <h1 className="text-md font-semibold text-text">Where is it happening?</h1>
-          <p className="text-sm text-muted">Countries, chokepoints, ports, LNG terminals, refineries, storage hubs and pipelines. Click anything for details.</p>
+          <p className="text-sm text-muted">Countries, chokepoints, ports, LNG terminals, refineries, storage hubs, pipelines and oil and gas fields. Click anything for details.</p>
         </div>
         <div className="pointer-events-auto flex flex-wrap gap-2">
           <Segmented

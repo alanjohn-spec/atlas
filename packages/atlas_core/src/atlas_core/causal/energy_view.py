@@ -219,6 +219,66 @@ async def outage_losses(db: AsyncSession, stopped: list[StoppedRefinery]) -> lis
     return sorted(hits, key=lambda h: -(h.usd_m_month[1] if h.usd_m_month else 0))
 
 
+class StoppedField(BaseModel):
+    """An oil field a field outage stops, with its liquids output (GEM)."""
+
+    model_config = ConfigDict(frozen=True)
+    id: UUID
+    name: str
+    bpd: float
+
+
+async def field_losses(db: AsyncSession, field: StoppedField, base_brent: float) -> list[EnergyHit]:
+    """ATLAS's energy companies that own the stopped field (GEM parents, merged through their
+    GEM ids): their share of the field's crude sales lost a month, at the starting Brent price.
+    Gross: the higher price on their other output is the producer channel, shown apart."""
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT c.id, c.name, c.metadata->>'role' AS role, l.share
+                  FROM entity_links l
+                  JOIN sources_visible ls ON ls.id = l.source_id
+                  JOIN entities c ON c.id = l.subject_id AND c.type_id = 'company'
+                 WHERE l.relation = 'owns' AND l.object_id = :f
+                   AND (c.metadata ? 'production' OR c.metadata ? 'refining'
+                        OR c.metadata ? 'marketing')
+                """
+            ),
+            {"f": field.id},
+        )
+    ).all()
+    revenue = {c.id: c for c in await _companies(db, [r.id for r in rows])}
+    hits: list[EnergyHit] = []
+    for r in rows:
+        share = (float(r.share) if r.share is not None else 100.0) / 100
+        lost = round(field.bpd * share * DAYS_A_MONTH * base_brent / 1e6, 1)
+        c = revenue.get(r.id)
+        rev = float(c.revenue) if c is not None and c.revenue else None
+        usd = [lost, lost]
+        hits.append(
+            EnergyHit(
+                id=r.id,
+                name=r.name,
+                role=r.role,
+                side="loses",
+                channel="Crude sales lost on the stopped field",
+                usd_m_month=usd,
+                revenue_usd_m=rev,
+                revenue_year=c.year if c is not None else None,
+                share_of_revenue=revenue_share(usd, rev),
+                sized=(
+                    f"Its {share:.0%} of {field.name}, {field.bpd / 1000:,.0f} thousand b/d (GEM), "
+                    f"at ${base_brent:.0f} Brent. Gross: what the higher price adds on its other "
+                    "output is the producer row."
+                ),
+                edge="field-outage-to-owners",
+                evidence=None,
+            )
+        )
+    return sorted(hits, key=lambda h: -(h.usd_m_month[1] if h.usd_m_month else 0))
+
+
 async def producer_gains(
     db: AsyncSession, base_brent: float, rise_pct: tuple[float, float]
 ) -> list[EnergyHit]:
@@ -339,15 +399,21 @@ async def energy_view(
     base_brent: float,
     rise_pct: tuple[float, float] | None,
     pass_through: tuple[float, float] | None = None,
+    field: StoppedField | None = None,
 ) -> EnergyView | None:
     hits = await outage_losses(db, stopped)
+    if field is not None:
+        hits += await field_losses(db, field, base_brent)
     owned_share = None
     if stopped:
         runs = sum(s.bpd * s.utilisation for s in stopped)
         owned = sum(_runs(h) for h in hits)
         owned_share = round(min(owned / runs, 1.0), 3) if runs else None
     if rise_pct is not None:
-        hits += await producer_gains(db, base_brent, rise_pct)
+        # No price move, no producer row: "gains $0m to $0m" says nothing true.
+        hits += [
+            h for h in await producer_gains(db, base_brent, rise_pct) if any(h.usd_m_month or [])
+        ]
         if pass_through is not None:
             hits += await held_price_losses(db, base_brent, rise_pct, pass_through)
     return EnergyView(hits=hits, outage_owned_share=owned_share, note=NOTE) if hits else None

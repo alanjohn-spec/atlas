@@ -159,6 +159,9 @@ Commits are on `main` (`git log`). In order:
 24. Leftovers and G17 (2026-10-11): the ranking's region filter (World Bank regions), the
     Overview's hit-hardest link opens by burden, four chokepoint playbooks on the Overview,
     What if opens a closure from `?closed=`; the scenario went from 5.4 s to 0.7 s.
+25. Phase D, D11 (2026-10-11): 7,055 oil and gas fields from GEM with output and owners, a map
+    layer, a field-outage shock and owners' lost crude sales. Phase D is done. A BEA API key is
+    in `.env` (`ATLAS_BEA_API_KEY`, declared in `core/config.py`) for US state GDP.
 
 ## 6. Where things stand and what is next
 
@@ -206,6 +209,7 @@ Commits are on `main` (`git log`). In order:
   effect is world-level (Harvey); no product-price size is fitted (one event).
 - Next: phase G needs the owner (G17 commercial licences, G18 hosting); D11 fields once the owner downloads GEM's Global Oil and
   Gas Extraction Tracker (and its licence is checked).
-- Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
-  hosting decision (fixed address); licensing and compliance before anything is sold; review the
-  56 news spikes (Admin > News watches).
+- Owner actions open (2026-10-11; the owner chose to skip 3 and 4 for now): a fixed address
+  (hosting); rotating the Google client secret before others sign in; commercial licences, to be
+  entered later through an admin licence page (see COMPLETION_PLAN > Later), and the compliance
+  review before anything is sold; review the 56 news spikes (Admin > News watches).

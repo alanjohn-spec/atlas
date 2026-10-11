@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-11.5
+version: 2026-10-11.6
 
 evidence:
   - id: eia-gasoline-factors
@@ -622,6 +622,7 @@ nodes:
   - {id: ethanol_blending, name: Ethanol blended into US gasoline, kind: flow, country: US, description: "Refiners and blenders add more ethanol when it is cheaper than gasoline's petroleum part: a substitute that grows when oil is dear."}
   - {id: ev_sales, name: Electric vehicle sales, kind: flow, description: "Cars bought instead of petrol or diesel ones; higher fuel prices make their running costs look better."}
   - {id: coal_for_power, name: Coal burned for power instead of gas, kind: flow, description: "Power plants that can switch burn more coal (or oil) when gas spikes: a short-term substitute in the LNG-priced markets."}
+  - {id: oil_field_owners, name: Owners of an oil field, kind: company, description: "The companies GEM lists as a field's parents, with their shares: a field that stops stops their crude sales from it."}
 edges:
   # ---- prices: crude to products
   - {id: crude-to-us-gasoline, from: crude_benchmarks, to: us_gasoline_price, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 30], strength: strong, scope: US, confidence: high,
@@ -881,3 +882,8 @@ edges:
   - {id: gas-to-coal-for-power, from: lng_gas_price, to: coal_for_power, type: substitutes_for, class: DOCUMENTED_CAUSAL, sign: 1, lag_days: [0, 90], strength: moderate, scope: global, confidence: medium,
      methodology: "During acute gas price spikes, power plants that can switch burn coal or oil instead (Bank of Italy); it is part of why gas demand bends at all in the short run, so it sits inside the gas price step's elasticity and is not added again.",
      evidence: [bancaditalia-qef-941]}
+
+  # ---- phase D11: fields
+  - {id: field-outage-to-owners, from: production_outage, to: oil_field_owners, type: exposes, class: DOCUMENTED_CAUSAL, sign: -1, lag_days: [0, 30], strength: strong, scope: global, confidence: medium,
+     methodology: "A producer's cash flow depends on the crude it sells (ConocoPhillips, Devon); a field that stops sells none. ATLAS sizes each listed owner's loss as its GEM share of the field's output x the starting Brent price, a month; the higher price on its other output is the producer channel, apart.",
+     evidence: [sec-10k-2025-cop, sec-10k-2025-dvn]}

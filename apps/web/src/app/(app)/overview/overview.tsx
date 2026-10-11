@@ -135,6 +135,7 @@ export function Overview() {
               ["Refineries", layer("refinery")],
               ["LNG terminals", layer("lng_terminal")],
               ["Pipelines", layer("pipeline")],
+              ["Oil and gas fields", layer("oil_gas_field")],
             ]}
             note={demo ? `Includes ${formatCount(demo)} demo places, marked on the map.` : undefined}
             links={[{ href: "/explore", label: "Open the map" }]}
@@ -221,7 +222,6 @@ export function Overview() {
 }
 
 const COMING: [string, string][] = [
-  ["Oil and gas fields", "Fields with their owners and output, so an outage has an owner."],
   ["Farmers' fertiliser bills", "The fertiliser price ATLAS now moves with gas, reaching each country's farmers through what they use."],
   ["Subsidies and export bans", "What a held pump price costs each budget (IMF data), and export bans as events."],
   ["Sized substitutes", "Ethanol, electric cars and coal-for-gas switching, now shown by direction, sized once a cited size exists."],
