@@ -99,7 +99,7 @@ module it belongs to and give it live numbers.
 
 | Step | What | Why |
 |---|---|---|
-| F16. More replays | Hurricane Harvey 2017 (refinery outage), Libya 2011 (supply loss), the 2022 US SPR release (and the IEA collective action), Suez 2021 if a primary source is found; misses kept and explained | Harvey gives the product-price response C7b lacks and tests the hurricane's Brent effect (likely overstated); Libya tests the spare-capacity offset; 2022 tests the reserve lever |
+| F16. More replays (**done 2026-10-11**: Libya 2011 above, Harvey 2017 above, the 2022 SPR release listed, not replayed; 4 of 7 replayed inside; Suez 2021 not added, no primary source found) | Hurricane Harvey 2017 (refinery outage), Libya 2011 (supply loss), the 2022 US SPR release (and the IEA collective action), Suez 2021 if a primary source is found; misses kept and explained | Harvey gives the product-price response C7b lacks and tests the hurricane's Brent effect (likely overstated); Libya tests the spare-capacity offset; 2022 tests the reserve lever |
 
 ### Phase G. Product (1 session plus the owner's decisions)
 

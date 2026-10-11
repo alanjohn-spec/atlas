@@ -16,7 +16,7 @@ frequency: monthly
 schedule: "30 5 25 * *"
 freshness: {expected_every_days: 31, late_after_days: 75, stale_after_days: 120}
 options:
-  first_year: 2015
+  first_year: 2010  # from 2010 so past events (Libya 2011) can be replayed on measured losses
 series:
   - {source_key: "AGO.57.1.TBPD", metric: crude_production_monthly_rate, name: "Angola crude oil production (EIA)",
      entity: {scheme: iso3166_1_alpha3, value: "AGO"}, original_unit: kbbl_d}

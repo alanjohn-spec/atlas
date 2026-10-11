@@ -154,6 +154,8 @@ Commits are on `main` (`git log`). In order:
     pass-through (123 countries), in Event -> one place.
 22. Phase E, E15 (2026-10-11): substitutes (ethanol, EV sales, coal for gas) as cited,
     direction-only steps. Phase E is done.
+23. Phase F, F16 (2026-10-11): Libya 2011 and Harvey 2017 replayed (both above, kept), the
+    2022 SPR release listed; 4 of 7 replayed inside. EIA world production now from 2010.
 
 ## 6. Where things stand and what is next
 
@@ -197,7 +199,9 @@ Commits are on `main` (`git log`). In order:
 - E13 open: freight rates and war-risk premiums are not priced; replacement voyages are not
   routed (why Hormuz reads as less tanker demand while owners' shares rose).
 - E14 open: subsidy amounts (IMF database not loaded) and export bans as events.
-- Next: F16 replays (Harvey 2017, Libya 2011, the 2022 SPR release); D11 fields once the owner downloads GEM's Global Oil and
+- F16 open: spare capacity is treated as instant and grade-blind (Libya); the hurricane's crude
+  effect is world-level (Harvey); no product-price size is fitted (one event).
+- Next: phase G needs the owner (G17 commercial licences, G18 hosting); D11 fields once the owner downloads GEM's Global Oil and
   Gas Extraction Tracker (and its licence is checked).
 - Owner actions open: GEM Global Oil and Gas Extraction Tracker download (before phase D);
   hosting decision (fixed address); licensing and compliance before anything is sold; review the

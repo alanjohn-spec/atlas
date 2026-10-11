@@ -6105,6 +6105,7 @@
             "enum": [
               "supply_loss",
               "detour",
+              "refinery_outage",
               "out_of_scope"
             ],
             "title": "Kind",
@@ -6133,6 +6134,17 @@
           "reading": {
             "title": "Reading",
             "type": "string"
+          },
+          "runs_lost_mbd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runs Lost Mbd"
           },
           "spare_lost_mbd": {
             "default": 0.0,

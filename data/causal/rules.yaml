@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-11.4
+version: 2026-10-11.5
 
 evidence:
   - id: eia-gasoline-factors
@@ -531,6 +531,22 @@ evidence:
     quotes:
       - "Rising petrol prices are helping drive record electric vehicle sales, with global EV demand forecast to climb again in 2026."
       - "Australians bought a record number of electric and hybrid vehicles in March and April following fuel shortages caused by conflict in the Middle East."
+
+  # ---- phase F16: more replays
+  - id: eia-libya-2012
+    title: "Libya country analysis brief (2012 archive)"
+    publisher: "U.S. Energy Information Administration"
+    url: https://www.eia.gov/beta/international/analysis_includes/countries_long/Libya/archive/pdf/Libya_2012.pdf
+    accessed: 2026-10-11
+    quotes:
+      - "Libya produced an estimated 1.65 million barrels per day (bbl/d) of mostly high-quality light, sweet crude oil prior to the onset of unrest in February 2011."
+  - id: eia-harvey-2017
+    title: "Hurricane Harvey caused U.S. Gulf Coast refinery runs to drop, gasoline prices to rise (Today in Energy)"
+    publisher: "U.S. Energy Information Administration"
+    url: https://www.eia.gov/todayinenergy/detail.php?id=32852
+    accessed: 2026-10-11
+    quotes:
+      - "For the week ending September 1, 2017, gross inputs to refineries in the U.S. Gulf Coast fell by 3.2 million b/d, or 34%, from the previous week, the largest drop since Hurricanes Gustav and Ike in 2008."
 
 nodes:
   - {id: crude_benchmarks, name: Crude oil benchmark prices, kind: price, metrics: [crude_spot_price, crude_monthly_average_price], commodities: [brent, wti, dubai], description: "Brent, WTI and Dubai."}

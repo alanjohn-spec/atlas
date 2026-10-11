@@ -20,7 +20,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from atlas_core.causal.scenario import Edges, Range, Stocks, Transit, run
+from atlas_core.causal.scenario import Edges, ProductShock, Range, Stocks, Transit, run
 from atlas_core.causal.scenario_service import (
     _edges,
     _transit,
@@ -30,7 +30,7 @@ from atlas_core.causal.scenario_service import (
 )
 from atlas_core.causal.stocks import observed_draw
 
-Kind = Literal["supply_loss", "detour", "out_of_scope"]
+Kind = Literal["supply_loss", "detour", "refinery_outage", "out_of_scope"]
 
 
 class Replay(BaseModel):
@@ -42,6 +42,7 @@ class Replay(BaseModel):
     after: tuple[date, date]  # ...and over this one is the outcome
     loss_mbd: float | None = None  # supply_loss: observed loss
     detour_mbd: float | None = None  # detour: crude that had to take the longer route
+    runs_lost_mbd: float | None = None  # refinery_outage: crude runs the refineries lost
     months: float = 1.0
     closed: list[str] = []  # chokepoints shut (decides which spare capacity is trapped)
     spare_month: date | None = None  # EIA's spare capacity in this month is the buffer
@@ -149,6 +150,65 @@ REPLAYS = [
         evidence=["eia-red-sea-2024"],
     ),
     Replay(
+        id="libya-2011",
+        name="Libyan civil war, 2011",
+        kind="supply_loss",
+        before=(date(2011, 1, 1), date(2011, 1, 31)),
+        after=(date(2011, 3, 1), date(2011, 5, 31)),
+        loss_mbd=1.42,
+        months=3,
+        spare_month=date(2011, 2, 1),
+        input_note=(
+            "Libya's crude production fell from 1.67 million b/d in January 2011 to 0.25 on "
+            "average in March-May (EIA international data, loaded): 1.42 million b/d lost."
+        ),
+        reading=(
+            "Above: OPEC's 4.0 million b/d of spare capacity was more than the loss, so the "
+            "engine expects most of it replaced and Brent up 7% to 10%; it rose 22%. "
+            "Spare capacity is not a perfect substitute: Libya's light sweet crude was not "
+            "easily replaced by Saudi Arabia's heavier grades, the extra barrels came slowly, and "
+            "the Arab Spring raised fear for supply elsewhere. The engine counts spare capacity as "
+            "available within 30 days and of any quality; this miss says that is too generous."
+        ),
+        evidence=["eia-libya-2012", "eia-spare-capacity"],
+    ),
+    Replay(
+        id="harvey-2017",
+        name="Hurricane Harvey, Gulf Coast refineries, 2017",
+        kind="refinery_outage",
+        before=(date(2017, 8, 18), date(2017, 8, 24)),
+        after=(date(2017, 8, 28), date(2017, 9, 15)),
+        runs_lost_mbd=3.2,
+        months=0.5,
+        spare_month=date(2017, 8, 1),
+        input_note=(
+            "Gulf Coast refinery inputs fell 3.2 million b/d in the week to 1 September (EIA)."
+        ),
+        reading=(
+            "Above: refineries that stop buy less crude, so the engine moves Brent down at world "
+            "level, but Brent rose 4% (WTI, the crude Gulf refiners buy, did fall). A regional "
+            "outage hits the local crude market, not the world one, so the engine overstates the "
+            "world effect, as C7 warned. Products moved the other way and by more: Gulf Coast "
+            "diesel rose 11% and New York Harbor gasoline 18% (EIA spot prices) for runs about a "
+            "sixth of US capacity; one event, so ATLAS records it and does not fit a size to it."
+        ),
+        evidence=["eia-harvey-2017", "eia-oil-prices"],
+    ),
+    Replay(
+        id="us-spr-2022",
+        name="US Strategic Petroleum Reserve release, 2022",
+        kind="out_of_scope",
+        before=(date(2022, 3, 1), date(2022, 3, 31)),
+        after=(date(2022, 5, 1), date(2022, 10, 31)),
+        input_note="About 1 million b/d released for six months, while Russia was sanctioned.",
+        reading=(
+            "Not replayed: the release ran while sanctions on Russia moved the price the other "
+            "way, and ATLAS cannot separate the two from Brent alone. The reserve lever stays "
+            "sized from EIA's fastest weekly draws, not from this event."
+        ),
+        evidence=[],
+    ),
+    Replay(
         id="russia-2022",
         name="Russia sanctions, 2022",
         kind="out_of_scope",
@@ -217,6 +277,30 @@ def score(
     behind_hormuz = max(gulf - r.spare_lost_mbd, 0.0)
     if r.kind == "out_of_scope":
         return None, "not replayed"
+    if r.kind == "refinery_outage":
+        lost = r.runs_lost_mbd or 0.0
+        res = run(
+            edges,
+            closed=[],
+            base_brent_usd=before,
+            months=r.months,
+            spare_mbd=spare_mbd,
+            spare_behind_hormuz_mbd=behind_hormuz,
+            stocks=stocks,
+            products=[
+                ProductShock(
+                    kind="refinery",
+                    label=r.name,
+                    products_mbd=(lost, lost),
+                    crude_runs_mbd=(lost, lost),
+                    sized=r.input_note,
+                )
+            ],
+        )
+        price = res.step("crude_benchmarks").value
+        if price is None:
+            return None, "not replayed"
+        return price, verdict_for((after / before - 1) * 100, price, normal)
     if r.kind == "detour":
         if detour_days is None:
             return None, "not replayed"

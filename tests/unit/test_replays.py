@@ -65,3 +65,23 @@ def test_every_replay_cites_evidence_in_the_rule_set_or_says_why_not() -> None:
     for r in REPLAYS:
         assert set(r.evidence) <= known, r.id
         assert r.evidence or r.kind == "out_of_scope", r.id
+
+
+def test_harvey_is_above_a_regional_outage_is_not_a_world_crude_shock() -> None:
+    # Refineries that stop buy less crude: the engine moves Brent down; Brent rose 3.9%.
+    price, verdict = score(BY_ID["harvey-2017"], edges(), 51.85, 53.89, None, (2.01, 2.01), 1.0)
+    assert price is not None
+    assert price.p90 < 0
+    assert verdict == "above"
+
+
+def test_libya_is_above_spare_capacity_is_too_good_a_substitute() -> None:
+    price, verdict = score(BY_ID["libya-2011"], edges(), 96.5, 117.6, None, (4.02, 4.02), 2.0)
+    assert price is not None
+    assert price.p90 < 21.5
+    assert verdict == "above"
+
+
+def test_the_2022_release_is_listed_not_replayed() -> None:
+    _, verdict = score(BY_ID["us-spr-2022"], edges(), 112.0, 100.0, None)
+    assert verdict == "not replayed"

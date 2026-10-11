@@ -481,6 +481,16 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   Italy: switching in acute spikes; already inside the gas elasticity, so never added). No
   cited short-run size exists for any, so ATLAS shows the direction and the reason, not a number.
   Phase E is done.
+- **F16 replays done 2026-10-11**: Libya 2011 (loss measured from EIA international data,
+  now backfilled from 2010: 1.67 to 0.25 million b/d, 1.42 lost) above: engine +7% to +10%,
+  Brent +22%; spare capacity (4.0 million b/d) is counted as available within 30 days and of
+  any quality, which this says is too generous (light sweet crude, slow barrels, Arab Spring
+  fear). Harvey 2017 (new kind refinery_outage: 3.2 million b/d of Gulf Coast runs lost, EIA)
+  above: engine -14% to -4% (refineries buy less crude, at world level), Brent +3.9%; the C7
+  caveat confirmed: a regional outage is not a world crude shock. Products rose 11% (Gulf
+  diesel) and 18% (NY Harbor gasoline): recorded, not fitted, one event. The 2022 SPR release
+  is listed, not replayed (Russia sanctions in the same months). Now 4 of 7 replayed inside.
+  Phase F is done.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

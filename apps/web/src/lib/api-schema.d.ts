@@ -3438,7 +3438,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "supply_loss" | "detour" | "out_of_scope";
+            kind: "supply_loss" | "detour" | "refinery_outage" | "out_of_scope";
             /** Loss Mbd */
             loss_mbd?: number | null;
             /**
@@ -3450,6 +3450,8 @@ export interface components {
             name: string;
             /** Reading */
             reading: string;
+            /** Runs Lost Mbd */
+            runs_lost_mbd?: number | null;
             /**
              * Spare Lost Mbd
              * @default 0
