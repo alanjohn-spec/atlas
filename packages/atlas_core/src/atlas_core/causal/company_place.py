@@ -81,6 +81,16 @@ async def company_options(
         )
     ).all()
     found.update({r.id: r.name for r in energy})
+    merged = list(
+        (
+            await db.execute(
+                text(
+                    "SELECT jsonb_array_elements_text(metadata->'gem_entities') FROM entities "
+                    "WHERE type_id = 'company' AND jsonb_typeof(metadata->'gem_entities') = 'array'"
+                )
+            )
+        ).scalars()
+    )
     rows = (
         await db.execute(
             text(
@@ -96,15 +106,15 @@ async def company_options(
                    -- a GEM owner that one of ATLAS's companies stands for is offered as that
                    -- company, not twice
                    AND NOT EXISTS (
-                     SELECT 1 FROM entity_external_ids x JOIN entities a
-                         ON a.metadata->'gem_entities' ? x.value
-                      WHERE x.entity_id = c.id AND x.scheme = 'gem_entity')
+                     SELECT 1 FROM entity_external_ids x
+                      WHERE x.entity_id = c.id AND x.scheme = 'gem_entity'
+                        AND x.value = ANY(CAST(:merged AS text[])))
                  GROUP BY c.id, c.name
                  ORDER BY owned DESC NULLS LAST
                  LIMIT :n
                 """
             ),
-            {"n": TOP_OWNERS},
+            {"n": TOP_OWNERS, "merged": merged},
         )
     ).all()
     for r in rows:

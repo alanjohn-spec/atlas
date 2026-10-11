@@ -117,6 +117,9 @@ async def load_geography(db: AsyncSession, cache_dir: Path) -> dict[str, int]:
                     metadata={
                         "point_of_view": cfg.countries.point_of_view,
                         "source_file_sha256": countries_sha,
+                        # World Bank region, as Natural Earth records it: the ranking's region
+                        # filter reads it (completion plan C8).
+                        "region_wb": rec.get("REGION_WB") or None,
                     },
                     aliases=[(a, "name") for a in sorted(aliases) if a]
                     + ([(iso3, "code")] if iso3 and iso3 != "-99" else []),

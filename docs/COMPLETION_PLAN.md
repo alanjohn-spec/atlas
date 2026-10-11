@@ -105,7 +105,7 @@ module it belongs to and give it live numbers.
 
 | Step | What | Needs the owner? |
 |---|---|---|
-| G17. Commercial layer | Event playbooks (a saved scenario per chokepoint and terminal, shown as Overview cards); a second-order signal feed; relative-value screens and backtests after D | **Yes**: selling needs commercial licences for Comtrade, PortWatch, GIE, GFW, Yahoo and the Energy Institute, and the compliance review |
+| G17. Commercial layer (**chokepoint playbooks done 2026-10-11**: four Overview cards, each a month's closure from February 2026 prices, opening What if with that closure; the selling part waits for licences) | Event playbooks (a saved scenario per chokepoint and terminal, shown as Overview cards); a second-order signal feed; relative-value screens and backtests after D | **Yes**: selling needs commercial licences for Comtrade, PortWatch, GIE, GFW, Yahoo and the Energy Institute, and the compliance review |
 | G18. Running reliably | A stable address and a worker that survives the Mac sleeping | **Yes**: a free Cloudflare account (named tunnel) or a small server |
 
 ### Leftovers from A-C and the Overview (do them where they touch a phase)
@@ -120,12 +120,12 @@ module it belongs to and give it live numbers.
   labelled "estimated".
 - C7: product prices are direction only (F16); the hurricane's Brent effect is likely overstated
   (F16); pipeline flow (50-100% of capacity) and OPEC+ delivery (50-100%) are stated assumptions.
-- C8: the ranking has no region filter (needs a region per country: World Bank regions) and US
-  and Indian states have no yardstick (state GDP: BEA for the US, MOSPI for India). Small; fits
-  with D.
+- C8: **region filter done 2026-10-11** (World Bank region from Natural Earth on every country;
+  groups and states take their country's, companies their headquarters'). US and Indian states
+  still have no yardstick: state GDP needs a BEA API key (the owner registers, free) and MOSPI.
 - C9: the company view has no unit test (database-bound).
-- Overview: its "hit hardest" sorts by burden while the What if ranking opens by size (add a
-  `?by=burden` link); no unit test; its load time is not measured (PERFORMANCE.md measured the
+- Overview: the "hit hardest" link now opens the ranking by burden (`?by=burden`, done
+  2026-10-11); event playbooks (G17, the chokepoint part) done 2026-10-11, terminal playbooks not; no unit test; its load time is not measured (PERFORMANCE.md measured the
   old feed).
 
 ### What the owner needs to do, in order

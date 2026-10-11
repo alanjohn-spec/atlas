@@ -200,6 +200,8 @@ export function Overview() {
         </div>
       </section>
 
+      <Playbooks hormuz={sc} />
+
       <section aria-labelledby="next-title">
         <SectionTitle id="next-title" hint="Being built">Coming next</SectionTitle>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -223,7 +225,7 @@ const COMING: [string, string][] = [
   ["Farmers' fertiliser bills", "The fertiliser price ATLAS now moves with gas, reaching each country's farmers through what they use."],
   ["Subsidies and export bans", "What a held pump price costs each budget (IMF data), and export bans as events."],
   ["Sized substitutes", "Ethanol, electric cars and coal-for-gas switching, now shown by direction, sized once a cited size exists."],
-  ["Event playbooks", "A ready-made scenario for every chokepoint and terminal."],
+  ["Terminal playbooks", "A ready-made scenario for each LNG and oil export terminal, beside the chokepoint ones."],
 ];
 
 function ready<T>(r: Resource<T>): T | undefined {
@@ -264,10 +266,79 @@ function Benchmark({ sc }: { sc: Schemas["ScenarioOut"] }) {
               </li>
             ))}
           </ul>
-          <Link href="/scenario#ranked-title" className="mt-2 inline-block text-sm text-accent underline underline-offset-2">See all {formatCount(sc.ranking!.rows.length)} ranked</Link>
+          <Link href="/scenario?by=burden#ranked-title" className="mt-2 inline-block text-sm text-accent underline underline-offset-2">See all {formatCount(sc.ranking!.rows.length)} ranked</Link>
         </div>
       ) : null}
     </>
+  );
+}
+
+// The playbooks: a ready-made closure for each chokepoint ATLAS can close, from the month before
+// the 2026 crisis, so they compare with each other and with the benchmark. Hormuz reuses the
+// benchmark's reply.
+const PLAYBOOKS = [
+  { closed: "hormuz", name: "Strait of Hormuz" },
+  { closed: "bab_el_mandeb", name: "Bab el-Mandeb" },
+  { closed: "malacca", name: "Malacca Strait" },
+  { closed: "suez", name: "Suez Canal" },
+] as const;
+
+function Playbooks({ hormuz }: { hormuz: Schemas["ScenarioOut"] | undefined }) {
+  return (
+    <section aria-labelledby="playbooks-title">
+      <SectionTitle id="playbooks-title" hint="Each closed for a month, from February 2026 prices">Event playbooks</SectionTitle>
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {PLAYBOOKS.map((p) => (
+          <Playbook key={p.closed} closed={p.closed} name={p.name} preset={p.closed === "hormuz" ? hormuz : undefined} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Playbook({ closed, name, preset }: { closed: (typeof PLAYBOOKS)[number]["closed"]; name: string; preset?: Schemas["ScenarioOut"] }) {
+  const fetched = useResource(() =>
+    preset || closed === "hormuz"
+      ? Promise.resolve({ data: undefined })
+      : api.GET("/api/v1/impact/scenario", { params: { query: { ...BENCHMARK, closed: [closed] } } }),
+  );
+  const sc = preset ?? ready(fetched);
+  const failed = !preset && fetched.state === "error";
+  const step = (node: string) => sc?.result.steps.find((s) => s.node === node)?.value;
+  const brent = step("crude_benchmarks");
+  const gas = step("lng_gas_price");
+  const tankers = step("tanker_demand");
+  const worst = (sc?.ranking?.rows ?? [])
+    .filter((r) => r.side === "loses" && r.burden_pct && r.kind === "country")
+    .sort((a, b) => b.burden_pct![1] - a.burden_pct![1])[0];
+  return (
+    <li className="rounded-panel border border-border p-3">
+      <div className="font-medium text-text">{name}</div>
+      {failed ? (
+        <p className="mt-1.5 text-sm text-muted">The scenario did not load.</p>
+      ) : sc === undefined ? (
+        <Lines n={3} />
+      ) : (
+        <dl className="mt-1.5 space-y-0.5 text-sm">
+          <Row label="Brent" value={brent ? `${pct(brent.p10)} to ${pct(brent.p90)}` : "—"} />
+          <Row label="Gas (TTF, JKM)" value={gas ? `${pct(gas.p10)} to ${pct(gas.p90)}` : "not moved"} />
+          <Row label="Tanker-days" value={tankers ? pct(tankers.p50) : "—"} />
+          <Row label="Hardest hit" value={worst ? `${worst.name}, ${share(worst.burden_pct![1])}% of GDP` : "—"} />
+        </dl>
+      )}
+      <Link href={`/scenario?closed=${closed}`} className="mt-2 inline-flex items-center gap-1 text-sm text-accent underline-offset-2 hover:underline">
+        Open it <ArrowRight size={13} aria-hidden />
+      </Link>
+    </li>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-faint">{label}</dt>
+      <dd className="num text-right text-text">{value}</dd>
+    </div>
   );
 }
 

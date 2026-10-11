@@ -6988,6 +6988,17 @@
             ],
             "title": "Physical"
           },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
           "side": {
             "enum": [
               "loses",

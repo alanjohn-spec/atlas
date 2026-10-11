@@ -3739,6 +3739,8 @@ export interface components {
             name: string;
             /** Physical */
             physical?: string | null;
+            /** Region */
+            region?: string | null;
             /**
              * Side
              * @enum {string}

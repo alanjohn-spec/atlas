@@ -48,6 +48,7 @@ class ScoreRow(BaseModel):
     id: UUID | None
     name: str
     where: str | None  # the country of a group or state
+    region: str | None = None  # World Bank region of the country (or the group's, state's)
     side: Literal["loses", "gains"]
     usd_m_month: list[float]  # [p10, p90]
     yardstick: str | None  # "GDP", "revenue" or None
@@ -94,6 +95,35 @@ async def _edge(db: AsyncSession, edge: str) -> tuple[list[int], str]:
     return [int(row.lag_days_min), int(row.lag_days_max)], str(row.confidence)
 
 
+async def _regions(db: AsyncSession) -> dict[UUID, str]:
+    """Country -> its World Bank region (Natural Earth's REGION_WB, kept on the entity)."""
+    rows = (
+        await db.execute(
+            text(
+                "SELECT id, metadata->>'region_wb' AS region FROM entities "
+                "WHERE type_id = 'country' AND metadata ? 'region_wb'"
+            )
+        )
+    ).all()
+    return {r.id: r.region for r in rows if r.region}
+
+
+async def _company_regions(db: AsyncSession, ids: list[UUID]) -> dict[UUID, str]:
+    """Company -> the World Bank region of its headquarters country."""
+    if not ids:
+        return {}
+    rows = (
+        await db.execute(
+            text(
+                "SELECT e.id, c.metadata->>'region_wb' AS region FROM entities e "
+                "JOIN entities c ON c.id = e.country_id WHERE e.id = ANY(CAST(:ids AS uuid[]))"
+            ),
+            {"ids": [str(i) for i in ids]},
+        )
+    ).all()
+    return {r.id: r.region for r in rows if r.region}
+
+
 def burden(usd: list[float], yardstick_m_year: float | None) -> list[float] | None:
     """A month's extra cost as % of a month of the yardstick (US$ million a year)."""
     if not yardstick_m_year:
@@ -117,6 +147,7 @@ async def ranking(
     `gainers`: exporters whose routed exports still sail, with their extra revenue a month.
     `stranded`: exporters with routed crude that cannot leave: (id, name, share, kt a year)."""
     gdp = await _gdp(db)
+    regions = await _regions(db)
     price_lag, price_conf = await _edge(db, "world-supply-to-crude")
     rows: list[ScoreRow] = []
     bills = await every_country_bill(db, base_brent, rise_pct)
@@ -128,6 +159,7 @@ async def ranking(
                 id=eid,
                 name=name,
                 where=None,
+                region=regions.get(eid),
                 side="loses",
                 usd_m_month=bill.extra_usd_m_month,
                 yardstick="GDP" if eid in gdp else None,
@@ -147,6 +179,7 @@ async def ranking(
                     id=eid,
                     name=use.label,
                     where=name,
+                    region=regions.get(eid),
                     side="loses",
                     usd_m_month=use.extra_usd_m_month,
                     yardstick="GDP" if eid in gdp else None,
@@ -160,7 +193,7 @@ async def ranking(
         await db.execute(
             text(
                 """
-                SELECT DISTINCT e.id, e.name, c.name AS country FROM series x
+                SELECT DISTINCT e.id, e.name, c.name AS country, c.id AS country_id FROM series x
                   JOIN datasets_visible d ON d.id = x.dataset_id
                   JOIN entities e ON e.id = x.entity_id AND e.type_id = 'state'
                   JOIN entities c ON c.id = e.country_id
@@ -179,6 +212,7 @@ async def ranking(
                 id=st.id,
                 name=st.name,
                 where=st.country,
+                region=regions.get(st.country_id),
                 side="loses",
                 usd_m_month=sb.extra_usd_m_month,
                 yardstick=None,
@@ -241,6 +275,7 @@ async def ranking(
                 id=eid,
                 name=name,
                 where=None,
+                region=regions.get(eid),
                 side="gains",
                 usd_m_month=usd,
                 yardstick="GDP" if eid in gdp else None,
@@ -262,6 +297,7 @@ async def ranking(
                 id=eid,
                 name=name,
                 where=None,
+                region=regions.get(eid),
                 side="loses",
                 usd_m_month=usd,
                 yardstick="GDP" if eid in gdp else None,
@@ -273,6 +309,13 @@ async def ranking(
                 confidence=price_conf,
             )
         )
+    companies_at = await _company_regions(db, [r.id for r in rows if r.kind == "company" and r.id])
+    rows = [
+        r.model_copy(update={"region": companies_at.get(r.id)})
+        if r.kind == "company" and r.id
+        else r
+        for r in rows
+    ]
     kept = [r for r in rows if abs(sum(r.usd_m_month)) / 2 >= MIN_USD_M]
     kept.sort(key=lambda r: -abs(sum(r.usd_m_month)))
     return Ranking(

@@ -156,6 +156,9 @@ Commits are on `main` (`git log`). In order:
     direction-only steps. Phase E is done.
 23. Phase F, F16 (2026-10-11): Libya 2011 and Harvey 2017 replayed (both above, kept), the
     2022 SPR release listed; 4 of 7 replayed inside. EIA world production now from 2010.
+24. Leftovers and G17 (2026-10-11): the ranking's region filter (World Bank regions), the
+    Overview's hit-hardest link opens by burden, four chokepoint playbooks on the Overview,
+    What if opens a closure from `?closed=`; the scenario went from 5.4 s to 0.7 s.
 
 ## 6. Where things stand and what is next
 

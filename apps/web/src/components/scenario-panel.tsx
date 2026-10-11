@@ -3,12 +3,14 @@
 // Unauthorized copying or distribution of this file is prohibited.
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Segmented } from "@/components/ui/segmented";
 import { Panel } from "@/components/ui/panel";
 import { api, messageOf, type Schemas } from "@/lib/api";
 
 type Closed = "hormuz" | "bab_el_mandeb" | "malacca" | "suez";
+const CLOSABLE: Closed[] = ["hormuz", "bab_el_mandeb", "malacca", "suez"];
 const CHOKEPOINTS: { id: Closed; label: string }[] = [
   { id: "hormuz", label: "Strait of Hormuz" },
   { id: "bab_el_mandeb", label: "Bab el-Mandeb (the Red Sea exit of the Hormuz bypass)" },
@@ -515,13 +517,20 @@ const pctOf = (x: number) => (Math.abs(x) >= 10 ? `${x.toFixed(0)}%` : Math.abs(
 function Ranked({ r }: { r: Schemas["Ranking"] }) {
   const [kind, setKind] = useState<(typeof KINDS)[number]["value"]>("all");
   const [side, setSide] = useState<"loses" | "gains">("loses");
-  const [by, setBy] = useState<"size" | "burden">("size");
+  // ?by=burden (the Overview's "hit hardest" sorts by burden) opens the list the same way. The
+  // list renders only after the scenario loads in the browser, so `window` is there.
+  const [by, setBy] = useState<"size" | "burden">(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("by") === "burden" ? "burden" : "size",
+  );
   const [country, setCountry] = useState<string>("");
+  const [region, setRegion] = useState<string>("");
   const [shown, setShown] = useState(25);
+  const regions = [...new Set(r.rows.map((x) => x.region).filter(Boolean) as string[])].sort();
   const countries = [...new Set(r.rows.map((x) => x.where ?? (x.kind === "country" ? x.name : null)).filter(Boolean) as string[])].sort();
   const rows = r.rows
     .filter((x) => x.side === side && (kind === "all" || x.kind === kind))
     .filter((x) => !country || x.where === country || (x.kind === "country" && x.name === country))
+    .filter((x) => !region || x.region === region)
     .filter((x) => by === "size" || x.burden_pct)
     .sort((a, b) =>
       by === "size"
@@ -551,6 +560,17 @@ function Ranked({ r }: { r: Schemas["Ranking"] }) {
           <option value="">All countries</option>
           {countries.map((c) => (
             <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Region filter"
+          value={region}
+          onChange={(e) => setRegion(e.target.value)}
+          className="h-8 rounded-control border border-border-control bg-surface px-2 text-sm text-text"
+        >
+          <option value="">All regions</option>
+          {regions.map((g) => (
+            <option key={g} value={g}>{g}</option>
           ))}
         </select>
       </div>
@@ -625,7 +645,12 @@ function ShockPick({ label, value, onChange, placeholder, options }: {
 /** "If a chokepoint closes, what happens, to whom, and how strongly?" The staged engine over
  * the curated, cited links, as ranges; or a replay of 2026 with what actually happened. */
 export function ScenarioPanel() {
-  const [closed, setClosed] = useState<Closed[]>(["hormuz"]);
+  // ?closed=suez (an Overview playbook) opens with that closure; Hormuz otherwise.
+  const params = useSearchParams();
+  const [closed, setClosed] = useState<Closed[]>(() => {
+    const asked = (params.get("closed") ?? "").split(",").filter((c): c is Closed => CLOSABLE.includes(c as Closed));
+    return asked.length ? asked : ["hormuz"];
+  });
   const [share, setShare] = useState<"0.25" | "0.5" | "0.75" | "1">("1");
   const [start, setStart] = useState<"today" | "before">("before");
   const [replay, setReplay] = useState<Replay>("none");
