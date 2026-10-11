@@ -222,7 +222,6 @@ export function Overview() {
 }
 
 const COMING: [string, string][] = [
-  ["Farmers' fertiliser bills", "The fertiliser price ATLAS now moves with gas, reaching each country's farmers through what they use."],
   ["Subsidies and export bans", "What a held pump price costs each budget (IMF data), and export bans as events."],
   ["Sized substitutes", "Ethanol, electric cars and coal-for-gas switching, now shown by direction, sized once a cited size exists."],
   ["Terminal playbooks", "A ready-made scenario for each LNG and oil export terminal, beside the chokepoint ones."],

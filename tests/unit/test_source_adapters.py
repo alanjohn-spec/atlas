@@ -976,3 +976,38 @@ def test_bea_errors_are_refused_not_read_as_empty() -> None:
     )
     with pytest.raises(ValueError, match="BEA returned an error"):
         list(adapter.parse(bad))
+
+
+async def test_faostat_bulk_keeps_one_item_and_element_by_m49() -> None:
+    # A zip in FAOSTAT's bulk layout (Normalized CSV, latin-1, M49 with a leading quote).
+    import csv
+    import zipfile
+
+    from atlas_core.pipelines.adapters.commodities.faostat_bulk import FaostatBulkAdapter
+
+    header = ["Area Code", "Area Code (M49)", "Area", "Item Code", "Item", "Element Code",
+              "Element", "Year Code", "Year", "Unit", "Value", "Flag", "Note"]  # fmt: skip
+    rows = [  # India's nitrogen use; the same row for production and phosphate; the world
+        ["100", "'356", "India", "3102", "N", "5157", "Agricultural Use", "2024", "2024", "t",
+         "20456370.0", "A", ""],
+        ["100", "'356", "India", "3102", "N", "5510", "Production", "2024", "2024", "t", "1.0",
+         "A", ""],
+        ["100", "'356", "India", "3103", "P", "5157", "Agricultural Use", "2024", "2024", "t",
+         "2.0", "A", ""],
+        ["5000", "'001", "World", "3102", "N", "5157", "Agricultural Use", "2024", "2024", "t",
+         "3.0", "A", ""],
+    ]  # fmt: skip
+    text = io.StringIO()
+    csv.writer(text).writerows([header, *rows])
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("Inputs_FertilizersNutrient_E_All_Data_(Normalized).csv", text.getvalue())
+    body = buf.getvalue()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=body)
+
+    cfg = load_config(CONFIG_DIR / "fao_nitrogen_use.yaml")
+    adapter = FaostatBulkAdapter(cfg, {}, http(handler))
+    got = await rows_from(adapter, Window(start=date(2024, 1, 1), end=date(2024, 12, 31)))
+    assert [(r.source_series_key, r.value) for r in got] == [("356", 20456370.0)]

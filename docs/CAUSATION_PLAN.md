@@ -503,6 +503,14 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   operating fields; the production-outage path) with each listed owner's lost crude sales
   (edge field-outage-to-owners): Upper Zakum costs ExxonMobil $495m a month for its 28%. Phase D
   is done.
+- **Farmers' fertiliser bills done 2026-10-11**: FAOSTAT's API needs a token, its bulk files
+  do not: a FaostatBulkAdapter reads one item and element of a domain's zip (here nitrogen,
+  agricultural use; 195 countries, 2024 latest). The bill: nitrogen a month priced as urea (28/60
+  nitrogen by weight) at the World Bank urea price of the scenario's start month ($472 in Feb
+  2026), times the fertiliser step. A consumer-group row per country in the ranking and a line
+  in a country's place. Hormuz from Feb 2026: China $329m-1.4bn a month, India $295m-1.2bn,
+  US $152-631m. An estimate: other nitrogen forms, local and subsidised prices (India
+  administers urea) are not modelled. The FAO licence waits for the owner's review.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

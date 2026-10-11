@@ -34,6 +34,8 @@ from atlas_core.causal.company_place import CompanyPlace, company_options, compa
 from atlas_core.causal.consumer_template import country_bill
 from atlas_core.causal.energy_view import EnergyView
 from atlas_core.causal.exposure_shares import exposure
+from atlas_core.causal.fertiliser_bill import FertiliserBill
+from atlas_core.causal.fertiliser_bill import note as fertiliser_note
 from atlas_core.causal.pump import PumpGate, pump_gate
 from atlas_core.causal.scenario import Range, ScenarioResult, Step
 from atlas_core.causal.service import (
@@ -141,6 +143,7 @@ async def place_impact(
     stranded: dict[UUID, float] | None = None,
     group: str | None = None,
     energy: EnergyView | None = None,
+    fertiliser: list[FertiliserBill] | None = None,
 ) -> PlaceImpact | None:
     """None when the place is not visible to the caller. `stranded`: country -> share of its
     routed crude exports that cannot leave. `group`: a consumer group label in a country."""
@@ -252,6 +255,14 @@ async def place_impact(
                 if pump.reading == "held"
                 else "."
             ),
+        )
+    farm = next((b for b in fertiliser or [] if b.country_id == country_id), None)
+    if farm is not None and is_country and any(farm.extra_usd_m_month):
+        lo_f, hi_f = farm.extra_usd_m_month
+        words.insert(
+            -1,
+            f"Its farmers pay {_usd_m(lo_f)} to {_usd_m(hi_f)} a month more for nitrogen "
+            f"fertiliser. {fertiliser_note(farm)}",
         )
     picked = next((r for r in fuel.rows if r.label == group), None) if fuel and group else None
     if picked is not None:

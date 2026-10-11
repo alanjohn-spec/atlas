@@ -773,6 +773,18 @@
   methodology: "BEA Regional table SAGDP2, line 1 (all industry total). ATLAS uses it as the yardstick for a scenario's cost to a US state, as GDP is for a country."
   good_direction: up
   importance: 2
+- id: nitrogen_fertiliser_use
+  name: Nitrogen fertiliser used in farming
+  description: "Nitrogen applied in agriculture in the year, tonnes of N."
+  domain: agriculture
+  kind: activity
+  unit: t
+  frequency: annual
+  aggregation: sum
+  geography_level: country
+  methodology: "FAOSTAT Fertilizers by Nutrient, nitrogen N (total), agricultural use. ATLAS prices it as urea (46% nitrogen) at the World Bank's urea price to size what a fertiliser price rise adds to farmers' bills."
+  good_direction: neutral
+  importance: 3
 - id: population_total
   name: Population
   description: "Midyear population: all residents regardless of legal status or citizenship."

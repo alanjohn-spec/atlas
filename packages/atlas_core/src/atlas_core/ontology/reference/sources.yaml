@@ -155,6 +155,20 @@ licences:
       Works of the US federal government are not under copyright; BEA asks to be cited. Added
       2026-10-11 for US state GDP; waiting for the product owner's review (reviewed_on and
       reviewer), after which personal_use goes and customers can see it.
+  - id: fao-cc-by-4
+    name: FAO statistical databases (CC BY 4.0)
+    url: https://www.fao.org/contact-us/terms/db-terms-of-use/en/
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: true
+    attribution: "Source: FAO, FAOSTAT"
+    # Not yet confirmed by the product owner, so operator-only until they review it.
+    personal_use: true
+    notes: >-
+      FAO's statistical databases are published under CC BY 4.0 (FAO database terms of use).
+      Added 2026-10-11 for nitrogen fertiliser use; waiting for the product owner's review.
   - id: ppac-reproduction-with-acknowledgement
     name: PPAC website terms (free reproduction with acknowledgement)
     url: https://ppac.gov.in/terms-conditions
@@ -395,6 +409,12 @@ sources:
     homepage_url: https://apps.bea.gov/regional/
     licence: bea-public-domain
     description: GDP by state, the yardstick for ranking US states by burden.
+  - id: faostat
+    name: FAOSTAT
+    publisher: Food and Agriculture Organization of the United Nations
+    homepage_url: https://www.fao.org/faostat/
+    licence: fao-cc-by-4
+    description: Agricultural statistics; here, nitrogen fertiliser used in farming by country.
   - id: ppac
     name: Petroleum Planning & Analysis Cell (PPAC)
     publisher: Ministry of Petroleum and Natural Gas, Government of India

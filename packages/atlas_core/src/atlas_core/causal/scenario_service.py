@@ -26,6 +26,7 @@ from atlas_core.causal.energy_view import (
     energy_view,
 )
 from atlas_core.causal.exposure_shares import BLOCKING, KEYS, NODES, exposure
+from atlas_core.causal.fertiliser_bill import bills as fertiliser_bills
 from atlas_core.causal.freight import freight_step
 from atlas_core.causal.gas_price import (
     fertiliser_step,
@@ -1133,6 +1134,12 @@ async def scenario(
         if crude is not None
         else {}
     )
+    fert_step = next((s for s in result.steps if s.node == "nitrogen_fertiliser_price"), None)
+    fert_bills = (
+        await fertiliser_bills(db, as_of, (fert_step.value.p10, fert_step.value.p90))
+        if fert_step is not None and fert_step.value is not None
+        else []
+    )
     ranked = None
     if price is not None:
         cut_off = (
@@ -1158,6 +1165,7 @@ async def scenario(
             else [],
             companies=companies_out,
             energy=energy,
+            fertiliser=fert_bills,
         )
     cited = sorted(
         {e for s in result.steps for e in s.evidence}
@@ -1190,6 +1198,7 @@ async def scenario(
                 stranded=stranded_share,
                 group=group,
                 energy=energy,
+                fertiliser=fert_bills,
             )
             if place
             else None

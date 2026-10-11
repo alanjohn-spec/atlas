@@ -166,6 +166,9 @@ Commits are on `main` (`git log`). In order:
     ranking's state burden wired; not loaded, BEA answered 504. Run
     `atlas pipeline run bea_state_gdp` when BEA answers (it can take minutes). The BEA licence
     record waits for the owner's review (operator-only until then).
+27. Farmers' fertiliser bills (2026-10-11): FAOSTAT nitrogen use (bulk download, new
+    FaostatBulkAdapter), priced as urea, in the ranking and Event -> one place. FAO licence
+    waits for the owner's review (operator-only).
 
 ## 6. Where things stand and what is next
 
@@ -204,7 +207,7 @@ Commits are on `main` (`git log`). In order:
   total in its 10-K).
 - D10c open items: the OMCs' refining gain, LPG and tax cuts are not sized; an Indian refinery
   outage lists its owner without a loss (no margin per barrel loaded).
-- E12 open: farmers' fertiliser bills (no fertiliser use by country loaded); Gulf urea exports
+- E12 open: Gulf urea exports
   stranded by Hormuz are not modelled; storage is not a buffer in the gas step; Henry Hub is not moved (US gas is not LNG-priced).
 - E13 open: freight rates and war-risk premiums are not priced; replacement voyages are not
   routed (why Hormuz reads as less tanker demand while owners' shares rose).

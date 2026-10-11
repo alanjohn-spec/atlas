@@ -35,6 +35,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from atlas_core.causal.companies_view import CompaniesView
 from atlas_core.causal.consumer_template import every_country_bill
 from atlas_core.causal.energy_view import EnergyView
+from atlas_core.causal.fertiliser_bill import FertiliserBill
 from atlas_core.causal.state_fuel import fuel_bill
 from atlas_core.ontology.ppac_refineries import BARRELS_PER_TONNE
 
@@ -144,6 +145,7 @@ async def ranking(
     stranded: list[tuple[UUID, str, float, float]],
     companies: CompaniesView | None,
     energy: EnergyView | None = None,
+    fertiliser: list[FertiliserBill] | None = None,
 ) -> Ranking:
     """`cut_off`: country -> share of its routed crude imports with no sea route left.
     `gainers`: exporters whose routed exports still sail, with their extra revenue a month.
@@ -247,6 +249,24 @@ async def ranking(
                     confidence=min(price_conf, fuel_conf, key=_rank),
                 )
             )
+    fert_lag, fert_conf = await _edge(db, "gas-to-fertiliser")
+    for b in fertiliser or []:
+        rows.append(
+            ScoreRow(
+                kind="group",
+                id=b.country_id,
+                name="Farmers: nitrogen fertiliser",
+                where=b.name,
+                region=regions.get(b.country_id),
+                side="loses",
+                usd_m_month=b.extra_usd_m_month,
+                yardstick="GDP" if b.country_id in gdp else None,
+                burden_pct=burden(b.extra_usd_m_month, gdp.get(b.country_id)),
+                channel=f"Fertiliser price rise on the nitrogen farmers use ({b.year}, FAO)",
+                lag_days=fert_lag,
+                confidence=fert_conf,
+            )
+        )
     for h in energy.hits if energy is not None else []:
         if not h.usd_m_month:
             continue
