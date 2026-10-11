@@ -54,6 +54,7 @@ from atlas_core.causal.scoring import Ranking, ranking
 from atlas_core.causal.stocks import StockFit, fit
 from atlas_core.causal.substitutes import substitute_steps
 from atlas_core.errors import InvalidInputError, NotFoundError
+from atlas_core.ontology.export_bans import past_bans
 from atlas_core.ontology.ppac_refineries import BARRELS_PER_TONNE
 
 
@@ -401,6 +402,25 @@ async def exporters(db: AsyncSession) -> list[ShockTarget]:
                     id=r.id, name=r.name, mbd=round(mbd, 3), as_of=r.period_start.strftime("%b %Y")
                 )
             )
+    # Countries JODI has no export figure for, with a cited yearly one (export_bans.yaml).
+    have = {t.id for t in out}
+    cited = (
+        await db.execute(
+            text(
+                """
+                SELECT e.id, e.name, e.metadata->'cited_product_exports' AS x FROM entities e
+                 WHERE e.type_id = 'country' AND e.metadata ? 'cited_product_exports'
+                """
+            )
+        )
+    ).all()
+    for r in cited:
+        if r.id in have:
+            continue
+        mbd = float(r.x["mt"]) * 1e6 * BARRELS_PER_TONNE / 365 / 1e6
+        out.append(
+            ShockTarget(id=r.id, name=r.name, mbd=round(mbd, 3), as_of=f"{r.x['year']} (cited)")
+        )
     return sorted(out, key=lambda t: -t.mbd)
 
 
@@ -492,8 +512,18 @@ async def _product_shocks(
                 crude_runs_mbd=(0.0, 0.0),
                 sized=(
                     f"{hit.name}'s refined product exports, {hit.mbd:.2f} million b/d in "
-                    f"{hit.as_of} (JODI tonnes at {BARRELS_PER_TONNE} barrels a tonne), kept at "
+                    + (
+                        f"{hit.as_of.split(',')[0]} (a cited yearly total; JODI has none for it)"
+                        if hit.as_of.endswith("cited")
+                        else f"{hit.as_of} (JODI)"
+                    )
+                    + f", at {BARRELS_PER_TONNE} barrels a tonne, kept at "
                     "home. Its refineries keep running, so crude is not affected."
+                    + (
+                        f" Past bans recorded: {'; '.join(past)}."
+                        if (past := await past_bans(db, hit.id))
+                        else ""
+                    )
                 ),
             )
         )

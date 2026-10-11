@@ -518,6 +518,19 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   ran full. It feeds the gas price step (and so fertiliser); crude is run at a measured loss of
   zero, since a terminal moves none. QatarEnergy LNG (North, 40.8 Mt a year): TTF and JKM +11%
   to +46%, fertiliser +9% to +37%. The Overview's playbooks add the two largest terminals.
+- **E14 export bans done 2026-10-11**: `data/events/export_bans.yaml` lists 4 reviewed fuel export
+  bans, each citing evidence in `data/causal/rules.yaml`: Russia gasoline and diesel 21 Sep to
+  21 Nov 2023 (most diesel restrictions lifted early October; Enerdata), Russia gasoline from
+  1 Mar 2024 for six months to 31 Aug 2024 (Enerdata), China told its largest refiners to suspend
+  diesel and gasoline exports from 5 Mar 2026, end not recorded (AFP via The Daily Star, citing
+  Bloomberg), Russia producers' gasoline 2 Apr to end-July 2026 as announced (Newsquawk, citing
+  Interfax). `atlas seed export_bans` (also in `seed all`, after `causal`) loads them as `events`
+  rows of type `export_ban` on their country; a ban whose start year is in none of its quotes is
+  refused, and an end date needs `ends_note` saying where it comes from, else it stays open. The
+  file also carries cited yearly product exports where JODI has none: Russia 111 Mt in 2022
+  (Enerdata, 2.23 million b/d at 7.33 barrels a tonne), so the export-ban shock now runs for
+  Russia; its explanation ends "Past bans recorded: ...". Five evidence items, rule set
+  2026-10-11.7.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

@@ -51,6 +51,7 @@ from atlas_core.ontology.companies import load_companies, read_companies
 from atlas_core.ontology.demo import load_demo, load_demo_events, read_demo, read_events
 from atlas_core.ontology.eia_refineries import load_eia_refineries, read_eia_refineries
 from atlas_core.ontology.energy_companies import load_energy_companies, read_energy_companies
+from atlas_core.ontology.export_bans import load_bans, read_bans
 from atlas_core.ontology.facilities import load_facilities, read_facilities
 from atlas_core.ontology.gem_fields import gem_entities, load_fields, read_fields
 from atlas_core.ontology.gem_lng import load_lng_terminals
@@ -93,6 +94,7 @@ FUEL_USERS_FILE = (
     REPO / "data" / "companies" / "fuel_users.yaml"
 )  # scripts/generate_sec_fuel_users.py
 ENERGY_COMPANIES_FILE = REPO / "data" / "companies" / "energy_companies.yaml"
+EXPORT_BANS_FILE = REPO / "data" / "events" / "export_bans.yaml"
 
 
 async def _fields(db: AsyncSession) -> dict[str, int]:
@@ -133,6 +135,7 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
             "fields",
             "companies",
             "causal",
+            "export_bans",
             "demo",
         ]
         if target == "all"
@@ -203,6 +206,9 @@ async def _seed(target: str, settings: Settings) -> dict[str, dict[str, int]]:
                     results["energy_companies"] = await _energy_companies(db)
                 elif step == "causal":
                     results[step] = await causal.seed(db, load_rules())
+                elif step == "export_bans":
+                    rules = load_rules()
+                    results[step] = await load_bans(db, read_bans(EXPORT_BANS_FILE, rules), rules)
                 else:
                     results[step] = await load_demo(db, read_demo(DEMO_FILE))
                     results["events"] = await load_demo_events(db, read_events(EVENTS_FILE))
@@ -495,6 +501,7 @@ def main(argv: list[str] | None = None) -> int:
             "fields",
             "companies",
             "causal",
+            "export_bans",
             "demo",
             "all",
         ],

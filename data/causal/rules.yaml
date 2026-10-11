@@ -12,7 +12,7 @@
 # - Statistical co-movement is never a reason to add an edge; the correlation engine may only
 #   suggest candidates for review.
 # - sign: +1 means "higher A, higher B"; -1 means "higher A, lower B".
-version: 2026-10-11.6
+version: 2026-10-11.7
 
 evidence:
   - id: eia-gasoline-factors
@@ -547,6 +547,48 @@ evidence:
     accessed: 2026-10-11
     quotes:
       - "For the week ending September 1, 2017, gross inputs to refineries in the U.S. Gulf Coast fell by 3.2 million b/d, or 34%, from the previous week, the largest drop since Hurricanes Gustav and Ike in 2008."
+
+  # ---- fuel export bans (events, data/events/export_bans.yaml)
+  - id: enerdata-ru-ban-2023
+    title: "Russia bans gasoline and diesel exports (21 September 2023)"
+    publisher: "Enerdata"
+    url: https://www.enerdata.net/publications/daily-energy-news/russia-ban-gasoline-diesel-exports.html
+    accessed: 2026-10-11
+    quotes:
+      - "In 2022, Russia produced 265 Mt of petroleum products (including 85 Mt of diesel and 42 Mt of gasoline) and exported 111 Mt (38 Mt of diesel and 4 Mt of gasoline)."
+      - "Russia has temporarily banned exports of gasoline and diesel to all countries except four ex-Soviet states (Belarus, Kazakhstan, Armenia and Kyrgyzstan) starting from 21 September 2023."
+      - "Russia was the second largest exporter of diesel in the world in 2022, behind the US and before Saudi Arabia."
+  - id: enerdata-ru-lift-2023
+    title: "Russia lifts its restrictions on gasoline exports implemented in September 2023 (21 November 2023)"
+    publisher: "Enerdata"
+    url: https://www.enerdata.net/publications/daily-energy-news/russia-lifts-its-restrictions-gasoline-exports-implemented-september-2023.html
+    accessed: 2026-10-11
+    quotes:
+      - "The Russian Government has announced that it has lifted its restrictions on gasoline exports, two months after implementing them."
+      - "Most restrictions on diesel exports were lifted in early October 2023."
+  - id: enerdata-ru-ban-2024
+    title: "Russia will impose a six-month ban on gasoline exports from March 2024 (29 February 2024)"
+    publisher: "Enerdata"
+    url: https://www.enerdata.net/publications/daily-energy-news/russia-will-impose-six-month-ban-gasoline-exports-march-2024.html
+    accessed: 2026-10-11
+    quotes:
+      - "The Russian government will impose a six-month ban on gasoline exports starting 1 March 2024 to keep prices stable amid rising demand from consumers and farmers and to allow for maintenance of refineries."
+  - id: afp-cn-halt-2026
+    title: "China tells oil refiners to suspend exports (AFP, Beijing; updated 6 March 2026)"
+    publisher: "The Daily Star (AFP, citing Bloomberg News)"
+    url: https://www.thedailystar.net/business/economy/news/china-tells-oil-refiners-suspend-exports-4121896
+    accessed: 2026-10-11
+    quotes:
+      - "China tells oil refiners to suspend exports Updated : 6 March 2026"
+      - "China has told its largest oil refiners to suspend exports of diesel and gasoline, Bloomberg News reported Thursday, citing unidentified sources, as the war in the Middle East risks an energy supply crunch."
+  - id: newsquawk-ru-ban-2026
+    title: "Russia imposes ban on gasoline exports for producers until the end of July, IFX reports (2 April 2026)"
+    publisher: "Newsquawk (citing Interfax)"
+    url: https://www.newsquawk.com/headlines/russia-imposes-ban-on-gasoline-exports-for-producers-until-the-end-of-july-ifx-reports
+    accessed: 2026-10-11
+    quotes:
+      - "Russia imposes ban on gasoline exports for producers until the end of July, IFX reports"
+      - "Published 2 Apr 2026"
 
 nodes:
   - {id: crude_benchmarks, name: Crude oil benchmark prices, kind: price, metrics: [crude_spot_price, crude_monthly_average_price], commodities: [brent, wti, dubai], description: "Brent, WTI and Dubai."}

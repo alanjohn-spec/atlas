@@ -172,6 +172,9 @@ Commits are on `main` (`git log`). In order:
 28. LNG export terminal outages (2026-10-11): a shock for any operating export terminal into
     the gas price step; two terminal playbooks on the Overview; What if opens from
     `?lng_terminal=`.
+29. Fuel export bans as events (2026-10-11): `data/events/export_bans.yaml` (4 cited bans, Russia
+    and China), `atlas seed export_bans`; the export-ban shock now runs for Russia on a cited 2022 total, and
+    its explanation lists past bans. Rule set 2026-10-11.7.
 
 ## 6. Where things stand and what is next
 
@@ -215,7 +218,7 @@ Commits are on `main` (`git log`). In order:
 - E13 open: freight rates and war-risk premiums are not priced; replacement voyages are not
   routed (why Hormuz reads as less tanker demand while owners' shares rose).
 - E14 open: subsidy amounts (the IMF's site refuses scripts: the owner downloads its fossil fuel
-  subsidies spreadsheet into `.data/imf`) and export bans as events.
+  subsidies spreadsheet into `.data/imf`).
 - F16 open: spare capacity is treated as instant and grade-blind (Libya); the hurricane's crude
   effect is world-level (Harvey); no product-price size is fitted (one event).
 - Next: phase G needs the owner (G17 commercial licences, G18 hosting); D11 fields once the owner downloads GEM's Global Oil and

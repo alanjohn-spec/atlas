@@ -1,0 +1,58 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+#
+# Fuel export bans as events (completion plan E14). Reviewed like code. Rules:
+# - Each ban cites evidence in data/causal/rules.yaml whose quotes state it; the loader refuses a
+#   ban whose start year is not in one of its quotes.
+# - ends_on is set only when a source states the end (or the end announced at the start, said
+#   so in `ends_note`); otherwise it stays empty: "end not recorded", never guessed.
+# - `country` is ISO 3166-1 alpha-2; the event is attached to that country, so it shows on the
+#   map and in Changes, and an export-ban shock on that country names it.
+# `exports`: a country's refined product exports a year, cited, for countries JODI has no export
+# figure for, so an export-ban shock can still be sized for them (the year is stated; for Russia
+# it is 2022, before sanctions changed its trade). The number must be printed in a quote.
+exports:
+  - country: RU
+    year: 2022
+    products_mt: 111
+    evidence: enerdata-ru-ban-2023
+bans:
+  - key: ru-2023-09
+    country: RU
+    products: gasoline and diesel
+    starts_on: 2023-09-21
+    ends_on: 2023-11-21
+    ends_note: "gasoline restrictions lifted by 21 November 2023 (most diesel restrictions in early October)"
+    title: "Russia bans gasoline and diesel exports"
+    summary: "Exports of gasoline and diesel to all but four ex-Soviet states stopped to steady the home market; Russia was the world's second-largest diesel exporter in 2022."
+    evidence: [enerdata-ru-ban-2023, enerdata-ru-lift-2023]
+    confidence: high
+  - key: ru-2024-03
+    country: RU
+    products: gasoline
+    starts_on: 2024-03-01
+    ends_on: 2024-08-31
+    ends_note: "six months, as announced"
+    title: "Russia bans gasoline exports for six months"
+    summary: "A six-month gasoline export ban to keep prices stable through spring demand and refinery maintenance."
+    evidence: [enerdata-ru-ban-2024]
+    confidence: high
+  - key: cn-2026-03
+    country: CN
+    products: diesel and gasoline
+    starts_on: 2026-03-05
+    title: "China tells its largest refiners to suspend fuel exports"
+    summary: "Refiners were told to stop signing new export contracts and to cancel agreed shipments as the Hormuz closure threatened supply (Bloomberg, reported by AFP). The end is not recorded here."
+    evidence: [afp-cn-halt-2026]
+    confidence: medium
+  - key: ru-2026-04
+    country: RU
+    products: gasoline (producers)
+    starts_on: 2026-04-02
+    ends_on: 2026-07-31
+    ends_note: "until the end of July, as announced"
+    title: "Russia bans producers' gasoline exports"
+    summary: "A ban on gasoline exports by producers until the end of July 2026 (Interfax, reported by Newsquawk)."
+    evidence: [newsquawk-ru-ban-2026]
+    confidence: medium
