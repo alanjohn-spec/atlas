@@ -220,7 +220,10 @@ Commits are on `main` (`git log`). In order:
   effect is world-level (Harvey); no product-price size is fitted (one event).
 - Next: phase G needs the owner (G17 commercial licences, G18 hosting); D11 fields once the owner downloads GEM's Global Oil and
   Gas Extraction Tracker (and its licence is checked).
-- Owner actions open (2026-10-11; the owner chose to skip 3 and 4 for now): a fixed address
+- Owner actions open (2026-10-11; the owner chose to skip 3 and 4 for now): download the IMF
+  subsidies spreadsheet (`.data/imf`) and the RBI handbook's GSDP table 21 (`.data/rbi`), both
+  refused to scripts; review the BEA and FAO licence records; check whether the BEA key needs
+  activating (BEA answered 504); a fixed address
   (hosting); rotating the Google client secret before others sign in; commercial licences, to be
   entered later through an admin licence page (see COMPLETION_PLAN > Later), and the compliance
   review before anything is sold; review the 56 news spikes (Admin > News watches).

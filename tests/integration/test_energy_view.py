@@ -225,3 +225,47 @@ async def test_a_company_takes_its_gem_owners_pipeline_holdings(
         "DELETE FROM entities WHERE id = ANY(%(ids)s)",
         {"ids": [pipe, gem, ours]},
     )
+
+
+async def test_a_company_place_lists_its_refineries_and_fields(
+    test_database: ScratchDatabase, energy: dict[str, UUID]
+) -> None:
+    from atlas_core.causal.company_place import company_place
+    from atlas_core.causal.energy_view import energy_view
+
+    owner_sql(
+        test_database,
+        "INSERT INTO entities (type_id, name, geom, label_point, metadata, source_id, natural_key) "
+        "VALUES ('oil_gas_field', 'Test field F', ST_SetSRID(ST_MakePoint(10, 10), 4326), "
+        "ST_SetSRID(ST_MakePoint(10, 10), 4326), "
+        '\'{"status": "operating", "liquids_bpd": 200000, "production_year": 2024}\', '
+        "'global_energy_monitor', 'gem-field:TEST-F') ON CONFLICT DO NOTHING",
+    )
+    field = owner_sql(
+        test_database, "SELECT id FROM entities WHERE natural_key = 'gem-field:TEST-F'"
+    )
+    owner_sql(
+        test_database,
+        "INSERT INTO entity_links (subject_id, object_id, relation, share, path, source_id) "
+        "VALUES (%(a)s, %(b)s, 'owns', 25, 'test', 'global_energy_monitor')",
+        {"a": energy["refiner"], "b": field[0][0]},
+    )
+    stopped = [
+        StoppedRefinery(id=energy["r1"], name="Test refinery r1", bpd=200_000, utilisation=0.9)
+    ]
+    database = Database(test_database.worker_url)
+    try:
+        async with database.sessions() as db:
+            view = await energy_view(db, stopped, 80.0, None)
+            place = await company_place(db, energy["refiner"], None, {}, [], view)
+    finally:
+        await database.dispose()
+        owner_sql(test_database, "DELETE FROM entities WHERE natural_key = 'gem-field:TEST-F'")
+    assert [r.name for r in place.refineries] == ["Test refinery r1"]
+    assert place.refineries[0].stopped  # the scenario stops it
+    assert place.refineries[0].owner_share == 0.5
+    assert [(f.name, f.liquids_mbd, f.owner_share) for f in place.fields] == [
+        ("Test field F", 0.2, 0.25)
+    ]
+    assert place.energy is not None
+    assert place.energy.usd_m_month == margin_loss(90_000, (10.0, 20.0))

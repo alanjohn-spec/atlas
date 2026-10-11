@@ -260,7 +260,7 @@ function CompanyAssets({ c }: { c: Schemas["CompanyPlace"] }) {
             {refineries.map((r) => (
               <tr key={r.id} className="border-t border-border/60">
                 <td className="pr-4 text-text">{r.name}</td>
-                <td className="pr-4 text-muted">{r.country}</td>
+                <td className="pr-4 text-muted">{r.country ?? "—"}</td>
                 <td className="num pr-4 text-right text-muted">{r.capacity_mbd?.toFixed(2) ?? "unknown"}</td>
                 <td className="num pr-4 text-right text-muted">{r.owner_share !== null && r.owner_share !== undefined ? `${Math.round(r.owner_share * 100)}%` : "unknown"}</td>
                 <td className={`text-right ${r.stopped ? "text-bad" : "text-muted"}`}>{r.stopped ? "stopped" : "running"}</td>

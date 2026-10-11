@@ -3069,7 +3069,7 @@ export interface components {
             /** Capacity Mbd */
             capacity_mbd: number | null;
             /** Country */
-            country: string;
+            country: string | null;
             /**
              * Id
              * Format: uuid

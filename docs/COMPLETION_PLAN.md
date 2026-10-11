@@ -125,7 +125,8 @@ module it belongs to and give it live numbers.
   built (BEA Regional SAGDP2, dataset `bea_state_gdp`, the ranking uses it once loaded) but not
   loaded: BEA's API answered 504 on 2026-10-11; the licence waits for the owner's review
   (operator-only until then). Indian states: MOSPI, not started.
-- C9: the company view has no unit test (database-bound).
+- C9: the company view's test added 2026-10-11 (integration: refineries stopped or running,
+  fields and shares, the owner's lost margin).
 - Overview: the "hit hardest" link now opens the ranking by burden (`?by=burden`, done
   2026-10-11); event playbooks (G17, the chokepoint part) done 2026-10-11, and the two largest LNG export terminals' playbooks the
   same day (an LNG terminal outage shock); no unit test; its load time is not measured (PERFORMANCE.md measured the
@@ -144,5 +145,10 @@ module it belongs to and give it live numbers.
 1. Review the Overview and phases A-C.
 2. ~~Download GEM's Global Oil and Gas Extraction Tracker (for D11).~~ Done 2026-10-11.
 3. Decide on hosting (G18) before relying on the shared link.
+3a. Download two files the sites refuse to scripts (as the Energy Institute's): the IMF's fossil
+    fuel subsidies spreadsheet (country level) into `.data/imf`, for subsidy amounts (E14); the
+    RBI Handbook of Statistics on Indian States, table 21 (GSDP, current prices), into
+    `.data/rbi`, for Indian states' yardstick (C8).
+3b. Review the BEA and FAO licence records (both public data; operator-only until reviewed).
 4. Before anything is sold: commercial licences and the compliance review (G17).
 5. Keep confirming or dismissing news spikes (Admin > News watches).

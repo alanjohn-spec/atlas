@@ -49,7 +49,7 @@ class OwnedRefinery(BaseModel):
     model_config = ConfigDict(frozen=True)
     id: UUID
     name: str
-    country: str
+    country: str | None
     capacity_mbd: float | None
     owner_share: float | None  # of the refinery's EIA capacity, 0-1
     stopped: bool  # the scenario stops it
@@ -156,7 +156,7 @@ async def company_place(
                   JOIN sources_visible ls ON ls.id = l.source_id
                   JOIN entities r ON r.id = l.object_id AND r.type_id = 'refinery'
                   JOIN sources_visible s ON s.id = r.source_id
-                  JOIN entities k ON k.id = r.country_id
+                  LEFT JOIN entities k ON k.id = r.country_id
                  WHERE l.relation = 'owns' AND l.subject_id = :c
                  ORDER BY bpd DESC NULLS LAST
                 """

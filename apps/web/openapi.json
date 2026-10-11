@@ -5026,8 +5026,15 @@
             "title": "Capacity Mbd"
           },
           "country": {
-            "title": "Country",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
           },
           "id": {
             "format": "uuid",
