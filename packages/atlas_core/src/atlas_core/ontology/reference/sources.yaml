@@ -149,12 +149,11 @@ licences:
     derived_use: true
     redistribution: true
     attribution: "Source: U.S. Bureau of Economic Analysis"
-    # Not yet confirmed by the product owner, so operator-only until they review it.
-    personal_use: true
+    reviewed_on: 2026-10-11
+    reviewer: Alan John (product owner)
     notes: >-
       Works of the US federal government are not under copyright; BEA asks to be cited. Added
-      2026-10-11 for US state GDP; waiting for the product owner's review (reviewed_on and
-      reviewer), after which personal_use goes and customers can see it.
+      2026-10-11 for US state GDP; confirmed by the product owner on 2026-10-11.
   - id: fao-cc-by-4
     name: FAO statistical databases (CC BY 4.0)
     url: https://www.fao.org/contact-us/terms/db-terms-of-use/en/
@@ -164,11 +163,11 @@ licences:
     derived_use: true
     redistribution: true
     attribution: "Source: FAO, FAOSTAT"
-    # Not yet confirmed by the product owner, so operator-only until they review it.
-    personal_use: true
+    reviewed_on: 2026-10-11
+    reviewer: Alan John (product owner)
     notes: >-
       FAO's statistical databases are published under CC BY 4.0 (FAO database terms of use).
-      Added 2026-10-11 for nitrogen fertiliser use; waiting for the product owner's review.
+      Added 2026-10-11 for nitrogen fertiliser use; confirmed by the product owner on 2026-10-11.
   - id: ppac-reproduction-with-acknowledgement
     name: PPAC website terms (free reproduction with acknowledgement)
     url: https://ppac.gov.in/terms-conditions

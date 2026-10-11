@@ -149,6 +149,6 @@ module it belongs to and give it live numbers.
     fuel subsidies spreadsheet (country level) into `.data/imf`, for subsidy amounts (E14); the
     RBI Handbook of Statistics on Indian States, table 21 (GSDP, current prices), into
     `.data/rbi`, for Indian states' yardstick (C8).
-3b. Review the BEA and FAO licence records (both public data; operator-only until reviewed).
+3b. ~~Review the BEA and FAO licence records.~~ Done 2026-10-11.
 4. Before anything is sold: commercial licences and the compliance review (G17).
 5. Keep confirming or dismissing news spikes (Admin > News watches).
