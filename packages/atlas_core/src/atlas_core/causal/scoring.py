@@ -9,8 +9,8 @@ Endpoints and what sizes them, all at the scenario's 10th-90th percentile price 
   data); routed crude cut off is shown beside it. Yardstick: a month of GDP (World Bank).
 - Consumer groups: each template row of a country (households, road freight...). Yardstick: a
   month of the country's GDP, so groups compare with countries.
-- US and Indian states: the crude cost of the state's fuel use (state_fuel.py). No yardstick yet:
-  state GDP is not loaded, so they rank by size only.
+- US and Indian states: the crude cost of the state's fuel use (state_fuel.py). Yardstick: a US
+  state's GDP (BEA, bea_state_gdp) when loaded; Indian states have none yet (MOSPI not loaded).
 - Companies: the extra fuel bill (companies view); refiners' margin lost in a refinery outage and
   producers' extra crude revenue (energy_view.py). Yardstick: a month of revenue.
 - Exporters that gain: the higher price on routed crude exports that still sail (Event ->
@@ -65,8 +65,9 @@ class Ranking(BaseModel):
     note: str
 
 
-async def _gdp(db: AsyncSession) -> dict[UUID, float]:
-    """Country -> its latest GDP, US$ million a year (World Bank)."""
+async def _gdp(db: AsyncSession, metric: str = "gdp_current_usd") -> dict[UUID, float]:
+    """Country -> its latest GDP, US$ million a year (World Bank); with `metric`
+    state_gdp_current_usd, a US state's (BEA)."""
     rows = (
         await db.execute(
             text(
@@ -74,10 +75,11 @@ async def _gdp(db: AsyncSession) -> dict[UUID, float]:
                 SELECT DISTINCT ON (x.entity_id) x.entity_id, o.value FROM series x
                   JOIN datasets_visible d ON d.id = x.dataset_id
                   JOIN observations_current o ON o.series_id = x.id
-                 WHERE x.metric_id = 'gdp_current_usd' AND o.value IS NOT NULL
+                 WHERE x.metric_id = :metric AND o.value IS NOT NULL
                  ORDER BY x.entity_id, o.period_start DESC
                 """
-            )
+            ),
+            {"metric": metric},
         )
     ).all()
     return {r.entity_id: float(r.value) for r in rows}
@@ -147,6 +149,7 @@ async def ranking(
     `gainers`: exporters whose routed exports still sail, with their extra revenue a month.
     `stranded`: exporters with routed crude that cannot leave: (id, name, share, kt a year)."""
     gdp = await _gdp(db)
+    state_gdp = await _gdp(db, "state_gdp_current_usd")
     regions = await _regions(db)
     price_lag, price_conf = await _edge(db, "world-supply-to-crude")
     rows: list[ScoreRow] = []
@@ -215,8 +218,8 @@ async def ranking(
                 region=regions.get(st.country_id),
                 side="loses",
                 usd_m_month=sb.extra_usd_m_month,
-                yardstick=None,
-                burden_pct=None,
+                yardstick="GDP" if st.id in state_gdp else None,
+                burden_pct=burden(sb.extra_usd_m_month, state_gdp.get(st.id)),
                 channel=f"Crude cost of the state's fuel use ({sb.period}, {sb.source})",
                 lag_days=price_lag,
                 confidence=price_conf,
@@ -323,9 +326,9 @@ async def ranking(
         note=(
             "Everyone the scenario reaches, by the extra cost a month (gains kept apart). Burden "
             "is that cost as a share of a month of GDP (countries, groups, exporters) or revenue "
-            "(companies); states have no yardstick yet. All crude cost, before refining "
-            f"margins, taxes and currency; rows under ${MIN_USD_M:.0f} million a month are left "
-            "out."
+            "(companies); US states use their GDP (BEA) once loaded. All crude cost, before "
+            f"refining margins, taxes and currency; rows under ${MIN_USD_M:.0f} million a month "
+            "are left out."
         ),
     )
 

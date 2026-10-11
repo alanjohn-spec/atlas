@@ -761,6 +761,18 @@
   methodology: "World Bank WDI PA.NUS.FCRF: the annual average of the rate the national authority sets or the legally sanctioned market rate. ATLAS uses it to put a company's local-currency figures (an Indian annual report's rupees) in US dollars, the year's own rate."
   good_direction: neutral
   importance: 3
+- id: state_gdp_current_usd
+  name: State GDP (current US$)
+  description: "Gross domestic product of a US state, millions of current dollars."
+  domain: macro
+  kind: activity
+  unit: usd_m
+  frequency: annual
+  aggregation: last
+  geography_level: state
+  methodology: "BEA Regional table SAGDP2, line 1 (all industry total). ATLAS uses it as the yardstick for a scenario's cost to a US state, as GDP is for a country."
+  good_direction: up
+  importance: 2
 - id: population_total
   name: Population
   description: "Midyear population: all residents regardless of legal status or citizenship."

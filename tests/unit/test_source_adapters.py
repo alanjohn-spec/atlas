@@ -922,3 +922,57 @@ def test_ei_statistical_review_reads_the_first_column_per_year_and_skips_gaps() 
     curacao = {r.period_start.year: r.value for r in rows if "Curacao" in r.source_series_key}
     assert curacao == {2023: 320, 2025: 0}
     assert not [r for r in rows if "Total World" in r.source_series_key]  # not configured
+
+
+async def test_bea_reads_state_gdp_and_keeps_the_key_out_of_the_stored_url() -> None:
+    # Built in BEA's documented GetData layout (BEAAPI.Results.Data), because the API answered
+    # 504 when ATLAS first called it (2026-10-11); replace with a recording once it answers.
+    from atlas_core.pipelines.adapters.macro.bea_regional import URL, BeaRegionalAdapter
+
+    body = json.dumps(
+        {
+            "BEAAPI": {
+                "Results": {
+                    "Data": [
+                        {"GeoFips": "47000", "GeoName": "Tennessee", "TimePeriod": "2024",
+                         "DataValue": "547,013.4"},
+                        {"GeoFips": "48000", "GeoName": "Texas", "TimePeriod": "2024",
+                         "DataValue": "(NA)"},
+                        {"GeoFips": "99000", "GeoName": "Not configured", "TimePeriod": "2024",
+                         "DataValue": "1"},
+                    ]
+                }
+            }
+        }
+    ).encode()  # fmt: skip
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return httpx.Response(200, content=body)
+
+    cfg = load_config(CONFIG_DIR / "bea_state_gdp.yaml")
+    adapter = BeaRegionalAdapter(cfg, {"bea_api_key": "test-key"}, http(handler))
+    rows = await rows_from(adapter, Window(start=date(2024, 1, 1), end=date(2024, 12, 31)))
+    assert [(r.source_series_key, r.value) for r in rows] == [("47000", 547013.4)]
+    assert rows[0].period_start == date(2024, 1, 1)
+    assert "UserID=test-key" in seen[0]  # sent to BEA...
+    payloads = [
+        p async for p in adapter.extract(Window(start=date(2024, 1, 1), end=date(2024, 12, 31)))
+    ]
+    assert payloads[0].source_url == URL  # ...but never stored
+
+
+def test_bea_errors_are_refused_not_read_as_empty() -> None:
+    from atlas_core.pipelines.adapters.macro.bea_regional import BeaRegionalAdapter
+
+    adapter = BeaRegionalAdapter(load_config(CONFIG_DIR / "bea_state_gdp.yaml"), {})
+    bad = RawPayload(
+        content=json.dumps({"BEAAPI": {"Results": {"Error": {"APIErrorCode": "3"}}}}).encode(),
+        content_type="application/json",
+        source_url="https://apps.bea.gov/api/data",
+        retrieved_at=datetime.now(UTC),
+        label="x",
+    )
+    with pytest.raises(ValueError, match="BEA returned an error"):
+        list(adapter.parse(bad))

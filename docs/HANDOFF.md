@@ -162,6 +162,10 @@ Commits are on `main` (`git log`). In order:
 25. Phase D, D11 (2026-10-11): 7,055 oil and gas fields from GEM with output and owners, a map
     layer, a field-outage shock and owners' lost crude sales. Phase D is done. A BEA API key is
     in `.env` (`ATLAS_BEA_API_KEY`, declared in `core/config.py`) for US state GDP.
+26. US state GDP (2026-10-11): BEA adapter and `bea_state_gdp` config built and tested, the
+    ranking's state burden wired; not loaded, BEA answered 504. Run
+    `atlas pipeline run bea_state_gdp` when BEA answers (it can take minutes). The BEA licence
+    record waits for the owner's review (operator-only until then).
 
 ## 6. Where things stand and what is next
 

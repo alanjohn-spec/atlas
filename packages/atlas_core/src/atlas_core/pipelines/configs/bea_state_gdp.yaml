@@ -1,0 +1,121 @@
+# © 2026 Alan John. All rights reserved.
+# ATLAS — proprietary and confidential.
+# Unauthorized copying or distribution of this file is prohibited.
+# GDP by US state (BEA Regional, table SAGDP2, line 1: all industry total, millions of current
+# dollars), every state and DC, keyed by FIPS code as BEA reports it (standard FIPS state codes,
+# Census). Public domain. The yardstick that lets US states be ranked by burden (plan C8).
+id: bea_state_gdp
+name: GDP by US state (BEA)
+adapter: atlas_core.pipelines.adapters.macro.bea_regional:BeaRegionalAdapter
+source: bea
+licence: bea-public-domain
+country: US
+cadence: annual
+frequency: annual
+schedule: "0 8 15 * *"
+freshness: {expected_every_days: 366, late_after_days: 450, stale_after_days: 800}
+options: {first_year: 2015}
+series:
+  - {source_key: "02000", metric: state_gdp_current_usd, name: "US-AK GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-AK"}, original_unit: usd_m}
+  - {source_key: "01000", metric: state_gdp_current_usd, name: "US-AL GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-AL"}, original_unit: usd_m}
+  - {source_key: "05000", metric: state_gdp_current_usd, name: "US-AR GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-AR"}, original_unit: usd_m}
+  - {source_key: "04000", metric: state_gdp_current_usd, name: "US-AZ GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-AZ"}, original_unit: usd_m}
+  - {source_key: "06000", metric: state_gdp_current_usd, name: "US-CA GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-CA"}, original_unit: usd_m}
+  - {source_key: "08000", metric: state_gdp_current_usd, name: "US-CO GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-CO"}, original_unit: usd_m}
+  - {source_key: "09000", metric: state_gdp_current_usd, name: "US-CT GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-CT"}, original_unit: usd_m}
+  - {source_key: "11000", metric: state_gdp_current_usd, name: "US-DC GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-DC"}, original_unit: usd_m}
+  - {source_key: "10000", metric: state_gdp_current_usd, name: "US-DE GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-DE"}, original_unit: usd_m}
+  - {source_key: "12000", metric: state_gdp_current_usd, name: "US-FL GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-FL"}, original_unit: usd_m}
+  - {source_key: "13000", metric: state_gdp_current_usd, name: "US-GA GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-GA"}, original_unit: usd_m}
+  - {source_key: "15000", metric: state_gdp_current_usd, name: "US-HI GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-HI"}, original_unit: usd_m}
+  - {source_key: "19000", metric: state_gdp_current_usd, name: "US-IA GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-IA"}, original_unit: usd_m}
+  - {source_key: "16000", metric: state_gdp_current_usd, name: "US-ID GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-ID"}, original_unit: usd_m}
+  - {source_key: "17000", metric: state_gdp_current_usd, name: "US-IL GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-IL"}, original_unit: usd_m}
+  - {source_key: "18000", metric: state_gdp_current_usd, name: "US-IN GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-IN"}, original_unit: usd_m}
+  - {source_key: "20000", metric: state_gdp_current_usd, name: "US-KS GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-KS"}, original_unit: usd_m}
+  - {source_key: "21000", metric: state_gdp_current_usd, name: "US-KY GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-KY"}, original_unit: usd_m}
+  - {source_key: "22000", metric: state_gdp_current_usd, name: "US-LA GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-LA"}, original_unit: usd_m}
+  - {source_key: "25000", metric: state_gdp_current_usd, name: "US-MA GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-MA"}, original_unit: usd_m}
+  - {source_key: "24000", metric: state_gdp_current_usd, name: "US-MD GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-MD"}, original_unit: usd_m}
+  - {source_key: "23000", metric: state_gdp_current_usd, name: "US-ME GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-ME"}, original_unit: usd_m}
+  - {source_key: "26000", metric: state_gdp_current_usd, name: "US-MI GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-MI"}, original_unit: usd_m}
+  - {source_key: "27000", metric: state_gdp_current_usd, name: "US-MN GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-MN"}, original_unit: usd_m}
+  - {source_key: "29000", metric: state_gdp_current_usd, name: "US-MO GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-MO"}, original_unit: usd_m}
+  - {source_key: "28000", metric: state_gdp_current_usd, name: "US-MS GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-MS"}, original_unit: usd_m}
+  - {source_key: "30000", metric: state_gdp_current_usd, name: "US-MT GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-MT"}, original_unit: usd_m}
+  - {source_key: "37000", metric: state_gdp_current_usd, name: "US-NC GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-NC"}, original_unit: usd_m}
+  - {source_key: "38000", metric: state_gdp_current_usd, name: "US-ND GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-ND"}, original_unit: usd_m}
+  - {source_key: "31000", metric: state_gdp_current_usd, name: "US-NE GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-NE"}, original_unit: usd_m}
+  - {source_key: "33000", metric: state_gdp_current_usd, name: "US-NH GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-NH"}, original_unit: usd_m}
+  - {source_key: "34000", metric: state_gdp_current_usd, name: "US-NJ GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-NJ"}, original_unit: usd_m}
+  - {source_key: "35000", metric: state_gdp_current_usd, name: "US-NM GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-NM"}, original_unit: usd_m}
+  - {source_key: "32000", metric: state_gdp_current_usd, name: "US-NV GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-NV"}, original_unit: usd_m}
+  - {source_key: "36000", metric: state_gdp_current_usd, name: "US-NY GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-NY"}, original_unit: usd_m}
+  - {source_key: "39000", metric: state_gdp_current_usd, name: "US-OH GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-OH"}, original_unit: usd_m}
+  - {source_key: "40000", metric: state_gdp_current_usd, name: "US-OK GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-OK"}, original_unit: usd_m}
+  - {source_key: "41000", metric: state_gdp_current_usd, name: "US-OR GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-OR"}, original_unit: usd_m}
+  - {source_key: "42000", metric: state_gdp_current_usd, name: "US-PA GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-PA"}, original_unit: usd_m}
+  - {source_key: "44000", metric: state_gdp_current_usd, name: "US-RI GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-RI"}, original_unit: usd_m}
+  - {source_key: "45000", metric: state_gdp_current_usd, name: "US-SC GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-SC"}, original_unit: usd_m}
+  - {source_key: "46000", metric: state_gdp_current_usd, name: "US-SD GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-SD"}, original_unit: usd_m}
+  - {source_key: "47000", metric: state_gdp_current_usd, name: "US-TN GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-TN"}, original_unit: usd_m}
+  - {source_key: "48000", metric: state_gdp_current_usd, name: "US-TX GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-TX"}, original_unit: usd_m}
+  - {source_key: "49000", metric: state_gdp_current_usd, name: "US-UT GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-UT"}, original_unit: usd_m}
+  - {source_key: "51000", metric: state_gdp_current_usd, name: "US-VA GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-VA"}, original_unit: usd_m}
+  - {source_key: "50000", metric: state_gdp_current_usd, name: "US-VT GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-VT"}, original_unit: usd_m}
+  - {source_key: "53000", metric: state_gdp_current_usd, name: "US-WA GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-WA"}, original_unit: usd_m}
+  - {source_key: "55000", metric: state_gdp_current_usd, name: "US-WI GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-WI"}, original_unit: usd_m}
+  - {source_key: "54000", metric: state_gdp_current_usd, name: "US-WV GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-WV"}, original_unit: usd_m}
+  - {source_key: "56000", metric: state_gdp_current_usd, name: "US-WY GDP (BEA)",
+     entity: {scheme: iso3166_2, value: "US-WY"}, original_unit: usd_m}
+quality: {min_value: 0, max_null_rate: 0.2, spike_sigma: 25}

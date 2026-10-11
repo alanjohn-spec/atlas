@@ -121,8 +121,10 @@ module it belongs to and give it live numbers.
 - C7: product prices are direction only (F16); the hurricane's Brent effect is likely overstated
   (F16); pipeline flow (50-100% of capacity) and OPEC+ delivery (50-100%) are stated assumptions.
 - C8: **region filter done 2026-10-11** (World Bank region from Natural Earth on every country;
-  groups and states take their country's, companies their headquarters'). US and Indian states
-  still have no yardstick: state GDP needs a BEA API key (the owner registers, free) and MOSPI.
+  groups and states take their country's, companies their headquarters'). US states' yardstick is
+  built (BEA Regional SAGDP2, dataset `bea_state_gdp`, the ranking uses it once loaded) but not
+  loaded: BEA's API answered 504 on 2026-10-11; the licence waits for the owner's review
+  (operator-only until then). Indian states: MOSPI, not started.
 - C9: the company view has no unit test (database-bound).
 - Overview: the "hit hardest" link now opens the ranking by burden (`?by=burden`, done
   2026-10-11); event playbooks (G17, the chokepoint part) done 2026-10-11, terminal playbooks not; no unit test; its load time is not measured (PERFORMANCE.md measured the

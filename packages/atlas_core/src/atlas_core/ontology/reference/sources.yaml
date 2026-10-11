@@ -140,6 +140,21 @@ licences:
       EIA publications are public domain except material licensed from third parties. No
       third-party source note was found on EIA's spot-price pages on 2026-10-02; the product
       owner confirmed raw-value display of the daily spot prices on the same day.
+  - id: bea-public-domain
+    name: BEA data (US government work, public domain)
+    url: https://www.bea.gov/help/guidelines-for-citing-bea
+    tier: A
+    commercial_use: true
+    display: true
+    derived_use: true
+    redistribution: true
+    attribution: "Source: U.S. Bureau of Economic Analysis"
+    # Not yet confirmed by the product owner, so operator-only until they review it.
+    personal_use: true
+    notes: >-
+      Works of the US federal government are not under copyright; BEA asks to be cited. Added
+      2026-10-11 for US state GDP; waiting for the product owner's review (reviewed_on and
+      reviewer), after which personal_use goes and customers can see it.
   - id: ppac-reproduction-with-acknowledgement
     name: PPAC website terms (free reproduction with acknowledgement)
     url: https://ppac.gov.in/terms-conditions
@@ -374,6 +389,12 @@ sources:
     homepage_url: https://www.eia.gov/opendata/
     licence: eia-public-domain
     description: Petroleum, natural gas and electricity statistics via API v2.
+  - id: bea
+    name: U.S. Bureau of Economic Analysis (Regional)
+    publisher: U.S. Bureau of Economic Analysis
+    homepage_url: https://apps.bea.gov/regional/
+    licence: bea-public-domain
+    description: GDP by state, the yardstick for ranking US states by burden.
   - id: ppac
     name: Petroleum Planning & Analysis Cell (PPAC)
     publisher: Ministry of Petroleum and Natural Gas, Government of India
