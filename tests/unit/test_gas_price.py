@@ -53,3 +53,11 @@ def test_fertiliser_moves_by_gas_cost_share_of_the_gas_move() -> None:
     edge = next(e for e in load_rules().edges if e.id == "gas-to-fertiliser")
     share = edge.params["gas_cost_share"]
     assert (share.low, share.high) == (0.7, 0.9)
+
+
+def test_a_stopped_terminal_loses_the_worlds_average_run_up_to_full() -> None:
+    from atlas_core.causal.gas_price import TERMINAL_RUN
+
+    # IGU: 437 Mt traded in 2025; GEM: 501 Mt a year of operating export capacity.
+    assert round(TERMINAL_RUN[0], 3) == 0.872
+    assert TERMINAL_RUN[1] == 1.0

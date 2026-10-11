@@ -511,6 +511,12 @@ The 2026 Hormuz closure is live. PortWatch shows tanker transits fell from about
   in a country's place. Hormuz from Feb 2026: China $329m-1.4bn a month, India $295m-1.2bn,
   US $152-631m. An estimate: other nitrogen forms, local and subsidised prices (India
   administers urea) are not modelled. The FAO licence waits for the owner's review.
+- **LNG export terminal outage done 2026-10-11**: a shock for any operating export terminal
+  (GEM capacity), lost at 87-100% of capacity: 87% is the world's average run, IGU's 437 Mt
+  traded over GEM's 501 Mt a year of operating export capacity, derived, not assumed; 100% if it
+  ran full. It feeds the gas price step (and so fertiliser); crude is run at a measured loss of
+  zero, since a terminal moves none. QatarEnergy LNG (North, 40.8 Mt a year): TTF and JKM +11%
+  to +46%, fertiliser +9% to +37%. The Overview's playbooks add the two largest terminals.
 
 ## Keys the owner registers (free)
 UN Comtrade, GIE (AGSI+/ALSI), aisstream.io (only if near-live positions are wanted later).

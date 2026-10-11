@@ -3717,6 +3717,11 @@ export interface components {
             hurricanes: string[];
             lng?: components["schemas"]["LngView"] | null;
             /**
+             * Lng Terminals
+             * @default []
+             */
+            lng_terminals: components["schemas"]["ShockTarget"][];
+            /**
              * Pipelines
              * @default []
              */
@@ -5278,6 +5283,8 @@ export interface operations {
                 outage_share?: number;
                 /** @description Field outage: an oil field from `fields` (GEM) */
                 field?: string | null;
+                /** @description LNG terminal outage: an export terminal from `lng_terminals` (GEM) */
+                lng_terminal?: string | null;
                 /** @description Pipeline outage: an oil pipeline from `pipelines` */
                 pipeline?: string | null;
                 /** @description OPEC+ cut announced, million b/d */

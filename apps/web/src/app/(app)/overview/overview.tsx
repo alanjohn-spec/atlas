@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, type Schemas } from "@/lib/api";
+import type { paths } from "@/lib/api-schema";
 import { cn } from "@/lib/cn";
 import { formatCount } from "@/lib/format";
 import { useResource, type Resource } from "@/lib/use-resource";
@@ -224,7 +225,6 @@ export function Overview() {
 const COMING: [string, string][] = [
   ["Subsidies and export bans", "What a held pump price costs each budget (IMF data), and export bans as events."],
   ["Sized substitutes", "Ethanol, electric cars and coal-for-gas switching, now shown by direction, sized once a cited size exists."],
-  ["Terminal playbooks", "A ready-made scenario for each LNG and oil export terminal, beside the chokepoint ones."],
 ];
 
 function ready<T>(r: Resource<T>): T | undefined {
@@ -285,21 +285,37 @@ const PLAYBOOKS = [
 function Playbooks({ hormuz }: { hormuz: Schemas["ScenarioOut"] | undefined }) {
   return (
     <section aria-labelledby="playbooks-title">
-      <SectionTitle id="playbooks-title" hint="Each closed for a month, from February 2026 prices">Event playbooks</SectionTitle>
+      <SectionTitle id="playbooks-title" hint="Each for a month, from February 2026 prices">Event playbooks</SectionTitle>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {PLAYBOOKS.map((p) => (
-          <Playbook key={p.closed} closed={p.closed} name={p.name} preset={p.closed === "hormuz" ? hormuz : undefined} />
+          <Playbook
+            key={p.closed}
+            name={p.name}
+            query={{ ...BENCHMARK, closed: [p.closed] }}
+            href={`/scenario?closed=${p.closed}`}
+            preset={p.closed === "hormuz" ? hormuz : undefined}
+          />
+        ))}
+        {(hormuz?.lng_terminals ?? []).slice(0, 2).map((t) => (
+          <Playbook
+            key={t.id}
+            name={`${t.name.split(",")[0]} (LNG export)`}
+            query={{ ...BENCHMARK, closed: [], lng_terminal: t.id }}
+            href={`/scenario?lng_terminal=${t.id}`}
+          />
         ))}
       </ul>
     </section>
   );
 }
 
-function Playbook({ closed, name, preset }: { closed: (typeof PLAYBOOKS)[number]["closed"]; name: string; preset?: Schemas["ScenarioOut"] }) {
+type ScenarioQuery = NonNullable<paths["/api/v1/impact/scenario"]["get"]["parameters"]["query"]>;
+
+function Playbook({ name, query, href, preset }: { name: string; query: ScenarioQuery; href: string; preset?: Schemas["ScenarioOut"] }) {
   const fetched = useResource(() =>
-    preset || closed === "hormuz"
+    preset || query.closed?.[0] === "hormuz"
       ? Promise.resolve({ data: undefined })
-      : api.GET("/api/v1/impact/scenario", { params: { query: { ...BENCHMARK, closed: [closed] } } }),
+      : api.GET("/api/v1/impact/scenario", { params: { query } }),
   );
   const sc = preset ?? ready(fetched);
   const failed = !preset && fetched.state === "error";
@@ -325,7 +341,7 @@ function Playbook({ closed, name, preset }: { closed: (typeof PLAYBOOKS)[number]
           <Row label="Hardest hit" value={worst ? `${worst.name}, ${share(worst.burden_pct![1])}% of GDP` : "—"} />
         </dl>
       )}
-      <Link href={`/scenario?closed=${closed}`} className="mt-2 inline-flex items-center gap-1 text-sm text-accent underline-offset-2 hover:underline">
+      <Link href={href} className="mt-2 inline-flex items-center gap-1 text-sm text-accent underline-offset-2 hover:underline">
         Open it <ArrowRight size={13} aria-hidden />
       </Link>
     </li>

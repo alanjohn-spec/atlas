@@ -29,6 +29,7 @@ from atlas_core.causal.exposure_shares import BLOCKING, KEYS, NODES, exposure
 from atlas_core.causal.fertiliser_bill import bills as fertiliser_bills
 from atlas_core.causal.freight import freight_step
 from atlas_core.causal.gas_price import (
+    StoppedTerminal,
     fertiliser_step,
     gas_price_step,
     ttf_checks,
@@ -137,6 +138,7 @@ class ScenarioOut(BaseModel):
     pipelines: list[ShockTarget] = []  # the largest oil pipelines an outage can hit
     refineries: list[ShockTarget] = []  # refineries with a capacity (US: EIA, India: PPAC)
     fields: list[ShockTarget] = []  # the largest operating oil fields an outage can hit (GEM)
+    lng_terminals: list[ShockTarget] = []  # operating LNG export terminals (GEM), Mt a year
     hurricanes: list[str] = []  # regions a hurricane can hit, by name
     exporters: list[ShockTarget] = []  # countries whose fuel exports a ban can stop
     ranking: Ranking | None = None  # the scoring stage: everyone reached, ranked
@@ -184,6 +186,15 @@ async def producers(db: AsyncSession) -> list[ShockTarget]:
 MIN_PRODUCER_MBD = 0.25
 
 
+async def _stopped_terminal(db: AsyncSession, terminal: UUID | None) -> StoppedTerminal | None:
+    if terminal is None:
+        return None
+    hit = next((t for t in await lng_terminals(db, limit=10_000) if t.id == terminal), None)
+    if hit is None:
+        raise InvalidInputError("ATLAS has no operating export capacity for that terminal.")
+    return StoppedTerminal(name=hit.name, capacity_mt=hit.mbd)
+
+
 async def _stopped_field(db: AsyncSession, field: UUID | None) -> StoppedField | None:
     if field is None:
         return None
@@ -218,6 +229,37 @@ async def oil_fields(db: AsyncSession, limit: int = FIELDS_OFFERED) -> list[Shoc
             name=r.name,
             mbd=round(r.bpd / 1e6, 3),
             as_of=f"{int(float(r.year))} output (GEM)" if r.year else "output (GEM)",
+        )
+        for r in rows
+    ]
+
+
+async def lng_terminals(db: AsyncSession, limit: int = 40) -> list[ShockTarget]:
+    """The largest operating LNG export terminals by operating capacity (GEM). `mbd` here is
+    million tonnes a year, as `as_of` says."""
+    rows = (
+        await db.execute(
+            text(
+                """
+                SELECT e.id, e.name, k.name AS country,
+                       (e.metadata->>'capacity_mtpa_operating')::float AS mt
+                  FROM entities e JOIN sources_visible s ON s.id = e.source_id
+                  LEFT JOIN entities k ON k.id = e.country_id
+                 WHERE e.type_id = 'lng_terminal' AND e.metadata->>'facility_type' = 'export'
+                   AND e.metadata->>'status' = 'operating'
+                   AND (e.metadata->>'capacity_mtpa_operating')::float > 0
+                 ORDER BY mt DESC LIMIT :n
+                """
+            ),
+            {"n": limit},
+        )
+    ).all()
+    return [
+        ShockTarget(
+            id=r.id,
+            name=f"{r.name}, {r.country}" if r.country else r.name,
+            mbd=round(r.mt, 2),
+            as_of="Mt a year of capacity (GEM)",
         )
         for r in rows
     ]
@@ -980,6 +1022,7 @@ async def scenario(
     outage_share: float = 1.0,
     pipeline: UUID | None = None,
     field: UUID | None = None,
+    lng_terminal: UUID | None = None,
     opec_cut_mbd: float | None = None,
     refinery: UUID | None = None,
     hurricane: str | None = None,
@@ -1001,6 +1044,12 @@ async def scenario(
         spare_month = await _latest_spare_month(db)
     spare = await spare_in(db, spare_month) if spare_month else (0.0, 0.0)
     oecd, monthly_brent, withdrawals = await stock_history(db)
+    if lng_terminal is not None and not (
+        closed or outage or pipeline or field or opec_cut_mbd or refinery or hurricane or export_ban
+    ):
+        # An LNG terminal moves no crude: run the crude engine on a measured loss of zero, so its
+        # steps say so, and let the gas and fertiliser steps carry the shock.
+        observed_loss_mbd = observed_loss_mbd if observed_loss_mbd is not None else 0.0
     stopped: list[StoppedRefinery] = []
     products = await _product_shocks(db, refinery, hurricane, export_ban, stopped)
     try:
@@ -1051,8 +1100,14 @@ async def scenario(
     )
     lng_view = await _lng(db, closed, closure_share)
     found_gas = (
-        await gas_price_step(db, edges, lng_view.trapped_mt_year, lng_view.routed_mt_year)
-        if lng_view is not None
+        await gas_price_step(
+            db,
+            edges,
+            lng_view.trapped_mt_year if lng_view else 0.0,
+            lng_view.routed_mt_year if lng_view else 0.0,
+            await _stopped_terminal(db, lng_terminal),
+        )
+        if lng_view is not None or lng_terminal is not None
         else None
     )
     if found_gas is not None:
@@ -1207,6 +1262,7 @@ async def scenario(
         producers=await producers(db),
         pipelines=await oil_pipelines(db),
         fields=await oil_fields(db),
+        lng_terminals=await lng_terminals(db),
         refineries=await refineries(db),
         hurricanes=list(HURRICANES),
         exporters=await exporters(db),

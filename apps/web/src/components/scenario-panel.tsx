@@ -527,7 +527,7 @@ function Lng({ l }: { l: Schemas["LngView"] }) {
 }
 
 type Release = "us_spr" | "india_spr";
-type ShockKind = "none" | "outage" | "field" | "pipeline" | "opec_cut" | "refinery" | "hurricane" | "export_ban";
+type ShockKind = "none" | "outage" | "field" | "lng_terminal" | "pipeline" | "opec_cut" | "refinery" | "hurricane" | "export_ban";
 const RESERVES: { id: Release; label: string }[] = [
   { id: "us_spr", label: "US Strategic Petroleum Reserve" },
   { id: "india_spr", label: "India's strategic caverns (ISPRL)" },
@@ -679,7 +679,8 @@ export function ScenarioPanel() {
   const params = useSearchParams();
   const [closed, setClosed] = useState<Closed[]>(() => {
     const asked = (params.get("closed") ?? "").split(",").filter((c): c is Closed => CLOSABLE.includes(c as Closed));
-    return asked.length ? asked : ["hormuz"];
+    // A terminal playbook (?lng_terminal=) opens with no closure, only that shock.
+    return asked.length ? asked : params.get("lng_terminal") ? [] : ["hormuz"];
   });
   const [share, setShare] = useState<"0.25" | "0.5" | "0.75" | "1">("1");
   const [start, setStart] = useState<"today" | "before">("before");
@@ -688,11 +689,12 @@ export function ScenarioPanel() {
   const [place, setPlace] = useState<string>("");
   const [group, setGroup] = useState<string>("");
   const [release, setRelease] = useState<Release[]>([]);
-  const [shock, setShock] = useState<ShockKind>("none");
+  const [shock, setShock] = useState<ShockKind>(params.get("lng_terminal") ? "lng_terminal" : "none");
   const [outage, setOutage] = useState<string>("");
   const [outageShare, setOutageShare] = useState<"0.25" | "0.5" | "1">("1");
   const [pipeline, setPipeline] = useState<string>("");
   const [field, setField] = useState<string>("");
+  const [terminal, setTerminal] = useState<string>(params.get("lng_terminal") ?? "");
   const [cut, setCut] = useState<"1" | "2" | "3">("2");
   const [refinery, setRefinery] = useState<string>("");
   const [hurricane, setHurricane] = useState<string>("");
@@ -700,7 +702,7 @@ export function ScenarioPanel() {
   // The shock targets come with every reply; kept apart so they stay while nothing is chosen.
   const [targets, setTargets] = useState<Pick<
     Schemas["ScenarioOut"],
-    "producers" | "fields" | "pipelines" | "refineries" | "hurricanes" | "exporters"
+    "producers" | "fields" | "lng_terminals" | "pipelines" | "refineries" | "hurricanes" | "exporters"
   > | null>(null);
   const [out, setOut] = useState<Schemas["ScenarioOut"] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -711,6 +713,8 @@ export function ScenarioPanel() {
       ? { outage, outage_share: Number(outageShare) }
       : shock === "field" && field
         ? { field }
+      : shock === "lng_terminal" && terminal
+        ? { lng_terminal: terminal }
       : shock === "pipeline" && pipeline
         ? { pipeline }
         : shock === "opec_cut"
@@ -760,6 +764,7 @@ export function ScenarioPanel() {
           setTargets({
             producers: data.producers,
             fields: data.fields,
+            lng_terminals: data.lng_terminals,
             pipelines: data.pipelines,
             refineries: data.refineries,
             hurricanes: data.hurricanes,
@@ -844,6 +849,7 @@ export function ScenarioPanel() {
             <option value="none">None</option>
             <option value="outage">Production outage in a country</option>
             <option value="field">Oil field outage</option>
+            <option value="lng_terminal">LNG export terminal outage</option>
             <option value="pipeline">Oil pipeline outage</option>
             <option value="opec_cut">OPEC+ cut</option>
             <option value="refinery">Refinery outage</option>
@@ -853,6 +859,10 @@ export function ScenarioPanel() {
           {shock === "field" ? (
             <ShockPick label="Field" value={field} onChange={setField} placeholder="Pick an oil field (the 100 largest operating, GEM)"
               options={(targets?.fields ?? []).map((t) => [t.id, `${t.name} (${t.mbd.toFixed(2)} mb/d, ${t.as_of})`])} />
+          ) : null}
+          {shock === "lng_terminal" ? (
+            <ShockPick label="Terminal" value={terminal} onChange={setTerminal} placeholder="Pick an LNG export terminal (operating, GEM)"
+              options={(targets?.lng_terminals ?? []).map((t) => [t.id, `${t.name} (${t.mbd.toFixed(1)} Mt a year)`])} />
           ) : null}
           {shock === "refinery" ? (
             <ShockPick label="Refinery" value={refinery} onChange={setRefinery} placeholder="Pick a refinery (US and India: capacity known)"

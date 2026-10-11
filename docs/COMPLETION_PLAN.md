@@ -127,7 +127,8 @@ module it belongs to and give it live numbers.
   (operator-only until then). Indian states: MOSPI, not started.
 - C9: the company view has no unit test (database-bound).
 - Overview: the "hit hardest" link now opens the ranking by burden (`?by=burden`, done
-  2026-10-11); event playbooks (G17, the chokepoint part) done 2026-10-11, terminal playbooks not; no unit test; its load time is not measured (PERFORMANCE.md measured the
+  2026-10-11); event playbooks (G17, the chokepoint part) done 2026-10-11, and the two largest LNG export terminals' playbooks the
+  same day (an LNG terminal outage shock); no unit test; its load time is not measured (PERFORMANCE.md measured the
   old feed).
 
 ### Later (the owner's direction, 2026-10-11)

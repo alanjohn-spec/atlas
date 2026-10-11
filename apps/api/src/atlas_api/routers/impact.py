@@ -88,6 +88,10 @@ async def impact_scenario(
     field: Annotated[
         UUID | None, Query(description="Field outage: an oil field from `fields` (GEM)")
     ] = None,
+    lng_terminal: Annotated[
+        UUID | None,
+        Query(description="LNG terminal outage: an export terminal from `lng_terminals` (GEM)"),
+    ] = None,
     pipeline: Annotated[
         UUID | None, Query(description="Pipeline outage: an oil pipeline from `pipelines`")
     ] = None,
@@ -126,6 +130,7 @@ async def impact_scenario(
         outage_share=outage_share,
         pipeline=pipeline,
         field=field,
+        lng_terminal=lng_terminal,
         opec_cut_mbd=opec_cut,
         refinery=refinery,
         hurricane=hurricane,

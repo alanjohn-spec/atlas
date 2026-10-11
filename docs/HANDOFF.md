@@ -169,6 +169,9 @@ Commits are on `main` (`git log`). In order:
 27. Farmers' fertiliser bills (2026-10-11): FAOSTAT nitrogen use (bulk download, new
     FaostatBulkAdapter), priced as urea, in the ranking and Event -> one place. FAO licence
     waits for the owner's review (operator-only).
+28. LNG export terminal outages (2026-10-11): a shock for any operating export terminal into
+    the gas price step; two terminal playbooks on the Overview; What if opens from
+    `?lng_terminal=`.
 
 ## 6. Where things stand and what is next
 
@@ -211,7 +214,8 @@ Commits are on `main` (`git log`). In order:
   stranded by Hormuz are not modelled; storage is not a buffer in the gas step; Henry Hub is not moved (US gas is not LNG-priced).
 - E13 open: freight rates and war-risk premiums are not priced; replacement voyages are not
   routed (why Hormuz reads as less tanker demand while owners' shares rose).
-- E14 open: subsidy amounts (IMF database not loaded) and export bans as events.
+- E14 open: subsidy amounts (the IMF's site refuses scripts: the owner downloads its fossil fuel
+  subsidies spreadsheet into `.data/imf`) and export bans as events.
 - F16 open: spare capacity is treated as instant and grade-blind (Libya); the hurricane's crude
   effect is world-level (Harvey); no product-price size is fitted (one event).
 - Next: phase G needs the owner (G17 commercial licences, G18 hosting); D11 fields once the owner downloads GEM's Global Oil and

@@ -16,6 +16,7 @@ from __future__ import annotations
 from datetime import date
 
 import numpy as np
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,15 +26,18 @@ WORLD_LNG_MT_2025 = 437.0  # IGU World LNG Report 2026 (evidence igu-wlr-2026)
 SEED = 7  # scenario.run's default seed, so the draws repeat
 
 EXPLANATION = (
-    "{lost_lo:.0f} to {lost_hi:.0f} million tonnes a year of LNG kept in ({bcm_lo:.0f} to "
-    "{bcm_hi:.0f} bcm at 1.36 bcm a tonne, OAPEC), out of {market:,.0f} bcm a year used by the "
-    "markets LNG prices ({n} countries: Europe, and every country whose LNG is a tenth or more of "
-    "its gas; Energy Institute {year}). Nothing replaces it within months, so demand must fall "
-    "by that share: price change = lost share / demand elasticity, {e_lo:.2f} to {e_hi:.2f} (the "
-    "short-run range the Bank of Italy reports; it finds Italy's use barely moves in the first "
-    "year, so the low end of this range, the largest price move, is the better guide to a short "
-    "closure). The low end of the lost LNG counts only the importers ATLAS routes; the high end "
-    "scales them to world trade (IGU: 437 Mt)."
+    "{lost_lo:.0f} to {lost_hi:.0f} million tonnes a year of LNG kept in or not made "
+    "({bcm_lo:.0f} to {bcm_hi:.0f} bcm at 1.36 bcm a tonne, OAPEC), out of {market:,.0f} bcm a "
+    "year used by the markets LNG prices ({n} countries: Europe, and every country whose LNG is a"
+    " tenth or more of its gas; Energy Institute {year}). Nothing replaces it within months, so "
+    "demand must fall by that share: price change = lost share / demand elasticity, {e_lo:.2f} to"
+    " {e_hi:.2f} (the short-run range the Bank of Italy reports; it finds Italy's use barely "
+    "moves in the first year, so the low end of this range, the largest price move, is the better"
+    " guide to a short closure)."
+)
+ROUTED = (
+    " The low end of the lost LNG counts only the importers ATLAS routes; the high end scales "
+    "them to world trade (IGU: 437 Mt)."
 )
 
 
@@ -85,12 +89,37 @@ async def lng_market(db: AsyncSession) -> tuple[float, int, int] | None:
     return float(row.bcm), int(row.n), int(row.year)
 
 
+TERMINAL_RUN = (437 / 501, 1.0)  # a stopped terminal's lost output, share of its capacity
+TERMINAL = (
+    " {name} stops: {cap:.1f} Mt a year of capacity (GEM), {lo:.0%} to {hi:.0%} of it lost (the "
+    "world's 437 Mt traded in 2025, IGU, over 501 Mt a year of operating export capacity, GEM, "
+    "up to running full)."
+)
+
+
+class StoppedTerminal(BaseModel):
+    """An LNG export terminal a terminal outage stops, with its operating capacity (GEM)."""
+
+    model_config = ConfigDict(frozen=True)
+    name: str
+    capacity_mt: float
+
+
 async def gas_price_step(
-    db: AsyncSession, edges: Edges, trapped_mt: float, routed_mt: float
+    db: AsyncSession,
+    edges: Edges,
+    trapped_mt: float,
+    routed_mt: float,
+    terminal: StoppedTerminal | None = None,
 ) -> tuple[Step, np.ndarray] | None:
-    """The TTF and JKM step for LNG kept in by a closure, with its draws; None with nothing kept
-    in, or when the routed flows or the market data are not visible."""
-    if trapped_mt <= 0 or routed_mt <= 0:
+    """The TTF and JKM step for LNG a closure keeps in or a stopped export terminal does not
+    make, with its draws; None with nothing lost, or when the market data is not visible."""
+    stopped = (
+        (terminal.capacity_mt * TERMINAL_RUN[0], terminal.capacity_mt * TERMINAL_RUN[1])
+        if terminal is not None
+        else (0.0, 0.0)
+    )
+    if (trapped_mt <= 0 or routed_mt <= 0) and stopped[1] <= 0:
         return None
     market = await lng_market(db)
     if market is None:
@@ -98,7 +127,9 @@ async def gas_price_step(
     bcm, n, year = market
     elasticity = edges.get("lng-to-gas-price", "demand_elasticity")
     per_mt = edges.get("lng-to-gas-price", "bcm_per_mt").low
-    lost = (trapped_mt, trapped_mt * max(WORLD_LNG_MT_2025 / routed_mt, 1.0))
+    scale = max(WORLD_LNG_MT_2025 / routed_mt, 1.0) if routed_mt > 0 else 1.0
+    trapped = (max(trapped_mt, 0.0), max(trapped_mt, 0.0) * scale)
+    lost = (trapped[0] + stopped[0], trapped[1] + stopped[1])
     draws = price_rise(lost, bcm, (elasticity.low, elasticity.high), per_mt)
     step = Step(
         stage="market",
@@ -107,10 +138,11 @@ async def gas_price_step(
         label="Gas price where LNG sets it (Europe's TTF, Asia's JKM)",
         value=Range.of(draws, "%"),
         direction="up",
-        edges=["hormuz-to-lng", "lng-to-gas-price"],
+        edges=[*(["hormuz-to-lng"] if trapped[1] > 0 else []), "lng-to-gas-price"],
         evidence=sorted(
-            set(edges.evidence.get("hormuz-to-lng", []))
+            set(edges.evidence.get("hormuz-to-lng", []) if trapped[1] > 0 else [])
             | set(edges.evidence.get("lng-to-gas-price", []))
+            | ({"igu-wlr-2026"} if terminal is not None else set())
         ),
         explanation=EXPLANATION.format(
             lost_lo=lost[0],
@@ -122,6 +154,14 @@ async def gas_price_step(
             year=year,
             e_lo=elasticity.low,
             e_hi=elasticity.high,
+        )
+        + (ROUTED if trapped[1] > 0 else "")
+        + (
+            TERMINAL.format(
+                name=terminal.name, cap=terminal.capacity_mt, lo=TERMINAL_RUN[0], hi=TERMINAL_RUN[1]
+            )
+            if terminal is not None
+            else ""
         ),
     )
     return step, draws

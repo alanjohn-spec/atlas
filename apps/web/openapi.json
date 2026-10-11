@@ -6907,6 +6907,14 @@
               }
             ]
           },
+          "lng_terminals": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ShockTarget"
+            },
+            "title": "Lng Terminals",
+            "type": "array"
+          },
           "pipelines": {
             "default": [],
             "items": {
@@ -10140,6 +10148,25 @@
               ],
               "description": "Field outage: an oil field from `fields` (GEM)",
               "title": "Field"
+            }
+          },
+          {
+            "description": "LNG terminal outage: an export terminal from `lng_terminals` (GEM)",
+            "in": "query",
+            "name": "lng_terminal",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "LNG terminal outage: an export terminal from `lng_terminals` (GEM)",
+              "title": "Lng Terminal"
             }
           },
           {
